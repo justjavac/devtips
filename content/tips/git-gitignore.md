@@ -12,7 +12,7 @@ tags: [git, gitignore, 入门]
 
 ## 操作
 
-```gitignore
+```text
 node_modules/
 dist/
 *.log
