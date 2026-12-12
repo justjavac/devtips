@@ -1,7 +1,7 @@
 ---
 title: "SSH config：给服务器起短别名"
 slug: ssh-config
-summary: "~/.ssh/config 写别名，ssh prod 代替 ssh user@1.2.3.4 -p 2222 -i key。"
+summary: "~/.ssh/config 写别名，ssh prod 代替 ssh 长参数连接。"
 category: dev-basics
 tools: []
 toolVersion: "OpenSSH 9.x"
@@ -12,7 +12,7 @@ tags: [ssh, 配置, 效率]
 
 ## 操作
 
-```sshconfig
+```ini
 Host prod
   HostName 192.168.1.100
   User ubuntu

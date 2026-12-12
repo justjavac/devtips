@@ -1,7 +1,7 @@
 ---
 title: "net use：映射与查看网络共享盘"
 slug: net-use
-summary: "net use Z: \\NAS\share 把共享目录映射成本地盘符，脚本与软件直接读。"
+summary: "net use Z: \\\\NAS\\share 把共享目录映射成本地盘符。"
 category: dev-basics
 tools: []
 toolVersion: "Windows 10 / 11"

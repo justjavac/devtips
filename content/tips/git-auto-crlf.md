@@ -1,7 +1,7 @@
 ---
 title: "Git：core.autocrlf，Windows 换行不打架"
 slug: git-auto-crlf
-summary: "Windows 设 autocrlf=true，Mac/Linux 用 input，配合 .gitattributes 更稳。"
+summary: "Windows 设 autocrlf=true，配合 .gitattributes 统一 LF 换行。"
 category: dev-basics
 tools: []
 toolVersion: "Git 2.45"
@@ -19,7 +19,7 @@ git config --global core.autocrlf input    # Mac / Linux
 
 跨平台协作更推荐在仓库根加 `.gitattributes`：
 
-```gitattributes
+```text
 * text=auto eol=lf
 ```
 
