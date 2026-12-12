@@ -16,7 +16,7 @@ tags: [node, 并发, 进阶]
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 
 if (isMainThread) {
-  const w = new Worker(import.meta.url, { workerData: 100 });
+  const w = new Worker(new URL(import.meta.url), { workerData: 100 });
   w.on('message', console.log);
 } else {
   parentPort.postMessage(workerData * 2);
