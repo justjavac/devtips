@@ -3,7 +3,7 @@ title: "nvm-windows：一台电脑切换多个 Node 版本"
 slug: nvm-windows
 summary: "nvm install / use 切换 Node 版本，老项目跑 18、新项目跑 22 互不打架。"
 category: dev-basics
-tools: []
+tools: ["nvm-windows"]
 toolVersion: "nvm-windows 1.x"
 verifiedAt: 2026-09-27
 publishedAt: 2026-09-27

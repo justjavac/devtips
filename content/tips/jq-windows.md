@@ -3,7 +3,7 @@ title: "jq：命令行处理 JSON 的瑞士军刀"
 slug: jq-windows
 summary: "jq 过滤、提取、格式化 JSON，curl 配合 jq 查接口数据。"
 category: dev-basics
-tools: []
+tools: ["jq"]
 toolVersion: "jq 1.x"
 verifiedAt: 2026-09-26
 publishedAt: 2026-09-26

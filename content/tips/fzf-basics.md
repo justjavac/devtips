@@ -3,7 +3,7 @@ title: "fzf：模糊搜索文件，终端找文件提速"
 slug: fzf-basics
 summary: "fzf 交互式模糊查找，git 分支、文件、历史命令边输边筛。"
 category: dev-basics
-tools: []
+tools: ["fzf"]
 toolVersion: "fzf 0.x"
 verifiedAt: 2026-09-26
 publishedAt: 2026-09-26
