@@ -18,5 +18,10 @@
     "slug": "dev-basics",
     "name": "基础开发技巧",
     "desc": "Git / CLI / 编辑器 / 操作系统等实用技巧"
+  },
+  {
+    "slug": "network-security",
+    "name": "网络与安全",
+    "desc": "防火墙、SSH、代理、WiFi 与系统安全防护"
   }
 ]

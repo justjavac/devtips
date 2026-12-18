@@ -14,5 +14,37 @@
     "url": "https://github.com/openai/codex",
     "pricing": "CLI 免费开源；使用需 ChatGPT 订阅或 API 额度",
     "availability": "国内访问需代理；可接 OpenAI 或兼容 Responses API 的第三方模型"
+  },
+  {
+    "slug": "fzf",
+    "name": "fzf",
+    "desc": "命令行模糊搜索工具，文件、分支、历史边输边筛",
+    "url": "https://github.com/junegunn/fzf",
+    "pricing": "免费（MIT 开源）",
+    "availability": "国内直连可用；winget install fzf"
+  },
+  {
+    "slug": "jq",
+    "name": "jq",
+    "desc": "命令行 JSON 处理器，过滤、提取、格式化 JSON 数据",
+    "url": "https://jqlang.github.io/jq/",
+    "pricing": "免费（MIT 开源）",
+    "availability": "国内直连可用；winget install jqlang.jq"
+  },
+  {
+    "slug": "scoop",
+    "name": "Scoop",
+    "desc": "免管理员的 Windows 命令行包管理器，工具装进用户目录",
+    "url": "https://scoop.sh/",
+    "pricing": "免费（MIT 开源）",
+    "availability": "国内直连可用；安装脚本一键部署"
+  },
+  {
+    "slug": "nvm-windows",
+    "name": "nvm-windows",
+    "desc": "Windows 上的 Node.js 版本管理器，多版本快速切换",
+    "url": "https://github.com/coreybutler/nvm-windows",
+    "pricing": "免费（MIT 开源）",
+    "availability": "国内直连可用；GitHub Releases 下载安装"
   }
 ]
