@@ -222,11 +222,42 @@ html.dark .theme-icon-moon {
   }
 }
 
-.load-more {
-  padding: 1.25rem 0;
-  text-align: center;
+.pagination {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
   font-family: var(--font-mono);
   font-size: 0.78rem;
+}
+
+.pagination-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.pagination .btn[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pagination .pagination-current {
+  pointer-events: none;
+}
+
+.pagination-ellipsis {
+  padding: 0 0.3rem;
+  color: var(--muted-foreground);
+}
+
+.pagination-status {
+  margin: 0;
   color: var(--muted-foreground);
 }
 

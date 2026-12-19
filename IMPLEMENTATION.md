@@ -31,7 +31,7 @@ Rsbuild 打包 src/main.js + src/styles/main.css ──► 带 hash 的 CSS/JS �
 - **SSG 层实现为 Rsbuild 插件** `plugins/rsbuild-plugin-content.mjs`：
   - `rsbuild dev`：`onBeforeStartDevServer` 钩子注册 middleware，按请求路径**按需渲染** HTML 返回；内容文件改动后刷新浏览器即生效，无需重启（配合 `dev.watchFiles` 监听 `content/`）。
   - `rsbuild build`：`output.manifest: true` 生成资产清单，`onAfterBuild` 钩子经 `environments.web.manifest` 读取带 hash 的 JS/CSS 路径（见 [output.manifest](https://rsbuild.rs/config/output/manifest) 与 [插件钩子](https://rsbuild.rs/plugins/dev/hooks)），渲染全部页面写入 `dist/`，同时产出 RSS/sitemap/搜索索引。
-- **浏览器端 JS 只有一个 bundle**，目标 gzip < 10KB：主题切换、搜索、复制按钮、加载更多。无框架、无运行时依赖。
+- **浏览器端 JS 只有一个 bundle**，目标 gzip < 10KB：主题切换、搜索、复制按钮。无框架、无运行时依赖。
 
 ## 3. 目录结构
 
@@ -44,7 +44,7 @@ devtips/
 │   └── categories.json          # 4 个栏目的名称/slug/一句话描述
 ├── src/
 │   ├── main.js                  # 浏览器端唯一入口：import CSS + 初始化各交互模块
-│   ├── js/                      # theme.js / search.js / copy.js / load-more.js
+│   ├── js/                      # theme.js / search.js / copy.js
 │   ├── styles/
 │   │   ├── main.css             # @import "tailwindcss" + basecoat-css + 主题变量
 │   │   └── prose.css            # 正文排版（中文打磨、代码块）
@@ -115,7 +115,7 @@ deprecated:                                          # 可选：PLAN §2.3 失�
 | `/feed.xml` | RSS（最新 20 条，模板字符串手写 XML） |
 | `/sitemap.xml` | 全部页面 + lastmod |
 | `/search-index.json` | `[{title, slug, summary, tools, tags, category, publishedAt}]`，搜索数据源 |
-| `/page/:n.json` | 首页"加载更多"的分页数据（每页 10 条卡片 HTML 片段或 JSON） |
+| `/page/:n/` | 首页分页静态页（第 2 页起，每页 10 条；第 1 页即 `/`） |
 
 ### 4.3 开发体验
 
@@ -179,7 +179,7 @@ export default defineConfig({
 1. **theme.js**：读取 `localStorage` → 切换 class → 写回；监听系统主题变化。
 2. **search.js**：`Cmd/Ctrl+K` 或点击搜索框打开 `<dialog>`；首次打开时 `fetch('/search-index.json')`；输入时按 标题(3) > 工具/标签(2) > summary(1) 加权打分，渲染前 10 条；↑↓ 键选择、Enter 跳转。自写约 100 行，不引第三方库。
 3. **copy.js**：点击 `[data-copy]` → 读取相邻代码块文本 → `navigator.clipboard.writeText` → 按钮变 ✓ 1.5s。详情页"复制 Markdown"按钮 fetch 同路径 `.md` 复制全文。
-4. **load-more.js**：首页滚动到底部时 fetch `/page/:n+1.json`，append 卡片。
+4. 首页分页为纯静态 `/page/:n/` HTML 页 + 页码导航（上一页/下一页/页码），无需浏览器端 JS；`<head>` 输出 `rel="prev"` / `rel="next"` 并写入 sitemap。
 
 ## 7. SEO / GEO 基建（PLAN §8.3，随骨架一并落地）
 
@@ -196,7 +196,7 @@ export default defineConfig({
 |---|---|---|
 | M1 骨架（D1） | 初始化仓库；Rsbuild + Tailwind 插件 + Basecoat 接通；layout/导航/页脚；暗色模式 | `pnpm dev` 首页可见导航与主题切换；`pnpm build` 通过 |
 | M2 内容管线（D2–D3） | frontmatter 校验、markdown-it + Shiki、7 种页面模板、聚合索引、RSS/sitemap/search-index、dev middleware | 用 3 篇示例 tip 跑通：`build` 产出全部 URL 类型；`preview` 下卡片/详情/栏目/月刊可点通 |
-| M3 交互与排版（D4） | 搜索、复制、加载更多；中文排版打磨；移动端适配 | Lighthouse 移动版四项 ≥ 95；窄屏代码块可横滚不破版 |
+| M3 交互与排版（D4） | 搜索、复制、首页静态分页；中文排版打磨；移动端适配 | Lighthouse 移动版四项 ≥ 95；窄屏代码块可横滚不破版 |
 | M4 内容与上线（D5–D7） | `new-tip` 脚手架 + 写作模板；30 篇冷启动内容（AI 20 + 传统 10）；CI（GitHub Actions build）+ 部署；备案启动 | 线上 URL 可访问；sitemap/RSS 可订阅；30 篇全部带 `verifiedAt` |
 
 故障排查约定：配置异常先 `DEBUG=rsbuild pnpm dev`，再看 `dist/.rsbuild` 生成的最终配置。
@@ -208,7 +208,7 @@ export default defineConfig({
 | 自建 SSG 层的维护成本 | 页面类型固定为 7 种，模板为纯字符串函数；渲染层与 Rsbuild 解耦，未来可平滑迁回 Rspress（内容格式不变） |
 | Basecoat 版本较新（0.3.x） | 只消费其 CSS 产物，行为全自写；锁定版本，升级前人工 diff |
 | Shiki 拖慢构建 | 只注册实际用到的语言子集；30–100 篇规模下构建期高亮总耗时可忽略 |
-| 首页"加载更多"的 SEO 空洞 | 首屏 10 条为静态 HTML，分页 JSON 仅为增强；另有 sitemap 覆盖全部 tip |
+| 首页长列表的 SEO 空洞 | 每页 10 条静态 HTML 分页（`/page/:n/`）+ sitemap 覆盖全部分页页与全部 tip |
 
 ## 10. 假设（未与用户确认，按默认值推进）
 

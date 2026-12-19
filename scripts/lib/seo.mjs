@@ -29,13 +29,15 @@ ${items}
 `;
 }
 
-export function buildSitemap(site) {
+export function buildSitemap(site, pageSize = 10) {
   const urls = [];
   const add = (loc, lastmod) => {
     urls.push(`  <url>\n    <loc>${SITE.url}${loc}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}\n  </url>`);
   };
 
   add('/', site.tips[0]?.publishedAt);
+  const totalPages = Math.ceil(site.tips.length / pageSize);
+  for (let page = 2; page <= totalPages; page += 1) add(`/page/${page}/`);
   for (const tip of site.tips) add(tipUrl(tip.slug), tip.verifiedAt);
   add('/categories/');
   for (const category of site.categories) add(`/categories/${category.slug}/`);

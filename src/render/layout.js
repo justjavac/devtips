@@ -65,7 +65,7 @@ function searchDialog() {
 </dialog>`;
 }
 
-export function layout({ title, description = SITE.description, path = '/', body, assets, jsonLd, ogType = 'website' }) {
+export function layout({ title, description = SITE.description, path = '/', body, assets, jsonLd, ogType = 'website', prevUrl, nextUrl }) {
   const fullTitle = path === '/' ? `${SITE.name} — ${SITE.tagline}` : `${title} · ${SITE.name}`;
   const canonical = `${SITE.url}${path}`;
   const cssTags = (assets?.css ?? []).map((href) => `<link rel="stylesheet" href="${escapeAttr(href)}">`).join('\n  ');
@@ -80,6 +80,8 @@ export function layout({ title, description = SITE.description, path = '/', body
   <title>${escapeHtml(fullTitle)}</title>
   <meta name="description" content="${escapeAttr(description)}">
   <link rel="canonical" href="${escapeAttr(canonical)}">
+  ${prevUrl ? `<link rel="prev" href="${escapeAttr(prevUrl)}">` : ''}
+  ${nextUrl ? `<link rel="next" href="${escapeAttr(nextUrl)}">` : ''}
   <meta property="og:site_name" content="${SITE.name}">
   <meta property="og:type" content="${escapeAttr(ogType)}">
   <meta property="og:title" content="${escapeAttr(fullTitle)}">

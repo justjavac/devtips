@@ -9,7 +9,6 @@ import {
 } from './pages/listing.js';
 import { issuePage, issuesIndexPage } from './pages/issues.js';
 import { aboutPage, notFoundPage } from './pages/about.js';
-import { tipCard } from './components/tip-card.js';
 import { tipUrl } from './utils.js';
 import { buildFeed, buildLlmsTxt, buildSearchIndex, buildSitemap } from '../../scripts/lib/seo.mjs';
 
@@ -66,23 +65,15 @@ export function buildRoutes(site, assets) {
   push('/about/', aboutPage(site, assets));
   push('/404.html', notFoundPage(site, assets));
 
-  push('/feed.xml', buildFeed(site), 'xml');
-  push('/sitemap.xml', buildSitemap(site), 'xml');
-  push('/search-index.json', JSON.stringify(buildSearchIndex(site)), 'json');
-  push('/llms.txt', buildLlmsTxt(site), 'txt');
-
   const totalPages = Math.ceil(site.tips.length / PAGE_SIZE);
   for (let page = 2; page <= totalPages; page += 1) {
-    const slice = site.tips.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-    push(
-      `/page/${page}.json`,
-      JSON.stringify({
-        html: slice.map((tip) => tipCard(tip, site)).join('\n'),
-        next: page < totalPages ? page + 1 : null,
-      }),
-      'json',
-    );
+    push(`/page/${page}/`, homePage(site, assets, PAGE_SIZE, page));
   }
+
+  push('/feed.xml', buildFeed(site), 'xml');
+  push('/sitemap.xml', buildSitemap(site, PAGE_SIZE), 'xml');
+  push('/search-index.json', JSON.stringify(buildSearchIndex(site)), 'json');
+  push('/llms.txt', buildLlmsTxt(site), 'txt');
 
   return routes;
 }
