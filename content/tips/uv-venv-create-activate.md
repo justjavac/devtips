@@ -32,26 +32,36 @@ source .venv/bin/activate
 uv run python -c "import sys; print(sys.prefix)"
 ```
 
-## 动手验证过程
-本机 `uv` 版本为 `0.12.5`。在临时目录执行指定版本创建：
+## 实测记录：`uv venv` 创建环境输出的三行提示
 
-```bash
-uv venv --python 3.13 uvvenv
+在空目录里执行 `uv venv --python 3.13 .venv` 指定用 Python 3.13 创建虚拟环境，uv 会在毫秒到秒级完成，并打印出解释器版本、创建位置与激活命令路径。本机真实输出如下：
+
+```powershell
+uv venv --python 3.13 .venv
 ```
-
-本机真实输出如下（非常快，通常瞬间完成）：
 
 ```text
 Using CPython 3.13.3
-Creating virtual environment at: D:/Cache/temp/tmp.qeTAcs7HQw/uvvenv
-Activate with: D:\Cache\temp\tmp.qeTAcs7HQw\uvvenv\Scripts\activate
+Creating virtual environment at: D:/Cache/temp/dt-shots-29/uv-venv-bash/.venv
+Activate with: D:\Cache\temp\dt-shots-29\uv-venv-bash\.venv\Scripts\activate
 ```
 
-可以看到三行输出给的信息很全：
+![uv venv：极速创建 Python 虚拟环境并指定 Python 版本 终端实测输出截图](/images/uv-venv-create-activate-output.png)
 
-1. **`Using CPython 3.13.3`**：它实际选中的解释器是 CPython 3.13.3。注意你敲的是主版本号 `3.13`，uv 会自动挑它管理的 3.13 系列里最新的补丁版本（`3.13.3`）来解释执行；而本机系统 PATH 里另外安装的 `python --version` 是 `3.13.10`，两者互不冲突。
-2. **`Creating virtual environment at: ...`**：明确告诉你虚拟环境建在了哪个目录。
-3. **`Activate with: ...`**：直接给出了当前操作系统下应该用的激活脚本路径（Windows 上是 `Scripts\activate`，Linux/macOS 上会对应打印 `source .../bin/activate`）。
+这三行输出其实把新手的三个疑问全解答了：
+
+1. **`Using CPython 3.13.3`**：你指定的是主版本 `3.13`，uv 自动选择它管理的 3.13 系列里的具体补丁版本（本机这里是 `3.13.3`；本机 PATH 里另外装的系统 Python 是 `3.13.10`，两者互不干扰）。如果你指定 `--python 3.12` 而本机没装，uv 还会自动下载受管理的 CPython 3.12 再建环境；
+2. **`Creating virtual environment at: ...`**：明确告诉你 `.venv` 文件夹建在了哪里（如果指定了相对路径 `.venv` 就是当前目录下的 `.venv`）；
+3. **`Activate with: ...\Scripts\activate`**：给出了当前平台对应的激活脚本路径——Windows 上是 `.venv\Scripts\activate`（PowerShell 执行 `Activate.ps1`，CMD 执行 `activate.bat`），macOS / Linux / WSL 上是 `source .venv/bin/activate`。
+
+一个和传统 `python -m venv` 最大的区别要提醒：**`uv venv` 创建的虚拟环境默认不装 pip**（它是精简环境，包安装直接用 uv 更快）。所以激活之后直接敲 `pip install requests` 可能提示 `pip` 不是内部或外部命令，正确做法是用 uv 自己的 pip 兼容接口往当前激活的 `.venv` 装包：
+
+```bash
+uv pip install requests    # 自动识别当前激活的 .venv 或当前目录的 .venv 环境
+uv pip list                # 查看装好的包
+```
+
+或者用不激活项目的推荐方式——直接让 `uv run` 代管环境执行（`uv run python main.py`，前提是目录下有 `pyproject.toml` 走 `uv add` 项目管理流程）。如果目录里已有旧的 `.venv` 想换版本重建，加 `--clear` 参数（`uv venv --python 3.12 --clear`）能干净清空旧目录重建，避免旧包残留。
 
 ## 在 uv 创建的 venv 里装包：uv pip 与 uv add 怎么选
 

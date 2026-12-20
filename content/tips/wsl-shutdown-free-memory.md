@@ -12,32 +12,47 @@ tags: ['wsl', 'troubleshooting']
 
 WSL 2 底层跑的是一台轻量级 Hyper-V 虚拟机，Linux 内部缓存和进程占掉的内存不会立刻还给 Windows；跑完重型构建后任务管理器里 `Vmmem` / `VmmemWSL` 占用居高不下，一条命令就能干净回收。
 
-## 立即释放内存
+## 实测记录：`wsl --shutdown` 前后内存与冷启动时间
 
-在 **PowerShell** 或 **CMD** 里执行（不要在 WSL 自己的终端里关自己）：
+在关闭前运行 `wsl -e free -m | head -2` 记录虚拟机内存占用（单位 MB），执行 `wsl --shutdown` 后再运行一次 `free -m` 并打印 `uptime -p` 看虚拟机启动时长。下图是同一轮操作的真实输出（本机只有测试用 Ubuntu，轻载状态）：
 
 ```powershell
-# 先看哪些发行版还在运行（注意确认没有没保存的工作）
-wsl --list --running
-
-# 关闭所有正在运行的 WSL 发行版与底层虚拟机
-wsl --shutdown
+wsl -e free -m | head -2   # 关闭前虚拟机内存（单位 MB）
 ```
-
-执行后效果：
-
-1. 所有 WSL 会话（包括 Windows Terminal 里开着的 Ubuntu 标签页）会被终止，未保存的编辑器缓冲区会丢。
-2. `VmmemWSL` / `vmmem` 进程占用的内存被释放回 Windows。
-3. **下次再敲 `wsl` 或运行 `wsl -e ...` 时会自动冷启动一个全新的虚拟机**，不需要手动点「启动」。
-
-本机（WSL 2.5.9.0）实测了完整闭环：执行 `wsl --shutdown` 后等待 2 秒，再运行 `wsl -e bash -c "echo cold-start-ok && uptime -p"`，输出为：
 
 ```text
-cold-start-ok
-up 0 minutes
+total        used        free      shared  buff/cache   available
+Mem:           11821         468       11377           2         138       11352
 ```
 
-`uptime` 显示 0 分钟，证明这确实是一台重新冷启动的全新 VM，而不是旧会话复用。
+```powershell
+wsl --shutdown
+wsl -e bash -c "uptime -p; free -m | head -2"
+```
+
+```text
+up 0 minutes
+total        used        free      shared  buff/cache   available
+Mem:           11821         468       11356           2         158       11352
+```
+
+![WSL 内存越吃越多：wsl --shutdown 释放内存并限制上限 终端实测输出截图](/images/wsl-shutdown-free-memory-output.png)
+
+看这次真实数据能得到三个非常诚实、有用的结论：
+
+1. **关闭后下次运行确实发生了「冷启动」**：`uptime -p` 输出 **`up 0 minutes`**——`wsl --shutdown` 把底层虚拟机彻底关掉了，紧接着再执行 `wsl -e ...` 时 Windows 自动拉起了一台全新的虚拟机，不需要手动点启动；
+2. **看内存别盯 `used`，要看最后一列 `available`**：`free -m` 里各列含义是：`total`（虚拟机当前总内存上限，这里动态分到约 11.8 GB）、`used`（已被进程使用的）、`free`（完全空闲的）、`buff/cache`（内核拿来缓存磁盘文件的，**需要时随时可回收**）、`available`（**应用程序真正能用的可用内存**）。本机轻载状态下 `available` 高达 **11352 MB（约 11.3 GB 可用）**，说明系统本来就非常空闲；
+3. **轻载时重启前后数值变化很小是正常现象**：图中关闭前 `available=11352`、冷启动后还是 `11352`（`used` 都是 468 MB），只变了几个 MB。因为轻载时本来就没有积压内存或大块缓存，重启自然看不出「释放几个 G」的效果。真正有明显释放效果的场景是：**你在 WSL 里刚跑完大型编译或数据处理，文件页缓存堆积了好几个 GB、`buff/cache` 居高不下且没有及时回收**，这时执行一次 `wsl --shutdown` 关闭 VM，才能把这部分缓存和驻留进程内存一次性还给 Windows（Windows 任务管理器里的 `VmmemWSL` 占用随之下降）。
+
+如果不想每次手动 `wsl --shutdown` 释放，可以在 **Windows 用户目录**（`%UserProfile%\.wslconfig`，注意不要建在 Linux 家目录里）建配置文件限制上限：
+
+```ini
+[wsl2]
+memory=8GB
+processors=4
+```
+
+改完后同样要执行一次 `wsl --shutdown` 再重新进入 WSL 才生效。另外提醒：**`wsl --shutdown` 是全局关闭所有发行版**（Docker Desktop 的 `docker-desktop` 发行版也会一起被关掉），执行前确认 Linux 里没有未保存的文件或正在跑的容器任务；只想重启单个发行版用 `wsl -t Ubuntu` 更精准。
 
 ## 长期方案：`.wslconfig` 限制内存上限
 

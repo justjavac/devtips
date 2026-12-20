@@ -37,31 +37,46 @@ git log -S "retryCount" -p -- src/
 
 为什么 `-S` 比 `-G` 在找「某行被删」时更可靠？`-G` 只要某次提交改动的相邻行里**碰巧**也包含这个词，或者重命名文件时全文件都显示为增删，就会误报；而 `-S` 只在该字符串的**出现次数真正发生变化**时命中。比如某行原来有 1 个 `timeoutMs`，后来改成 3 个、或者改成 0 个，次数变了才会被 `-S` 抓到；纯粹复制粘贴重排位置而总数没变时，`-G` 能看到而 `-S` 不会误报。
 
-## 运行结果与解读
-我们在测试仓库里执行了三次不同提交：
+## 运行结果与解读：为什么两条不同检索查到了同一笔提交
 
-1. `docs: complete a.txt content`（修改 `a.txt`）
-2. `add needle`（向 `logtest.txt` 写入 `needleWord`）
-3. `unrelated append`（向 `logtest.txt` 追加 `other`，不动 `needleWord`）
+在测试仓库里按顺序提交了 3 笔：
 
-分别执行两种查询：
+1. `init auth`：写入 `const MAX_RETRY = 3;`
+2. `tune retry limit for gateway timeout`：把 `MAX_RETRY` 从 3 改成 5（提交说明里带关键词 `timeout`）
+3. `chore: add code comment`：只在文件里加了一行注释，**没有改动 `MAX_RETRY` 的数值**
 
-```bash
-git log --oneline --grep="complete"
-git log --oneline -S "needleWord"
+分别用 `--grep` 搜提交说明、用 `-S` 搜代码字符串执行结果如下：
+
+```powershell
+git log --oneline --grep="timeout"
 ```
-
-本机实际输出：
 
 ```text
-# git log --oneline --grep="complete" 的输出：
-096f89b docs: complete a.txt content
-
-# git log --oneline -S "needleWord" 的输出：
-b24f7a8 add needle
+0994f65 tune retry limit for gateway timeout
 ```
 
-第三次提交 `unrelated append` 虽然改了同一个文件，但它**没有增加或减少 `needleWord`**，所以 `-S` 正确地把它排除了。如果按文件路径 `git log -- logtest.txt` 查，三次中的后两次都会出现，干扰就多得多。
+```powershell
+git log --oneline -S "MAX_RETRY = 5"
+```
+
+```text
+0994f65 tune retry limit for gateway timeout
+# 第三次只加注释没改数值的提交被正确排除
+```
+
+![git log 检索历史：按提交说明找和按代码内容找（-S） 终端实测输出截图](/images/git-log-search-output.png)
+
+这次两个命令输出的是**同一个提交哈希**（`0994f65 tune retry limit for gateway timeout`），因为第 2 笔提交同时满足两个条件：提交说明里含 `timeout`，且它把 `MAX_RETRY = 5` 的出现次数从 0 变成了 1。而第 3 笔只加注释的提交**两者都没命中**（说明不含 timeout，也没增删 `MAX_RETRY = 5` 这个字符串）。
+
+那它们什么时候会查出不同结果？
+
+| 你想找的东西 | 该用哪个参数 | 原因 |
+|---|---|---|
+| 提交说明里提到「timeout」（哪怕代码里叫的是 retry） | `--grep="timeout"` | 只检索 commit message，不看 diff 内容 |
+| 谁引入或删除了某行代码/某个常量 | `-S "MAX_RETRY"` | 只在字符串出现**次数**变化的提交上命中，不受提交说明措辞干扰 |
+| diff 中匹配正则的任意改动行（例如改 `timeout =` 赋值） | `-G "timeout\\s*="` | 按行内容正则匹配，适合找重命名/格式变化，但可能误匹配上下文移动 |
+
+实际追查线上 bug 时推荐先用 `-S "特征字符串"` 锁定改动的提交，再执行 `git show <SHA>` 查看完整补丁；如果代码被多次搬移位置而总数没变（`-S` 抓不到），再换 `-G` 补充查找。
 
 ## 常用组合参数
 

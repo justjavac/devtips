@@ -27,11 +27,16 @@ Get-NetAdapter -Physical | Get-NetIPAddress -AddressFamily IPv4 |
   Select-Object InterfaceAlias, IPAddress, PrefixLength
 ```
 
-## 本机真实输出示例与逐行解读
+## 实测输出与网卡角色对照
 
-本机执行第一条命令（过滤掉链路本地自动分配的 `169.254.x.x` 无网络地址）后的真实结果：
+在本机执行 `Get-NetIPAddress -AddressFamily IPv4`（过滤掉无网络意义的 `169.254.x.x` 链路本地地址）后，用表格显示网卡别名（`InterfaceAlias`）、IP 和前缀长度：
+
+```powershell
+Get-NetIPAddress -AddressFamily IPv4 | Format-Table InterfaceAlias, IPAddress, PrefixLength -AutoSize
+```
 
 ```text
+
 InterfaceAlias                     IPAddress     PrefixLength
 --------------                     ---------     ------------
 vEthernet (WSL (Hyper-V firewall)) 172.20.0.1              20
@@ -40,12 +45,25 @@ Mihomo                             198.18.0.1              30
 Loopback Pseudo-Interface 1        127.0.0.1                8
 ```
 
-这张表里恰好集齐了开发机上最典型的四种「IP」，挨个认识它们：
+![Get-NetIPAddress：看清 Windows 上一堆 IP 哪个才是本机局域网 IP 终端实测输出截图](/images/get-netipaddress-output.png)
 
-1. **`InterfaceAlias` 是 `WLAN` 的 `192.168.1.104`**：这是本机 **Wi-Fi 无线网卡** 从路由器 DHCP 拿到的真实局域网 IP，子网掩码长度（PrefixLength）`24` 即常见掩码 `255.255.255.0`（也就是同网段地址范围 `192.168.1.1` ~ `192.168.1.254`）。**给同连一个 Wi-Fi 的手机、同事电脑分享你的本地服务时，就报这个地址。**（如果插网线用，对应的一般叫 `以太网` / `Ethernet`。）
-2. **`vEthernet (WSL ...)` 的 `172.20.0.1`**：这是 Windows 为 WSL 2 虚拟机创建的 Hyper-V 虚拟交换机网卡地址。`172.20.0.1` 是 **Windows 宿主机在这张虚拟网段里的网关地址**，而 WSL 里的 Ubuntu 实例拿的是同网段的另一个地址（比如 `172.20.0.x` 别的数字）。别人连这个 IP 连不到你的 Windows 本地服务（除非你专门做了端口转发），你自己的 WSL 虚拟机也不是直接拿它当 IP 的。
-3. **`Mihomo` 网卡的 `198.18.0.1`**：这是本机运行的代理软件 TUN 模式创建的虚拟网卡（`198.18.0.0/15` 网段），专门用来截获流量，**完全不是对外真实 IP**。
-4. **`Loopback` 的 `127.0.0.1`**：本机回环地址，所有电脑都有，只能自己访问自己，发给局域网内任何人都没有意义。
+这一页里恰好同时出现了开发机上最常见的 4 种「IP」，认清它们就不会再报错地址给别人：
+
+1. **`WLAN` → `192.168.1.104`（PrefixLength 24）**：本机 Wi-Fi 无线网卡从路由器分到的真实局域网 IP，掩码长度 24（即 `255.255.255.0`）。同一 Wi-Fi 下的手机或同事要访问你电脑上的服务，报的就是这个 `192.168.1.104`（插网线则对应 `以太网` 接口）；
+2. **`vEthernet (WSL ...)` → `172.20.0.1`（PrefixLength 20）**：这是 Windows 给 WSL 2 虚拟机建的 Hyper-V 虚拟网卡地址，是宿主机的虚拟网关 IP，**不是 WSL 里 Linux 的 IP，也不是外部能访问你 Windows 服务的地址**；
+3. **`Mihomo` → `198.18.0.1`（PrefixLength 30）**：本机代理软件 TUN 模式创建的虚拟网卡地址，专门用来接管流量，同样不能发给外网用户；
+4. **`Loopback` → `127.0.0.1`**：本机回环地址，只能自己访问自己。
+
+想让脚本自动找出「真正走外网的那张网卡源 IP」而不用肉眼辨认名字，可以用 UDP 伪连接让路由表自己回答（不会真的发送网络数据包）：
+
+```powershell
+$u = New-Object System.Net.Sockets.UdpClient
+$u.Connect('8.8.8.8', 53)
+$u.Client.LocalEndPoint.Address
+$u.Close()
+```
+
+它返回的是系统路由表为访问公网选中的本地源 IP（有 TUN 代理接管时会返回虚拟网卡地址，正常网络下就是你的 WLAN/以太网内网 IP），比解析 `ipconfig` 的中英文文本输出可靠得多。
 
 ## 想要程序自动取出「真正的局域网出口 IP」怎么写
 

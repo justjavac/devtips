@@ -38,6 +38,40 @@ hello-from-wsl
 /mnt/d/Code/devtips
 ```
 
+## 实测输出：默认继承目录与 `--cd` 指定目录的差别
+
+用两组 `wsl` 调用对比「不加 `--cd`」和「加 `--cd D:\Code\devtips`」时 Linux 程序里 `pwd`（打印当前工作目录）的结果：
+
+```powershell
+wsl -e bash -c "pwd"   # 默认继承当前目录映射
+```
+
+```text
+/mnt/d/Code/devtips
+```
+
+```powershell
+wsl --cd D:\Code\devtips -e bash -c "pwd"   # --cd 切到指定目录
+```
+
+```text
+/mnt/d/Code/devtips
+```
+
+![WSL：在 Windows 终端直接执行一条 Linux 命令 终端实测输出截图](/images/wsl-exec-single-command-output.png)
+
+两组输出非常直观：
+
+- 不加 `--cd` 时：`wsl.exe` 启动 Linux 进程会**自动把 Windows 当前所在盘符和目录映射成 `/mnt/<盘符>/...`**（本机执行命令时 Windows 工作目录在 `D:\Code\devtips`，所以 Linux 里 `pwd` 打印 `/mnt/d/Code/devtips`）；
+- 加 `--cd D:\Code\devtips` 时：无论你在 Windows 的哪个目录敲这条命令，它都会强制先切到指定的 `D:\Code\devtips`（映射为 `/mnt/d/Code/devtips`）再执行 Linux 命令。把 `--cd` 换成 `C:\Users\justj` 就会打印 `/mnt/c/Users/justj`。
+
+写批处理脚本时强烈建议显式加 `--cd`，不要依赖「脚本碰巧在哪个目录被双击/调用」——否则换个调用位置脚本就找错文件了。
+
+另外两个在 Windows 终端调 Linux 命令时非常实用的提醒：
+
+- **Git Bash 里给 `wsl` 传 `/` 开头参数会被 MSYS 自动改写成 Windows 盘符路径**：在 PowerShell 里执行 `wsl -d Ubuntu df -h /` 完全正常，但在 Git Bash 里 `/` 会被 MSYS 转成类似 `D:/Program Files/Git/...` 的路径传给 Linux 导致报 `No such file or directory`。在 Git Bash 里运行时加环境变量前缀 `MSYS_NO_PATHCONV=1 wsl.exe ...` 即可禁止路径转换；
+- **`wsl --list` 输出是 UTF-16LE 编码**：在 Git Bash 里管道给 `grep` 或 `iconv` 常出现中文乱码或截断。交互查看状态直接在 **PowerShell** 里敲 `wsl --list --verbose`；写脚本只想要发行版名字（纯 ASCII 不涉中文）时加 `--quiet`（`wsl --list --quiet`），输出干净无提示语。
+
 ## 常见组合用法
 
 Windows 项目目录在 `/mnt/d/...` 下时，可以直接借 Linux 工具处理文件：

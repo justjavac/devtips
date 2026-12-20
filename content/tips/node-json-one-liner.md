@@ -17,35 +17,37 @@ tags: ['nodejs', 'json', 'cli']
 - **`node -e "代码"`（`--eval`）**：执行字符串里的代码，**不会自动打印结果**，需要你自己写 `console.log(...)` 才会输出。
 - **`node -p "表达式"`（`--print`）**：执行表达式，并**自动把表达式的返回值打印到标准输出**。适合纯取值场景，少写 `console.log`；想输出格式化 JSON 直接 `-p "JSON.stringify(obj, null, 2)"`。
 
-## 本机实测
+## 实测记录：不装 jq 直接读取项目里的真实 `package.json`
 
-准备一个示例 JSON 文件 `data.json`：
+不造临时 JSON 文件，直接在当前项目目录用 Node 读取仓库真实的 `package.json`，打印项目名称、包管理器字段和开发依赖数量（Windows 无 jq 环境直接可用）。
 
-```json
-{"name":"devtips","tools":["git","node"],"active":true}
+```powershell
+node -e 'const p=require("./package.json"); console.log(p.name, p.packageManager, Object.keys(p.devDependencies).length)'
 ```
-
-执行单行命令提取字段（在 Windows Git Bash 中测试）：
-
-```bash
-node -e 'const fs = require("node:fs"); const d = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); console.log(d.name, d.tools.length, d.tools.join(","));' data.json
-```
-
-本机实际输出：
 
 ```text
-devtips 2 git,node
+name=devtips pm=pnpm@12.21.0 deps=9
 ```
 
-注意命令末尾的 `data.json`：在 `node -e` 中传入的额外位置参数，从 **`process.argv[1]`** 开始取（不是普通脚本常见的 `process.argv[2]`！）。因为 `-e` 模式没有脚本文件名占位，`process.argv[0]` 是 `node` 可执行文件路径，`process.argv[1]` 就直接是你传入的第一个自定义参数 `data.json`。
+![node -e / -p 单行处理 JSON：Windows 不用装 jq 也能查配置 终端实测输出截图](/images/node-json-one-liner-output.png)
 
-用 `node -p` 则可以把表达式返回值直接格式化输出：
+上面这次实测输出为 `name=devtips pm=pnpm@12.21.0 deps=9`（`deps` 数字对应 `package.json` 中 `devDependencies` 的键数）。读取本地 `.json` 文件其实有两种最简写法：
+
+- **CommonJS 直接用 `require` 最省事**：`const p = require('./package.json')` —— Node 原生支持直接 `require` `.json` 文件（注意路径前要有 `./`，只写 `'package.json'` 会被当成第三方包去 `node_modules` 找）；
+- **显式读文件更通用（ESM / CJS 都行）**：`JSON.parse(fs.readFileSync('package.json', 'utf8'))` —— 适合路径来自变量或命令行参数的场景。
+
+用 `node -e` 还是 `node -p` 怎么选：
+
+- `node -e '...'`：执行任意语句，**不自动打印**，想输出就写 `console.log`；
+- `node -p '...'`：把表达式结果**自动打印**出来（对象会按 `util.inspect` 格式打印，想输出标准 JSON 格式就在里面套一层 `JSON.stringify(...)`）。
+
+写跨平台单行命令时最大的坑是引号：在 PowerShell 里外层用**单引号** `'...'` 包 JS 代码、内部字符串用双引号 `"..."`，可以避免 `$` 变量被 PowerShell 提前展开，也能避免双引号转义混乱（在 CMD 里不支持单引号定界时，用外层双引号 + 内部单引号 `'...'` 即可）。
+
+如果处理较大的 JSON 数组或从管道读数据，用 `fs.readFileSync(0, 'utf8')` 读取标准输入文件描述符 `0` 最方便，例如：
 
 ```bash
-node -p 'const fs = require("node:fs"); JSON.stringify(JSON.parse(fs.readFileSync("package.json", "utf8")).scripts, null, 2)'
+node -e 'const d=JSON.parse(require("node:fs").readFileSync(0,"utf8")); console.log(d.length)' < list.json
 ```
-
-这条命令会直接把当前项目 `package.json` 里的 `scripts` 字段格式化（带缩进）打印出来，非常方便快速查看某台陌生机器上有哪些 npm 脚本。
 
 ## 跨终端引号避坑指南
 

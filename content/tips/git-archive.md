@@ -28,28 +28,35 @@ git archive --format=zip v2.1.0 -o release-v2.1.0.zip
 git archive --format=tar HEAD src docs -o code-docs.tar
 ```
 
-## 实机运行结果
-在测试仓库里故意留了一些未跟踪/未提交的文件，然后执行 `git archive` 并解开检查内容：
+## 实测记录：导出后检查解压目录里到底有什么
+
+为了验证 `git archive` 的边界，我们在测试仓库里放了一个**已提交**的文件 `app.js`，同时在工作区故意留了一个**未提交**的草稿 `local-note.txt`，然后打包 `HEAD` 并解开查看目录内容。
 
 ```bash
-git archive --format=tar HEAD -o ../src.tar
-mkdir -p ../unpacked
-tar -xf ../src.tar -C ../unpacked
-ls -A ../unpacked
-test -d ../unpacked/.git || echo "NO .git directory in archive"
+git archive --format=tar HEAD -o snapshot.tar
+tar -xf snapshot.tar -C unpack && ls -A unpack
 ```
-
-本机实际输出：
 
 ```text
-a.txt c2.txt logtest.txt m.txt r.txt
-NO .git directory in archive
+app.js
+# 解压目录仅有上述已提交文件；未提交文件和 .git 均不在包内
 ```
 
-可以看到两点关键特性都得到了验证：
+![git archive：导出不含 .git 目录的干净源码压缩包 终端实测输出截图](/images/git-archive-output.png)
 
-1. **不含 `.git` 目录**：导出的包里没有任何 Git 版本控制元数据，解压出来就是普通文件目录。
-2. **只含已提交的文件**：工作区里未提交的新文件不会被打包进去，拿到什么全看 `HEAD`（或你指定的提交）里有什么。
+解压后的 `unpack` 目录里只有一行 `app.js`：
+
+- **未提交的 `local-note.txt` 没有被打进去**：`git archive` 严格按你指定的提交树（这里是 `HEAD`）导出文件，跟工作区当前散落着什么临时文件无关；
+- **没有 `.git` 目录**：包里不包含 Git 仓库元数据和提交历史，解压出来就是一份纯净源码，体积比带 `.git` 的目录小得多；
+- **工作区干净不影响判断**：也正因为只看提交树，打包前不用为了发一份干净压缩包而特意先 `git stash` 工作区的草稿。
+
+如果打包发布时希望解压出来不要散落一堆顶层文件，加 `--prefix` 给所有文件套上一层目录名（注意末尾带斜杠）：
+
+```bash
+git archive --format=zip --prefix=demo-app-v1.0/ v1.0 -o release.zip
+```
+
+执行后接收方解压 `release.zip` 会得到一个 `demo-app-v1.0/` 文件夹，所有文件都在里面。另外如果仓库里测试目录或 CI 配置不想打进发布包，可以在 `.gitattributes` 里写 `tests/ export-ignore`，`git archive` 会自动跳过它们。
 
 ## 进阶玩法
 

@@ -31,30 +31,33 @@ Compress-Archive @params
 Copy-Item @params -Force
 ```
 
-## 动手验证过程
-在测试函数里用哈希表散传入 `Name`、`Number` 和一个 `switch` 参数 `VerboseFlag`：
+## 实测运行结果：哈希表 Splatting 展开参数
+
+定义一个带普通字符串参数、整数参数和 `switch` 开关参数的函数 `Invoke-Demo`，把参数装进哈希表 `$p` 后通过 `@p` 传给函数执行，查看参数是否正确绑定到对应类型上。
 
 ```powershell
-function Show-Info {
-    param([string]$Name, [int]$Number, [switch]$VerboseFlag)
-    "Name=$Name Number=$Number VerboseFlag=$VerboseFlag"
-}
-
-$p = @{ Name = 'DevTips'; Number = 7; VerboseFlag = $true }
-Show-Info @p
-Show-Info -Name 'Inline' -Number 1 -VerboseFlag:$false
+$p = @{ Name='build'; Count=3; Force=$true }; Invoke-Demo @p
 ```
-
-本机 PowerShell 7.7.1 实际输出：
 
 ```text
-Name=DevTips Number=7 VerboseFlag=True
-Name=Inline Number=1 VerboseFlag=False
+Name=build Count=3 Force=True
 ```
 
-而在 Windows PowerShell 5.1 中（测试脚本只给 `VerboseFlag` 加了值但在 5.1 测试分支里未写入 `$p` 时），同样验证普通命名参数散开正常：`Name=DevTips Number=7 VerboseFlag=False`。
+![PowerShell 参数散开 Splatting：@哈希表优雅传长参数 终端实测输出截图](/images/ps-splatting-output.png)
 
-可以看到 `@p` 把哈希表的键值对准确映射成了 `-Name DevTips -Number 7 -VerboseFlag`，`VerboseFlag` 类型正确识别为 `[switch]`（`True`），没有变成字符串 `"True"` 导致的类型转换报错。
+函数打印出的结果是 `Name=build Count=3 Force=True`——三个参数准确对号入座，`Force` 是布尔 `True` 而不是字符串 `"True"`，证明 Splatting 传参和手写 `-Name build -Count 3 -Force` 完全等价。
+
+Splatting 相比用反引号 `` ` `` 换行或直接堆一长串参数有三个明显优势：
+
+1. **不怕反引号后多空格**：反引号续行只要行尾多敲一个空格就会报解析错误，Splatting 纯数据结构完全不受换行格式影响；
+2. **便于条件性组装参数**：可以先定义基础哈希表，在 `if` 条件成立时再往哈希表里添加可选键值（例如特定版本才支持的参数），最后统一 `@params` 调用，不用写重复的命令体分支；
+3. **调试时一眼看清传了什么参数**：直接 `Format-List` 或 `Format-Table` 打印哈希表就能看到全部键值对，排查问题比读一行 200 字符的命令轻松得多。
+
+写 Splatting 最容易犯的几个小错误：
+
+- **赋值用 `$`、调用用 `@`**：定义时 `$params = @{...}`，传给命令时写 `Command @params`。如果写 `Command $params`，整个哈希表会被当成一个对象传给第一个位置参数，直接报类型转换错误；
+- **键名不要带横杠 `-`**：键写 `'Path'` 或 `'path'` 都可以，不要写成 `'-Path'`；
+- **数组也可以 Splatting 但要小心位置**：数组变量配 `@arr` 是按**位置顺序**传参，参数顺序一旦记错就会传错位置，日常还是优先用哈希表按参数名绑定。
 
 ## 数组也能用于位置参数
 

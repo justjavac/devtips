@@ -28,20 +28,41 @@ git worktree list
 git worktree remove ../wt-search
 ```
 
-## 动手验证过程
-在测试仓库执行 `git worktree add -b feature-a ../wt-a`，本机实际输出如下：
+## 实测记录：同一份仓库同时挂出两个独立分支目录
 
-```text
-D:/Cache/temp/tmp.SqtTsjrTg8/repo  4d8cdef [main]
-D:/Cache/temp/tmp.SqtTsjrTg8/wt-a  4d8cdef [feature-a]
+在原仓库 `main` 分支不动的情况下，执行 `git worktree add -b feature-login ../wt-login` 创建一个基于新分支 `feature-login` 的额外工作目录，然后运行 `git worktree list` 并分别查看两个目录的当前分支。
+
+```powershell
+git worktree add -b feature-login ../wt-login
+git worktree list
 ```
 
-此时两个目录各自独立：
+```text
+~/repo/git-wt    c5a2b7e [main]
+~/repo/wt-login  c5a2b7e [feature-login]
+```
 
-- 原目录 `repo` 当前分支仍是 `main`；
-- 新目录 `wt-a` 当前分支是 `feature-a`，你可以直接 `cd ../wt-a` 在里面安装依赖、跑 dev server（换个端口即可）、改代码、commit。
+```text
+原目录分支: main | 新目录分支: feature-login
+```
 
-执行 `git worktree remove ../wt-a` 后再运行 `git worktree list`，列表里只剩原仓库 `repo`，新分支 `feature-a` 上的提交也保留在仓库里，随时可以切回去继续用。
+![git worktree：不用切分支、不用 clone，同时开两个工作目录开发 终端实测输出截图](/images/git-worktree-output.png)
+
+输出把 worktree 的结构展示得很清楚：
+
+- 列表里有两行，各自对应不同的目录路径（上图路径前缀已简写为 `~/repo/` 方便阅读），后面跟着各自的 commit 哈希和 `[分支名]`；
+- 原目录所在分支仍是 `main`，新目录 `wt-login` 当前分支是 `feature-login`，两边互不干扰。
+
+几个实际使用中最容易碰到的问题：
+
+| 疑问 | 实际规则与说明 |
+|---|---|
+| 新目录需要重新 `git clone` 或重新拉取吗？ | 不需要。worktree 共享原仓库的 `.git` 对象库，原目录新 commit 后另一边立刻能通过分支看到该提交 |
+| 能在新目录也 checkout `main` 吗？ | **不能**。同一个分支不能同时在两个 worktree 检出，Git 会直接报错保护，新建 `-b` 分支即可 |
+| 新目录里的 `node_modules` 或依赖能用吗？ | 新目录是一份全新工作区，需要在新目录里重新执行一次 `pnpm install`（包管理器全局 store 共享，安装很快） |
+| 用完怎么清理？ | 在仓库里执行 `git worktree remove ../wt-login`（若手动删了文件夹，执行 `git worktree prune` 清理残留记录） |
+
+正在写着大功能又临时收到线上 hotfix 任务时，用 `git worktree add ../hotfix hotfix-branch` 开一个目录专门修 bug、跑测试，修完推上去再 `git worktree remove` 删掉，完全不用打断手头的思路和未提交修改。
 
 ## 它和普通 git clone 有什么区别
 

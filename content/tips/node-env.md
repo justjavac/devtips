@@ -34,14 +34,40 @@ console.log(`APP_NAME=${process.env.APP_NAME} APP_PORT=${process.env.APP_PORT} A
 node --env-file=.env.test show-env.mjs
 ```
 
-## 运行结果与解读
-在 Node.js `v26.13.1` 下用上面真实文件执行，输出为：
+## 实测运行结果：`.env` 中带引号和空格的值如何被解析
 
-```text
-APP_NAME=devtips-demo APP_PORT=3100 APP_SECRET=quoted secret value
+准备 `.env.local` 文件内容如下，和一个读取它的 `app.mjs` 脚本，然后用 `node --env-file` 运行：
+
+```ini
+APP_NAME=devtips-lab
+APP_PORT=3100
+APP_TOKEN="token with spaces"
 ```
 
-注意看 `APP_SECRET` 的值：`.env` 文件里写的是 `"quoted secret value"`（外面包了一层双引号，里面还有空格），读进 `process.env` 后**外面的双引号被正确剥掉了**，得到的是干净的 `quoted secret value`，中间的空格也完整保留。这是原生解析器比某些简陋 shell `export $(cat .env)` 脚本聪明的地方——用 shell 解析带引号和空格的 `.env` 很容易把引号也带进变量值里。
+```javascript
+console.log(`name=${process.env.APP_NAME} port=${process.env.APP_PORT} token=${process.env.APP_TOKEN}`);
+```
+
+```powershell
+node --env-file=.env.local app.mjs
+```
+
+```text
+name=devtips-lab port=3100 token=token with spaces
+```
+
+![Node.js 原生加载 .env 文件：--env-file 不用 dotenv 包 终端实测输出截图](/images/node-env-output.png)
+
+输出为 `name=devtips-lab port=3100 token=token with spaces`，有两个细节值得注意：
+
+1. `APP_TOKEN` 在文件里写的是 `"token with spaces"`（外层带双引号），读进 `process.env.APP_TOKEN` 后**外层引号被解析器去掉了**，变量值是干净的 `token with spaces`（打印出来的 `token=` 是模板字符串里我们写的前缀标签）；
+2. `APP_PORT` 读进 `process.env` 后是**字符串 `"3100"`**（`process.env` 的所有值在 Node 中统一是字符串），如果业务逻辑要当数字做加法比较，记得自己写 `Number(process.env.APP_PORT)` 转换，否则 `"3100" + 1` 会拼出 `"31001"`。
+
+使用 `--env-file` 时还有三条重要规则：
+
+- **命令行已有的环境变量优先**：如果 shell 里已经 `export APP_PORT=8080` 或临时前缀 `APP_PORT=8080 node --env-file=.env.local ...`，shell 环境里的真实值不会被 `.env` 文件覆盖，避免开发默认值盖掉生产环境配置；
+- **Node 版本要求**：`--env-file` 从 Node **20.6.0** 开始支持；如果希望文件不存在时不报错跳过，可用 `--env-file-if-exists=.env`（高版本 Node 支持，可先用 `node --help | grep env-file` 确认本机支持）；
+- **不要提交真实 `.env`**：`.gitignore` 里忽略 `.env`、`.env.local`，只提交不含密钥的 `.env.example` 模板。另外原生加载器默认不做 `${VAR}` 变量嵌套展开，依赖这一特性的项目要自行拼接处理。
 
 ## 原生 `--env-file` 的几个关键规则
 

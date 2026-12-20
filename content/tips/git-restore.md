@@ -27,24 +27,43 @@ git restore a.txt
 
 不带 `--staged` 的 `git restore <文件>` 是用暂存区的内容覆盖工作区（丢弃未暂存的修改）；加上 `--staged` 后则是用 HEAD（当前提交）覆盖暂存区。**要分清源和目标，方向别记反。**
 
-## 本机实测对比
+## 实测对比：`git restore --staged` 前后的两列状态码
 
-在测试仓库里，我们先修改已跟踪文件 `a.txt` 并 `git add`，同时新建一个文件 `staged.txt` 也加入暂存区。执行前后对比 `git status --short`：
+准备两个已暂存的文件：一个修改过的 `a.txt`（已 `git add`），一个刚 `git add` 的新文件 `new.txt`。执行 `git restore --staged a.txt` 只把 `a.txt` 撤出暂存区，对比前后的 `git status --short`：
 
-```text
-# 执行前：a.txt 处于已暂存修改状态（M 在第一列），staged.txt 为新增已暂存（A 在第一列）
-before: M  a.txt A  staged.txt
-
-# 执行 git restore --staged a.txt 后：a.txt 的 M 退到了第二列（工作区已修改但未暂存）
-after restore --staged a.txt:  M a.txt A  staged.txt
+```bash
+git status --short
 ```
 
-可以看到 `git status --short` 的两个字符把状态表达得很清楚：
+```text
+M  a.txt
+A  new.txt
+```
 
-- 第一列代表**暂存区相对 HEAD** 的状态（`M` 已暂存修改、`A` 新增待提交、` ` 无变化）；
-- 第二列代表**工作区相对暂存区** 的状态。
+```bash
+git restore --staged a.txt && git status --short
+```
 
-`a.txt` 从 `M ` 变成 ` M`，正是「改动从暂存区退回到了工作区」；而 `staged.txt` 没动，依然是 `A `。
+```text
+ M a.txt
+A  new.txt
+# a.txt 的 M 从第 1 列退到第 2 列，文件内容未丢
+```
+
+![git restore：取消暂存（--staged）又不丢工作区修改 终端实测输出截图](/images/git-restore-output.png)
+
+看 `a.txt` 左边那列字符的变化就能秒懂：
+
+- 执行前 `M  a.txt`：`M` 在**第 1 列**（表示「暂存区相对 HEAD 有修改」），第 2 列是空格（工作区与暂存区一致）；
+- 执行 `git restore --staged a.txt` 后变成 **` M a.txt`**：第 1 列变成空格、第 2 列变成 `M`——意思是「**暂存区已经和 HEAD 恢复原样，但磁盘工作区里我改的内容还在**」；
+- `new.txt` 没有指定在命令里，依然是 `A `（新增待提交状态）不受影响。
+
+`git status --short` 的两列记忆法：**左列看暂存区（即将提交什么），右列看工作区（磁盘上改成什么样了）**。掌握这两列，以后看状态一眼就知道改动卡在哪一层。
+
+两个方向的区分再提醒一次：
+
+- `git restore --staged <文件>`：用 HEAD 覆盖**暂存区**（取消暂存），不碰工作区文件内容，安全不丢代码；
+- `git restore <文件>`（不加 `--staged`）：用暂存区覆盖**工作区**，会丢弃未暂存的本地修改——执行前先想清楚。
 
 ## 为什么不推荐直接用老写法 reset HEAD
 

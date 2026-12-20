@@ -19,8 +19,9 @@ tags: ['git', 'git-workflow']
 git log --oneline feature-branch -5
 
 # 摘单个提交到当前分支（先确保已经切到目标分支！）
+# 把 abcd123 换成你在 git log 里查到的目标提交短哈希
 git switch main
-git cherry-pick 676674f
+git cherry-pick abcd123
 
 # 连续摘某一段提交（不含起点 A，包含终点 B）
 git cherry-pick A..B
@@ -32,27 +33,31 @@ git cherry-pick A^..B
 git cherry-pick -n <commit>
 ```
 
-## 本机实测记录
-在测试仓库里建 `side` 分支提交两次：先写 `c1.txt`（`feat: part one`），再写 `c2.txt`（`fix: part two`），记录第二个提交的哈希后切回 `main` 单独摘第二个提交：
+## 实测记录：只摘修复提交，不带未完工的功能文件
+
+在 `dev` 分支上连续做两笔提交：第一笔加 `feat-a.txt`（还没做完的特性草稿），第二笔加 `hotfix.txt`（急需上线的修复）。回到 `main` 分支只 cherry-pick 第二笔提交的哈希，看看磁盘上多出哪些文件。
 
 ```bash
-git checkout main
-git cherry-pick <part-two的SHA>
-git log --oneline -2
+git cherry-pick 27435f8   # dev 分支上的 fix 提交
+git log --oneline -2 && ls *.txt
 ```
-
-本机实际输出：
 
 ```text
-[main 676674f] fix: part two
- Date: Sun Dec 20 10:00:00 2026 +0800
- 1 file changed, 1 insertion(+)
- create mode 100644 c2.txt
-676674f fix: part two
-4d8cdef base commit
+当前 main 目录 txt 文件：base.txt hotfix.txt
+# feat-a.txt 未被摘入，只引入了 hotfix 提交
 ```
 
-可以看到 `main` 上多出了 `fix: part two` 和文件 `c2.txt`，而 `side` 上的 `feat: part one` **没有被带过来**。同时注意新提交的哈希（`676674f`）和原提交**不一样**：因为 cherry-pick 是以当前分支为父节点重新创建了一个新的提交对象，虽然内容一样，但 SHA 已经变了。
+![git cherry-pick：只把指定的一个或几个提交搬到当前分支 终端实测输出截图](/images/git-cherry-pick-output.png)
+
+验证结果一目了然：`main` 目录下只有 `base.txt` 和 `hotfix.txt`，`dev` 分支第一笔提交的 `feat-a.txt` **没有被带过来**。这正是 cherry-pick 和 merge 的本质区别——merge 合并整条分支历史，cherry-pick 只把指定提交的「补丁」应用到当前分支。
+
+还有三个用 cherry-pick 时容易忽略的细节：
+
+- **摘过来的提交哈希会变**：它是以当前分支最新提交为父节点新建的提交对象，内容相同但 SHA 不同；
+- **闭区间/半开区间的写法别记混**：`git cherry-pick A..B` 不包含起点 A（从 A 的下一笔摘到 B）；想包含 A 要写成 `git cherry-pick A^..B`；
+- **冲突中途想放弃**：解决完冲突用 `git add` + `git cherry-pick --continue`；如果不想摘了，用 `git cherry-pick --abort` 回到摘之前的状态（前提是没有混入其他未提交改动）。
+
+什么时候不建议大量用 cherry-pick？把一个长期特性分支的几百个提交一颗颗摘进主干——提交历史会变得碎片化，以后再正式合并原分支时同一批改动容易反复冲突。跨长期分支整合优先用 merge 或 rebase。
 
 ## 遇到冲突怎么收场
 

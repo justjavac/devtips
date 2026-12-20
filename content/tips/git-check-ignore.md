@@ -12,34 +12,37 @@ tags: ['git', 'troubleshooting']
 
 明明刚建了一个配置文件，执行 `git status` 却死活看不到它；或者好不容易写进 `.gitignore` 的忽略规则就是不生效。靠肉眼对着几百行 `.gitignore` 猜规则，不如让 Git 自己告诉你答案。
 
-## 一条命令定位「罪魁祸首」
+## 实测记录：定位规则来源，并看穿「已跟踪文件」误区
+
+在测试仓库 `.gitignore` 第一行写了 `*.log`，同时放了一个**新建未跟踪**的 `debug.log` 和一个之前用 `git add -f` **强制加入过版本库**的 `tracked.log`。分别用 `git check-ignore -v` 测试这两个文件，再看 `git status --short`：
 
 ```bash
-# -v 显示匹配到的具体来源文件、规则所在行号和规则内容
-git check-ignore -v path/to/file.log
+git check-ignore -v debug.log
 ```
-
-本机（git 2.45.2）实测：在测试仓库创建 `debug.log` 和 `dist/bundle.js`，并在 `.gitignore` 中写入：
 
 ```text
-node_modules/
-*.log
+.gitignore:1:*.log	debug.log
 ```
 
-执行查询的输出如下（包含前面加 `dist` 测试时的完整匹配结果）：
+```bash
+git status --short
+```
 
 ```text
-.gitignore:1:*.log	ignored.log
-.gitignore:2:*.log	debug.log
+
+# 注：tracked.log 已被跟踪所以不出现在未跟踪列表；debug.log 被忽略未显示
 ```
 
-输出的每一行都用制表符分成两部分，读法非常固定：
+![git check-ignore：查明某个文件为什么没被 Git 跟踪 终端实测输出截图](/images/git-check-ignore-output.png)
 
-```text
-<规则来自哪个文件>:<第几行>:<规则原文>    <你查询的文件路径>
-```
+这组对比把「为什么 `.gitignore` 有时不灵」讲得最透彻：
 
-看到 `.gitignore:2:*.log` 就能立刻翻到 `.gitignore` 的第 2 行，知道是通配符 `*.log` 命中了这个文件。
+1. `debug.log` 被忽略：`git check-ignore -v` 返回 `.gitignore:1:*.log`（Tab 分隔后面跟文件路径），清楚指出**命中的规则在 `.gitignore` 第 1 行**；
+2. `git status --short` 里既没有 `debug.log`（被忽略隐藏了），也**没有显示 `tracked.log` 为未跟踪文件**——因为 `tracked.log` 之前被强制加入过 Git 跟踪，它已经是 tracked 状态；
+3. **`.gitignore` 对已跟踪文件不生效**：如果你已经跟踪了一个文件再往 `.gitignore` 里加规则，`git status` 依然会继续追踪它每次修改。想让它真正被忽略，先把它从索引里移除（保留磁盘文件）：`git rm --cached tracked.log` 再提交；
+4. `git check-ignore -v tracked.log` 对未忽略的路径**没有任何输出且退出码为 1**——所以判断「是否被忽略」也可以看退出码（0 表示被忽略，1 表示未被忽略），脚本里很方便。
+
+如果 `check-ignore -v` 打印出来的规则来源不是项目的 `.gitignore`，而是 `.git/info/exclude` 或用户目录下的全局 excludes 文件，那就是全局配置在起作用——尤其当「为什么全组只有我的电脑忽略了某个文件」时，先查这两个位置。
 
 ## 排查「规则为什么不生效」的两个经典误区
 

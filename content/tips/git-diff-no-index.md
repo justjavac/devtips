@@ -28,38 +28,54 @@ git diff --no-index --stat dir-v1/ dir-v2/
 git diff --no-index -w dir-v1/ dir-v2/
 ```
 
-## 本机实测与退出码验证
+## 实测与退出码验证：两份非仓库配置文件的对比
 
-本机准备 `f1.txt`（内容 `a / b / c`）和 `f2.txt`（内容 `a / B / c / d`），执行对比：
+在普通目录里准备两份不在任何 Git 仓库中的配置 `old.conf`（超时 30）和 `new.conf`（超时 60 并新增重试参数），执行 `git diff --no-index` 并打印它的退出码：
 
-```bash
-git diff --no-index --stat f1.txt f2.txt
-echo $?
-git diff --no-index f1.txt f2.txt
+```powershell
+git diff --no-index old.conf new.conf
 ```
-
-在 bash 中捕获退出码的实际输出如下：
 
 ```text
- f1.txt => f2.txt | 3 ++-
- 1 file changed, 2 insertions(+), 1 deletion(-)
-exit code of diff --no-index (different files) = 1
---- a/f1.txt
-+++ b/f2.txt
-@@ -1,3 +1,4 @@
- a
--b
-+B
- c
-+d
-exit code of diff --no-index (same file) = 0
+diff --git a/old.conf b/new.conf
+index 052f113..f67c4bd 100644
+--- a/old.conf
++++ b/new.conf
+@@ -1,2 +1,3 @@
+ port=8080
+-timeout=30
++timeout=60
++retry=3
+[退出码 = 1，1 表示文件有差异而非命令出错]
 ```
 
-可以看到：
+![git diff --no-index：比较任意两个文件或目录，并分清退出码 终端实测输出截图](/images/git-diff-no-index-output.png)
 
-- 文件有差异时退出码为 **`1`**；
-- 比较同一个文件（完全一致）时退出码为 **`0`**；
-- 注意统计输出里的 `f1.txt => f2.txt`：意思是「把左边的文件变成右边的文件需要做这些改动」，方向是从左到右，与 `diff` 老命令一致。
+输出是标准的统一 diff 格式（`--- a/old.conf` 到 `+++ b/new.conf`，`-` 行表示左边独有，`+` 行表示右边有而左边没有或改后的值），注意末尾 **`[退出码 = 1]`**。
+
+这就是 `--no-index` 和普通命令最反直觉的地方——**退出码为 `1` 不代表报错，只代表「文件内容不同」**：
+
+| 退出码 | 含义 | 脚本里应该怎么处理 |
+|---|---|---|
+| `0` | 命令正常执行，两份内容完全一致 | 无差异分支 |
+| `1` | 命令正常执行，两份内容**存在差异** | 差异分支（业务正常情况，不要当失败退出！） |
+| `>1`（如 `128`） | 命令执行本身出错（如文件路径写错、权限不够） | 真正的异常，应报错退出 |
+
+写自动化比对脚本时，加上 `--quiet` 只通过退出码判断不打印 diff，并用 `if` 显式区分 `1` 和 `>1`（示例见下方代码），避免在 `set -e` 模式下因为「文件不一样」直接让脚本异常中断：
+
+```bash
+set +e
+git diff --no-index --quiet old.conf new.conf
+code=$?
+set -e
+case $code in
+  0) echo "两份配置一致" ;;
+  1) echo "两份配置存在差异" ;;
+  *) echo "对比命令执行出错: $code"; exit $code ;;
+esac
+```
+
+Windows PowerShell 里检查同样用 `$LASTEXITCODE`（判断 `0` 还是 `1`），不要用 `$?` 判断（因为 PowerShell 的 `$?` 在 native 命令退出码非 0 时返回 `$false`，会把「有差异」当成「命令失败」）。
 
 ## 最容易踩的坑：退出码 1 不是报错
 

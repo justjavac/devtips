@@ -33,18 +33,43 @@ $result = if ($null -ne $val) { $val } else { 'default-value' }
 $result = if ([string]::IsNullOrWhiteSpace($val)) { 'default-value' } else { $val }
 ```
 
-## 运行结果与解读
-在测试脚本里判断 `$PSVersionTable.PSVersion.Major -ge 7` 分别走 `??`（用 `Invoke-Expression` 在 PS 7 分支内执行，避免 5.1 解析整个脚本时直接语法报错）和 `if` 兼容分支，两机实测输出：
+## 实测运行结果：PS 7 原生 `??` 与 5.1 兼容写法
 
-```text
-# Windows PowerShell 5.1.26100.10248：
-null coalesce result: default-value (5.1 compatible)
+分别在 PowerShell 7.7.1 和 Windows PowerShell 5.1 中给 `$null` 变量取默认值：7.x 用原生 `??` 运算符，5.1 用 `if ($null -ne ...)` 判断，查看两者的输出结果。
 
-# PowerShell 7.7.1：
-null coalesce result: default-value
+```bash
+$val = $null; $val ?? "fallback-ps7"   # 仅 PowerShell 7+
 ```
 
-如果你想在自己脚本里同时兼容 5.1 和 7.x，**绝对不要**把 `??` 语法直接写进 `.ps1` 文件里用 `if ($PSVersionTable...)` 包起来——因为 PowerShell 在**运行前**会先解析（parse）整个脚本文件的语法，5.1 一读到 `??` 就整篇报错退出，根本走不到运行时判断分支！这也是很多人写跨版本脚本最容易犯的错误。
+```text
+fallback-ps7
+```
+
+```bash
+if ($null -ne $val) { $val } else { "fallback-ps51-compatible" }   # 5.1 兼容
+```
+
+```text
+fallback-ps51-compatible
+```
+
+![PowerShell 空值合并：?? 在 PS 7 好用，5.1 里怎么写兼容代码 终端实测输出截图](/images/ps-null-coalesce-output.png)
+
+两个版本都成功拿到了各自的默认值字符串（`fallback-ps7` 和 `fallback-ps51-compatible`）。
+
+为什么不能写「先 `if (PSVersion -ge 7)` 判断，同一文件里直接混写 `??` 就能兼容 5.1」？因为 **PowerShell 在执行脚本前会先解析（Parse）整个文件的语法**。在 PowerShell 5.1 里，`??` 不在语法规则中，一解析到 `??` 就会报语法错误（`Unexpected token '??'`），整个脚本直接拒绝运行，根本走不到你写的版本判断 `if` 分支！
+（这也是为什么本机测试 PS 7 分支语法时要把 `??` 放进字符串用 `Invoke-Expression` 执行，才没让 5.1 在解析阶段报错——正式代码里别这么写，5.1 分支直接用 `if` 语法即可。）
+
+写兼容代码时还要分清「空值判断」和「真假判断」的区别：
+
+| 变量值 | `$x ?? '默认'`（PS 7+） | `if ($x) { $x } else { '默认' }` |
+|---|---|---|
+| `$null` | `'默认'` | `'默认'` |
+| `$false`（布尔假） | **`$false`**（保留用户传进来的假值） | `'默认'`（会把 `$false` 当没传值覆盖掉！） |
+| `0`（数字零） | **`0`**（保留 0） | `'默认'`（会把合法的 0 端口号/阈值覆盖掉！） |
+| `""`（空字符串） | `""`（空串不是 `$null`） | `'默认'` |
+
+所以给端口、超时秒数、开关参数设默认值时：**优先用 `??`（PS 7）或 `if ($null -ne $x)`（跨版本）**，不要用 `if ($x)` 判断真假——除非你本来就想把空字符串和 0 也视为「未配置」。如果想连空字符串和纯空格字符串一起兜底，跨版本通用写法用 `[string]::IsNullOrWhiteSpace($x)` 判断最干净。
 
 ## 两个相关的运算符和它们的区别
 

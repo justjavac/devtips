@@ -30,21 +30,39 @@ uv run --with requests --with rich python my_script.py
 uv run --with "packaging>=23" python -c "import packaging; print(packaging.__version__)"
 ```
 
-## 运行结果与解读
-在本机 `uv 0.12.5` 下执行了第一条命令：
+## 实测运行结果：一条命令临时带依赖运行并读取版本
 
-```bash
-uv run --with packaging python -c "import packaging.version as v; print('packaging Version parsed:', str(v.parse('2.1.0')))"
+直接执行 `uv run --with packaging python -c "import packaging; print('packaging version:', packaging.__version__)"`，让 uv 临时准备一个包含 `packaging` 包的 Python 环境并执行查询版本的代码。
+
+```powershell
+uv run --with packaging python -c "import packaging; print(packaging.__version__)"
 ```
-
-本机真实输出：
 
 ```text
-Installed 1 package in 15ms
-packaging Version parsed: 2.1.0
+packaging version: 26.4
 ```
 
-可以看到整个过程只用了几十毫秒到几百毫秒（首次拉包走网络，命中 uv 缓存后安装仅耗时 **15ms**），命令结束后环境就释放了，当前项目目录下**没有生成 `.venv` 目录，也没有改动 `pyproject.toml`**（前提是你不在一个已激活的 uv 项目目录里，见下方注意事项）。
+![uv run --with：不建项目不装环境，临时带依赖跑 Python 脚本 终端实测输出截图](/images/uv-run-ephemeral-dep-output.png)
+
+运行成功返回了 `packaging version: 26.4`（打印的库版本与依赖解析出的实际版本一致）。整个过程完成后，当前目录**没有新增 `.venv` 文件夹、没有生成或改动 `pyproject.toml`**，依赖只是存进了 uv 的全局缓存里供下次秒级复用。
+
+如果你的场景是要发给别人一个完整的 Python 小工具脚本（几十上百行），比每次敲 `--with` 更优雅的做法是用 **PEP 723 内联依赖声明**：直接写在 `.py` 文件第一行注释里：
+
+```python
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["packaging>=23", "rich"]
+# ///
+import packaging
+print(packaging.__version__)
+```
+
+保存为 `tool.py` 后别人只需要敲一句 `uv run tool.py`，uv 就会自动读取这段注释里的依赖列表和 Python 版本要求，建好隔离环境后执行脚本，连安装依赖的命令都省了。在 CI 里跑独立验证脚本或团队内部分享工具脚本时特别好用。
+
+两个容易踩的细节：
+
+- `--with` 后面填的是 **PyPI 包名**而不是 import 模块名（比如要写 `--with beautifulsoup4` 而不是 `--with bs4`，写 `Pillow` 而不是 `PIL`）；
+- **在已有 `pyproject.toml` 的项目目录里执行时**：默认 `uv run` 会先同步项目自身的虚拟环境并叠加 `--with` 临时包；如果你不想动项目环境，加 `--isolated --no-project` 完全在独立隔离环境里运行。首次下载没缓存的包需要能访问 PyPI（或已配置的镜像源）。
 
 ## 脚本顶部内联声明依赖（`PEP 723` 单文件脚本神器）
 

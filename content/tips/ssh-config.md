@@ -53,31 +53,48 @@ ssh prod-web
 ssh -G -F ./my_config_test prod-web | grep -E "^(hostname|user|port|identityfile|identitiesonly) "
 ```
 
-## 本机实测输出与 `Host *` 继承验证
+## 实测输出：`ssh -G` 干跑解析与 `Host *` 继承验证
 
-我们在临时目录写了一份测试配置，故意让 `Host *` 里的 `ServerAliveInterval 60` 和 `Host devbox` 的具体参数搭配，用 `ssh -G -F` 运行：
+在临时配置文件中定义了两个块：底部的 `Host *` 写了 `ServerAliveInterval 60`，前面的 `Host devbox` 写了目标 IP、用户 `deploy` 和自定义端口 `2222`。然后用 `ssh -G -F <配置文件> devbox` 运行，只看输出不连接任何服务器：
 
-```bash
-ssh -G -F ssh_config_test devbox
+```powershell
+ssh -G -F .\config_test devbox   # 只打印解析后的配置，不连接服务器
 ```
-
-在本机（`OpenSSH_for_Windows 9.5p2`）过滤关键字段后的**真实输出**：
 
 ```text
 user deploy
 hostname 192.0.2.10
 port 2222
 serveraliveinterval 60
-identityfile /tmp/tmp.itwWpdpsr8/id_ed25519
 ```
 
-这几行输出把配置合并效果展示得很清楚：
+![SSH config 别名配置与 ssh -G 干跑验证配置是否生效 终端实测输出截图](/images/ssh-config-output.png)
 
-1. 具体的 `Host devbox` 块成功提供了 `hostname 192.0.2.10`（真实目标 IP，不是别名 `devbox`）、`user deploy` 和自定义非标准端口 `port 2222`；
-2. 底部的 `Host *` 里的公共项 `serveraliveinterval 60` 也成功继承到了 `devbox` 的连接参数里（SSH 客户端每 60 秒发一次保活包防止长时间闲置断连）；
-3. `identityfile` 解析出了对应的密钥文件路径。
+输出里的这四行验证了配置解析的两个关键机制：
 
-如果这个输出里的端口不是你期望的端口，或者 `identityfile` 指向了别的文件——**问题一定出在配置文件的匹配顺序（是不是 `Host *` 放在了最前面把值抢掉了）或通配块重叠**上，改顺序再跑 `ssh -G` 复查即可，全程不用冒连接错误服务器或触发多次密码失败锁账号的风险。
+1. 别名 `devbox` 被正确展开为真实参数：`hostname 192.0.2.10`（目标地址）、`user deploy`（登录用户）、`port 2222`（非默认端口）——以后你敲 `ssh devbox` 时，ssh 客户端内部执行的就是连 `deploy@192.0.2.10:2222`；
+2. **`Host *` 里的公共配置成功继承**：`serveraliveinterval 60` 也出现在了 `devbox` 的最终配置里，说明通配块给所有主机补上了没单独指定的默认项。
+
+**SSH `config` 文件最坑的规则——「先匹配到的值生效」**：同一参数在多个匹配块里都出现时，SSH 取**配置文件中位置最靠前**的那个值（不是后者覆盖前者，而是前者赢！）。因此正确的文件组织顺序是：
+
+```ini
+# 1. 具体主机或精确别名写在最前面
+Host prod-web
+    HostName 203.0.113.45
+    Port 2222
+
+# 2. 较宽泛的通配块写中间
+Host 10.*
+    User intranet
+
+# 3. Host * 通配所有，永远放在文件最后垫底
+Host *
+    ServerAliveInterval 60
+```
+
+如果把 `Host *` 写到最顶上，并在里面写了 `Port 22`，下面 `Host prod-web` 里写的 `Port 2222` 就会被直接忽略，SSH 照样连 22 端口——而这时用 `ssh -G prod-web | findstr port` 一查就能立刻看穿，不用连上去失败才发现。
+
+日常配置多把私钥时，记得在具体主机块加一行 `IdentitiesOnly yes` 搭配 `IdentityFile`：否则 ssh-agent 里加载的密钥多的时候，SSH 会把 agent 里的所有私钥挨个试一遍，没轮到目标私钥服务器就可能因为 `Too many authentication failures` 拒绝登录。
 
 ## 实战高频选项解释
 

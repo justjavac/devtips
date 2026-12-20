@@ -136,6 +136,31 @@ ${intro}
   <div class="tool-cloud">${toolCloud}</div>
 </section>`;
 
+  const jsonLd =
+    safePage === 1
+      ? {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'WebSite',
+              name: SITE.name,
+              url: `${SITE.url}/`,
+              description: SITE.description,
+              inLanguage: 'zh-CN',
+              publisher: { '@id': `${SITE.url}/#organization` },
+            },
+            {
+              '@type': 'Organization',
+              '@id': `${SITE.url}/#organization`,
+              name: SITE.name,
+              url: `${SITE.url}/`,
+              description: SITE.description,
+              sameAs: ['https://github.com/justjavac'],
+            },
+          ],
+        }
+      : undefined;
+
   return layout({
     title: safePage === 1 ? SITE.tagline : `全部精选（第 ${safePage} 页）`,
     path,
@@ -144,5 +169,6 @@ ${intro}
     prevUrl: safePage > 1 ? pageHref('', safePage - 1) : undefined,
     nextUrl: safePage < totalPages ? pageHref('', safePage + 1) : undefined,
     site,
+    jsonLd,
   });
 }

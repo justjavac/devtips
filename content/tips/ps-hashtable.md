@@ -26,26 +26,36 @@ $h.ContainsKey('language')   # True
 $h.ContainsKey('missing')    # False
 ```
 
-## 本机实测记录
-在 PowerShell 5.1 和 7.7.1 上执行遍历（加上 `Sort-Object Key` 按键名排序）：
+## 实测记录：哈希表遍历顺序与键访问
+
+创建哈希表 `$h=@{ name='devtips'; stars=42 }`，再用中括号加一个新键 `'language'='zh-CN'`，最后用 `$h.GetEnumerator() | Sort-Object Key` 按键名排序后遍历输出 `键 = 值`。实际输出如下：
 
 ```powershell
-$h.GetEnumerator() | Sort-Object Key | ForEach-Object {
-    "{0} = {1}" -f $_.Key, $_.Value
-}
+$h.GetEnumerator() | Sort-Object Key | ForEach-Object { "$($_.Key) = $($_.Value)" }
 ```
-
-本机真实输出（两个版本一致）：
 
 ```text
-dot access: devtips, bracket access: 42
-contains language? True; ContainsKey('missing')? False
-  language = zh-CN
-  name = devtips
-  stars = 42
+language = zh-CN
+name = devtips
+stars = 42
 ```
 
-可以看到排序后输出顺序是 `language`、`name`、`stars`（字母序），而不是定义时的 `name, stars, language`。
+![PowerShell 哈希表：点语法访问键与遍历顺序的坑 终端实测输出截图](/images/ps-hashtable-output.png)
+
+从输出顺序 `language` → `name` → `stars` 可以验证两件事：
+
+1. 普通哈希表（`@{...}`）内部是按键哈希值存储的，**遍历顺序既不是插入顺序也不是字母顺序**——所以不写 `Sort-Object` 直接打印，拿到的顺序是不可靠的，不要依赖它来做固定格式的配置导出；
+2. `Sort-Object Key` 按字母升序排好了键（`language`、`name`、`stars`），`ForEach-Object` 里用 `$_.Key` 和 `$_.Value` 分别取键和值。
+
+日常访问和判断哈希表时记住下面几点，能避开大部分坑：
+
+| 场景 | 推荐写法 | 原因 |
+|---|---|---|
+| 普通字母键取值/改值 | `$h.name` 或 `$h['name']` | 两种都支持 |
+| 键名含点、空格或变量键名 | **必须写 `$h['user.name']` 或 `$h[$var]`** | 点语法遇到嵌套点会当成属性链解析，变量键名用 `$h[$key]` 最稳 |
+| 键名和 `.Keys` / `.Count` 等内置属性同名 | **用 `$h['count']` 取值** | 点语法可能优先返回哈希表自身的属性（如键列表）产生歧义 |
+| 检查某个键是否存在 | `$h.ContainsKey('name')` | 比判断 `$null -eq $h.name` 更准确（因为键存在但值为 `$null` 时后者会误判为不存在） |
+| 导出 JSON 要求保持固定字段顺序 | 改用 **`[ordered]@{ ... }`** | `[ordered]` 保证按书写顺序遍历和序列化，普通哈希表不保证 |
 
 ## 什么时候必须用 `$h['key']` 而不能用 `$h.key`
 

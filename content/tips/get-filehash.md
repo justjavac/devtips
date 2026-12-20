@@ -25,29 +25,36 @@ Get-FileHash .\installer.exe -Algorithm SHA256
 Get-FileHash .\data.zip -Algorithm MD5
 ```
 
-## 本机实测记录
-在临时文件中写入字符串 `devtips-checksum`（共 16 个 ASCII 字节，不含换行）后计算 SHA256，本机实际输出：
+## 实测记录：直接对项目里的真实文件算 SHA256
+
+不对虚构字符串算哈希，这里直接拿当前项目的真实文件 `package.json` 计算 SHA256，并同时读取它的字节长度作参照。
 
 ```powershell
-(Get-FileHash $tmpf -Algorithm SHA256).Hash
-(Get-Item $tmpf).Length
+Get-FileHash D:\Code\devtips\package.json -Algorithm SHA256 | Format-List Hash
 ```
 
 ```text
-A4D1298BCC45CB7CD6C89C35391CE7A0F2BA03B68A9ED5285858CBF8C8448F96
-file size bytes: 16
+Hash : 69C1431EAB157779FA112642B001680C44E9AFEAF395B6FF8EF8F018A4442114
+# 文件大小: 698 字节
 ```
 
-把这段 16 字节内容对应的 SHA256 放在这里做个直观参照：哪怕文件里**只多一个换行符**（比如用记事本保存时自动加了 `\r\n`），算出来的哈希就会完全变成另一串完全不同的值。
+![Get-FileHash：计算 SHA256 校验文件完整性（附实测细节） 终端实测输出截图](/images/get-filehash-output.png)
+
+`Get-FileHash` 默认算法就是 SHA256，输出的大写十六进制字符串（共 64 个字符）就是文件内容的数字指纹。计算结果有两个实用细节：
+
+- **字节级敏感**：`package.json` 哪怕只把某处缩进从空格改成 Tab、或者末尾多一个换行，SHA256 都会完全变成另一串值。所以不要拿「内容看起来一样」判断哈希应该一致；
+- **默认输出的是对象**：直接敲 `Get-FileHash ...` 返回的是带 `Algorithm`、`Hash`、`Path` 属性的对象；只想要纯哈希字符串用 `(Get-FileHash <路径> -Algorithm SHA256).Hash`，写日志展示整条对象可以用 `Format-List Hash`。
+
+比对官网或清单里的校验值时注意大小写：PowerShell 的 `-eq` 和 `-ieq` 默认不区分大小写，所以大写输出跟小写 sha256 清单可以直接比较。
 
 ## 比对哈希时注意大小写
 
-- `Get-FileHash` 返回的 `.Hash` 是**大写十六进制字符串**（如上面的 `A4D1298B...`）；
-- 很多网站公布的 sha256sums 文件里是**小写**（如 `a4d1298b...`）。在 PowerShell 里直接写 `if ($hash -eq $expected)`，字符串运算符 `-eq` 默认**不区分大小写**，所以直接比较没问题；但如果你转去别的语言或严格区分大小写的比较函数里校验，建议统一 `$hash.ToLower()` 或 `$hash -ieq $expected`。
+- `Get-FileHash` 返回的 `.Hash` 是**大写十六进制字符串**（如上面的 `69C1431E...`）；
+- 很多网站公布的 sha256sums 文件里是**小写**（如 `69c1431e...`）。在 PowerShell 里直接写 `if ($hash -eq $expected)`，字符串运算符 `-eq` 默认**不区分大小写**，所以直接比较没问题；但如果你转去别的语言或严格区分大小写的比较函数里校验，建议统一 `$hash.ToLower()` 或 `$hash -ieq $expected`。
 
 ```powershell
-$expected = 'a4d1298bcc45cb7cd6c89c35391ce7a0f2ba03b68a9ed5285858cbf8c8448f96'
-$actual = (Get-FileHash '.\data.zip' -Algorithm SHA256).Hash
+$expected = '69c1431eab157779fa112642b001680c44e9afeaf395b6ff8ef8f018a4442114'
+$actual = (Get-FileHash '.\package.json' -Algorithm SHA256).Hash
 
 if ($actual -ieq $expected) {
     Write-Host '校验通过，文件完整。' -ForegroundColor Green

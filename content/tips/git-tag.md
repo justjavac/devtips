@@ -41,33 +41,30 @@ git push origin v1.2.0
 git push origin --tags
 ```
 
-## 本机实测对比
+## 实测对比：`git tag -l -n1` 下两种标签显示的说明不同
 
-在测试仓库里同时打一个轻量标签 `v1.0.0-light` 和一个附注标签 `v1.0.0`：
+在同一个提交上分别打一个轻量标签 `v1.0-light` 和一个附注标签 `v1.0.0`（带 `-m` 说明），然后用 `git tag -l -n1` 列出它们的标签名和第一行描述：
 
-```bash
-git tag v1.0.0-light
-git tag -a v1.0.0 -m "Release 1.0.0 for production"
-git tag -l -n1 "v1.0.0*"
-git show --no-patch v1.0.0
+```powershell
+git tag v1.0-light; git tag -a v1.0.0 -m "Release 1.0.0 stable"
+git tag -l -n1
 ```
-
-本机实际输出：
 
 ```text
-# git tag -l -n1 的输出（附注标签显示了自己的说明，轻量标签只能显示 commit 说明）：
-v1.0.0          Release 1.0.0 for production
-v1.0.0-light    unrelated append
-
-# git show --no-patch v1.0.0 的开头：
-tag v1.0.0
-Tagger: DevTips Lab <lab@devtips.cn>
-
-Release 1.0.0 for production
-9b50e09 unrelated append
+v1.0-light      feat: release candidate
+v1.0.0          Release 1.0.0 stable
 ```
 
-能清楚看到：`git tag -l -n1` 对附注标签显示的是我们写的标签说明 `Release 1.0.0 for production`，而对轻量标签显示的是它指向的 commit 说明 `unrelated append`；`git show` 则多出了独立的 `tag v1.0.0` 和 `Tagger:` 头信息。
+![git tag：附注标签与轻量标签怎么选，发布版本用哪种 终端实测输出截图](/images/git-tag-output.png)
+
+两行输出直接暴露了两种标签在 Git 存储上的本质区别：
+
+- 轻量标签 `v1.0-light` 后面显示的是 **`feat: release candidate`**——那是它指向的 **commit 说明**，因为轻量标签只是一个指向 commit 的引用名，自己不带任何说明文字；
+- 附注标签 `v1.0.0` 后面显示的是 **`Release 1.0.0 stable`**——那是我们 `-m` 写给标签的**标签说明**，因为附注标签是一个独立的 tag 对象，额外记录了标签说明、打标签的人（Tagger）和时间戳。
+
+正式发版推荐用附注标签的原因正在于此：别人 clone 仓库后 `git show v1.0.0` 能看到「是谁在什么时间为什么打了这个版本」以及附带的版本发布说明，而轻量标签只给一个光秃秃的指针。临时在本地打个书签方便回跳时用轻量标签就够了。
+
+推送标签时别忘了：普通 `git push` 默认只推分支不推新标签，要么显式 `git push origin v1.0.0`，要么用 `git push --tags`（或在本地配置 `push.followTags true` 自动推附注标签）。
 
 ## 删除与改名注意事项
 

@@ -22,24 +22,36 @@ tags: ['powershell']
 
 名字有点形象（`Leaf` 叶子节点对应文件，`Container` 容器节点对应目录），记住 Leaf 就是文件即可。
 
-## 实机运行结果
-在临时目录创建一个文件夹 `dt-test-path-check` 和里面的 `sample.txt` 文件，执行测试：
+## 实测运行结果：`-PathType Leaf` 对目录和文件的不同返回值
+
+准备一个真实存在的目录 `$dir` 和里面的文件 `$dir\a.txt`，连续执行三次 `Test-Path`：直接测目录、用 `-PathType Leaf` 测目录、用 `-PathType Leaf` 测文件。三行真实输出如下：
 
 ```powershell
-Test-Path $tmp
-Test-Path $tmp -PathType Leaf
-Test-Path $file -PathType Leaf
-Join-Path $tmp 'sub\file.txt'
+Test-Path $dir; Test-Path $dir -PathType Leaf; Test-Path "$dir\a.txt" -PathType Leaf
 ```
-
-本机真实输出（5.1 与 7.7 一致）：
 
 ```text
-dir Test-Path: True, Leaf on dir: False, Leaf on file: True
-Join-Path clean: D:\Cache\temp\dt-test-path-check\sub\file.txt
+True
+False
+True
 ```
 
-可以看到 `Test-Path` 对目录返回 `True`，但加上 `-PathType Leaf` 后同一个目录立刻变成 `False`，文件则是 `True`。
+![PowerShell 判断路径：Test-Path 存在与是不是文件的差别 终端实测输出截图](/images/ps-test-path-output.png)
+
+把三行 `True` / `False` 和命令一一对应起来：
+
+| 命令 | 输出 | 原因 |
+|---|---|---|
+| `Test-Path $dir` | **`True`** | 只要路径存在就返回 True，目录也算存在 |
+| `Test-Path $dir -PathType Leaf` | **`False`** | `Leaf`（叶子节点）只匹配**文件**，不接受目录 |
+| `Test-Path "$dir\a.txt" -PathType Leaf` | **`True`** | 文件存在且是叶子节点，通过检查 |
+
+如果你写脚本准备对路径执行 `Get-Content` 或覆盖写入，只用裸 `Test-Path` 遇到同名文件夹时会误判文件存在，然后下一步操作报错。加上 `-PathType Leaf`（判断文件）或 `-PathType Container`（判断目录）就能一步到位拦住。
+
+另外两个路径处理细节：
+
+- **用户文件名里带 `[` `]` 要用 `-LiteralPath`**：`Test-Path -Path 'C:\data\a[1].txt'` 会把方括号当成 PowerShell 通配符字符集解析（找 `a1.txt`），导致明明有文件却返回 `False`。文件名不确定或来自外部输入时，统一写 `Test-Path -LiteralPath $p -PathType Leaf`（`Get-Item`、`Get-Content`、`Remove-Item` 同理优先用 `-LiteralPath`）；
+- **拼路径用 `Join-Path` 而不是字符串 `+`**：`Join-Path $dir 'sub\a.txt'` 会自动处理斜杠衔接。默认情况下 `Join-Path` 只负责拼出字符串（不要求子目录已存在），如果你希望拼接的同时验证父路径真实存在，再加上 `-Resolve` 参数（路径不存在会直接报错提醒）。
 
 ## 拼路径别用字符串相加 `+`
 

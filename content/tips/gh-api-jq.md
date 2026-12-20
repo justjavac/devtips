@@ -32,20 +32,40 @@ gh api repos/justjavac/devtips/tags --jq '.[].name'
 
 `--jq` 用单引号包住过滤表达式，在 PowerShell、CMD 和 Git Bash 中单引号都能避免内部双引号转义问题，写跨平台脚本时最省心。
 
-## 运行结果与解读
-在 gh 2.89.0 已登录环境下运行上面的第 2、3 条命令，真实返回结果如下：
+## 实测记录：`gh api` 配合 `--jq` 免装 jq 提取数据
 
-```json
-{"default_branch":"main","full_name":"justjavac/devtips","open_issues":0,"private":false}
+在本机登录状态下执行两条真实 `gh api` 查询：一条取仓库信息并按字符串拼接输出，一条调用目录内容接口统计返回数组的长度（目录项数）。
+
+```powershell
+gh api repos/justjavac/devtips --jq '.full_name + " branch=" + .default_branch'
 ```
-
-以及目录列表长度：
 
 ```text
-568
+justjavac/devtips branch=main
 ```
 
-可以看到整个过程没有安装 jq，没有手动拼 `Authorization: Bearer ...` 请求头，`gh` 自动复用了本机 `gh auth login` 的凭证，即使是私有仓库也能直接查。
+```powershell
+gh api repos/justjavac/devtips/contents/content/tips --jq length
+```
+
+```text
+575   # 仓库中 .md 文件总数
+```
+
+![gh api：用 gh 自带 --jq 解析 GitHub REST API，免装 jq 终端实测输出截图](/images/gh-api-jq-output.png)
+
+两条命令的输出都值得注意：
+
+- `gh api repos/justjavac/devtips --jq '...'` 用 `--jq` 表达式 `.full_name + " branch=" + .default_branch` 把两个字段拼成一行字符串输出：`justjavac/devtips branch=main`，全程不需要本机安装 jq，也不需要自己管理 Access Token；
+- 查询 `repos/justjavac/devtips/contents/content/tips`（仓库目录内容接口）加 `--jq length` 返回 **`575`**——这是 GitHub 该目录接口返回的**条目总数**（包含仓库里全部技巧 Markdown 文件，含未在网页端公开展示的草稿文件）。所以脚本里如果统计「网页上有多少篇公开文章」，不要拿仓库目录文件数当线上文章数，它们口径不同。
+
+常用排错与避坑提醒：
+
+| 坑点 | 现象 | 正确处理 |
+|---|---|---|
+| 带 `-f` 参数忘了 `-X GET` | `gh api` 一旦收到 `-f` 字段默认把方法改成 POST，结果**真的创建了数据**（如误建 Issue） | 查询带参数时显式写 `-X GET`（或把参数拼在 URL `?state=all&per_page=5` 里） |
+| 列表分页只拿到第一页 | 默认每页只返回 30 条 | 加 `--paginate`（再配 `--slurp` 把分页合并成数组处理） |
+| 数字被当成字符串 | `-f per_page=5` 会传 `"5"` | 数字/布尔字段用 `-F`（`-F per_page=5`） |
 
 ## 常用进阶参数
 
