@@ -18,7 +18,7 @@
   - dev：`onBeforeStartDevServer` 注册 middleware，按请求路径调用 `buildRoutes(site, assets)` 按需渲染；
   - build：`onAfterBuild` 从 manifest 读取带 hash 的静态资源路径，把所有路由写入 `dist/`。
 - 新增页面类型或分页时改 `src/render/index.js` 的 `buildRoutes`；站点导航/域名等常量改 `src/render/site.js`。
-- **首页为纯静态分页**：`/` 是第 1 页，`/page/2/` 起每页 10 条（`PAGE_SIZE` 定义在 `src/render/index.js`），带页码导航与 `rel="prev"/"next"`，并写入 `sitemap.xml`。不再有客户端无限加载或 `/page/:n.json` 接口。
+- **列表页均为纯静态分页**：首页（`/`、`/page/2/`）以及栏目、工具、标签详情页（`/categories/:slug/page/2/`、`/tools/:slug/page/2/`、`/tags/:tag/page/2/`）每页 10 条（`PAGE_SIZE` 定义在 `src/render/index.js`），共用 `src/render/components/pagination.js`，带页码导航与 `rel="prev"/"next"`，并写入 `sitemap.xml`。不再有客户端无限加载或 `/page/:n.json` 接口。
 
 ## 添加内容
 

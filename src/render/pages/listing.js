@@ -2,6 +2,7 @@ import { escapeAttr, escapeHtml } from '../utils.js';
 import { layout } from '../layout.js';
 import { tipCard } from '../components/tip-card.js';
 import { dirList } from '../components/dir-list.js';
+import { pageHref, pagination } from '../components/pagination.js';
 
 function tipList(tips, site) {
   if (tips.length === 0) {
@@ -10,17 +11,38 @@ function tipList(tips, site) {
   return `<div class="tip-list">${tips.map((tip) => tipCard(tip, site)).join('\n')}</div>`;
 }
 
-export function listingPage(site, assets, { title, description, path, introHtml, tips }) {
+function slicePage(tips, page, pageSize) {
+  const totalPages = Math.max(1, Math.ceil(tips.length / pageSize));
+  const safePage = Math.min(Math.max(1, page), totalPages);
+  return {
+    safePage,
+    totalPages,
+    pageItems: tips.slice((safePage - 1) * pageSize, safePage * pageSize),
+  };
+}
+
+export function listingPage(site, assets, { title, description, path, introHtml, tips, page = 1, pageSize = 10 }) {
+  const basePath = path.replace(/\/$/, '');
+  const { safePage, totalPages, pageItems } = slicePage(tips, page, pageSize);
   const body = `
 <header class="listing-header">
   <div class="section-head">
     <h1 class="listing-title">${escapeHtml(title)}</h1>
-    <span class="section-meta">${tips.length} 篇</span>
+    <span class="section-meta">${tips.length} 篇${totalPages > 1 ? ` · 第 ${safePage}/${totalPages} 页` : ''}</span>
   </div>
   ${introHtml ?? `<p class="listing-desc">${escapeHtml(description)}</p>`}
 </header>
-${tipList(tips, site)}`;
-  return layout({ title, description, path, body, assets });
+${tipList(pageItems, site)}
+${pagination(safePage, totalPages, basePath)}`;
+  return layout({
+    title: safePage > 1 ? `${title}（第 ${safePage} 页）` : title,
+    description,
+    path: pageHref(basePath, safePage),
+    body,
+    assets,
+    prevUrl: safePage > 1 ? pageHref(basePath, safePage - 1) : undefined,
+    nextUrl: safePage < totalPages ? pageHref(basePath, safePage + 1) : undefined,
+  });
 }
 
 export function categoriesIndexPage(site, assets) {
@@ -65,8 +87,10 @@ ${rows}`;
   return layout({ title: '工具', description: `按开发工具浏览实测技巧：${site.tools.slice(0, 6).map((t) => t.name).join('、')}等。`, path: '/tools/', body, assets });
 }
 
-export function toolPage(site, assets, tool) {
+export function toolPage(site, assets, tool, page = 1, pageSize = 10) {
   const tips = site.byTool.get(tool.slug) ?? [];
+  const basePath = `/tools/${tool.slug}`;
+  const { safePage, totalPages, pageItems } = slicePage(tips, page, pageSize);
   const profile = `
 <div class="tool-profile">
   <dl class="tool-profile-grid">
@@ -79,18 +103,21 @@ export function toolPage(site, assets, tool) {
 <header class="listing-header">
   <div class="section-head">
     <h1 class="listing-title">${escapeHtml(tool.name)}</h1>
-    <span class="section-meta">${tips.length} 篇</span>
+    <span class="section-meta">${tips.length} 篇${totalPages > 1 ? ` · 第 ${safePage}/${totalPages} 页` : ''}</span>
   </div>
   <p class="listing-desc">${escapeHtml(tool.desc)}</p>
 </header>
 ${profile}
-<div class="mt-8">${tipList(tips, site)}</div>`;
+<div class="mt-8">${tipList(pageItems, site)}
+${pagination(safePage, totalPages, basePath)}</div>`;
   return layout({
-    title: `${tool.name} 使用技巧`,
+    title: safePage > 1 ? `${tool.name} 使用技巧（第 ${safePage} 页）` : `${tool.name} 使用技巧`,
     description: `${tool.name} 实测技巧合集：${tool.desc}`,
-    path: `/tools/${tool.slug}/`,
+    path: pageHref(basePath, safePage),
     body,
     assets,
+    prevUrl: safePage > 1 ? pageHref(basePath, safePage - 1) : undefined,
+    nextUrl: safePage < totalPages ? pageHref(basePath, safePage + 1) : undefined,
   });
 }
 

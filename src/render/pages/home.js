@@ -4,50 +4,7 @@ import { layout } from '../layout.js';
 import { icons } from '../icons.js';
 import { tipCard } from '../components/tip-card.js';
 import { dirList } from '../components/dir-list.js';
-
-function pageHref(page) {
-  return page === 1 ? '/' : `/page/${page}/`;
-}
-
-function pageNumbers(current, total) {
-  const items = [];
-  const start = Math.max(1, current - 2);
-  const end = Math.min(total, current + 2);
-  if (start > 1) items.push(1);
-  if (start > 2) items.push(null);
-  for (let p = start; p <= end; p += 1) items.push(p);
-  if (end < total - 1) items.push(null);
-  if (end < total) items.push(total);
-  return items;
-}
-
-function pagination(current, totalPages) {
-  if (totalPages <= 1) return '';
-
-  const prev =
-    current > 1
-      ? `<a class="btn" data-variant="outline" data-size="sm" href="${pageHref(current - 1)}" rel="prev">← 上一页</a>`
-      : `<span class="btn" data-variant="outline" data-size="sm" aria-disabled="true">← 上一页</span>`;
-  const next =
-    current < totalPages
-      ? `<a class="btn" data-variant="outline" data-size="sm" href="${pageHref(current + 1)}" rel="next">下一页 →</a>`
-      : `<span class="btn" data-variant="outline" data-size="sm" aria-disabled="true">下一页 →</span>`;
-
-  const numbers = pageNumbers(current, totalPages)
-    .map((p) =>
-      p === null
-        ? '<span class="pagination-ellipsis">…</span>'
-        : p === current
-          ? `<span class="btn pagination-current" data-variant="default" data-size="sm" aria-current="page">${p}</span>`
-          : `<a class="btn" data-variant="outline" data-size="sm" href="${pageHref(p)}" aria-label="第 ${p} 页">${p}</a>`,
-    )
-    .join('');
-
-  return `<nav class="pagination" aria-label="分页">
-    <div class="pagination-bar">${prev}${numbers}${next}</div>
-    <p class="pagination-status">第 ${current} / ${totalPages} 页</p>
-  </nav>`;
-}
+import { pageHref, pagination } from '../components/pagination.js';
 
 export function homePage(site, assets, pageSize, page = 1) {
   const { tips, categories, tools } = site;
@@ -73,7 +30,7 @@ export function homePage(site, assets, pageSize, page = 1) {
     )
     .join('');
 
-  const path = pageHref(safePage);
+  const path = pageHref('', safePage);
 
   const intro =
     safePage === 1
@@ -103,7 +60,7 @@ ${intro}
   <div class="tip-list">
     ${pageItems.map((tip) => tipCard(tip, site)).join('\n    ')}
   </div>
-  ${pagination(safePage, totalPages)}
+  ${pagination(safePage, totalPages, '')}
 </section>
 <section class="mt-12" aria-label="栏目">
   <div class="section-head">
@@ -124,7 +81,7 @@ ${intro}
     path,
     body,
     assets,
-    prevUrl: safePage > 1 ? pageHref(safePage - 1) : undefined,
-    nextUrl: safePage < totalPages ? pageHref(safePage + 1) : undefined,
+    prevUrl: safePage > 1 ? pageHref('', safePage - 1) : undefined,
+    nextUrl: safePage < totalPages ? pageHref('', safePage + 1) : undefined,
   });
 }

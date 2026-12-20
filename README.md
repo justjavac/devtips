@@ -81,9 +81,9 @@ tags: [windows, 剪贴板]
 | --- | --- |
 | `/` 与 `/page/:n/` | 最新技巧（每页 10 条，纯静态分页） |
 | `/tips/:slug/` 与 `index.md` | 技巧详情页与 Markdown 原文 |
-| `/categories/`、`/categories/:slug/` | 栏目索引与聚合页 |
-| `/tools/`、`/tools/:slug/` | 工具索引与详情（含技巧列表） |
-| `/tags/`、`/tags/:tag/` | 标签索引与聚合页 |
+| `/categories/`、`/categories/:slug/`（及 `/page/:n/`） | 栏目索引与聚合页（每页 10 条静态分页） |
+| `/tools/`、`/tools/:slug/`（及 `/page/:n/`） | 工具索引与详情（含技巧列表，每页 10 条静态分页） |
+| `/tags/`、`/tags/:tag/`（及 `/page/:n/`） | 标签索引与聚合页（每页 10 条静态分页） |
 | `/issues/`、`/issues/:month/` | 月刊索引与详情 |
 | `/feed.xml`、`/sitemap.xml` | RSS（最新 20 条）与全站 sitemap |
 | `/search-index.json`、`/llms.txt` | 前端搜索数据源与 AI 友好索引 |

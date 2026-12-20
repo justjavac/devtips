@@ -109,7 +109,8 @@ deprecated:                                          # 可选：PLAN §2.3 失�
 | `/index.html` | 首页：定位语 + 搜索框 + 卡片流（首屏 10 条）+ 栏目入口 + 工具徽章云 |
 | `/tips/:slug/index.html` | 详情页（BLUF 结构，见 PLAN §5.3） |
 | `/tips/:slug/index.md` | 同篇 Markdown 原文（"复制 Markdown"按钮的 fetch 目标 + AI 爬虫友好） |
-| `/categories/:cat/`、`/tools/:tool/`、`/tags/:tag/` | 聚合页 |
+| `/categories/:cat/`、`/tools/:tool/`、`/tags/:tag/` | 聚合页（第 1 页，每页 10 条） |
+| `/categories/:cat/page/:n/`、`/tools/:tool/page/:n/`、`/tags/:tag/page/:n/` | 聚合页静态分页（第 2 页起） |
 | `/issues/:yyyy-mm/` | 月刊页：导语 + 当月 tip 按栏目分组 |
 | `/about/`、`/404.html` | 静态页 |
 | `/feed.xml` | RSS（最新 20 条，模板字符串手写 XML） |
@@ -179,7 +180,7 @@ export default defineConfig({
 1. **theme.js**：读取 `localStorage` → 切换 class → 写回；监听系统主题变化。
 2. **search.js**：`Cmd/Ctrl+K` 或点击搜索框打开 `<dialog>`；首次打开时 `fetch('/search-index.json')`；输入时按 标题(3) > 工具/标签(2) > summary(1) 加权打分，渲染前 10 条；↑↓ 键选择、Enter 跳转。自写约 100 行，不引第三方库。
 3. **copy.js**：点击 `[data-copy]` → 读取相邻代码块文本 → `navigator.clipboard.writeText` → 按钮变 ✓ 1.5s。详情页"复制 Markdown"按钮 fetch 同路径 `.md` 复制全文。
-4. 首页分页为纯静态 `/page/:n/` HTML 页 + 页码导航（上一页/下一页/页码），无需浏览器端 JS；`<head>` 输出 `rel="prev"` / `rel="next"` 并写入 sitemap。
+4. 首页、栏目、工具、标签列表分页均为纯静态 HTML 页（`/` 与 `/page/:n/`，以及 `<base>/page/:n/`）+ 共用 `pagination.js` 页码导航（上一页/下一页/页码），无需浏览器端 JS；`<head>` 输出 `rel="prev"` / `rel="next"` 与各自独立 canonical，并写入 sitemap。
 
 ## 7. SEO / GEO 基建（PLAN §8.3，随骨架一并落地）
 

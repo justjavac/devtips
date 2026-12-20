@@ -25,34 +25,45 @@ export function buildRoutes(site, assets) {
     push(`${tipUrl(tip.slug)}index.md`, tip.raw, 'md');
   }
 
+  const pushPaginated = (basePath, items, render) => {
+    const totalPages = Math.ceil(items.length / PAGE_SIZE);
+    for (let page = 1; page <= Math.max(1, totalPages); page += 1) {
+      push(page === 1 ? `${basePath}/` : `${basePath}/page/${page}/`, render(page));
+    }
+  };
+
   push('/categories/', categoriesIndexPage(site, assets));
   for (const category of site.categories) {
-    push(
-      `/categories/${category.slug}/`,
+    pushPaginated(`/categories/${category.slug}`, site.byCategory.get(category.slug) ?? [], (page) =>
       listingPage(site, assets, {
         title: category.name,
         description: category.desc,
         path: `/categories/${category.slug}/`,
         tips: site.byCategory.get(category.slug) ?? [],
+        page,
+        pageSize: PAGE_SIZE,
       }),
     );
   }
 
   push('/tools/', toolsIndexPage(site, assets));
   for (const tool of site.tools) {
-    push(`/tools/${tool.slug}/`, toolPage(site, assets, tool));
+    pushPaginated(`/tools/${tool.slug}`, site.byTool.get(tool.slug) ?? [], (page) =>
+      toolPage(site, assets, tool, page, PAGE_SIZE),
+    );
   }
 
   push('/tags/', tagsIndexPage(site, assets));
   for (const [tag, tips] of site.byTag) {
     const encoded = encodeURIComponent(tag);
-    push(
-      `/tags/${encoded}/`,
+    pushPaginated(`/tags/${encoded}`, tips, (page) =>
       listingPage(site, assets, {
         title: `标签：${tag}`,
         description: `标签「${tag}」下的技巧。`,
         path: `/tags/${encoded}/`,
         tips,
+        page,
+        pageSize: PAGE_SIZE,
       }),
     );
   }

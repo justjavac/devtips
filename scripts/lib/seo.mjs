@@ -43,12 +43,21 @@ export function buildSitemap(site, pageSize = 10) {
     add(`/page/${page}/`, site.tips[(page - 1) * pageSize]?.publishedAt ?? siteLatest);
   }
   for (const tip of site.tips) add(tipUrl(tip.slug), tip.verifiedAt ?? tip.publishedAt);
+
+  const addListingPages = (basePath, items) => {
+    add(`${basePath}/`, latest(items, siteLatest));
+    const pages = Math.ceil(items?.length / pageSize || 0);
+    for (let page = 2; page <= pages; page += 1) {
+      add(`${basePath}/page/${page}/`, items[(page - 1) * pageSize]?.publishedAt ?? siteLatest);
+    }
+  };
+
   add('/categories/', siteLatest);
-  for (const category of site.categories) add(`/categories/${category.slug}/`, latest(site.byCategory.get(category.slug), siteLatest));
+  for (const category of site.categories) addListingPages(`/categories/${category.slug}`, site.byCategory.get(category.slug));
   add('/tools/', siteLatest);
-  for (const tool of site.tools) add(`/tools/${tool.slug}/`, latest(site.byTool.get(tool.slug), siteLatest));
+  for (const tool of site.tools) addListingPages(`/tools/${tool.slug}`, site.byTool.get(tool.slug));
   add('/tags/', siteLatest);
-  for (const [tag, items] of site.byTag) add(`/tags/${encodeURIComponent(tag)}/`, latest(items, siteLatest));
+  for (const [tag, items] of site.byTag) addListingPages(`/tags/${encodeURIComponent(tag)}`, items);
   add('/issues/', latest(site.issues, siteLatest));
   for (const issue of site.issues) add(`/issues/${issue.month}/`, issue.publishedAt);
   add('/about/', siteLatest);
