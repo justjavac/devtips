@@ -8,6 +8,7 @@ toolVersion: 'GitHub Copilot'
 verifiedAt: 2026-04-13
 publishedAt: 2026-04-13
 tags: ['copilot', 'code-review', 'GitHub']
+draft: true
 ---
 
 ## 操作

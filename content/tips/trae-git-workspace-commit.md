@@ -8,6 +8,7 @@ toolVersion: 'TRAE 国内版'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['trae', 'git', '提交规范']
+draft: true
 ---
 
 ## 操作

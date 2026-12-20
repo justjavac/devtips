@@ -8,6 +8,7 @@ toolVersion: 'Cursor 0.45+'
 verifiedAt: 2025-10-13
 publishedAt: 2025-10-13
 tags: ['cursor', '补全', '效率']
+draft: true
 ---
 
 ## 操作

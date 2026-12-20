@@ -8,6 +8,7 @@ toolVersion: "fnm 1.x"
 verifiedAt: 2026-09-27
 publishedAt: 2026-09-27
 tags: [node, 开发环境, 效率]
+draft: true
 ---
 
 ## 操作

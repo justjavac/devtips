@@ -8,6 +8,7 @@ toolVersion: '通用 LLM'
 verifiedAt: 2025-11-09
 publishedAt: 2025-11-09
 tags: ['LLM', 'RAG', '切分']
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "Node.js 26"
 verifiedAt: 2026-10-24
 publishedAt: 2026-10-24
 tags: [node, 入门, 效率]
+draft: true
 ---
 
 ## 操作

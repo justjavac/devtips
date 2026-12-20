@@ -8,6 +8,7 @@ toolVersion: 'MCP 2025-06 规范'
 verifiedAt: 2025-11-03
 publishedAt: 2025-11-03
 tags: ['MCP', '入门', '协议']
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "PowerShell 7+"
 verifiedAt: 2026-11-19
 publishedAt: 2026-11-19
 tags: [powershell, 并发, 效率]
+draft: true
 ---
 
 ## 操作

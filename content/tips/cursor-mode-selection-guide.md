@@ -8,6 +8,7 @@ toolVersion: 'Cursor 1.x'
 verifiedAt: 2026-08-06
 publishedAt: 2026-08-06
 tags: ['cursor', '模式', '效率']
+draft: true
 ---
 
 ## 操作

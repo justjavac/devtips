@@ -8,6 +8,7 @@ toolVersion: 'Git 2.45'
 verifiedAt: 2026-05-31
 publishedAt: 2026-05-31
 tags: ['git', '代理', '网络']
+draft: true
 ---
 
 ## 操作

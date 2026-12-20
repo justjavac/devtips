@@ -8,6 +8,7 @@ toolVersion: '通用 LLM'
 verifiedAt: 2026-02-19
 publishedAt: 2026-02-19
 tags: ['prompt', '模板', '效率']
+draft: true
 ---
 
 ## 操作

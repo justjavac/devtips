@@ -1,31 +1,97 @@
 ---
-title: "PowerShell：try / catch 错误处理"
+title: 'PowerShell try/catch 抓不到错误？加上 -ErrorAction Stop'
 slug: ps-error-handling
-summary: "try 包住危险操作、catch 捕获异常，ErrorAction Stop 把错误变成可捕获。"
+summary: 'PowerShell 非终止错误默认不进 catch！加 -ErrorAction Stop 让它变成可捕获错误。'
 category: terminal-shell
-tools: ["powershell"]
-toolVersion: "PowerShell 5.1 / 7.7"
-verifiedAt: 2026-10-12
-publishedAt: 2026-10-12
-tags: [powershell, 入门, 排障]
+tools: ['powershell']
+toolVersion: 'PowerShell 5.1.26100 / PowerShell 7.7.1'
+verifiedAt: 2026-12-20
+publishedAt: 2026-12-20
+tags: ['powershell', 'troubleshooting']
 ---
 
-## 操作
+在 PowerShell 里写了 `try { Get-Content '不存在的文件' } catch { Write-Host "出错了" }`，运行后终端红字报错刷了一屏，但 `catch` 块里的 `Write-Host` **根本没执行**，脚本还接着往下跑、最后退出码甚至是 0！这不是 PowerShell 的 bug，而是它「**终止错误（Terminating Error）**」和「**非终止错误（Non-Terminating Error）**」的双轨机制。
+
+## 两类错误的区别
+
+- **非终止错误**：某个 cmdlets 处理某一个对象时失败了（比如文件不存在、单个注册表项读不到），但 cmdlets 本身还想继续处理管道里的下一个对象。默认它会往 `$Error` 变量里塞一条记录、往标准错误流写红字，然后**继续执行下一行语句，不触发 `try/catch`**。
+- **终止错误**：语法解析失败、运行时致命异常（如除零、空引用调用方法），会直接中断当前语句块并进入 `catch`。
+
+对于文件读写、网络请求这类操作，你希望「只要有一个步骤失败，整个操作立即中止并走 catch」，就必须把非终止错误升级为终止错误。
+
+## 本机实测对照实验
+
+在测试脚本里分别测试「不加 `-ErrorAction Stop`」和「加 `-ErrorAction Stop`」两种写法，用一个不存在的路径 `C:\nonexistent-dt-xyz-999.txt` 触发 `Get-Item` 报错，用 `$caught` 布尔变量记录 `catch` 是否执行过：
 
 ```powershell
+$ErrorActionPreference = 'Continue'
+
+# 实验 A：加 -ErrorAction Stop
+$caught = $false
 try {
-  Get-Content .\missing.txt -ErrorAction Stop
+    Get-Item 'C:\nonexistent-dt-xyz-999.txt' -ErrorAction Stop | Out-Null
+} catch {
+    $caught = $true
 }
-catch {
-  "捕获异常：$($_.Exception.Message)"
+# 结果：$caught = True，catch 被触发，终端没有喷出未捕获的错误块
+
+# 实验 B：不加 -ErrorAction Stop（默认 Continue）
+$caught2 = $false
+try {
+    Get-Item 'C:\nonexistent-dt-xyz-999.txt' | Out-Null
+} catch {
+    $caught2 = $true
 }
-finally {
-  '无论成败都执行'
-}
+# 结果：$caught2 = False！错误直接打印到终端，脚本跳过了 catch 继续往下执行！
 ```
 
-## 注意事项
+本机真实输出（在 5.1 和 7.7 中结论完全相同）：
 
-- 很多 cmdlet 默认是**非终止错误**，不加 `-ErrorAction Stop` 不会进 catch。
-- 脚本级用 `$ErrorActionPreference = 'Stop'` 统一收紧。
-- 已实测：本机捕获缺失文件异常并输出消息。
+```text
+caught flag = True
+caught WITHOUT -ErrorAction Stop = False
+```
+
+加 `-ErrorAction Stop` 时 `catch` 里拿到的 `.Exception.Message` 是（本机中文系统真实报错文本）：
+
+```text
+找不到路径“C:\nonexistent-dt-xyz-999.txt”，因为该路径不存在。
+```
+
+## 三种控制方式怎么选
+
+| 方式 | 写法 | 作用范围 | 适用场景 |
+|---|---|---|---|
+| 单个命令指定 | `Get-Item $p -ErrorAction Stop` | 仅这一条 cmdlets 调用 | **最推荐**：精确控制关键步骤，不影响其他无关语句 |
+| 整段脚本全局设置 | `$ErrorActionPreference = 'Stop'` | 当前脚本作用域内所有 cmdlets | 部署/构建脚本希望「任何一步出错立即停」时使用 |
+| try/catch 只抓异常但调用方不管 | `try { ... } catch { throw }` | 捕获处理完再抛出 | 包装层函数需要补充上下文信息后继续往上抛 |
+
+### `$ErrorActionPreference` 的几个常见值
+
+- `Continue`（默认）：打印错误并继续执行下一条命令；
+- `Stop`：遇到非终止错误也立即抛出并进入外层 `try/catch`；
+- `SilentlyContinue`：**不打印红字，直接继续执行**（同样不进 `catch`！很多人以为用了 `-ErrorAction SilentlyContinue` 就能让 `try/catch` 接管，其实它是让错误彻底静默消失，连错误记录都照样进 `$Error` 列表）；
+- `Inquire`：遇到错误弹出提示问用户怎么处理（自动化脚本里禁用，否则半夜跑批挂住等人按键）。
+
+## 让外部原生命令（exe）的错误也能被捕获
+
+注意：`try/catch` 和 `-ErrorAction Stop` **只对 PowerShell 的 cmdlets 有效**。如果你调的是 `git`、`npm`、`python` 这类外部 `.exe` 程序，它们返回非 0 退出码不会触发 PowerShell 的异常！
+
+- **PowerShell 7.4+**：支持自动把非零退出码转成异常：
+  ```powershell
+  $PSNativeCommandUseErrorActionPreference = $true
+  try {
+      git checkout nonexistent-branch-xyz
+  } catch {
+      Write-Error "git 命令执行失败"
+  }
+  ```
+- **所有版本通用、最可靠的写法**：手动检查自动变量 `$LASTEXITCODE`：
+  ```powershell
+  git checkout nonexistent-branch-xyz 2>$null
+  if ($LASTEXITCODE -ne 0) {
+      throw "git 执行失败，退出码：$LASTEXITCODE"
+  }
+  ```
+
+把「PowerShell cmdlets 用 `-ErrorAction Stop`」和「外部 exe 命令检查 `$LASTEXITCODE -ne 0`」这两条规则在脚本里同时落实好，你的自动化脚本才算真正做到了「出错必停、失败可知」，不会带着半成品结果继续跑下去。

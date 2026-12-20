@@ -8,6 +8,7 @@ toolVersion: 'MCP Streamable HTTP'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['MCP', 'HTTP', '架构']
+draft: true
 ---
 
 ## 操作

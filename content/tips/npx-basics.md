@@ -8,6 +8,7 @@ toolVersion: "npm 11"
 verifiedAt: 2026-09-20
 publishedAt: 2026-09-20
 tags: [npm, 效率, 入门]
+draft: true
 ---
 
 ## 操作

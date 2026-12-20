@@ -8,6 +8,7 @@ toolVersion: '通用 LLM'
 verifiedAt: 2026-08-17
 publishedAt: 2026-08-17
 tags: ['prompt', 'SQL', '性能']
+draft: true
 ---
 
 ## 操作

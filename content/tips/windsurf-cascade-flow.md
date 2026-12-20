@@ -8,6 +8,7 @@ toolVersion: 'Windsurf 最新版'
 verifiedAt: 2026-04-09
 publishedAt: 2026-04-09
 tags: ['windsurf', 'Cascade', '工作流']
+draft: true
 ---
 
 ## 操作

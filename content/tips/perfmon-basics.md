@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-26
 publishedAt: 2026-10-26
 tags: [windows, 性能, 监控]
+draft: true
 ---
 
 ## 操作

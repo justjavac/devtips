@@ -8,6 +8,7 @@ toolVersion: 'Cursor 0.45+'
 verifiedAt: 2026-01-06
 publishedAt: 2026-01-06
 tags: ['cursor', '规则', 'AI编程']
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: 'Claude Code 1.x'
 verifiedAt: 2026-08-03
 publishedAt: 2026-08-03
 tags: ['claude-code', '上下文', '效率']
+draft: true
 ---
 
 ## 操作

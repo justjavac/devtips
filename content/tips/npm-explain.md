@@ -8,6 +8,7 @@ toolVersion: "npm 11"
 verifiedAt: 2026-09-19
 publishedAt: 2026-09-19
 tags: [npm, 依赖管理, 排障]
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: 'Windows 10 / 11'
 verifiedAt: 2026-07-28
 publishedAt: 2026-07-28
 tags: ['证书', '安全', '命令行']
+draft: true
 ---
 
 ## 操作

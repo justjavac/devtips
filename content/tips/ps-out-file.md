@@ -8,6 +8,7 @@ toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-09-08
 publishedAt: 2026-09-08
 tags: [powershell, 实战, 文件管理]
+draft: true
 ---
 
 ## 操作

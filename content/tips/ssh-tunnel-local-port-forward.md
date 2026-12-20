@@ -8,6 +8,7 @@ toolVersion: 'OpenSSH 9.x'
 verifiedAt: 2026-06-29
 publishedAt: 2026-06-29
 tags: ['ssh', '端口转发', '网络']
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: 'PowerShell 7+'
 verifiedAt: 2026-06-30
 publishedAt: 2026-06-30
 tags: ['powershell', 'JSON', '排障']
+draft: true
 ---
 
 ## 操作

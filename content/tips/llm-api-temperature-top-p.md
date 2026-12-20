@@ -8,6 +8,7 @@ toolVersion: 'OpenAI 兼容 API'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['LLM', '参数', '入门']
+draft: true
 ---
 
 ## 操作

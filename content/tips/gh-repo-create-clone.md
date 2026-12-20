@@ -8,6 +8,7 @@ toolVersion: 'gh 2.89.0'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['gh', 'GitHub', '仓库', 'CLI']
+draft: true
 ---
 
 新建 GitHub 仓库、把本地已有项目推上去、克隆别人的仓库，全程不用离开终端；想打开网页看代码或 blame，也有内置命令直达对应页面。

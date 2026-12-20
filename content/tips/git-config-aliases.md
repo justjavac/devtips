@@ -8,6 +8,7 @@ toolVersion: "Git 2.45"
 verifiedAt: 2026-09-15
 publishedAt: 2026-09-15
 tags: [git, 配置, 效率]
+draft: true
 ---
 
 ## 操作

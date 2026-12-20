@@ -8,6 +8,7 @@ toolVersion: 'Kimi CLI 最新版'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['kimi-cli', 'MCP', '配置']
+draft: true
 ---
 
 ## 操作

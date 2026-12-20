@@ -8,6 +8,7 @@ toolVersion: "pnpm 12"
 verifiedAt: 2026-11-21
 publishedAt: 2026-11-21
 tags: [pnpm, cli, 效率]
+draft: true
 ---
 
 ## 操作

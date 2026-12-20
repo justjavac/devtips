@@ -8,6 +8,7 @@ toolVersion: "Git 2.45"
 verifiedAt: 2026-09-11
 publishedAt: 2026-09-11
 tags: [git, 工作流, 救急]
+draft: true
 ---
 
 ## 操作

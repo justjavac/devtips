@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-18
 publishedAt: 2026-10-18
 tags: [cmd, 入门, 文件关联]
+draft: true
 ---
 
 ## 操作

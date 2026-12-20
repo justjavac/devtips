@@ -8,6 +8,7 @@ toolVersion: 'uv 0.12.5'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['uv', 'Python', '版本管理']
+draft: true
 ---
 
 ## 操作

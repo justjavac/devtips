@@ -8,6 +8,7 @@ toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-11
 publishedAt: 2026-10-11
 tags: [powershell, 入门, 语法]
+draft: true
 ---
 
 ## 操作

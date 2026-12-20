@@ -8,6 +8,7 @@ toolVersion: 'TypeScript'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['prompt', 'TypeScript', '架构']
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-02
 publishedAt: 2026-12-02
 tags: [powershell, 搜索, 正则]
+draft: true
 ---
 
 ## 操作

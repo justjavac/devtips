@@ -8,6 +8,7 @@ toolVersion: 'GitHub Copilot Coding Agent'
 verifiedAt: 2026-07-02
 publishedAt: 2026-07-02
 tags: ['copilot', 'Issue', 'AI编程']
+draft: true
 ---
 
 ## 操作

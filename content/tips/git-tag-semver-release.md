@@ -8,6 +8,7 @@ toolVersion: 'Git 2.45'
 verifiedAt: 2025-12-15
 publishedAt: 2025-12-15
 tags: ['git', 'tag', '发布']
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "pnpm 12"
 verifiedAt: 2026-12-11
 publishedAt: 2026-12-11
 tags: [pnpm, 磁盘清理, 效率]
+draft: true
 ---
 
 ## 操作

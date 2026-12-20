@@ -8,6 +8,7 @@ toolVersion: "CMake 3.20+"
 verifiedAt: 2026-09-28
 publishedAt: 2026-09-28
 tags: [cpp, cmake, 构建]
+draft: true
 ---
 
 ## 操作

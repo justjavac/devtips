@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-20
 publishedAt: 2026-11-20
 tags: [cmd, 批处理, 循环]
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-09-10
 publishedAt: 2026-09-10
 tags: [powershell, 剪贴板, 效率]
+draft: true
 ---
 
 ## 操作

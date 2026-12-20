@@ -8,6 +8,7 @@ toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-25
 publishedAt: 2026-11-25
 tags: [powershell, 计划任务, 系统管理]
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: 'Windows 10 / 11'
 verifiedAt: 2026-08-28
 publishedAt: 2026-08-28
 tags: ['网络', '端口', '开发环境']
+draft: true
 ---
 
 ## 操作

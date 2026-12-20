@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-23
 publishedAt: 2026-09-23
 tags: [网络, 排障, ipconfig]
+draft: true
 ---
 
 ## 操作

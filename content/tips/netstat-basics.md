@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-29
 publishedAt: 2026-10-29
 tags: [网络, netstat, 排障]
+draft: true
 ---
 
 ## 操作

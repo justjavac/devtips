@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-12-19
 publishedAt: 2026-12-19
 tags: [powershell, 路由, 网络]
+draft: true
 ---
 
 ## 操作

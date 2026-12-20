@@ -8,6 +8,7 @@ toolVersion: 'PowerToys 0.x'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['powertoys', 'OCR', '效率']
+draft: true
 ---
 
 ## 操作

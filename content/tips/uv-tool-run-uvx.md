@@ -7,7 +7,7 @@ tools: ['uv']
 toolVersion: 'uv 0.12.5'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-tags: ['uv', 'Python', 'CLI', '效率']
+tags: ['uv', 'cli']
 ---
 
 想临时用一下 `ruff`、`httpie`、`poetry` 这类 Python 命令行工具，又不想往项目 venv 或全局 Python 里装依赖，`uvx` 一条命令搞定。

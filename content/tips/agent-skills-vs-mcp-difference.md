@@ -8,6 +8,7 @@ toolVersion: '通用 Agent 生态'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['Agent', 'Skills', 'MCP']
+draft: true
 ---
 
 ## 操作

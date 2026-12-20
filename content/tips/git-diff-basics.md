@@ -8,6 +8,7 @@ toolVersion: "Git 2.45"
 verifiedAt: 2026-10-02
 publishedAt: 2026-10-02
 tags: [git, 入门, diff]
+draft: true
 ---
 
 ## 操作

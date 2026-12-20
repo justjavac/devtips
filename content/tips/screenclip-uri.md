@@ -8,6 +8,7 @@ toolVersion: "Windows 10 1809+ / 11"
 verifiedAt: 2026-11-28
 publishedAt: 2026-11-28
 tags: [windows, 截图, 效率]
+draft: true
 ---
 
 ## 操作

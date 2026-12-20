@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-12-19
 publishedAt: 2026-12-19
 tags: [windows, 网络, 端口转发]
+draft: true
 ---
 
 ## 操作

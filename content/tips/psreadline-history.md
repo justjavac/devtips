@@ -8,6 +8,7 @@ toolVersion: "PSReadLine 2.x"
 verifiedAt: 2026-09-29
 publishedAt: 2026-09-29
 tags: [powershell, 效率, 终端]
+draft: true
 ---
 
 ## 操作

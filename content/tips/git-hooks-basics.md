@@ -8,6 +8,7 @@ toolVersion: "Git 2.45"
 verifiedAt: 2026-09-12
 publishedAt: 2026-09-12
 tags: [git, 工作流, 自动化]
+draft: true
 ---
 
 ## 操作

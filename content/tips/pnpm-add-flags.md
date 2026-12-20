@@ -8,6 +8,7 @@ toolVersion: "pnpm 12"
 verifiedAt: 2026-12-11
 publishedAt: 2026-12-11
 tags: [pnpm, 依赖管理, 入门]
+draft: true
 ---
 
 ## 操作

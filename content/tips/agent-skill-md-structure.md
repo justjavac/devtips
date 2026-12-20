@@ -8,6 +8,7 @@ toolVersion: 'Agent Skills 规范'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['Agent', 'Skills', '生态']
+draft: true
 ---
 
 ## 操作

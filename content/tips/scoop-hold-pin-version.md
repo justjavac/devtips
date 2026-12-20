@@ -8,6 +8,7 @@ toolVersion: 'Scoop 最新版'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['scoop', '版本锁定', '包管理']
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "0.8x"
 verifiedAt: 2026-11-15
 publishedAt: 2026-11-15
 tags: [windows, 效率, 工具]
+draft: true
 ---
 
 ## 操作

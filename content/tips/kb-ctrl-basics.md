@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-19
 publishedAt: 2026-10-19
 tags: [快捷键, 入门]
+draft: true
 ---
 
 ## 操作

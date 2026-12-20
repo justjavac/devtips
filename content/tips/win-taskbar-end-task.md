@@ -8,6 +8,7 @@ toolVersion: "Windows 11"
 verifiedAt: 2026-11-15
 publishedAt: 2026-11-15
 tags: [windows, 任务管理器, 效率]
+draft: true
 ---
 
 ## 操作

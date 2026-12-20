@@ -8,6 +8,7 @@ toolVersion: "Oh My Posh 最新版"
 verifiedAt: 2026-09-29
 publishedAt: 2026-09-29
 tags: [工具, 终端, 美化]
+draft: true
 ---
 
 ## 操作

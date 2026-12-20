@@ -8,6 +8,7 @@ toolVersion: "gh 2.x"
 verifiedAt: 2026-11-30
 publishedAt: 2026-11-30
 tags: [github, gh, pr]
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: 'PowerShell 5.1 / 7.7'
 verifiedAt: 2026-08-26
 publishedAt: 2026-08-26
 tags: ['powershell', '环境变量', '排障']
+draft: true
 ---
 
 ## 操作

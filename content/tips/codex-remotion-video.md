@@ -8,6 +8,7 @@ toolVersion: "Remotion 插件（2026-11）"
 verifiedAt: 2026-11-15
 publishedAt: 2026-11-15
 tags: [codex, 视频, 插件]
+draft: true
 ---
 
 ## 操作

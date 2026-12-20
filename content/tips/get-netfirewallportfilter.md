@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-12-17
 publishedAt: 2026-12-17
 tags: [powershell, 防火墙, 网络]
+draft: true
 ---
 
 ## 操作

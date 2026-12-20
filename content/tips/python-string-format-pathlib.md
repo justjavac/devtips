@@ -8,6 +8,7 @@ toolVersion: 'Python 3.13'
 verifiedAt: 2025-12-12
 publishedAt: 2025-12-12
 tags: ['Python', '文件管理', '入门']
+draft: true
 ---
 
 ## 操作

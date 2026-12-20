@@ -8,6 +8,7 @@ toolVersion: 'Claude Code 1.x'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['claude-code', 'statusline', '终端']
+draft: true
 ---
 
 ## 操作

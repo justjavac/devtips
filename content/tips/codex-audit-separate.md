@@ -8,6 +8,7 @@ toolVersion: "Codex CLI（2026-11）"
 verifiedAt: 2026-11-15
 publishedAt: 2026-11-15
 tags: [codex, 代码审查, 工作流]
+draft: true
 ---
 
 ## 操作

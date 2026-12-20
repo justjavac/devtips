@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-24
 publishedAt: 2026-09-24
 tags: [windows, 证书, 排障]
+draft: true
 ---
 
 ## 操作

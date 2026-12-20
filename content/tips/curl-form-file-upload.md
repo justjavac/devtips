@@ -8,6 +8,7 @@ toolVersion: 'curl 8.x'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['curl', '上传', '网络']
+draft: true
 ---
 
 ## 操作

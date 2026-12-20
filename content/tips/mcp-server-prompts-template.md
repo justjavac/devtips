@@ -8,6 +8,7 @@ toolVersion: 'MCP 规范'
 verifiedAt: 2025-11-15
 publishedAt: 2025-11-15
 tags: ['MCP', 'Prompts', '设计']
+draft: true
 ---
 
 ## 操作

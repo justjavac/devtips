@@ -8,6 +8,7 @@ toolVersion: "jq 1.x"
 verifiedAt: 2026-12-18
 publishedAt: 2026-12-18
 tags: [jq, json, 效率]
+draft: true
 ---
 
 ## 操作

@@ -7,7 +7,7 @@ tools: ['wsl']
 toolVersion: 'WSL 2.5.9.0'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-tags: ['wsl', '内存', '排障', 'Windows']
+tags: ['wsl', 'troubleshooting']
 ---
 
 WSL 2 底层跑的是一台轻量级 Hyper-V 虚拟机，Linux 内部缓存和进程占掉的内存不会立刻还给 Windows；跑完重型构建后任务管理器里 `Vmmem` / `VmmemWSL` 占用居高不下，一条命令就能干净回收。

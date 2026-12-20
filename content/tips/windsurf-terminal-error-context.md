@@ -8,6 +8,7 @@ toolVersion: 'Windsurf 最新版'
 verifiedAt: 2026-07-11
 publishedAt: 2026-07-11
 tags: ['windsurf', '终端', '排障']
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "OpenSSH 9.x"
 verifiedAt: 2026-09-21
 publishedAt: 2026-09-21
 tags: [ssh, 文件传输, 效率]
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-24
 publishedAt: 2026-11-24
 tags: [windows, 哈希, 安全]
+draft: true
 ---
 
 ## 操作

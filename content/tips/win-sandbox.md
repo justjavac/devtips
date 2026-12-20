@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11 专业版"
 verifiedAt: 2026-11-15
 publishedAt: 2026-11-15
 tags: [windows, 安全, 沙盒]
+draft: true
 ---
 
 ## 操作

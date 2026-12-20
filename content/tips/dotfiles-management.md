@@ -8,6 +8,7 @@ toolVersion: "Git 2.45"
 verifiedAt: 2026-09-29
 publishedAt: 2026-09-29
 tags: [dotfiles, git, 效率]
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "Scoop 最新版"
 verifiedAt: 2026-09-26
 publishedAt: 2026-09-26
 tags: [windows, 包管理, 开发环境]
+draft: true
 ---
 
 ## 操作

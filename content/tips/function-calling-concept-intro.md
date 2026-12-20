@@ -8,6 +8,7 @@ toolVersion: '通用 LLM API'
 verifiedAt: 2025-12-03
 publishedAt: 2025-12-03
 tags: ['LLM', 'function-calling', '入门']
+draft: true
 ---
 
 ## 操作

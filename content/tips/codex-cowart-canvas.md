@@ -8,6 +8,7 @@ toolVersion: "Cowart（2026-11）"
 verifiedAt: 2026-11-15
 publishedAt: 2026-11-15
 tags: [codex, 插件, 设计]
+draft: true
 ---
 
 ## 操作

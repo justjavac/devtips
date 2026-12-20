@@ -8,6 +8,7 @@ toolVersion: 'Kimi CLI 最新版'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['kimi-cli', '模型', '成本']
+draft: true
 ---
 
 ## 操作

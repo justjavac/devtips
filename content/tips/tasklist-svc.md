@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-23
 publishedAt: 2026-11-23
 tags: [windows, 服务, 进程]
+draft: true
 ---
 
 ## 操作

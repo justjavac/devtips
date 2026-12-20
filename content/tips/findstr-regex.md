@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-12-02
 publishedAt: 2026-12-02
 tags: [cmd, 搜索, 效率]
+draft: true
 ---
 
 ## 操作

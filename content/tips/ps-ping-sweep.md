@@ -8,6 +8,7 @@ toolVersion: "PowerShell 7.7"
 verifiedAt: 2026-12-17
 publishedAt: 2026-12-17
 tags: [powershell, 网络, 排障]
+draft: true
 ---
 
 ## 操作

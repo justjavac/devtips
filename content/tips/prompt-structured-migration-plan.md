@@ -8,6 +8,7 @@ toolVersion: '通用 LLM'
 verifiedAt: 2026-06-18
 publishedAt: 2026-06-18
 tags: ['prompt', '升级迁移', '效率']
+draft: true
 ---
 
 ## 操作

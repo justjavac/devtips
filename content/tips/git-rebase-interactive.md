@@ -8,6 +8,7 @@ toolVersion: "Git 2.45"
 verifiedAt: 2026-12-01
 publishedAt: 2026-12-01
 tags: [git, rebase, 提交规范]
+draft: true
 ---
 
 ## 操作

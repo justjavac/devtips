@@ -8,6 +8,7 @@ toolVersion: 'Docker Compose v2'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['docker', 'compose', '入门']
+draft: true
 ---
 
 ## 操作

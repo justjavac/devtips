@@ -8,6 +8,7 @@ toolVersion: 'Windows 10 / 11'
 verifiedAt: 2026-01-31
 publishedAt: 2026-01-31
 tags: ['网络', 'ping', '排障']
+draft: true
 ---
 
 ## 操作

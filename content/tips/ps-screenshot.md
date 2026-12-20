@@ -8,6 +8,7 @@ toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-28
 publishedAt: 2026-11-28
 tags: [powershell, 截图, 自动化]
+draft: true
 ---
 
 ## 操作

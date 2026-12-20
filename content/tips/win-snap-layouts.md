@@ -8,6 +8,7 @@ toolVersion: "Windows 11"
 verifiedAt: 2026-11-15
 publishedAt: 2026-11-15
 tags: [windows, 窗口管理, 效率]
+draft: true
 ---
 
 ## 操作

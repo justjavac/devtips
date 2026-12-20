@@ -8,6 +8,7 @@ toolVersion: 'Cursor / Claude Code / Codex'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['prompt', '上下文', '效率']
+draft: true
 ---
 
 ## 操作

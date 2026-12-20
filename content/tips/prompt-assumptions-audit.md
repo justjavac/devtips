@@ -8,6 +8,7 @@ toolVersion: '通用 LLM'
 verifiedAt: 2026-08-15
 publishedAt: 2026-08-15
 tags: ['prompt', '需求澄清', '防坑']
+draft: true
 ---
 
 ## 操作

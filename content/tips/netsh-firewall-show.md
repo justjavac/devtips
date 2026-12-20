@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-12-15
 publishedAt: 2026-12-15
 tags: [windows, 防火墙, 安全]
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "Codex CLI（2026-11）"
 verifiedAt: 2026-11-15
 publishedAt: 2026-11-15
 tags: [codex, 提示词, 项目管理]
+draft: true
 ---
 
 ## 操作

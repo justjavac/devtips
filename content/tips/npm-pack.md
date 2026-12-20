@@ -8,6 +8,7 @@ toolVersion: "npm 11"
 verifiedAt: 2026-09-19
 publishedAt: 2026-09-19
 tags: [npm, 发布, 进阶]
+draft: true
 ---
 
 ## 操作

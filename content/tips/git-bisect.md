@@ -1,30 +1,84 @@
 ---
-title: "git bisect：二分查找，快速定位引入 bug 的提交"
+title: 'git bisect run：自动二分定位引入 bug 的那个提交'
 slug: git-bisect
-summary: "git bisect 二分历史：标好/坏各一次，自动 checkout 中间点直到揪出元凶提交。"
+summary: 'git bisect run 自动二分历史并执行测试脚本，几十步内精准找出第一个坏提交。'
 category: git-github
-tools: ["git"]
-toolVersion: "Git 2.45"
-verifiedAt: 2026-12-06
-publishedAt: 2026-12-06
-tags: [git, 调试, bisect]
+tools: ['git']
+toolVersion: 'git 2.45.2 (Windows)'
+verifiedAt: 2026-12-20
+publishedAt: 2026-12-20
+tags: ['git', 'troubleshooting']
 ---
 
-## 操作
+某个功能上周还是好的，今天测试发现坏了，中间隔了上百次提交。人肉二分切来切去既累又容易记混 `good`/`bad` 分支。`git bisect run` 可以交给 Git 自动做二分查找，每条命令跑一个测试脚本，**返回 0 代表好，返回非 0 代表坏**，全自动收敛到第一个引入问题的提交。
+
+## 核心原理：退出码约定
+
+你的测试脚本只需要遵守最简单的约定：
+
+- **退出码 `0`** → 当前检出的版本表现正常（`good`）；
+- **退出码 `1`–`127`**（**除了 `125`**）→ 当前版本有问题（`bad`）；
+- **退出码 `125`** → 当前版本根本编译不过、测不了，让 Git **跳过这次提交**（`skip`），这是 `bisect run` 独有的救命退出码。
+
+## 本机完整实测
+
+我们造了一个测试仓库：初始提交正常，连续 5 个提交 `step 1` ~ `step 5`，其中第 4 步写入了 `BUG` 关键字，第 5 步也有 `BUG` 从而变坏。
+
+用一行命令自动化二分定位：
 
 ```bash
-git bisect start
-git bisect bad                 # 当前版本有 bug
-git bisect good v1.0           # 某个已知好的版本/提交
-# Git 自动 checkout 中间提交，你测一下再标：
-git bisect good   # 或 git bisect bad
-# 重复几轮后输出"首次出问题的提交"
-git bisect reset               # 回到原分支
+git bisect start HEAD <初始正常提交的SHA>
+git bisect run bash -c '! grep -q BUG app.txt'
 ```
 
-有自动化测试脚本时直接 `git bisect run 脚本`，全程无人值守。
+解释这个测试命令：`grep -q BUG app.txt` 在找到 `BUG` 时退出码是 `0`，**加 `!` 取反后变成非 0**（有 bug）；找不到 `BUG` 时 `grep` 返回 `1`，取反后变成 **`0`**（正常）。
 
-## 注意事项
+本机（git 2.45.2）实际完整输出如下：
 
-- 1000 个提交只需约 10 轮就能定位，远比逐个翻快。
-- 已实测：本机临时仓库构造 6 个提交（第 4 个引入问题），bisect 数轮内准确定位到该提交。
+```text
+Bisecting: 2 revisions left to test after this (roughly 1 step)
+[35b952a48c8d15c21260d34d8aa7f98e22d2cbbf] step 2
+running 'bash' '-c' ''\!' grep -q BUG app.txt'
+Bisecting: 0 revisions left to test after this (roughly 1 step)
+[9239b1bac2b785e8e6ca483032a0370804e9b59e] step 4
+running 'bash' '-c' ''\!' grep -q BUG app.txt'
+Bisecting: 0 revisions left to test after this (roughly 0 steps)
+[63ac5e48286bc07750935c63b02a393760e013f7] step 3
+running 'bash' '-c' ''\!' grep -q BUG app.txt'
+9239b1bac2b785e8e6ca483032a0370804e9b59e is the first bad commit
+commit 9239b1bac2b785e8e6ca483032a0370804e9b59e
+
+    step 4
+```
+
+可以看到 Git 依次自动检出了 `step 2` → `step 4` → `step 3` 三次就停止了，最后精确给出结论：
+
+> **`9239b1b... is the first bad commit`（提交说明 `step 4`）**
+
+分毫不差地找到了我们埋雷的那个提交，而不是最后一个坏的 `step 5`。最后执行 `git bisect reset` 收尾，本机输出 `Switched to branch 'main'`，仓库自动切回原来的分支，不留 detached HEAD 状态。
+
+## 测代码功能而非文本时的写法
+
+实际项目里把测试条件换成你的测试命令即可，只要它会用退出码报告成败：
+
+```bash
+# Node 项目：运行某个测试文件，失败返回非零
+git bisect run npm test -- --run tests/checkout.test.js
+
+# 如果编译失败想跳过而不是当成 bad（写个 shell 脚本更稳）
+git bisect run bash test-compile.sh
+```
+
+`test-compile.sh` 示例（编译失败退出 `125` 让 Git 跳过，编译通过再跑测试）：
+
+```bash
+#!/usr/bin/env bash
+npm run build || exit 125
+node ./scripts/repro.js
+```
+
+## 注意事项与坑
+
+- **Git Bash / Windows 路径转义坑**：在 Git Bash 里直接写 `bash -c '! grep ...'`，Git 执行子进程时会把 `!` 按它的包装方式再转义一次（上面输出里能看到实际执行的是 `''\!''`），本机实测能正常工作；如果你遇到引号转义怪问题，**最稳的做法是写成独立脚本文件** `./scripts/check-bug.sh`（记得 `chmod +x` 或用 `bash scripts/check-bug.sh` 调用），避免多层引号嵌套。
+- **一定要 `git bisect reset`**：`bisect run` 跑完后 HEAD 停在一个历史提交上（detached HEAD）。不换分支直接改代码，新提交就成了游离提交。跑完先执行 `git bisect reset` 回到原来的分支再干活。
+- **测试脚本副作用**：测试脚本不要往仓库里写需要提交的文件，或者确保它们已加进 `.gitignore`。`git bisect` 每次切换版本要求工作区干净，测试产生的未忽略文件会导致检出失败。

@@ -8,6 +8,7 @@ toolVersion: 'Kimi CLI 最新版'
 verifiedAt: 2026-05-15
 publishedAt: 2026-05-15
 tags: ['kimi-cli', '上下文', '效率']
+draft: true
 ---
 
 ## 操作

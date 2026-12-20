@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-18
 publishedAt: 2026-10-18
 tags: [cmd, 入门, 磁盘]
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-15
 publishedAt: 2026-11-15
 tags: [windows, 资源管理器, 文件管理]
+draft: true
 ---
 
 ## 操作

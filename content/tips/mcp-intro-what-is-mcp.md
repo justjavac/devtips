@@ -8,6 +8,7 @@ toolVersion: 'MCP 2024-11 规范'
 verifiedAt: 2025-10-06
 publishedAt: 2025-10-06
 tags: ['MCP', '入门', 'Agent']
+draft: true
 ---
 
 ## 操作

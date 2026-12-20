@@ -8,6 +8,7 @@ toolVersion: 'Cursor 1.x'
 verifiedAt: 2026-03-05
 publishedAt: 2026-03-05
 tags: ['cursor', 'MCP', 'AI编程']
+draft: true
 ---
 
 ## 操作

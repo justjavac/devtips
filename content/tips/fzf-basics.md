@@ -8,6 +8,7 @@ toolVersion: "fzf 0.x"
 verifiedAt: 2026-09-26
 publishedAt: 2026-09-26
 tags: [工具, 终端, 效率]
+draft: true
 ---
 
 ## 操作

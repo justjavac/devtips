@@ -8,6 +8,7 @@ toolVersion: 'AGENTS.md 开放约定'
 verifiedAt: 2025-12-09
 publishedAt: 2025-12-09
 tags: ['AGENTS.md', '规范', 'AI编程']
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-31
 publishedAt: 2026-10-31
 tags: [powershell, 网络, 硬件]
+draft: true
 ---
 
 ## 操作

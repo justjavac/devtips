@@ -8,6 +8,7 @@ toolVersion: 'OpenAI Tools Schema'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['LLM', 'function-calling', '设计']
+draft: true
 ---
 
 ## 操作

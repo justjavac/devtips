@@ -8,6 +8,7 @@ toolVersion: "Node.js 26"
 verifiedAt: 2026-09-16
 publishedAt: 2026-09-16
 tags: [node, esm, 进阶]
+draft: true
 ---
 
 ## 操作

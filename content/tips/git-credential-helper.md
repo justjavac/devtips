@@ -8,6 +8,7 @@ toolVersion: "Git 2.45"
 verifiedAt: 2026-09-15
 publishedAt: 2026-09-15
 tags: [git, 安全, 配置]
+draft: true
 ---
 
 ## 操作

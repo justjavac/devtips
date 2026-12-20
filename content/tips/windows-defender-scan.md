@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-25
 publishedAt: 2026-09-25
 tags: [windows, 安全, 杀毒]
+draft: true
 ---
 
 ## 操作

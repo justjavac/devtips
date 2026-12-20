@@ -8,6 +8,7 @@ toolVersion: "Git 2.45"
 verifiedAt: 2026-12-12
 publishedAt: 2026-12-12
 tags: [git, monorepo, 效率]
+draft: true
 ---
 
 ## 操作

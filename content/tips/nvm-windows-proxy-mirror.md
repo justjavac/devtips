@@ -8,6 +8,7 @@ toolVersion: 'nvm-windows 1.x'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['node', '镜像', '网络']
+draft: true
 ---
 
 ## 操作

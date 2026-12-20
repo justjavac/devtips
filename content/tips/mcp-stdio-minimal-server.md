@@ -8,6 +8,7 @@ toolVersion: 'Node.js 26'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['MCP', '协议', 'Node']
+draft: true
 ---
 
 ## 操作

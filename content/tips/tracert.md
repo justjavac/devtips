@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-28
 publishedAt: 2026-10-28
 tags: [网络, 排障, 入门]
+draft: true
 ---
 
 ## 操作

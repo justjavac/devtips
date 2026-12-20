@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-21
 publishedAt: 2026-10-21
 tags: [快捷键, 编辑器, 效率]
+draft: true
 ---
 
 ## 操作

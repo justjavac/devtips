@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-29
 publishedAt: 2026-11-29
 tags: [windows, 环境变量, 开发环境]
+draft: true
 ---
 
 ## 操作

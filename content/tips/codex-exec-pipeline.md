@@ -8,6 +8,7 @@ toolVersion: "Codex CLI（2026-11 官方文档）"
 verifiedAt: 2026-11-15
 publishedAt: 2026-11-15
 tags: [codex, cli, 自动化]
+draft: true
 ---
 
 ## 操作

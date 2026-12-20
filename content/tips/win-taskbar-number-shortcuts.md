@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-15
 publishedAt: 2026-11-15
 tags: [windows, 任务栏, 快捷键]
+draft: true
 ---
 
 ## 操作

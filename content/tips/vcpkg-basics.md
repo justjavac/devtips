@@ -8,6 +8,7 @@ toolVersion: "vcpkg 最新版"
 verifiedAt: 2026-09-28
 publishedAt: 2026-09-28
 tags: [cpp, 开发环境, 效率]
+draft: true
 ---
 
 ## 操作

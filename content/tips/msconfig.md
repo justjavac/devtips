@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-02
 publishedAt: 2026-09-02
 tags: [windows, 排障, 启动]
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-15
 publishedAt: 2026-11-15
 tags: [windows, 开发环境, 注册表]
+draft: true
 ---
 
 ## 操作

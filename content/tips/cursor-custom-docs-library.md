@@ -8,6 +8,7 @@ toolVersion: 'Cursor 1.x'
 verifiedAt: 2026-07-08
 publishedAt: 2026-07-08
 tags: ['cursor', 'Docs', '上下文']
+draft: true
 ---
 
 ## 操作

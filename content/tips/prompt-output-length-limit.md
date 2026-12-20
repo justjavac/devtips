@@ -8,6 +8,7 @@ toolVersion: '通用 LLM'
 verifiedAt: 2025-10-24
 publishedAt: 2025-10-24
 tags: ['prompt', '输出控制', '效率']
+draft: true
 ---
 
 ## 操作

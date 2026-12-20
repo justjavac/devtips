@@ -8,6 +8,7 @@ toolVersion: '通用 Agent 设计'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['Agent', 'MCP', '上下文']
+draft: true
 ---
 
 ## 操作

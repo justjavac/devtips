@@ -8,6 +8,7 @@ toolVersion: 'Git 2.45'
 verifiedAt: 2026-02-27
 publishedAt: 2026-02-27
 tags: ['git', 'worktree', 'AI工作流']
+draft: true
 ---
 
 ## 操作

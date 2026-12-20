@@ -8,6 +8,7 @@ toolVersion: 'Windsurf 最新版'
 verifiedAt: 2026-03-13
 publishedAt: 2026-03-13
 tags: ['windsurf', '规则', 'AI编程']
+draft: true
 ---
 
 ## 操作

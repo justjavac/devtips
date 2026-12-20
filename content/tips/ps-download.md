@@ -8,6 +8,7 @@ toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-14
 publishedAt: 2026-12-14
 tags: [powershell, 下载, 网络]
+draft: true
 ---
 
 ## 操作

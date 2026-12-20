@@ -8,6 +8,7 @@ toolVersion: "npm 11"
 verifiedAt: 2026-10-22
 publishedAt: 2026-10-22
 tags: [npm, 入门, 依赖管理]
+draft: true
 ---
 
 ## 操作

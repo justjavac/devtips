@@ -8,6 +8,7 @@ toolVersion: "VS Code 1.x"
 verifiedAt: 2026-11-27
 publishedAt: 2026-11-27
 tags: [vscode, 终端, 效率]
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: [powershell, 安全, 密码]
+draft: true
 ---
 
 ## 操作

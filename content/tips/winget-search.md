@@ -8,6 +8,7 @@ toolVersion: "winget 1.x"
 verifiedAt: 2026-12-08
 publishedAt: 2026-12-08
 tags: [winget, 包管理, 效率]
+draft: true
 ---
 
 ## 操作

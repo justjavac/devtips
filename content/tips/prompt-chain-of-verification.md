@@ -8,6 +8,7 @@ toolVersion: '通用 LLM'
 verifiedAt: 2026-05-18
 publishedAt: 2026-05-18
 tags: ['prompt', '防幻觉', '代码理解']
+draft: true
 ---
 
 ## 操作

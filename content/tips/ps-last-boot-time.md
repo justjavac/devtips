@@ -8,6 +8,7 @@ toolVersion: 'PowerShell 5.1 / 7.7'
 verifiedAt: 2026-02-28
 publishedAt: 2026-02-28
 tags: ['powershell', '系统信息', '排障']
+draft: true
 ---
 
 ## 操作

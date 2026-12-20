@@ -8,6 +8,7 @@ toolVersion: "Chrome / Edge / Firefox"
 verifiedAt: 2026-11-15
 publishedAt: 2026-11-15
 tags: [浏览器, 快捷键, 效率]
+draft: true
 ---
 
 ## 操作

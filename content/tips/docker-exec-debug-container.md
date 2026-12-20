@@ -8,6 +8,7 @@ toolVersion: 'Docker 27+'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['docker', '排障', '进阶']
+draft: true
 ---
 
 ## 操作

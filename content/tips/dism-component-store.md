@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-26
 publishedAt: 2026-11-26
 tags: [windows, dism, 磁盘清理]
+draft: true
 ---
 
 ## 操作

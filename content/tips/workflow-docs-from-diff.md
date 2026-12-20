@@ -8,6 +8,7 @@ toolVersion: 'Git 2.45'
 verifiedAt: 2026-05-29
 publishedAt: 2026-05-29
 tags: ['文档', 'PR', 'AI工作流']
+draft: true
 ---
 
 ## 操作

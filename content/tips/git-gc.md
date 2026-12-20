@@ -8,6 +8,7 @@ toolVersion: "Git 2.45"
 verifiedAt: 2026-10-07
 publishedAt: 2026-10-07
 tags: [git, 清理, 维护]
+draft: true
 ---
 
 ## 操作

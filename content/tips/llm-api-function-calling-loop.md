@@ -8,6 +8,7 @@ toolVersion: 'OpenAI 兼容 Tools API'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['LLM', 'function-calling', 'Node']
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "Windows Terminal 1.x"
 verifiedAt: 2026-11-27
 publishedAt: 2026-11-27
 tags: [windows, 终端, 效率]
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-03
 publishedAt: 2026-12-03
 tags: [powershell, json, 配置文件]
+draft: true
 ---
 
 ## 操作

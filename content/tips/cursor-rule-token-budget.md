@@ -8,6 +8,7 @@ toolVersion: 'Cursor 1.x'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['cursor', '规则', 'token']
+draft: true
 ---
 
 ## 操作

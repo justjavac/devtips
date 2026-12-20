@@ -8,6 +8,7 @@ toolVersion: 'Python 3.13'
 verifiedAt: 2025-10-29
 publishedAt: 2025-10-29
 tags: ['Python', 'CLI', '入门']
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: '通用 LLM'
 verifiedAt: 2026-08-22
 publishedAt: 2026-08-22
 tags: ['AI工作流', '发布', '稳定性']
+draft: true
 ---
 
 ## 操作

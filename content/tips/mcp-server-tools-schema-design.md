@@ -8,6 +8,7 @@ toolVersion: 'MCP 2024-11-05'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['MCP', 'Schema', '设计']
+draft: true
 ---
 
 ## 操作

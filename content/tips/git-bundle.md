@@ -8,6 +8,7 @@ toolVersion: "Git 2.45"
 verifiedAt: 2026-12-12
 publishedAt: 2026-12-12
 tags: [git, 离线, 备份]
+draft: true
 ---
 
 ## 操作

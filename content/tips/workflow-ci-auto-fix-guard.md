@@ -8,6 +8,7 @@ toolVersion: 'GitHub CLI'
 verifiedAt: 2026-05-27
 publishedAt: 2026-05-27
 tags: ['ci', 'GitHub', 'AI工作流']
+draft: true
 ---
 
 ## 操作

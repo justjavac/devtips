@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11 专业版"
 verifiedAt: 2026-09-02
 publishedAt: 2026-09-02
 tags: [windows, 组策略, 效率]
+draft: true
 ---
 
 ## 操作

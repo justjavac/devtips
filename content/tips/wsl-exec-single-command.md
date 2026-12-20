@@ -7,7 +7,7 @@ tools: ['wsl']
 toolVersion: 'WSL 2.5.9.0'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-tags: ['wsl', '终端', 'PowerShell', '效率']
+tags: ['wsl']
 ---
 
 不必先敲 `wsl` 进 Linux 提示符再操作，在 PowerShell、CMD 或批处理脚本里用 `wsl -e` 就能把单条 Linux 命令当成本地命令跑，stdout 直接接回 Windows 管道。

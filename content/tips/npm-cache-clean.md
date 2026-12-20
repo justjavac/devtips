@@ -8,6 +8,7 @@ toolVersion: "npm 11"
 verifiedAt: 2026-10-23
 publishedAt: 2026-10-23
 tags: [npm, 缓存, 排障]
+draft: true
 ---
 
 ## 操作

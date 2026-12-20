@@ -8,6 +8,7 @@ toolVersion: 'Codex CLI 最新版'
 verifiedAt: 2026-06-03
 publishedAt: 2026-06-03
 tags: ['codex', '沙箱', '安全']
+draft: true
 ---
 
 ## 操作

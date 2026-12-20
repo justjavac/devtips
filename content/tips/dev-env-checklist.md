@@ -8,6 +8,7 @@ toolVersion: "Windows 11"
 verifiedAt: 2026-09-30
 publishedAt: 2026-09-30
 tags: [windows, 开发环境, 效率]
+draft: true
 ---
 
 ## 操作

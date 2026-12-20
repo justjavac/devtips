@@ -8,6 +8,7 @@ toolVersion: 'PowerShell 5.1 / 7.7'
 verifiedAt: 2026-07-29
 publishedAt: 2026-07-29
 tags: ['powershell', '效率', '脚本']
+draft: true
 ---
 
 ## 操作

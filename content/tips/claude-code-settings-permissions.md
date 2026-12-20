@@ -8,6 +8,7 @@ toolVersion: 'Claude Code 1.x'
 verifiedAt: 2026-03-09
 publishedAt: 2026-03-09
 tags: ['claude-code', '权限', '配置']
+draft: true
 ---
 
 ## 操作

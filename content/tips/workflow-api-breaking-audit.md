@@ -8,6 +8,7 @@ toolVersion: '通用 LLM'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['API', '重构', 'AI工作流']
+draft: true
 ---
 
 ## 操作

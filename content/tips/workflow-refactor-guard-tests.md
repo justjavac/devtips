@@ -8,6 +8,7 @@ toolVersion: 'Git 2.45'
 verifiedAt: 2026-04-27
 publishedAt: 2026-04-27
 tags: ['重构', '测试', 'AI工作流']
+draft: true
 ---
 
 ## 操作

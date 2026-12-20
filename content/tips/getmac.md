@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-01
 publishedAt: 2026-09-01
 tags: [windows, 网络, 硬件]
+draft: true
 ---
 
 ## 操作

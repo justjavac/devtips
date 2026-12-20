@@ -8,6 +8,7 @@ toolVersion: 'Cursor 1.x'
 verifiedAt: 2026-06-11
 publishedAt: 2026-06-11
 tags: ['cursor', '安全', 'Agent']
+draft: true
 ---
 
 ## 操作

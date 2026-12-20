@@ -8,6 +8,7 @@ toolVersion: 'MCP JSON 配置'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['MCP', '安全', '配置']
+draft: true
 ---
 
 ## 操作

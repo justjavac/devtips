@@ -8,6 +8,7 @@ toolVersion: "pnpm 12 / npm 11"
 verifiedAt: 2026-09-20
 publishedAt: 2026-09-20
 tags: [npm, pnpm, 依赖管理]
+draft: true
 ---
 
 ## 操作

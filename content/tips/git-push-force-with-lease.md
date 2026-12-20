@@ -8,6 +8,7 @@ toolVersion: "Git 2.45"
 verifiedAt: 2026-10-06
 publishedAt: 2026-10-06
 tags: [git, 远程, 协作]
+draft: true
 ---
 
 ## 操作

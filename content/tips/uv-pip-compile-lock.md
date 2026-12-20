@@ -7,7 +7,7 @@ tools: ['uv']
 toolVersion: 'uv 0.12.5'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-tags: ['uv', 'Python', '依赖管理']
+tags: ['uv']
 ---
 
 直接维护钉死版本的 `requirements.txt` 很痛苦：`uv pip compile` 让你只写「想要什么范围」，剩下的精确版本解析交给 uv 高速完成。

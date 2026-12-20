@@ -8,6 +8,7 @@ toolVersion: 'MCP stdio'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['MCP', '调试', '排障']
+draft: true
 ---
 
 ## 操作

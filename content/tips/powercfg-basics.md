@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-30
 publishedAt: 2026-10-30
 tags: [windows, 电源, 排障]
+draft: true
 ---
 
 ## 操作

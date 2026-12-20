@@ -8,6 +8,7 @@ toolVersion: 'Node.js 26'
 verifiedAt: 2025-11-12
 publishedAt: 2025-11-12
 tags: ['LLM', 'Embedding', '算法']
+draft: true
 ---
 
 ## 操作

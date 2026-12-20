@@ -8,6 +8,7 @@ toolVersion: "Git 2.45"
 verifiedAt: 2026-09-13
 publishedAt: 2026-09-13
 tags: [git, 调试, bisect]
+draft: true
 ---
 
 ## 操作

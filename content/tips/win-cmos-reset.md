@@ -8,6 +8,7 @@ toolVersion: "台式机通用"
 verifiedAt: 2026-11-15
 publishedAt: 2026-11-15
 tags: [windows, 硬件, 救急]
+draft: true
 ---
 
 ## 操作

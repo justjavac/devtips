@@ -8,6 +8,7 @@ toolVersion: 'Claude Code 1.x'
 verifiedAt: 2026-01-10
 publishedAt: 2026-01-10
 tags: ['claude-code', 'CLAUDE.md', 'AI编程']
+draft: true
 ---
 
 ## 操作

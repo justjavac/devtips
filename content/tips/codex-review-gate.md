@@ -8,6 +8,7 @@ toolVersion: "codex-plugin-cc（2026-11 官方插件）"
 verifiedAt: 2026-11-15
 publishedAt: 2026-11-15
 tags: [codex, claude-code, 代码审查]
+draft: true
 ---
 
 ## 操作

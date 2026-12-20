@@ -8,6 +8,7 @@ toolVersion: 'OpenAI / Anthropic API'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['LLM', '成本', '缓存']
+draft: true
 ---
 
 ## 操作

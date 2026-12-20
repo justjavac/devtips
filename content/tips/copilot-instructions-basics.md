@@ -8,6 +8,7 @@ toolVersion: 'Copilot 1.x'
 verifiedAt: 2026-01-18
 publishedAt: 2026-01-18
 tags: ['copilot', '规则', 'AI编程']
+draft: true
 ---
 
 ## 操作

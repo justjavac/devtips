@@ -8,6 +8,7 @@ toolVersion: 'Windsurf 最新版'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['windsurf', 'lint', '工作流']
+draft: true
 ---
 
 ## 操作

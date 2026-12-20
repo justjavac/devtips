@@ -8,6 +8,7 @@ toolVersion: 'OpenSSH 9.x'
 verifiedAt: 2026-02-28
 publishedAt: 2026-02-28
 tags: ['ssh', '安全', '密钥']
+draft: true
 ---
 
 ## 操作

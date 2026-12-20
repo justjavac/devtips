@@ -8,6 +8,7 @@ toolVersion: 'TRAE 国内版'
 verifiedAt: 2026-03-17
 publishedAt: 2026-03-17
 tags: ['trae', '上下文', 'AI编程']
+draft: true
 ---
 
 ## 操作

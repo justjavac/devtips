@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-12-16
 publishedAt: 2026-12-16
 tags: [powershell, 防火墙, 安全]
+draft: true
 ---
 
 ## 操作

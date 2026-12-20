@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-27
 publishedAt: 2026-10-27
 tags: [windows, 磁盘, 性能]
+draft: true
 ---
 
 ## 操作

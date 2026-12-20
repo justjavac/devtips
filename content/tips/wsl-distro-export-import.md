@@ -8,6 +8,7 @@ toolVersion: 'WSL 2.5.9.0'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['wsl', '备份', '迁移', '开发环境']
+draft: true
 ---
 
 配好一整套编译工具链、内网证书和 dotfiles 的 WSL 环境，重装电脑或换工作机时不想从头再装一遍，可以把整个发行版打成一个 tar 包搬走。

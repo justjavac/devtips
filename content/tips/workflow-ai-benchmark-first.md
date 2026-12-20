@@ -8,6 +8,7 @@ toolVersion: 'Node.js 26'
 verifiedAt: 2026-06-26
 publishedAt: 2026-06-26
 tags: ['性能', 'benchmark', 'AI工作流']
+draft: true
 ---
 
 ## 操作

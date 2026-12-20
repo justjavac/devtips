@@ -8,6 +8,7 @@ toolVersion: "Git 2.45"
 verifiedAt: 2026-09-14
 publishedAt: 2026-09-14
 tags: [git, 索引, 排障]
+draft: true
 ---
 
 ## 操作

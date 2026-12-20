@@ -8,6 +8,7 @@ toolVersion: 'AGENTS.md 约定'
 verifiedAt: 2025-12-26
 publishedAt: 2025-12-26
 tags: ['AGENTS.md', 'Monorepo', '规范']
+draft: true
 ---
 
 ## 操作

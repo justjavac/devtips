@@ -8,6 +8,7 @@ toolVersion: "Git LFS 3.x"
 verifiedAt: 2026-09-12
 publishedAt: 2026-09-12
 tags: [git, lfs, 大文件]
+draft: true
 ---
 
 ## 操作

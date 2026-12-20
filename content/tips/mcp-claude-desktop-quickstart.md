@@ -8,6 +8,7 @@ toolVersion: 'Claude Desktop 1.x'
 verifiedAt: 2025-10-09
 publishedAt: 2025-10-09
 tags: ['MCP', '配置', '入门']
+draft: true
 ---
 
 ## 操作

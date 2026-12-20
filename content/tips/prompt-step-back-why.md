@@ -8,6 +8,7 @@ toolVersion: '通用 LLM'
 verifiedAt: 2026-04-19
 publishedAt: 2026-04-19
 tags: ['prompt', '排障', '调试']
+draft: true
 ---
 
 ## 操作

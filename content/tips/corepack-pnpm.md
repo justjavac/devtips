@@ -8,6 +8,7 @@ toolVersion: "Node.js 26"
 verifiedAt: 2026-09-27
 publishedAt: 2026-09-27
 tags: [node, pnpm, 开发环境]
+draft: true
 ---
 
 ## 操作

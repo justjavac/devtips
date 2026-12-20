@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-31
 publishedAt: 2026-10-31
 tags: [windows, 注册表, 效率]
+draft: true
 ---
 
 ## 操作

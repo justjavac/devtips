@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-22
 publishedAt: 2026-09-22
 tags: [windows, wifi, 排障]
+draft: true
 ---
 
 ## 操作

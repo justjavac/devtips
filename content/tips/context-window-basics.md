@@ -8,6 +8,7 @@ toolVersion: '通用 LLM'
 verifiedAt: 2025-10-22
 publishedAt: 2025-10-22
 tags: ['LLM', '上下文', '入门']
+draft: true
 ---
 
 ## 操作

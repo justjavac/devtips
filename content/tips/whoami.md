@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-04
 publishedAt: 2026-09-04
 tags: [windows, 权限, 命令行]
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "npm 11"
 verifiedAt: 2026-12-03
 publishedAt: 2026-12-03
 tags: [npm, json, 效率]
+draft: true
 ---
 
 ## 操作

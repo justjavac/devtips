@@ -8,6 +8,7 @@ toolVersion: "Node.js 26"
 verifiedAt: 2026-09-17
 publishedAt: 2026-09-17
 tags: [node, 进阶, 自动化]
+draft: true
 ---
 
 ## 操作

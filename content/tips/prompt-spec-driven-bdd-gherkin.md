@@ -8,6 +8,7 @@ toolVersion: '通用 LLM'
 verifiedAt: 2026-07-14
 publishedAt: 2026-07-14
 tags: ['prompt', 'BDD', '需求']
+draft: true
 ---
 
 ## 操作

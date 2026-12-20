@@ -8,6 +8,7 @@ toolVersion: '通用 LLM'
 verifiedAt: 2026-01-29
 publishedAt: 2026-01-29
 tags: ['prompt', '任务拆解', '工作流']
+draft: true
 ---
 
 ## 操作

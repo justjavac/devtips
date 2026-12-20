@@ -8,6 +8,7 @@ toolVersion: 'curl 8.x'
 verifiedAt: 2025-12-23
 publishedAt: 2025-12-23
 tags: ['curl', 'SSE', '调试']
+draft: true
 ---
 
 ## 操作

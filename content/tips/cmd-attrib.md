@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-18
 publishedAt: 2026-10-18
 tags: [cmd, 文件管理, 效率]
+draft: true
 ---
 
 ## 操作

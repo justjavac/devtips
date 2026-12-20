@@ -8,6 +8,7 @@ toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-12-04
 publishedAt: 2026-12-04
 tags: [windows, 系统修复, 救急]
+draft: true
 ---
 
 ## 操作

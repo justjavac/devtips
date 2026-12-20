@@ -8,6 +8,7 @@ toolVersion: 'Kimi CLI 最新版'
 verifiedAt: 2026-02-12
 publishedAt: 2026-02-12
 tags: ['kimi-cli', '权限', 'AI编程']
+draft: true
 ---
 
 ## 操作

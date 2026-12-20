@@ -8,6 +8,7 @@ toolVersion: 'VS Code Copilot'
 verifiedAt: 2025-12-21
 publishedAt: 2025-12-21
 tags: ['copilot', '编辑器', '效率']
+draft: true
 ---
 
 ## 操作

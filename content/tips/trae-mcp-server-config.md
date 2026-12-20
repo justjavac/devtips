@@ -8,6 +8,7 @@ toolVersion: 'TRAE 国内版'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 tags: ['trae', 'MCP', 'AI编程']
+draft: true
 ---
 
 ## 操作

@@ -8,6 +8,7 @@ toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-19
 publishedAt: 2026-11-19
 tags: [powershell, csv, excel]
+draft: true
 ---
 
 ## 操作

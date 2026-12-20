@@ -8,6 +8,7 @@ toolVersion: '通用 LLM'
 verifiedAt: 2026-08-25
 publishedAt: 2026-08-25
 tags: ['复盘', 'AI工作流', '工程文化']
+draft: true
 ---
 
 ## 操作

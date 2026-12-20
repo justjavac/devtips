@@ -8,6 +8,7 @@ toolVersion: 'Cursor 1.x'
 verifiedAt: 2026-04-06
 publishedAt: 2026-04-06
 tags: ['cursor', 'Agent', '工作流']
+draft: true
 ---
 
 ## 操作

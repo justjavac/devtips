@@ -8,6 +8,7 @@ toolVersion: "nvm-windows 1.x"
 verifiedAt: 2026-09-27
 publishedAt: 2026-09-27
 tags: [node, 开发环境, 版本管理]
+draft: true
 ---
 
 ## 操作

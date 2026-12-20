@@ -8,6 +8,7 @@ toolVersion: '通用 LLM'
 verifiedAt: 2026-05-21
 publishedAt: 2026-05-21
 tags: ['prompt', '重构', '代码质量']
+draft: true
 ---
 
 ## 操作
