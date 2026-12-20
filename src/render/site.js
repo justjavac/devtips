@@ -9,7 +9,9 @@ function normalizeAdsenseClient(raw) {
   return '';
 }
 
-const adsenseClient = normalizeAdsenseClient(env.ADSENSE_CLIENT || env.ADSENSE_PUB_ID || '');
+const adsenseClient = normalizeAdsenseClient(
+  env.ADSENSE_CLIENT || env.ADSENSE_PUB_ID || 'ca-pub-5061364613986259',
+);
 
 export const ADSENSE_CLIENT = adsenseClient;
 export const ADSENSE_PUB_ID = adsenseClient ? adsenseClient.replace(/^ca-/, '') : '';

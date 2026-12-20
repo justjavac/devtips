@@ -121,18 +121,16 @@ tags: [windows, 剪贴板]
 - 根目录 `edgeone.json` **只配置 `headers`**，给 `/tips/:slug/index.md` 下发 `X-Robots-Tag: noindex`，避免 Markdown 原文副本（含 YAML frontmatter）被当作重复内容索引；不要在其中添加指向 `/index.html` 的 `rewrites`（`audit:links` 会拦截这类 SPA 回退回归）。
 - 公开文章的实测终端截图是预先生成并提交到 `public/images/` 的静态 PNG（内容来自本机真实运行的命令输出），构建时原样拷入 `dist/images/`，CI 的 Linux 构建环境不需要浏览器。
 
-## 接入 Google AdSense（送审前配置）
+## 接入 Google AdSense（广告代码与 ads.txt）
 
-广告代码与 `ads.txt` 都通过环境变量自动生成，代码位于 `src/render/site.js`、`src/render/layout.js` 和 `src/render/index.js`：
+代码位于 `src/render/site.js`、`src/render/layout.js` 和 `src/render/index.js`：
 
-1. 在 AdSense 后台（**使用已有同一个 AdSense 账号**，不要重复开户）添加网站 `devtips.cn`，拿到发布商 ID（形如 `pub-1234567890123456`）或广告代码中的 `ca-pub-1234567890123456`。
-2. 在 EdgeOne Makers 控制台「项目设置 → 环境变量」为生产环境添加（或在构建环境注入）以下任一变量：
-   - `ADSENSE_CLIENT=ca-pub-1234567890123456`，或
-   - `ADSENSE_PUB_ID=pub-1234567890123456`
-3. 重新部署后：
-   - 每个页面 `<head>` 中会直接静态输出 AdSense 脚本（无需 JS 执行即可被审核爬虫看到）；
-   - 自动生成 `/ads.txt`（内容为 `google.com, pub-..., DIRECT, f08c47fec0942fa0`，`Content-Type: text/plain`）。
-4. 未配置合法 ID 时不输出任何广告代码、不生成 `/ads.txt`（访问返回 404）。面向欧洲经济区/英国/瑞士访客展示广告时，在 AdSense「隐私权和消息」中开启 Google 认证的同意管理消息（UMP）。
+- 站点默认发布商 ID 已配置为 `ca-pub-5061364613986259`（公开标识，对应 `pub-5061364613986259`），随代码一起构建即可生效，**无需手动配置环境变量**。
+- 如需更换 ID，可修改 `src/render/site.js` 中的默认值，或用环境变量 `ADSENSE_CLIENT` / `ADSENSE_PUB_ID` 覆盖。
+- 构建后效果：
+  - 每个页面 `<head>` 中直接静态输出 AdSense 脚本（`adsbygoogle.js?client=ca-pub-...`，审核爬虫读取源码即可看到）；
+  - 自动生成 `/ads.txt`，内容为 `google.com, pub-5061364613986259, DIRECT, f08c47fec0942fa0`，Content-Type 为 `text/plain`。
+- 本站的广告与索引面向裸域 `https://devtips.cn`（不使用 `www`）；面向欧洲经济区/英国/瑞士访客展示广告时，在 AdSense「隐私权和消息」中开启 Google 认证的同意管理消息（UMP）。
 
 ## 贡献与 CI
 

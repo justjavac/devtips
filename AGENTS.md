@@ -35,9 +35,9 @@
 
 - `content/about.md`（关于与验证标准）、`content/privacy.md`（隐私政策，含 Google 广告 Cookie 披露）、`content/contact.md`（联系我们）是纯 Markdown，分别渲染到 `/about/`、`/privacy/`、`/contact/`；页脚全站固定展示这三个链接。
 - 修改联系邮箱时需同步修改三处保持一致：`src/render/site.js` 的 `contactEmail`、`content/contact.md` 与 `content/privacy.md`。
-- Google AdSense 代码与 `ads.txt` 通过环境变量注入（支持 `ADSENSE_CLIENT=ca-pub-...` 或 `ADSENSE_PUB_ID=pub-...`，代码写在 `src/render/site.js`）：
-  - 配置合法 ID 后：所有页面 `<head>` 静态输出 AdSense 脚本（SSR/SSG 直接可见），并生成 `/ads.txt`（`google.com, pub-..., DIRECT, f08c47fec0942fa0`）。
-  - 未配置时：不输出广告代码、不生成 `/ads.txt`（线上未命中返回真 404）。**绝不要编造 `pub-` 测试 ID 写入正式产物**。
+- Google AdSense 发布商 ID 默认配置在 `src/render/site.js`（当前 `ca-pub-5061364613986259`，公开标识可直接入库），支持环境变量 `ADSENSE_CLIENT` / `ADSENSE_PUB_ID` 覆盖：
+  - 配置合法 ID 时：所有页面 `<head>` 静态输出 AdSense 脚本（SSG 直接可见），并生成 `/ads.txt`（`google.com, pub-..., DIRECT, f08c47fec0942fa0`，文本格式）。
+  - 显式配为空或移除默认 ID 时：不输出广告代码、不生成 `/ads.txt`（线上未命中返回真 404）。**不要写入编造或测试用的 `pub-` ID**。
 - `public/robots.txt` 已显式放行 `*`、`Mediapartners-Google`、`AdsBot-Google`。**不要**在 `robots.txt` 里 `Disallow` 已下线旧文章的 URL 或 `.md` 文件——让它们能被爬虫访问并读到真实 HTTP 404 或 `noindex` 头。
 - 根目录 `edgeone.json` **只配置 `headers`**：给 `/tips/:slug/index.md` 下发 `X-Robots-Tag: noindex`，避免 Markdown 原文副本（含 YAML frontmatter）被搜索引擎当成重复内容索引。**不要在 `edgeone.json` 里加 `rewrites` 指向 `/index.html`**（会触发 SPA soft 404，`audit:links` 已做拦截）。
 
