@@ -74,13 +74,13 @@ function searchDialog() {
 </dialog>`;
 }
 
-export function layout({ title, description = SITE.description, path = '/', body, assets, jsonLd, ogType = 'website', prevUrl, nextUrl, site, robots }) {
+export function layout({ title, description = SITE.description, path = '/', body, assets, jsonLd, ogType = 'website', prevUrl, nextUrl, site, robots, allowAds = true }) {
   const fullTitle = path === '/' ? `${SITE.name} — ${SITE.tagline}` : `${title} · ${SITE.name}`;
   const canonical = `${SITE.url}${path}`;
   const cssTags = (assets?.css ?? []).map((href) => `<link rel="stylesheet" href="${escapeAttr(href)}">`).join('\n  ');
   const jsTags = (assets?.js ?? []).map((src) => `<script src="${escapeAttr(src)}" defer></script>`).join('\n  ');
   const jsonLdTag = jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : '';
-  const adsenseTag = ADSENSE_CLIENT
+  const adsenseTag = allowAds && ADSENSE_CLIENT
     ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${escapeAttr(ADSENSE_CLIENT)}" crossorigin="anonymous"></script>`
     : '';
   const robotsTag = robots ? `<meta name="robots" content="${escapeAttr(robots)}">` : '';

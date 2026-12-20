@@ -38,6 +38,7 @@
 - Google AdSense 发布商 ID 默认配置在 `src/render/site.js`（当前 `ca-pub-5061364613986259`，公开标识可直接入库），支持环境变量 `ADSENSE_CLIENT` / `ADSENSE_PUB_ID` 覆盖：
   - 配置合法 ID 时：所有页面 `<head>` 静态输出 AdSense 脚本（SSG 直接可见），并生成 `/ads.txt`（`google.com, pub-..., DIRECT, f08c47fec0942fa0`，文本格式）。
   - 显式配为空或移除默认 ID 时：不输出广告代码、不生成 `/ads.txt`（线上未命中返回真 404）。**不要写入编造或测试用的 `pub-` ID**。
+  - **404 页不投广告**：`layout` 支持参数 `allowAds`（默认 `true`），`notFoundPage` 传 `allowAds: false` 与 `robots: 'noindex, follow'`（Google 政策禁止在 404 错误页投放广告；新增非内容/错误页面时也传 `allowAds: false`）。`audit:links` 会强制检查 `404.html` 无 `adsbygoogle` 及全站无诱导点击广告文案。
 - `public/robots.txt` 已显式放行 `*`、`Mediapartners-Google`、`AdsBot-Google`。**不要**在 `robots.txt` 里 `Disallow` 已下线旧文章的 URL 或 `.md` 文件——让它们能被爬虫访问并读到真实 HTTP 404 或 `noindex` 头。
 - 根目录 `edgeone.json` **只配置 `headers`**：给 `/tips/:slug/index.md` 下发 `X-Robots-Tag: noindex`，避免 Markdown 原文副本（含 YAML frontmatter）被搜索引擎当成重复内容索引。**不要在 `edgeone.json` 里加 `rewrites` 指向 `/index.html`**（会触发 SPA soft 404，`audit:links` 已做拦截）。
 

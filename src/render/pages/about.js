@@ -56,5 +56,5 @@ export function notFoundPage(site, assets) {
   <p class="listing-desc"><a href="/categories/">浏览栏目</a> · <a href="/about/">了解本站</a></p>
   <a class="btn" data-variant="primary" href="/">回到首页</a>
 </div>`;
-  return layout({ title: '页面不存在', path: '/404.html', body, assets, site, robots: 'noindex, follow' });
+  return layout({ title: '页面不存在', path: '/404.html', body, assets, site, robots: 'noindex, follow', allowAds: false });
 }

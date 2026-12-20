@@ -37,6 +37,21 @@ function urlToFile(url) {
 
 const errors = [];
 
+const file404 = path.join(distDir, '404.html');
+if (fs.existsSync(file404) && fs.readFileSync(file404, 'utf8').includes('adsbygoogle')) {
+  errors.push('404.html 包含 AdSense 脚本（Google 政策不允许在 404 错误页展示广告）');
+}
+
+const forbiddenAdPhrases = ['欢迎点击广告', '点击广告，支持', '点击广告支持', '点广告支持我们'];
+for (const file of htmlFiles) {
+  const html = fs.readFileSync(file, 'utf8');
+  for (const phrase of forbiddenAdPhrases) {
+    if (html.includes(phrase)) {
+      errors.push(`页面包含违反 AdSense 政策的诱导点击广告文案「${phrase}」: ${path.relative(distDir, file)}`);
+    }
+  }
+}
+
 const edgeoneConfigFile = path.join(root, 'edgeone.json');
 if (fs.existsSync(edgeoneConfigFile)) {
   try {
