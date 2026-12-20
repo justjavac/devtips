@@ -49,7 +49,7 @@ function footer() {
       <a href="/contact/">联系我们</a>
       <a href="/feed.xml">${icons.rss('footer-icon')} RSS</a>
       <a href="/sitemap.xml">Sitemap</a>
-      <a href="${escapeAttr(SITE.github)}" target="_blank" rel="noopener">${icons.github('footer-icon')} GitHub</a>
+      <a href="${escapeAttr(SITE.issuesUrl)}" target="_blank" rel="noopener">${icons.github('footer-icon')} 问题反馈</a>
     </nav>
     <p class="footer-copy">© ${year} ${SITE.name} · 精选技巧均附验证环境、操作步骤与适用边界说明</p>
   </div>

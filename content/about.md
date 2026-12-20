@@ -26,4 +26,4 @@ DevTips 是一个聚焦**开发者日常实操问题**的技巧手册，当前�
 
 ## 技术实现（面向想了解建站方式的读者）
 
-本站是纯静态站点：使用 Rsbuild 打包静态资源，内容在构建期由 Markdown 渲染为 HTML 并写入 `dist/`，不依赖浏览器端 JavaScript 即可阅读全部正文。每篇技巧页还提供同路径的 `.md` 纯文本版本，方便收藏或供脚本读取。站点源代码托管在 [GitHub](https://github.com/justjavac/devtips)，欢迎通过 Pull Request 提交改进。
+本站是纯静态站点：使用 Rsbuild 打包静态资源，内容在构建期由 Markdown 渲染为 HTML，不依赖浏览器端 JavaScript 即可阅读全部正文。每篇技巧页顶部都提供「复制 Markdown」按钮，方便把整条技巧连同命令原文复制到笔记或终端里使用。如果你在使用中发现错误或有改进建议，欢迎通过 [联系我们](/contact/) 页面留言反馈。

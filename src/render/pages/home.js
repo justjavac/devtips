@@ -6,13 +6,35 @@ import { tipCard } from '../components/tip-card.js';
 import { dirList } from '../components/dir-list.js';
 import { pageHref, pagination } from '../components/pagination.js';
 
-const FEATURED_SLUGS = [
-  'git-stash-include-untracked',
-  'git-reflog',
-  'ps-convert-json',
-  'wsl-exec-single-command',
-  'node-check-syntax',
-  'curl-response-headers',
+const TOPIC_GUIDES = [
+  {
+    category: 'git-github',
+    title: 'Git 日常救场与历史整理',
+    intro:
+      '提交写错说明、漏加文件、reset 回退误删了工作成果、切分支时被半成品改动卡住——这些都是 Git 日常使用里最容易慌神的时刻。下面几篇在临时仓库里完整演示了操作前后的状态变化，帮你理解 Git 指针到底动了哪里，而不是死记参数。',
+    slugs: ['git-amend', 'git-reflog', 'git-stash-include-untracked', 'git-reset-modes'],
+  },
+  {
+    category: 'terminal-shell',
+    title: 'Windows 终端与 WSL 避坑实录',
+    intro:
+      'PowerShell 5.1 和 7.x 的行为差异、try/catch 抓不到的「非终止错误」、ConvertTo-Json 悄悄把嵌套对象截成字符串、WSL 跨磁盘访问慢一个数量级——每一条都附上了在同机不同版本下跑出来的真实输出对比。',
+    slugs: ['ps-convert-json', 'ps-error-handling', 'wsl-exec-single-command', 'wsl-file-access-speed-tips'],
+  },
+  {
+    category: 'dev-basics',
+    title: 'Node、Python 与 curl 轻量工具链',
+    intro:
+      '想用 Node 自带的测试运行器跑测试而不装几百 MB 依赖、用原生参数加载 .env 环境变量、给临时脚本快速拉一个用完即弃的 Python 依赖环境，或者用 curl 精确测出接口卡在 DNS 还是服务端——这里收录的是省掉冗余安装的具体做法。',
+    slugs: ['node-test', 'node-env', 'uv-run-ephemeral-dep', 'curl-write-out-timing'],
+  },
+  {
+    category: 'network-security',
+    title: '网络连通性诊断与安全连接',
+    intro:
+      '网站 ping 得通但端口连不上、端口被占用不知道是哪个进程、域名还没切 DNS 想先验证新服务器——这组只读诊断命令不需要安装第三方工具，在 Windows 终端里直接就能把问题定位到具体环节。',
+    slugs: ['test-netconnection', 'netstat-find-port', 'curl-resolve-host', 'ssl-cert-expiry-check'],
+  },
 ];
 
 export function homePage(site, assets, pageSize, page = 1) {
@@ -39,16 +61,29 @@ export function homePage(site, assets, pageSize, page = 1) {
     )
     .join('');
 
-  const featuredRows = dirList(
-    FEATURED_SLUGS.map((slug) => site.tipsBySlug[slug])
+  const guideSections = TOPIC_GUIDES.map((guide) => {
+    const category = site.publicCategories.find((c) => c.slug === guide.category);
+    if (!category) return '';
+    const items = guide.slugs
+      .map((slug) => site.tipsBySlug[slug])
       .filter(Boolean)
       .map((tip) => ({
         href: `/tips/${tip.slug}/`,
         name: tip.title,
         desc: tip.summary,
-        meta: tip.toolVersion,
-      })),
-  );
+        meta: category.name,
+      }));
+    if (items.length === 0) return '';
+    const count = site.byCategory.get(category.slug)?.length ?? 0;
+    return `<section class="mt-10" aria-label="${escapeAttr(guide.title)}">
+    <div class="section-head">
+      <h2 class="section-title">${escapeHtml(guide.title)}</h2>
+      <span class="section-meta"><a href="/categories/${escapeAttr(category.slug)}/">进入栏目（${count} 篇）→</a></span>
+    </div>
+    <p class="listing-desc">${escapeHtml(guide.intro)}</p>
+    ${dirList(items)}
+  </section>`;
+  }).join('\n');
 
   const path = pageHref('', safePage);
 
@@ -63,23 +98,20 @@ export function homePage(site, assets, pageSize, page = 1) {
       <kbd class="kbd">Ctrl K</kbd>
     </button>
   </section>
-  <section class="mb-10" aria-label="推荐阅读">
-    <div class="section-head">
-      <h2 class="section-title">推荐阅读</h2>
-      <span class="section-meta">编辑精选</span>
-    </div>
-    ${featuredRows}
+  <section aria-label="主题精选导览">
+    <p class="listing-desc">以下按使用场景整理了四组精选技巧，每组由维护者挑选并附上选题背景，方便按需深入阅读。</p>
+    ${guideSections}
   </section>`
       : '';
 
   const sectionTitle =
     safePage === 1
-      ? `<h2 class="section-title">最新收录</h2>`
-      : `<h1 class="section-title">最新技巧（第 ${safePage} 页）</h1>`;
+      ? `<h2 class="section-title">全部精选</h2>`
+      : `<h1 class="section-title">全部精选（第 ${safePage} 页）</h1>`;
 
   const body = `
 ${intro}
-<section aria-label="最新收录">
+<section class="mt-12" aria-label="全部公开精选">
   <div class="section-head">
     ${sectionTitle}
     <span class="section-meta">共 ${tips.length} 篇${totalPages > 1 ? ` · 第 ${safePage}/${totalPages} 页` : ''}</span>
@@ -105,7 +137,7 @@ ${intro}
 </section>`;
 
   return layout({
-    title: safePage === 1 ? SITE.tagline : `最新技巧（第 ${safePage} 页）`,
+    title: safePage === 1 ? SITE.tagline : `全部精选（第 ${safePage} 页）`,
     path,
     body,
     assets,

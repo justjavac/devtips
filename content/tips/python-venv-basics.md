@@ -80,4 +80,4 @@ Windows 上激活虚拟环境最常遇到的问题不是命令错了，而是 Po
 
 ## 和 `uv venv` 的区别
 
-标准库 `venv` 是 Python 自带的，哪里都能用，首次创建大约需要 1–2 秒并联网下载 pip（或拷贝 ensurepip 轮子）；如果你电脑装了 `uv`，用 `uv venv` 创建通常只要零点零几秒（本机实测秒建），详见本站 `uv` 虚拟环境相关文章。
+标准库 `venv` 是 Python 自带的，哪里都能用，首次创建大约需要 1–2 秒并联网下载 pip（或拷贝 ensurepip 轮子）；如果你电脑装了 `uv`，用 `uv venv` 创建通常只要零点零几秒（本机实测秒建），详细用法见本站的 [uv venv 创建虚拟环境与版本指定](/tips/uv-venv-create-activate/)。

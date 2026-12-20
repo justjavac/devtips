@@ -38,7 +38,8 @@
 - Google AdSense 代码与 `ads.txt` 通过环境变量注入（支持 `ADSENSE_CLIENT=ca-pub-...` 或 `ADSENSE_PUB_ID=pub-...`，代码写在 `src/render/site.js`）：
   - 配置合法 ID 后：所有页面 `<head>` 静态输出 AdSense 脚本（SSR/SSG 直接可见），并生成 `/ads.txt`（`google.com, pub-..., DIRECT, f08c47fec0942fa0`）。
   - 未配置时：不输出广告代码、不生成 `/ads.txt`（线上未命中返回真 404）。**绝不要编造 `pub-` 测试 ID 写入正式产物**。
-- `public/robots.txt` 已显式放行 `*`、`Mediapartners-Google`、`AdsBot-Google`。**不要**在 `robots.txt` 里 `Disallow` 已下线旧文章的 URL——让它们自然返回 HTTP 404 以便 Google 移除索引。
+- `public/robots.txt` 已显式放行 `*`、`Mediapartners-Google`、`AdsBot-Google`。**不要**在 `robots.txt` 里 `Disallow` 已下线旧文章的 URL 或 `.md` 文件——让它们能被爬虫访问并读到真实 HTTP 404 或 `noindex` 头。
+- 根目录 `edgeone.json` **只配置 `headers`**：给 `/tips/:slug/index.md` 下发 `X-Robots-Tag: noindex`，避免 Markdown 原文副本（含 YAML frontmatter）被搜索引擎当成重复内容索引。**不要在 `edgeone.json` 里加 `rewrites` 指向 `/index.html`**（会触发 SPA soft 404，`audit:links` 已做拦截）。
 
 ## 添加内容
 

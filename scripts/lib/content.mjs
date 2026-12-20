@@ -108,7 +108,28 @@ export async function loadSite(root) {
     }
   }
   const tips = publishedTips;
-  tips.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug));
+  tips.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+
+  // 同一发布日期下按栏目轮转打散，避免列表退化为按 slug 字母排序连出同类文章
+  for (let start = 0; start < tips.length; ) {
+    let end = start + 1;
+    while (end < tips.length && tips[end].publishedAt === tips[start].publishedAt) end += 1;
+    const buckets = new Map();
+    for (let i = start; i < end; i += 1) {
+      const cat = tips[i].category;
+      if (!buckets.has(cat)) buckets.set(cat, []);
+      buckets.get(cat).push(tips[i]);
+    }
+    const interleaved = [];
+    const catLists = [...buckets.values()];
+    for (let round = 0; interleaved.length < end - start; round += 1) {
+      for (const list of catLists) {
+        if (round < list.length) interleaved.push(list[round]);
+      }
+    }
+    for (let i = start; i < end; i += 1) tips[i] = interleaved[i - start];
+    start = end;
+  }
 
   tips.forEach((tip, i) => {
     tip.olderSlug = tips[i + 1]?.slug ?? null;

@@ -37,6 +37,21 @@ function urlToFile(url) {
 
 const errors = [];
 
+const edgeoneConfigFile = path.join(root, 'edgeone.json');
+if (fs.existsSync(edgeoneConfigFile)) {
+  try {
+    const eoConfig = JSON.parse(fs.readFileSync(edgeoneConfigFile, 'utf8'));
+    const spaFallback = (eoConfig.rewrites ?? []).some(
+      (r) => (r.destination === '/index.html' || r.dest === '/index.html'),
+    );
+    if (spaFallback) {
+      errors.push('edgeone.json 包含指向 /index.html 的 rewrite，会让站点变回 SPA 回退（soft 404）');
+    }
+  } catch (e) {
+    errors.push(`edgeone.json 不是合法 JSON: ${e.message}`);
+  }
+}
+
 for (const file of htmlFiles) {
   const html = fs.readFileSync(file, 'utf8');
   for (const m of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
@@ -53,6 +68,13 @@ for (const file of htmlFiles) {
     const target = urlToFile(href);
     if (!target || !fileSet.has(target)) {
       errors.push(`内部死链: ${path.relative(distDir, file)} -> ${href}（期望文件 ${target}）`);
+    }
+  }
+  for (const m of html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)) {
+    const src = m[1];
+    if (!src.startsWith('/')) continue;
+    if (!fileSet.has(src.replace(/^\/+/, ''))) {
+      errors.push(`缺失本地图片: ${path.relative(distDir, file)} -> ${src}`);
     }
   }
 }

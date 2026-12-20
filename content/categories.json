@@ -17,22 +17,22 @@
   {
     "slug": "dev-basics",
     "name": "基础开发技巧",
-    "desc": "Git / CLI / 编辑器 / 操作系统等实用技巧"
+    "desc": "Node.js、Python、uv 与 curl 的实测用法、环境配置与常见排错"
   },
   {
     "slug": "git-github",
     "name": "Git 与 GitHub",
-    "desc": "分支、变基、冲突解决、worktree 与 gh CLI 协作"
+    "desc": "提交修补、误删恢复、暂存与回退、历史检索及 gh CLI 查询的实测技巧"
   },
   {
     "slug": "terminal-shell",
     "name": "终端与 Shell",
-    "desc": "PowerShell、CMD、WSL 与跨平台命令行效率技巧"
+    "desc": "PowerShell 脚本避坑（JSON、错误捕获、空值、Splatting）与 WSL/Bash 实操"
   },
   {
     "slug": "network-security",
     "name": "网络与安全",
-    "desc": "防火墙、SSH、代理、WiFi 与系统安全防护"
+    "desc": "DNS 与 ping 诊断、端口连通性与占用排查、ARP 查看、SSH 配置与 HTTPS 证书检查"
   },
   {
     "slug": "agents",

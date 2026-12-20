@@ -3,13 +3,12 @@ import { escapeAttr, escapeHtml, tipUrl } from '../utils.js';
 import { icons } from '../icons.js';
 import { layout } from '../layout.js';
 import { tipCard } from '../components/tip-card.js';
-import { categoryBadge, verifiedBadge } from '../components/badges.js';
-import { MIN_TOOL_TIPS } from '../policy.js';
+import { categoryBadge, toolBadge, verifiedBadge } from '../components/badges.js';
 
 export function tipPage(site, assets, tip) {
   const category = site.categoriesBySlug[tip.category];
   const tools = tip.tools.map((slug) => site.toolsBySlug[slug]).filter(Boolean);
-  const categoryPublic = (site.byCategory.get(category.slug)?.length ?? 0) > 0 && site.publicCategories.some((c) => c.slug === category.slug);
+  const categoryPublic = site.publicCategories.some((c) => c.slug === category.slug);
 
   const deprecatedBanner = tip.deprecated
     ? `<div class="alert-deprecated" role="alert">
@@ -18,16 +17,13 @@ export function tipPage(site, assets, tip) {
   </div>`
     : '';
 
-  const metaTools = tools.length > 0
-    ? `${tools.map((tool) => {
-        const name = `<strong>${escapeHtml(tool.name)}</strong>`;
-        return (site.byTool.get(tool.slug)?.length ?? 0) >= MIN_TOOL_TIPS
-          ? `<a href="/tools/${escapeAttr(tool.slug)}/">${name}</a>`
-          : name;
-      }).join('、')} ${escapeHtml(tip.toolVersion)}`
-    : escapeHtml(tip.toolVersion);
+  const toolBadges = tools.map((tool) => toolBadge(tool, site)).join('');
+  const dateLine =
+    tip.publishedAt === tip.verifiedAt
+      ? `实测与校订日期：${escapeHtml(tip.verifiedAt)}`
+      : `发布 ${escapeHtml(tip.publishedAt)} · 最近实测 ${escapeHtml(tip.verifiedAt)}`;
 
-  const feedbackUrl = `${SITE.github}/issues/new?title=${encodeURIComponent(`失效反馈：${tip.title}`)}&body=${encodeURIComponent(`技巧链接：${SITE.url}${tipUrl(tip.slug)}\n实测版本：${tip.toolVersion}\n\n问题描述：\n`)}`;
+  const feedbackUrl = `${SITE.issuesUrl.replace(/\/$/, '')}/new?title=${encodeURIComponent(`失效反馈：${tip.title}`)}&body=${encodeURIComponent(`技巧链接：${SITE.url}${tipUrl(tip.slug)}\n实测版本：${tip.toolVersion}\n\n问题描述：\n`)}`;
 
   const related = (tip.related ?? []).map((slug) => site.tipsBySlug[slug]).filter(Boolean);
   const relatedSection = related.length
@@ -59,8 +55,9 @@ export function tipPage(site, assets, tip) {
   <header class="tip-header">
     <h1 class="tip-title">${escapeHtml(tip.title)}</h1>
     <div class="tip-meta">
-      <span>验证环境：${metaTools}</span>
+      <span>验证环境：${escapeHtml(tip.toolVersion)}</span>
       ${verifiedBadge(tip)}
+      ${toolBadges}
       ${categoryBadge(category, site)}
       ${tip.difficulty ? `<span class="badge tool-badge">${escapeHtml(tip.difficulty)}</span>` : ''}
       <span class="tip-meta-actions">
@@ -75,14 +72,14 @@ export function tipPage(site, assets, tip) {
   </div>
   <div class="prose">${tip.html}</div>
   <footer class="tip-meta mt-8">
-    <span>本文由维护者在本机环境实测整理 · 发布 ${escapeHtml(tip.publishedAt)} · 校订 ${escapeHtml(tip.verifiedAt)}</span>
+    <span>本机实测整理 · ${dateLine}</span>
     <span class="tip-meta-actions"><a class="btn" data-variant="ghost" data-size="sm" href="${escapeAttr(feedbackUrl)}" target="_blank" rel="noopener">失效或勘误反馈</a></span>
   </footer>
 </article>
 ${relatedSection}
 ${pager}`;
 
-  const jsonLd = {
+  const techArticle = {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
     headline: tip.title,
@@ -94,6 +91,31 @@ ${pager}`;
     publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
     mainEntityOfPage: `${SITE.url}${tipUrl(tip.slug)}`,
   };
+  const firstImg = (tip.html || '').match(/<img[^>]+src="(\/[^"]+)"/);
+  if (firstImg) techArticle.image = `${SITE.url}${firstImg[1]}`;
+
+  const breadcrumbItems = [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE.url}/` },
+  ];
+  if (categoryPublic) {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: breadcrumbItems.length + 1,
+      name: category.name,
+      item: `${SITE.url}/categories/${category.slug}/`,
+    });
+  }
+  breadcrumbItems.push({
+    '@type': 'ListItem',
+    position: breadcrumbItems.length + 1,
+    name: tip.title,
+    item: `${SITE.url}${tipUrl(tip.slug)}`,
+  });
+  const breadcrumbLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbItems,
+  };
 
   return layout({
     title: tip.title,
@@ -101,7 +123,7 @@ ${pager}`;
     path: tipUrl(tip.slug),
     body,
     assets,
-    jsonLd,
+    jsonLd: [techArticle, breadcrumbLd],
     ogType: 'article',
     site,
   });

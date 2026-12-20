@@ -63,4 +63,4 @@ ping -n 3 -a devtips.cn
 
 ## ping 不通 ≠ 网站挂了的常识
 
-除了代理干扰外，排查服务器故障时请记住：**很多云服务器安全组和公网防火墙默认禁用了 ICMP Echo 协议（ping）**，即使网站 HTTPS 服务正常对外提供，ping 也会 100% 丢包。因此判断一个网站/接口死活，ping 只能作辅助参考，真正可靠的是测 **TCP 端口连通性**或 **HTTP 请求状态码**（见本站 `Test-NetConnection` 和 `curl` 相关文章）。
+除了代理干扰外，排查服务器故障时请记住：**很多云服务器安全组和公网防火墙默认禁用了 ICMP Echo 协议（ping）**，即使网站 HTTPS 服务正常对外提供，ping 也会 100% 丢包。因此判断一个网站/接口死活，ping 只能作辅助参考，真正可靠的是测 **TCP 端口连通性**或 **HTTP 请求状态码**——具体做法可以看本站用 [Test-NetConnection 测 TCP 端口](/tips/test-netconnection/)，以及用 [curl 检查响应头与状态](/tips/curl-response-headers/)。

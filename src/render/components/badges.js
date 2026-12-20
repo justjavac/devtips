@@ -1,4 +1,4 @@
-import { escapeAttr, escapeHtml, shortDate } from '../utils.js';
+import { escapeAttr, escapeHtml } from '../utils.js';
 import { icons } from '../icons.js';
 import { MIN_TOOL_TIPS, MIN_CATEGORY_TIPS } from '../policy.js';
 
@@ -15,7 +15,7 @@ export function categoryBadge(category, site) {
 }
 
 export function verifiedBadge(tip) {
-  return `<span class="badge badge-verified" title="本机验证环境：${escapeAttr(tip.toolVersion)}（${escapeAttr(tip.verifiedAt)}）">${icons.check('badge-icon')}本机实测 ${shortDate(tip.verifiedAt)}</span>`;
+  return `<span class="badge badge-verified" title="本机实测环境：${escapeAttr(tip.toolVersion)}（${escapeAttr(tip.verifiedAt)}）">${icons.check('badge-icon')}本机实测</span>`;
 }
 
 export function versionBadge(tip) {

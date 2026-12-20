@@ -47,6 +47,7 @@ export const pluginContent = () => ({
           const route = routes.get(pathname);
           if (route) {
             res.setHeader('Content-Type', CONTENT_TYPES[route.type] ?? CONTENT_TYPES.html);
+            if (route.type === 'md') res.setHeader('X-Robots-Tag', 'noindex');
             res.end(route.body);
             return;
           }
