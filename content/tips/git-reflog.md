@@ -2,8 +2,8 @@
 title: "Git：误删分支/提交别慌，git reflog 都能捞回来"
 slug: git-reflog
 summary: "HEAD 每动一次 reflog 记一笔，误删的分支和提交 30 天内都能找回。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-11-17
 publishedAt: 2026-11-17

@@ -3,7 +3,7 @@ title: "Node.js：util.promisify 把回调 API 变 Promise"
 slug: node-util-promisify
 summary: "老回调函数一行转 Promise，配合 async/await 不用层层嵌套。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-09-18
 publishedAt: 2026-09-18

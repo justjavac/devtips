@@ -2,8 +2,8 @@
 title: "PowerShell：类型与强制转换"
 slug: ps-types
 summary: "PowerShell 变量类型自动推断，[int][string][datetime] 可显式转换。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-09
 publishedAt: 2026-10-09

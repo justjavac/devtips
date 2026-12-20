@@ -2,8 +2,8 @@
 title: "Get-Date：格式化时间的正确姿势"
 slug: ps-get-date
 summary: "Get-Date -Format 自定义时间格式，文件名时间戳、日志命名都用它。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-07
 publishedAt: 2026-12-07

@@ -2,8 +2,8 @@
 title: "Git：git log -S 搜代码何时被引入或删除"
 slug: git-log-search
 summary: "git log -S\"关键字\" 沿提交历史搜代码串的引入与删除，比翻 blame 快。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-11-16
 publishedAt: 2026-11-16

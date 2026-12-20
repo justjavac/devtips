@@ -5,7 +5,7 @@ summary: '先让 AI 写能复现 bug 的失败测试，再写实现直到测试�
 category: workflow
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-01-31
 publishedAt: 2026-01-31
 tags: ['测试', 'AI工作流', '质量']
 ---

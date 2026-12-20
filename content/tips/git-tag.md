@@ -2,8 +2,8 @@
 title: "git tag：给重要提交打上版本标签"
 slug: git-tag
 summary: "git tag -a 打附注标签标记发布点，push 标签供他人获取，删错标签有补救。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-12-06
 publishedAt: 2026-12-06

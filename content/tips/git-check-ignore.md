@@ -2,8 +2,8 @@
 title: "git check-ignore -v：看 ignore 规则命中了哪一行"
 slug: git-check-ignore
 summary: "文件没被忽略？check-ignore -v 告诉你 .gitignore 哪一行生效了。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-09-14
 publishedAt: 2026-09-14

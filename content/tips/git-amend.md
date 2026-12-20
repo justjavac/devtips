@@ -2,8 +2,8 @@
 title: "git commit --amend：上一个提交补一票"
 slug: git-amend
 summary: "提交后发现漏了文件或写错 message，--amend 原地修补最后一个提交。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-12-01
 publishedAt: 2026-12-01

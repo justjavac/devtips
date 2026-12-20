@@ -2,8 +2,8 @@
 title: "PowerShell：-match 正则匹配与自动捕获"
 slug: ps-regex-match
 summary: "-match 正则判断真假并自动填充 $Matches，分组直接提取内容。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-13
 publishedAt: 2026-10-13

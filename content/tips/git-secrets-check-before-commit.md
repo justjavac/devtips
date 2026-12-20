@@ -5,7 +5,7 @@ summary: '用简单命令快速扫一遍暂存区里有没有 sk-/token/password
 category: network-security
 tools: []
 toolVersion: 'Git 2.45'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-06-30
 publishedAt: 2026-06-30
 tags: ['git', '安全', '密钥']
 ---

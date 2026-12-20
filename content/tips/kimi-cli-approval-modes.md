@@ -5,7 +5,7 @@ summary: '区分只读、编辑与执行权限，日常探索用低权限、批�
 category: ai-tools
 tools: ['kimi-cli']
 toolVersion: 'Kimi CLI 最新版'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-02-12
 publishedAt: 2026-02-12
 tags: ['kimi-cli', '权限', 'AI编程']
 ---

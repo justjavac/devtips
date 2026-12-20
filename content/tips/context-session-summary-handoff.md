@@ -5,7 +5,7 @@ summary: '让 AI 输出目标/已完成/改动文件/下一步四段摘要，新
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-03-26
 publishedAt: 2026-03-26
 tags: ['prompt', '上下文', '效率']
 ---

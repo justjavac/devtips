@@ -5,7 +5,7 @@ summary: '把常见翻车点写成 5 条自检清单，让 AI 交差前先逐项
 category: workflow
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-03-29
 publishedAt: 2026-03-29
 tags: ['code-review', 'AI工作流', '质量']
 ---

@@ -5,7 +5,7 @@ summary: '读代码与跑测试放开自动，执行危险命令保留人工确�
 category: ai-tools
 tools: ['codex']
 toolVersion: 'Codex CLI 最新版'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-06-03
 publishedAt: 2026-06-03
 tags: ['codex', '沙箱', '安全']
 ---

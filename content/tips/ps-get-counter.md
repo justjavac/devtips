@@ -2,8 +2,8 @@
 title: "PowerShell：Get-Counter 实时采样 CPU 占用"
 slug: ps-get-counter
 summary: "Get-Counter 按秒采样性能计数器，一行看总 CPU，一行抓进程瞬时占用。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-23
 publishedAt: 2026-11-23

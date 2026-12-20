@@ -5,7 +5,7 @@ summary: '性能优化没有基准数据就是玄学，先让 AI 写可重复的
 category: workflow
 tools: []
 toolVersion: 'Node.js 26'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-06-26
 publishedAt: 2026-06-26
 tags: ['性能', 'benchmark', 'AI工作流']
 ---

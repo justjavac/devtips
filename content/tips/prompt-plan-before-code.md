@@ -5,7 +5,7 @@ summary: '复杂改动先要求输出实现计划与风险点，人拍板后再�
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-01-29
 publishedAt: 2026-01-29
 tags: ['prompt', '任务拆解', '工作流']
 ---

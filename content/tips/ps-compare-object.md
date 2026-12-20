@@ -2,8 +2,8 @@
 title: "PowerShell：Compare-Object 对比两个列表"
 slug: ps-compare-object
 summary: "Compare-Object 一秒找出两个列表的差异，SyncPath 标出左右独有项。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-09-07
 publishedAt: 2026-09-07

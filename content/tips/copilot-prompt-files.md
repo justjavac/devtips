@@ -5,7 +5,7 @@ summary: 'VS Code 里写 .prompt.md 提示词文件，聊天框斜杠一键调�
 category: ai-tools
 tools: ['copilot']
 toolVersion: 'VS Code Copilot 最新版'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-05-12
 publishedAt: 2026-05-12
 tags: ['copilot', 'prompt', '效率']
 ---

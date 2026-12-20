@@ -5,7 +5,7 @@ summary: '让 AI 每完成一个独立小目标就 git commit，出问题能精�
 category: workflow
 tools: []
 toolVersion: 'Git 2.45'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-02-28
 publishedAt: 2026-02-28
 tags: ['git', '提交规范', 'AI工作流']
 ---

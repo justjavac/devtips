@@ -2,8 +2,8 @@
 title: "PowerShell：Get-FileHash 算哈希还能批量查重"
 slug: get-filehash
 summary: "Get-FileHash 默认 SHA256，批量算完按哈希分组，重复文件立刻现形。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-24
 publishedAt: 2026-11-24

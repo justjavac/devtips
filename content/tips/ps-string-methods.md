@@ -2,8 +2,8 @@
 title: "PowerShell：字符串方法随手用"
 slug: ps-string-methods
 summary: "ToUpper/Replace/Substring/Trim 等 .NET 字符串方法直接在 PS 里用。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-09
 publishedAt: 2026-10-09

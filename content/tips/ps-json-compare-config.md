@@ -2,10 +2,10 @@
 title: 'PowerShell：批量比较两个配置 JSON 差异'
 slug: ps-json-compare-config
 summary: '把两个 JSON 转成对象后对比关键字段，配置漂移排查神器。'
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: 'PowerShell 7+'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-06-30
 publishedAt: 2026-06-30
 tags: ['powershell', 'JSON', '排障']
 ---

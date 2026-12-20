@@ -5,7 +5,7 @@ summary: '凡涉及部署/配置/数据库改动的方案，让 AI 必须附带�
 category: workflow
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-08-22
 publishedAt: 2026-08-22
 tags: ['AI工作流', '发布', '稳定性']
 ---

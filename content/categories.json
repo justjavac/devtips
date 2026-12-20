@@ -20,8 +20,28 @@
     "desc": "Git / CLI / 编辑器 / 操作系统等实用技巧"
   },
   {
+    "slug": "git-github",
+    "name": "Git 与 GitHub",
+    "desc": "分支、变基、冲突解决、worktree 与 gh CLI 协作"
+  },
+  {
+    "slug": "terminal-shell",
+    "name": "终端与 Shell",
+    "desc": "PowerShell、CMD、WSL 与跨平台命令行效率技巧"
+  },
+  {
     "slug": "network-security",
     "name": "网络与安全",
     "desc": "防火墙、SSH、代理、WiFi 与系统安全防护"
+  },
+  {
+    "slug": "agents",
+    "name": "MCP 与 Agent 生态",
+    "desc": "MCP Server、Agent Skills、子代理与多 Agent 协作"
+  },
+  {
+    "slug": "llm-dev",
+    "name": "LLM API 开发",
+    "desc": "function calling、structured output、流式输出与成本优化"
   }
 ]

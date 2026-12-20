@@ -2,8 +2,8 @@
 title: "Git：fetch 与 pull 的区别，别再把 pull 当下载"
 slug: git-fetch-pull
 summary: "fetch 只下载不动工作区，pull = fetch + merge；想先看变化就用 fetch。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-06
 publishedAt: 2026-10-06

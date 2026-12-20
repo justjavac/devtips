@@ -5,7 +5,7 @@ summary: '两个 AI 任务互不争抢工作区，用 worktree 开两个独立�
 category: workflow
 tools: []
 toolVersion: 'Git 2.45'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-02-27
 publishedAt: 2026-02-27
 tags: ['git', 'worktree', 'AI工作流']
 ---

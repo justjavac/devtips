@@ -2,8 +2,8 @@
 title: "Git：git shortlog 一秒出贡献统计"
 slug: git-shortlog
 summary: "git shortlog -sn 按作者统计提交数，-s 计数 -n 排序，写周报神器。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-11-17
 publishedAt: 2026-11-17

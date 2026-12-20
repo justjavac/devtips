@@ -3,7 +3,7 @@ title: "Node.js：--trace-warnings 定位弃用警告"
 slug: node-flags
 summary: "依赖库报 DeprecationWarning 时加 --trace-warnings 打印完整调用栈。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-09-20
 publishedAt: 2026-09-20

@@ -2,8 +2,8 @@
 title: "gh pr：命令行完成 PR 全流程"
 slug: gh-pr-workflow
 summary: "gh pr create 建、gh pr checks 看状态、gh pr merge 合，PR 不离开终端。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["gh"]
 toolVersion: "gh 2.x"
 verifiedAt: 2026-11-30
 publishedAt: 2026-11-30

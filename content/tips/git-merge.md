@@ -2,8 +2,8 @@
 title: "Git：git merge 合并分支"
 slug: git-merge
 summary: "git merge 分支名 把目标分支并入当前分支，快进与三方合并自动选择。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-05
 publishedAt: 2026-10-05

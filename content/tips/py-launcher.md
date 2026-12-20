@@ -1,13 +1,17 @@
 ---
-title: "py 启动器：Windows 上管理多个 Python 版本"
+title: py 启动器：Windows 上管理多个 Python 版本
 slug: py-launcher
-summary: "py -3.12 / py -3.13 指定版本运行，py -0 列出已装版本，多版本共存不打架。"
+summary: py -3.12 / py -3.13 指定版本运行，py -0 列出已装版本，多版本共存不打架。
 category: dev-basics
-tools: []
-toolVersion: "Python 3.13"
+tools:
+  - python
+toolVersion: Python 3.13
 verifiedAt: 2026-11-29
 publishedAt: 2026-11-29
-tags: [python, 开发环境, 效率]
+tags:
+  - python
+  - 开发环境
+  - 效率
 ---
 
 ## 操作

@@ -2,10 +2,10 @@
 title: '提示词：要求严格 JSON 输出并自动校验'
 slug: prompt-output-json-schema
 summary: '让模型只输出 JSON 并给完整样例，代码侧直接 JSON.parse 解析零清洗。'
-category: prompting
+category: llm-dev
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-03-23
 publishedAt: 2026-03-23
 tags: ['prompt', 'JSON', '开发']
 ---

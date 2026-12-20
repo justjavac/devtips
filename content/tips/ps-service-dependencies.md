@@ -2,8 +2,8 @@
 title: "PowerShell：查服务的依赖与被依赖"
 slug: ps-service-dependencies
 summary: "Get-Service 展开依赖链，停服务前先看清楚谁会跟着受影响。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-25
 publishedAt: 2026-11-25

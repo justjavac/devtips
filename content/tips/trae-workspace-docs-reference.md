@@ -5,7 +5,7 @@ summary: '在对话里引用项目内接口文档/原型文件，比口述需求
 category: ai-tools
 tools: ['trae']
 toolVersion: 'TRAE 国内版'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-03-17
 publishedAt: 2026-03-17
 tags: ['trae', '上下文', 'AI编程']
 ---

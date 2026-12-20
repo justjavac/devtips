@@ -2,8 +2,8 @@
 title: "PowerShell：别名速查，ls / cd / cat 都能用"
 slug: ps-aliases
 summary: "PowerShell 内置 ls/cat/cd 等别名，写脚本用全名，交互随便敲。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-08
 publishedAt: 2026-10-08

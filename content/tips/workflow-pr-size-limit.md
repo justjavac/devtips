@@ -5,7 +5,7 @@ summary: '大需求拆成多个小 PR 逐个合入，人类 Review 和 AI 审查
 category: workflow
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-03-31
 publishedAt: 2026-03-31
 tags: ['code-review', 'PR', 'AI工作流']
 ---

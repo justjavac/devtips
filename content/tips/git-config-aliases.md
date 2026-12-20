@@ -2,8 +2,8 @@
 title: "Git：alias 别名，高频命令一键缩写"
 slug: git-config-aliases
 summary: "git config alias 自定义短命令，git co / git lg 少敲一串。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-09-15
 publishedAt: 2026-09-15

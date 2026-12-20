@@ -2,8 +2,8 @@
 title: "PowerShell：常用运算符速查"
 slug: ps-operators
 summary: "-eq/-ne/-gt/-lt 比较，-like/-match 匹配，-in/-contains 成员判断。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-13
 publishedAt: 2026-10-13

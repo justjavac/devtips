@@ -2,10 +2,10 @@
 title: 'PowerShell：查看系统运行时长与上次启动时间'
 slug: ps-last-boot-time
 summary: '一条命令看电脑连续开机多久了，排查"没重启所以没生效"类问题。'
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: 'PowerShell 5.1 / 7.7'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-02-28
 publishedAt: 2026-02-28
 tags: ['powershell', '系统信息', '排障']
 ---

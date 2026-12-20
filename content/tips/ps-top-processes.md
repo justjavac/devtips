@@ -2,8 +2,8 @@
 title: "PowerShell：一行揪出最吃 CPU/内存的进程"
 slug: ps-top-processes
 summary: "Get-Process 按 WorkingSet 排序取前 10，内存大户现形；CPU 看累计秒数。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-23
 publishedAt: 2026-11-23

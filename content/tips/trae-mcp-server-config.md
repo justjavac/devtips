@@ -2,7 +2,7 @@
 title: 'TRAE：添加 MCP Server 扩展 Agent 工具箱'
 slug: trae-mcp-server-config
 summary: '在 TRAE 的 MCP 面板导入 JSON 配置添加第三方 MCP，让 AI 调用外部工具。'
-category: ai-tools
+category: agents
 tools: ['trae']
 toolVersion: 'TRAE 国内版'
 verifiedAt: 2026-12-20

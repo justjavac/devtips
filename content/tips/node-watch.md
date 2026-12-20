@@ -3,7 +3,7 @@ title: "Node.js：--watch 改文件自动重启，nodemon 可以退役了"
 slug: node-watch
 summary: "node --watch app.js 监听文件变化自动重启进程，Node 18+ 内置，零依赖。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-12-10
 publishedAt: 2026-12-10

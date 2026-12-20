@@ -5,7 +5,7 @@ summary: '双击证书看不到详情或想脚本化时，certutil 一行导出�
 category: network-security
 tools: []
 toolVersion: 'Windows 10 / 11'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-07-28
 publishedAt: 2026-07-28
 tags: ['证书', '安全', '命令行']
 ---

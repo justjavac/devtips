@@ -3,7 +3,7 @@ title: "Node.js：node: 前缀导入内置模块"
 slug: node-builtin-prefix
 summary: "import fs from 'node:fs' 明确区分内置模块与同名 npm 包，写法更稳。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-10-24
 publishedAt: 2026-10-24

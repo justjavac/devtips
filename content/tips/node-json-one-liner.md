@@ -3,7 +3,7 @@ title: "node -e：一行 JS 处理 JSON"
 slug: node-json-one-liner
 summary: "node -e 读 stdin 处理 JSON，Windows 上没有 jq 也能玩转 JSON。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-12-03
 publishedAt: 2026-12-03

@@ -2,7 +2,7 @@
 title: "cmd：vol 与 label，查看和修改卷标"
 slug: cmd-vol-label
 summary: "vol 看盘符卷标，label 改卷标，U 盘插上一眼认出用途。"
-category: dev-basics
+category: terminal-shell
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-18

@@ -2,8 +2,8 @@
 title: "Git：git stash -u，未跟踪的新文件一起收"
 slug: git-stash-include-untracked
 summary: "git stash 默认不管未跟踪文件，加 -u 把新文件也一起收进 stash。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-11-16
 publishedAt: 2026-11-16

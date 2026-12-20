@@ -2,7 +2,7 @@
 title: "cmd：attrib 修改文件属性"
 slug: cmd-attrib
 summary: "attrib +h 隐藏、-h 取消隐藏，+r 只读、+s 系统属性，一行管理。"
-category: dev-basics
+category: terminal-shell
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-18

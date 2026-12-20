@@ -1,13 +1,17 @@
 ---
-title: 'curl 下载大文件：超时与重试参数'
+title: curl 下载大文件：超时与重试参数
 slug: curl-follow-timeouts
-summary: 'curl 加 --retry 与 --max-time，网络抖动或接口假死不再无限挂着。'
+summary: curl 加 --retry 与 --max-time，网络抖动或接口假死不再无限挂着。
 category: network-security
-tools: []
-toolVersion: 'curl 8.x'
-verifiedAt: 2026-12-20
+tools:
+  - curl
+toolVersion: curl 8.x
+verifiedAt: 2026-04-30
 publishedAt: 2026-04-30
-tags: ['网络', 'curl', '效率']
+tags:
+  - 网络
+  - curl
+  - 效率
 ---
 
 ## 操作

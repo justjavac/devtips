@@ -5,7 +5,7 @@ summary: '用 permissions.allow 放行常用只读命令，减少反复点确认
 category: ai-tools
 tools: ['claude-code']
 toolVersion: 'Claude Code 1.x'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-03-09
 publishedAt: 2026-03-09
 tags: ['claude-code', '权限', '配置']
 ---

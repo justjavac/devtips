@@ -3,7 +3,7 @@ title: "Node.js：EventEmitter 事件驱动"
 slug: node-events
 summary: "on 监听、emit 触发，解耦模块间通信，Node 里最常见的模式。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-09-18
 publishedAt: 2026-09-18

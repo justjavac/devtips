@@ -2,8 +2,8 @@
 title: "PowerShell：管道传的是对象，不是文本"
 slug: ps-object-pipeline
 summary: "PowerShell 管道传对象属性，Select/Where 直接挑字段，不用切割文本。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-18
 publishedAt: 2026-11-18

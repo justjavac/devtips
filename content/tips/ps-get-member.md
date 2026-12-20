@@ -2,8 +2,8 @@
 title: "PowerShell：Get-Member 看对象有哪些属性和方法"
 slug: ps-get-member
 summary: "任何输出 | Get-Member 列出对象的属性与方法，写脚本前先看它。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-08
 publishedAt: 2026-10-08

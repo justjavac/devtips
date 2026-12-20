@@ -2,8 +2,8 @@
 title: "git log --stat 找出改动最频繁的热点文件"
 slug: git-log-stat
 summary: "按文件统计提交次数，一眼看出哪个文件是 Bug 重灾区。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-09-13
 publishedAt: 2026-09-13

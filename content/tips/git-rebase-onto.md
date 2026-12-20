@@ -2,8 +2,8 @@
 title: "Git：git rebase --onto，把分支搬到新基底"
 slug: git-rebase-onto
 summary: "rebase --onto 新基底 旧基底 分支，把一串提交整体搬到另一个基底上。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-12-16
 publishedAt: 2026-12-16

@@ -2,8 +2,8 @@
 title: "PowerShell：路径处理三件套 Join / Split / Resolve"
 slug: ps-path-cmdlets
 summary: "Join-Path 拼路径、Split-Path 拆目录、Resolve-Path 解析绝对路径，不写手拼字符串。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-09-06
 publishedAt: 2026-09-06

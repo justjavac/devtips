@@ -2,8 +2,8 @@
 title: "PowerShell：Test-Path 判断文件是否存在"
 slug: ps-test-path
 summary: "Test-Path 返回布尔值，-PathType 区分文件和目录，脚本前置检查必备。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-09-06
 publishedAt: 2026-09-06

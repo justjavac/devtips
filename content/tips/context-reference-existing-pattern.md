@@ -5,7 +5,7 @@ summary: '直接贴一个仓库内的优秀样板文件，让 AI 对齐命名、
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-04-22
 publishedAt: 2026-04-22
 tags: ['prompt', '代码风格', '上下文']
 ---

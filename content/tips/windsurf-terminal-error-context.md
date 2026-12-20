@@ -5,7 +5,7 @@ summary: '终端跑命令出错后直接在 Cascade 里引用终端输出，省�
 category: ai-tools
 tools: ['windsurf']
 toolVersion: 'Windsurf 最新版'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-07-11
 publishedAt: 2026-07-11
 tags: ['windsurf', '终端', '排障']
 ---

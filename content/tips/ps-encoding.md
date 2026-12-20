@@ -2,8 +2,8 @@
 title: "PowerShell：读写文件指定编码"
 slug: ps-encoding
 summary: "Set-Content / Get-Content 加 -Encoding，解决中文乱码与 UTF-8 BOM 问题。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-14
 publishedAt: 2026-10-14

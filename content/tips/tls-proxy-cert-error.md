@@ -1,13 +1,17 @@
 ---
-title: '企业代理下 Git / curl 证书报错怎么处理'
+title: 企业代理下 Git / curl 证书报错怎么处理
 slug: tls-proxy-cert-error
-summary: '公司代理做 SSL 拦截时报证书错误，配置 CA 证书包而不是关掉校验。'
+summary: 公司代理做 SSL 拦截时报证书错误，配置 CA 证书包而不是关掉校验。
 category: network-security
-tools: []
-toolVersion: 'Git 2.45 / curl 8.x'
-verifiedAt: 2026-12-20
+tools:
+  - curl
+toolVersion: Git 2.45 / curl 8.x
+verifiedAt: 2026-05-30
 publishedAt: 2026-05-30
-tags: ['证书', '代理', '安全']
+tags:
+  - 证书
+  - 代理
+  - 安全
 ---
 
 ## 操作

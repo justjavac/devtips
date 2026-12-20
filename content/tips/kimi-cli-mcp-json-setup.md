@@ -2,7 +2,7 @@
 title: 'Kimi CLI：通过 MCP 配置文件扩展外部工具'
 slug: kimi-cli-mcp-json-setup
 summary: '在配置目录声明 MCP 服务器，让 Kimi CLI 能调用文档搜索、数据库查询等工具。'
-category: ai-tools
+category: agents
 tools: ['kimi-cli']
 toolVersion: 'Kimi CLI 最新版'
 verifiedAt: 2026-12-20

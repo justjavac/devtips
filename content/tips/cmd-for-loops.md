@@ -2,7 +2,7 @@
 title: "批处理：for /f 与 for /r 循环的正确打开方式"
 slug: cmd-for-loops
 summary: "for /f 解析文本逐行处理，for /r 递归遍历目录，批处理两大主力循环。"
-category: dev-basics
+category: terminal-shell
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-20

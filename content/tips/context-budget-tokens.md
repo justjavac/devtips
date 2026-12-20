@@ -5,7 +5,7 @@ summary: '中文 1 字≈1 token，大段日志/表格先压缩成要点再贴�
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-05-24
 publishedAt: 2026-05-24
 tags: ['prompt', 'token', '上下文']
 ---

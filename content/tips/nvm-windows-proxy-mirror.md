@@ -3,7 +3,7 @@ title: 'nvm-windows：下载 Node 慢？配置国内镜像源'
 slug: nvm-windows-proxy-mirror
 summary: '设置 nvm node_mirror / npm_mirror 指向国内镜像，下载安装秒完成。'
 category: dev-basics
-tools: ['nvm-windows']
+tools: ["nvm-windows","nodejs"]
 toolVersion: 'nvm-windows 1.x'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20

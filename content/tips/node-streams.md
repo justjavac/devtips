@@ -3,7 +3,7 @@ title: "Node.js：Stream 流式处理大文件"
 slug: node-streams
 summary: "fs.createReadStream 分块读大文件，内存占用恒定，不再 readFile 爆内存。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-09-16
 publishedAt: 2026-09-16

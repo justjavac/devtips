@@ -2,8 +2,8 @@
 title: "PowerShell：算清每个子文件夹占多少空间"
 slug: ps-folder-size
 summary: "Get-ChildItem 按目录分组求和，一层子文件夹谁占空间一眼看清。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-26
 publishedAt: 2026-11-26

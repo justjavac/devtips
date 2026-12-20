@@ -5,7 +5,7 @@ summary: '把需求写成 Given-When-Then 场景表，AI 写代码和测试时�
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-07-14
 publishedAt: 2026-07-14
 tags: ['prompt', 'BDD', '需求']
 ---

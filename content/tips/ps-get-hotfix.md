@@ -2,8 +2,8 @@
 title: "Get-HotFix：查看系统装了哪些补丁"
 slug: ps-get-hotfix
 summary: "Get-HotFix 列出已安装补丁，按日期排序，排查更新问题先看它。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-07
 publishedAt: 2026-12-07

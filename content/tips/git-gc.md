@@ -2,8 +2,8 @@
 title: "Git：仓库瘦身，git gc 与 gc.auto"
 slug: git-gc
 summary: "git gc 打包松散对象、清理无效文件，仓库越用越慢的自救。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-07
 publishedAt: 2026-10-07

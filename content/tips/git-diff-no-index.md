@@ -2,8 +2,8 @@
 title: "git diff --no-index：不在仓库里也能对比两个目录"
 slug: git-diff-no-index
 summary: "git diff --no-index 对比任意两个文件夹或文件，不进 git 仓库也能用。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20

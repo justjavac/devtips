@@ -2,8 +2,8 @@
 title: "Set-Clipboard：管道直接写剪贴板"
 slug: set-clipboard-pipe
 summary: "任何输出 | Set-Clipboard 就进剪贴板，Get-Clipboard 读回来，脚本传递零落地。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-28
 publishedAt: 2026-11-28

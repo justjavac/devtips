@@ -2,8 +2,8 @@
 title: "PowerShell：Import-Csv 过滤与汇总"
 slug: ps-import-csv
 summary: "Import-Csv 读表格成对象，Where 筛选 + Measure 求和，不用开 Excel。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-09-08
 publishedAt: 2026-09-08

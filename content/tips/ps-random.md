@@ -2,8 +2,8 @@
 title: "PowerShell：Get-Random 随机抽样与临时口令"
 slug: ps-random
 summary: "Get-Random 随机数、随机抽数组元素、生成临时密码，测试数据不求人。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-09-10
 publishedAt: 2026-09-10

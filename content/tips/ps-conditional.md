@@ -2,8 +2,8 @@
 title: "PowerShell：条件与短路写法"
 slug: ps-conditional
 summary: "and/or/not 替代 && || !，三元用 if 当表达式，$null 判断放左边。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-09
 publishedAt: 2026-12-09

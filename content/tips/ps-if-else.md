@@ -2,8 +2,8 @@
 title: "PowerShell：if / elseif / else 分支"
 slug: ps-if-else
 summary: "PowerShell 的 if 支持分支、elseif 与当表达式用，赋值一步到位。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-11
 publishedAt: 2026-10-11

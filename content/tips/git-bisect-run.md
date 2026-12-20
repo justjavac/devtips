@@ -2,8 +2,8 @@
 title: "git bisect run：自动二分，脚本自己跑"
 slug: git-bisect-run
 summary: "bisect run 接测试脚本自动标记好坏，几百个提交无人值守定位。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-09-13
 publishedAt: 2026-09-13

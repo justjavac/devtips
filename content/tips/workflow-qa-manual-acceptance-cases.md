@@ -5,7 +5,7 @@ summary: 'AI 容易漏掉业务规则边界，让它先列输入输出对照表�
 category: workflow
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-04-24
 publishedAt: 2026-04-24
 tags: ['测试', 'AI工作流', '质量']
 ---

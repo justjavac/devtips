@@ -2,8 +2,8 @@
 title: "git fsck：仓库体检与丢失对象找回"
 slug: git-fsck
 summary: "git fsck --lost-found 检查对象完整性，找回悬空提交与分支。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-09-14
 publishedAt: 2026-09-14

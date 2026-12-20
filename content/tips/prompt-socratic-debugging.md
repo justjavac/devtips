@@ -5,7 +5,7 @@ summary: '需求模糊时要求 AI 先提问澄清关键歧义，比强行给一
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-04-16
 publishedAt: 2026-04-16
 tags: ['prompt', '需求澄清', '效率']
 ---

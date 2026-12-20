@@ -2,8 +2,8 @@
 title: "PowerShell：ForEach-Object -Parallel 多线程批量处理"
 slug: ps-foreach-parallel
 summary: "PowerShell 7 的 -Parallel 让批量任务多线程跑，-ThrottleLimit 控制并发数。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 7+"
 verifiedAt: 2026-11-19
 publishedAt: 2026-11-19

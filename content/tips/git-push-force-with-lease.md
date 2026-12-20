@@ -2,8 +2,8 @@
 title: "Git：push 被拒绝了？--force-with-lease 是安全版强推"
 slug: git-push-force-with-lease
 summary: "强推用 --force-with-lease 而非 --force：远程有别人新提交时会拒绝，不会覆盖他人工作。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-06
 publishedAt: 2026-10-06

@@ -2,8 +2,8 @@
 title: "PowerShell：here-string 写多行文本"
 slug: ps-here-string
 summary: "@'...'@ 原样多行文本、@\"...\"@ 支持插值，写 SQL/JSON/脚本块不转义。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-09
 publishedAt: 2026-12-09

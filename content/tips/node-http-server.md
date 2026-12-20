@@ -3,7 +3,7 @@ title: "Node.js：http 模块起本地服务"
 slug: node-http-server
 summary: "十行起一个本地 HTTP 服务，调试回调、静态页面不用装框架。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-09-17
 publishedAt: 2026-09-17

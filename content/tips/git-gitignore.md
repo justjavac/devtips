@@ -2,8 +2,8 @@
 title: "Git：.gitignore 写法速查，该忽略的都忽略"
 slug: git-gitignore
 summary: "node_modules、构建产物、密钥别入库，.gitignore 一行一条，支持通配与取反。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-07
 publishedAt: 2026-10-07

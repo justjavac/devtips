@@ -1,13 +1,17 @@
 ---
-title: "WSL：一条命令装 Linux 子系统"
+title: WSL：一条命令装 Linux 子系统
 slug: wsl-install
-summary: "wsl --install 开启 WSL2 并装默认发行版，Windows 上直接跑 Linux 命令。"
-category: dev-basics
-tools: []
-toolVersion: "WSL 2.x"
+summary: wsl --install 开启 WSL2 并装默认发行版，Windows 上直接跑 Linux 命令。
+category: terminal-shell
+tools:
+  - wsl
+toolVersion: WSL 2.x
 verifiedAt: 2026-09-28
 publishedAt: 2026-09-28
-tags: [wsl, 开发环境, 效率]
+tags:
+  - wsl
+  - 开发环境
+  - 效率
 ---
 
 ## 操作

@@ -2,8 +2,8 @@
 title: "git cherry-pick：把某个提交单独摘到当前分支"
 slug: git-cherry-pick
 summary: "cherry-pick 提交号把别的分支上的某个提交单独摘过来，hotfix 精准搬运。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-12-06
 publishedAt: 2026-12-06

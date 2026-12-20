@@ -5,7 +5,7 @@ summary: 'AI 陷入打补丁循环时，要求停止改代码、先列 3 种根�
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-04-19
 publishedAt: 2026-04-19
 tags: ['prompt', '排障', '调试']
 ---

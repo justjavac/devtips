@@ -2,8 +2,8 @@
 title: "PowerShell：ConvertTo-Json 一行把对象变 JSON"
 slug: ps-convert-json
 summary: "ConvertTo-Json/From-Json 互转对象与 JSON，调 API 拼请求体不再手写字符串。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-19
 publishedAt: 2026-11-19

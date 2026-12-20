@@ -5,7 +5,7 @@ summary: '切了分支或 reset 后旧对话里 AI 还按旧代码理解，提�
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-07-20
 publishedAt: 2026-07-20
 tags: ['prompt', '上下文', 'git']
 ---

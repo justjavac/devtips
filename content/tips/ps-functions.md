@@ -2,8 +2,8 @@
 title: "PowerShell：函数定义与返回值"
 slug: ps-functions
 summary: "function 关键字定义函数，参数直接空格传，输出值自动作为返回。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-12
 publishedAt: 2026-10-12

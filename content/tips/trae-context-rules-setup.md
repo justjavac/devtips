@@ -5,7 +5,7 @@ summary: '在 TRAE 规则设置里分别写个人偏好和项目规范，对话�
 category: ai-tools
 tools: ['trae']
 toolVersion: 'TRAE 国内版'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-02-16
 publishedAt: 2026-02-16
 tags: ['trae', '规则', 'AI编程']
 ---

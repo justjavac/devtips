@@ -2,8 +2,8 @@
 title: "PowerShell：ConvertTo-Html 把数据变成网页报表"
 slug: ps-convert-html
 summary: "对象列表 | ConvertTo-Html 直接生成 HTML 表格，运维巡检报表零前端。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-09-07
 publishedAt: 2026-09-07

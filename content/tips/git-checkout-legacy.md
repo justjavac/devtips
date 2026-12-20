@@ -2,8 +2,8 @@
 title: "Git：git checkout 的两种旧用法，看懂老脚本"
 slug: git-checkout-legacy
 summary: "老教程里的 checkout -- 与 checkout 分支各管一件事，现代写法已拆成 restore/switch。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-03
 publishedAt: 2026-10-03

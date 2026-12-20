@@ -5,7 +5,7 @@ summary: '项目根 CLAUDE.md 管团队规范，~/.claude/CLAUDE.md 管个人偏
 category: ai-tools
 tools: ['claude-code']
 toolVersion: 'Claude Code 1.x'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-01-10
 publishedAt: 2026-01-10
 tags: ['claude-code', 'CLAUDE.md', 'AI编程']
 ---

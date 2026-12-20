@@ -5,7 +5,7 @@ summary: '工作服务器、个人 GitHub 分别用独立密钥对，泄露一�
 category: network-security
 tools: []
 toolVersion: 'OpenSSH 9.x'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-02-28
 publishedAt: 2026-02-28
 tags: ['ssh', '安全', '密钥']
 ---

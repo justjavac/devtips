@@ -5,7 +5,7 @@ summary: 'ssh -L 把远程内网端口映射到本机 localhost，不用开公�
 category: network-security
 tools: []
 toolVersion: 'OpenSSH 9.x'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-06-29
 publishedAt: 2026-06-29
 tags: ['ssh', '端口转发', '网络']
 ---

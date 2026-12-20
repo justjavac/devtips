@@ -2,8 +2,8 @@
 title: "PowerShell：try / catch 错误处理"
 slug: ps-error-handling
 summary: "try 包住危险操作、catch 捕获异常，ErrorAction Stop 把错误变成可捕获。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-12
 publishedAt: 2026-10-12

@@ -5,7 +5,7 @@ summary: '写明"不要新增依赖/不要改接口/不要动样式"，AI 的改
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-02-25
 publishedAt: 2026-02-25
 tags: ['prompt', '约束', '效率']
 ---

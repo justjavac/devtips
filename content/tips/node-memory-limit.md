@@ -3,9 +3,9 @@ title: 'Node 排查内存泄露：--max-old-space-size 临时调大'
 slug: node-memory-limit
 summary: '构建大仓库提示 JavaScript heap out of memory 时先这样应急再查根因。'
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: 'Node.js 26'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-04-30
 publishedAt: 2026-04-30
 tags: ['node', '内存', '排障']
 ---

@@ -5,7 +5,7 @@ summary: '用全局 Rules 与项目 .windsurf/rules 分开管理，让 Windsurf 
 category: ai-tools
 tools: ['windsurf']
 toolVersion: 'Windsurf 最新版'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-03-13
 publishedAt: 2026-03-13
 tags: ['windsurf', '规则', 'AI编程']
 ---

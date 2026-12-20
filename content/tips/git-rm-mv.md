@@ -2,8 +2,8 @@
 title: "Git：git rm 与 git mv，版本库里的删除和改名"
 slug: git-rm-mv
 summary: "git rm 删除并停止跟踪，git mv 改名，工作区与版本库同步更新。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-04
 publishedAt: 2026-10-04

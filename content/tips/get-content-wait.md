@@ -2,8 +2,8 @@
 title: "Get-Content -Wait：实时追踪日志"
 slug: get-content-wait
 summary: "Get-Content -Wait 像 tail -f 一样追日志，-Tail 先看最后 N 行。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-02
 publishedAt: 2026-12-02

@@ -3,7 +3,7 @@ title: 'nvm-windows：给常用 Node 版本起别名快速切换'
 slug: nvm-windows-alias-default
 summary: 'nvm alias 给版本号起名，nvm use lts 或工作版本一键切换环境。'
 category: dev-basics
-tools: ['nvm-windows']
+tools: ["nvm-windows","nodejs"]
 toolVersion: 'nvm-windows 1.x'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20

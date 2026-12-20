@@ -5,7 +5,7 @@ summary: '先让工具扫描仓库生成初版 AGENTS.md，再人工删掉废话
 category: ai-tools
 tools: ['kimi-cli']
 toolVersion: 'Kimi CLI 最新版'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-06-07
 publishedAt: 2026-06-07
 tags: ['kimi-cli', 'AGENTS.md', '效率']
 ---

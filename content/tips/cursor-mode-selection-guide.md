@@ -5,7 +5,7 @@ summary: '只问问题用 Ask 模式（不改文件），读项目分析用 Plan
 category: ai-tools
 tools: ['cursor']
 toolVersion: 'Cursor 1.x'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-08-06
 publishedAt: 2026-08-06
 tags: ['cursor', '模式', '效率']
 ---

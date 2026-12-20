@@ -5,7 +5,7 @@ summary: '拆成安全、性能、逻辑三次独立评审，比一句"帮我看
 category: workflow
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-01-31
 publishedAt: 2026-01-31
 tags: ['code-review', 'AI工作流', '质量']
 ---

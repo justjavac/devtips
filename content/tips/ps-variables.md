@@ -2,8 +2,8 @@
 title: "PowerShell：变量与字符串插值"
 slug: ps-variables
 summary: "变量以 $ 开头，双引号字符串内直接插值，单引号是原样字符串。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-09
 publishedAt: 2026-10-09

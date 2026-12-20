@@ -2,8 +2,8 @@
 title: "PowerShell：splatting @{} 展开参数，命令行不再超长"
 slug: ps-splatting
 summary: "把参数装进哈希表再 @ 展开传给命令，长命令可读、可条件拼装。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-09
 publishedAt: 2026-12-09

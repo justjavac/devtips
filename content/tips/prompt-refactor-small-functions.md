@@ -5,7 +5,7 @@ summary: '把"优化这段代码"换成"纯结构重构"，避免行为被悄悄
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-05-21
 publishedAt: 2026-05-21
 tags: ['prompt', '重构', '代码质量']
 ---

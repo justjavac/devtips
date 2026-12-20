@@ -2,8 +2,8 @@
 title: "git bisect：二分查找，快速定位引入 bug 的提交"
 slug: git-bisect
 summary: "git bisect 二分历史：标好/坏各一次，自动 checkout 中间点直到揪出元凶提交。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-12-06
 publishedAt: 2026-12-06

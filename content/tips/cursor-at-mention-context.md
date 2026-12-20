@@ -5,7 +5,7 @@ summary: '对话里 @Files / @Folders 只喂相关文件，回答更聚焦也更
 category: ai-tools
 tools: ['cursor']
 toolVersion: 'Cursor 0.45+'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-02-04
 publishedAt: 2026-02-04
 tags: ['cursor', '上下文', 'AI编程']
 ---

@@ -2,8 +2,8 @@
 title: "Git：Hooks 客户端钩子，提交前自动跑检查"
 slug: git-hooks-basics
 summary: ".git/hooks 放 pre-commit 等脚本，提交前自动跑 lint/test，拦住低级错误。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-09-12
 publishedAt: 2026-09-12

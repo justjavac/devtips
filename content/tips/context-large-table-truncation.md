@@ -5,7 +5,7 @@ summary: 'CSV 别整个塞进对话，先给表头、前 20 行、总行数和�
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-08-20
 publishedAt: 2026-08-20
 tags: ['prompt', 'CSV', '上下文']
 ---

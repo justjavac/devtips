@@ -1,13 +1,17 @@
 ---
-title: 'curl 检查 HTTPS 响应头与安全头'
+title: curl 检查 HTTPS 响应头与安全头
 slug: curl-response-headers
-summary: 'curl -I 看 HTTP 响应头，快速核对缓存、CORS 与 Content-Type 是否配错。'
+summary: curl -I 看 HTTP 响应头，快速核对缓存、CORS 与 Content-Type 是否配错。
 category: network-security
-tools: []
-toolVersion: 'curl 8.x'
-verifiedAt: 2026-12-20
+tools:
+  - curl
+toolVersion: curl 8.x
+verifiedAt: 2026-02-28
 publishedAt: 2026-02-28
-tags: ['网络', 'curl', '排障']
+tags:
+  - 网络
+  - curl
+  - 排障
 ---
 
 ## 操作

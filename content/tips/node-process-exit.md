@@ -3,7 +3,7 @@ title: "Node.js：退出码与 process.exitCode"
 slug: node-process-exit
 summary: "脚本失败用 process.exitCode = 1，CI 才能正确判红。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-09-18
 publishedAt: 2026-09-18

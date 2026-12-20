@@ -5,7 +5,7 @@ summary: '长任务中途输入 /compact 带重点提示压缩历史，节省窗
 category: ai-tools
 tools: ['claude-code']
 toolVersion: 'Claude Code 1.x'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-08-03
 publishedAt: 2026-08-03
 tags: ['claude-code', '上下文', '效率']
 ---

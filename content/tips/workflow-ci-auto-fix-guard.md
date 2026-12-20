@@ -5,7 +5,7 @@ summary: '让 AI 自动读 CI 日志给出修复建议，自动改动需跑通�
 category: workflow
 tools: []
 toolVersion: 'GitHub CLI'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-05-27
 publishedAt: 2026-05-27
 tags: ['ci', 'GitHub', 'AI工作流']
 ---

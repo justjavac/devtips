@@ -5,7 +5,7 @@ summary: '把独立小任务写成明确验收标准的 Issue，指派给 Copilo
 category: ai-tools
 tools: ['copilot']
 toolVersion: 'GitHub Copilot Coding Agent'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-07-02
 publishedAt: 2026-07-02
 tags: ['copilot', 'Issue', 'AI编程']
 ---

@@ -5,7 +5,7 @@ summary: '用 TRAE Builder 起新项目时先定技术栈与目录骨架，再�
 category: ai-tools
 tools: ['trae']
 toolVersion: 'TRAE 国内版'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-07-05
 publishedAt: 2026-07-05
 tags: ['trae', 'Builder', 'AI编程']
 ---

@@ -2,8 +2,8 @@
 title: "git diff --stat 先看概览，--word-diff 看词级差异"
 slug: git-diff-stat-word
 summary: "git diff --stat 先看改了哪些文件多少行，--word-diff 词级高亮看细节。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-12-01
 publishedAt: 2026-12-01

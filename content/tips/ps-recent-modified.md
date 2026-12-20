@@ -2,10 +2,10 @@
 title: 'PowerShell：按最后修改时间找出刚改过的文件'
 slug: ps-recent-modified
 summary: 'Get-ChildItem 按 LastWriteTime 排序，马上找到刚才生成或改动的文件。'
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: 'PowerShell 5.1 / 7.7'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-01-31
 publishedAt: 2026-01-31
 tags: ['powershell', '文件管理', '排障']
 ---

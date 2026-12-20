@@ -2,8 +2,8 @@
 title: "PowerShell：Out-File 与 > 重定向的区别"
 slug: ps-out-file
 summary: "Out-File 指定编码与宽度，> 只是快捷重定向，Unicode 日志不乱码。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-09-08
 publishedAt: 2026-09-08

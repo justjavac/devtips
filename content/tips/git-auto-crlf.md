@@ -2,8 +2,8 @@
 title: "Git：core.autocrlf，Windows 换行不打架"
 slug: git-auto-crlf
 summary: "Windows 设 autocrlf=true，配合 .gitattributes 统一 LF 换行。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-09-15
 publishedAt: 2026-09-15

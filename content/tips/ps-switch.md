@@ -2,8 +2,8 @@
 title: "PowerShell：switch 多分支匹配"
 slug: ps-switch
 summary: "switch 比连环 if 清爽，支持 -Wildcard 通配、-Regex 正则、-CaseSensitive。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-11
 publishedAt: 2026-10-11

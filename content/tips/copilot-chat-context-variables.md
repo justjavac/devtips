@@ -5,7 +5,7 @@ summary: '用 #file / #selection 精准附加文件或选区，让补全与解�
 category: ai-tools
 tools: ['copilot']
 toolVersion: 'VS Code Copilot 最新版'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-08-12
 publishedAt: 2026-08-12
 tags: ['copilot', '上下文', '效率']
 ---

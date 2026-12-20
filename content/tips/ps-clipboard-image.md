@@ -2,8 +2,8 @@
 title: "PowerShell：把图片放进剪贴板"
 slug: ps-clipboard-image
 summary: "Set-Clipboard -Path 把文件复制到剪贴板，聊天软件里直接 Ctrl+V 发文件。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-09-10
 publishedAt: 2026-09-10

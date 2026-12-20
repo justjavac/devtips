@@ -5,7 +5,7 @@ summary: '在 Cursor Agent 提示里先圈定目标文件列表，避免它顺�
 category: ai-tools
 tools: ['cursor']
 toolVersion: 'Cursor 1.x'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-04-06
 publishedAt: 2026-04-06
 tags: ['cursor', 'Agent', '工作流']
 ---

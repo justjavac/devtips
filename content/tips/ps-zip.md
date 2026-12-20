@@ -2,8 +2,8 @@
 title: "PowerShell：Compress-Archive / Expand-Archive 压缩解压"
 slug: ps-zip
 summary: "Compress-Archive 打包 zip、Expand-Archive 解压，不用装压缩软件。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-14
 publishedAt: 2026-12-14

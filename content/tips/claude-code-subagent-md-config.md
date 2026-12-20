@@ -2,10 +2,10 @@
 title: 'Claude Code：自定义 Subagent 文件隔离上下文'
 slug: claude-code-subagent-md-config
 summary: '在 .claude/agents/ 下写子代理 Markdown 定义，专门干搜索/审查等独立任务。'
-category: ai-tools
+category: agents
 tools: ['claude-code']
 toolVersion: 'Claude Code 1.x'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-04-03
 publishedAt: 2026-04-03
 tags: ['claude-code', 'subagent', '上下文']
 ---

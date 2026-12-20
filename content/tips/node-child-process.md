@@ -3,7 +3,7 @@ title: "Node.js：spawn 调用外部命令"
 slug: node-child-process
 summary: "spawn 起子进程跑 git/脚本，实时读 stdout/stderr，execSync 拿同步结果。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-09-17
 publishedAt: 2026-09-17

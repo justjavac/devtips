@@ -2,8 +2,8 @@
 title: "Git：git status 与 git add，工作区状态一目了然"
 slug: git-status-add
 summary: "git status 随时看状态，git add 把改动送进暂存区，提交前必查组合。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-01
 publishedAt: 2026-10-01

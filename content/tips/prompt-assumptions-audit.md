@@ -5,7 +5,7 @@ summary: '很多 Bug 源于 AI 默默脑补了需求里没有的条件，让它�
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-08-15
 publishedAt: 2026-08-15
 tags: ['prompt', '需求澄清', '防坑']
 ---

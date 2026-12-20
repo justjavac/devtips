@@ -2,8 +2,8 @@
 title: "Git：git revert 安全撤销已推送的提交"
 slug: git-revert
 summary: "revert 生成一个反向提交来撤销改动，不改写历史，已 push 也能放心用。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-09-11
 publishedAt: 2026-09-11

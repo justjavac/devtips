@@ -2,8 +2,8 @@
 title: "PowerShell：空合并与空传播运算符 ?? 与 ?."
 slug: ps-null-coalesce
 summary: "PowerShell 7 的 ?? 给默认值、?. 安全取属性，空值处理少写一堆 if。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 7+"
 verifiedAt: 2026-12-14
 publishedAt: 2026-12-14

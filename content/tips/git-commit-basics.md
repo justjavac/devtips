@@ -2,8 +2,8 @@
 title: "Git：git commit 写好提交信息"
 slug: git-commit-basics
 summary: "git commit -m 提交已暂存改动，好信息一眼看懂这次改了什么。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-01
 publishedAt: 2026-10-01

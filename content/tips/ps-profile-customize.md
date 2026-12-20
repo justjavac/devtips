@@ -2,8 +2,8 @@
 title: "PowerShell：$PROFILE 写一次，每次启动自动加载"
 slug: ps-profile-customize
 summary: "$PROFILE 是 PowerShell 的启动脚本，写别名/函数/提示符，开壳即生效。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-27
 publishedAt: 2026-11-27

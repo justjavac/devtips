@@ -2,8 +2,8 @@
 title: "Git LFS：大文件别直接塞进 Git"
 slug: git-lfs-intro
 summary: "Git LFS 把二进制大文件存在独立存储，仓库只留指针，clone 不再臃肿。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git LFS 3.x"
 verifiedAt: 2026-09-12
 publishedAt: 2026-09-12

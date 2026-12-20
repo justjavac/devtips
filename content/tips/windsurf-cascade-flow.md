@@ -5,7 +5,7 @@ summary: '在 Cascade 中先让它列待办清单并逐步勾选完成，长链�
 category: ai-tools
 tools: ['windsurf']
 toolVersion: 'Windsurf 最新版'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-04-09
 publishedAt: 2026-04-09
 tags: ['windsurf', 'Cascade', '工作流']
 ---

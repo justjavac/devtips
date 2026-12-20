@@ -3,7 +3,7 @@ title: "Node.js：ESM 与 CommonJS 混用的坑"
 slug: node-esm-cjs
 summary: "import 与 require 并存时代，package.json 的 type 字段决定 .js 怎么解析。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-12-13
 publishedAt: 2026-12-13

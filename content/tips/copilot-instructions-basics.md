@@ -5,7 +5,7 @@ summary: '添加 .github/copilot-instructions.md，Copilot 对话与补全自动
 category: ai-tools
 tools: ['copilot']
 toolVersion: 'Copilot 1.x'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-01-18
 publishedAt: 2026-01-18
 tags: ['copilot', '规则', 'AI编程']
 ---

@@ -2,8 +2,8 @@
 title: "PowerShell 三行截全屏存 PNG，可挂计划任务"
 slug: ps-screenshot
 summary: "System.Drawing 三行截全屏存 PNG，无第三方工具，可嵌进任何脚本。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-28
 publishedAt: 2026-11-28

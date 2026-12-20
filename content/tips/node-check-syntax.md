@@ -3,7 +3,7 @@ title: "Node.js：--check 只查语法不执行"
 slug: node-check-syntax
 summary: "node --check app.js 只解析语法，提交前检查脚本有没有写错括号。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-10-24
 publishedAt: 2026-10-24

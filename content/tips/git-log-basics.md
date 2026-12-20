@@ -2,8 +2,8 @@
 title: "Git：git log 常用姿势，历史随便翻"
 slug: git-log-basics
 summary: "git log --oneline 单行列表，-n 限定条数，--graph 看分支走向。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-02
 publishedAt: 2026-10-02

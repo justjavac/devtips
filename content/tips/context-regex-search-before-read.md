@@ -5,7 +5,7 @@ summary: '大仓库里别让 AI 顺序读文件，要求先搜索符号再定点
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-06-24
 publishedAt: 2026-06-24
 tags: ['prompt', '上下文', '代码搜索']
 ---

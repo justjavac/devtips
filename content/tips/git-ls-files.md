@@ -2,8 +2,8 @@
 title: "git ls-files：看索引里到底跟踪了哪些文件"
 slug: git-ls-files
 summary: "git ls-files 列出 Git 跟踪的文件，误跟踪的敏感文件一清二楚。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-09-14
 publishedAt: 2026-09-14

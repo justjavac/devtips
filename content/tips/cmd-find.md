@@ -2,7 +2,7 @@
 title: "cmd：find，按字符串找行"
 slug: cmd-find
 summary: "find /I /N 按字符串过滤行并显示行号，管道过滤输出常用。"
-category: dev-basics
+category: terminal-shell
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-17

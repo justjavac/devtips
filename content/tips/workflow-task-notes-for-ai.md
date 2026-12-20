@@ -5,7 +5,7 @@ summary: '跨天/多会话任务把 TODO 写进文件，AI 每次开工先读它
 category: workflow
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-07-25
 publishedAt: 2026-07-25
 tags: ['AI工作流', '任务管理', '上下文']
 ---

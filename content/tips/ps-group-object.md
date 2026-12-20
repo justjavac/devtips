@@ -2,8 +2,8 @@
 title: "Group-Object 分组统计：按任意属性分桶计数"
 slug: ps-group-object
 summary: "Group-Object 按属性分组并计数，日志等级、文件类型分布秒出。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20

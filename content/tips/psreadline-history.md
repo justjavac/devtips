@@ -2,8 +2,8 @@
 title: "PSReadLine：PowerShell 命令历史与智能提示"
 slug: psreadline-history
 summary: "上下键翻历史、Ctrl+R 搜历史、Tab 补全，PSReadLine 提升终端体验。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PSReadLine 2.x"
 verifiedAt: 2026-09-29
 publishedAt: 2026-09-29

@@ -2,8 +2,8 @@
 title: "PowerShell：Tee-Object 一边看一边存"
 slug: ps-tee-object
 summary: "管道里加 Tee-Object，结果既输出到屏幕又写入文件，排查不用重复跑命令。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-09-07
 publishedAt: 2026-09-07

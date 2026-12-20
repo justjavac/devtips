@@ -2,8 +2,8 @@
 title: "PowerShell：XML 文件读写与节点修改"
 slug: ps-xml
 summary: "Get-Content 读 XML 成对象，点号改节点，Save() 写回，配置修改脚本化。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-09-08
 publishedAt: 2026-09-08

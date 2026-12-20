@@ -2,8 +2,8 @@
 title: "winrm quickconfig：开启远程 PowerShell"
 slug: winrm-quickconfig
 summary: "winrm quickconfig 一键配置远程管理，配合 Enter-PSSession 远程执行命令。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-05
 publishedAt: 2026-09-05

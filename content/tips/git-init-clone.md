@@ -2,8 +2,8 @@
 title: "Git：git init 与 git clone，仓库从哪来"
 slug: git-init-clone
 summary: "git init 在本地建仓库，git clone 从远程复制，新项目第一步二选一。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-01
 publishedAt: 2026-10-01

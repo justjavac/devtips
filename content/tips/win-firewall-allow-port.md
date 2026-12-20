@@ -5,7 +5,7 @@ summary: '局域网内手机访问电脑开发服务器打不开？用命令行�
 category: network-security
 tools: []
 toolVersion: 'Windows 10 / 11'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-04-29
 publishedAt: 2026-04-29
 tags: ['防火墙', '网络', '开发环境']
 ---

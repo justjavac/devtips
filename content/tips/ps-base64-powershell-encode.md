@@ -5,7 +5,7 @@ summary: '[Convert] 一行做 Base64 编解码，处理 token、密钥片段不�
 category: network-security
 tools: []
 toolVersion: 'PowerShell 5.1 / 7.7'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-03-31
 publishedAt: 2026-03-31
 tags: ['powershell', '安全', '编码']
 ---

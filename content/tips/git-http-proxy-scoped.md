@@ -5,7 +5,7 @@ summary: 'git config 带 URL 子键配置代理，只对 GitHub 生效，内网 
 category: network-security
 tools: []
 toolVersion: 'Git 2.45'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-05-31
 publishedAt: 2026-05-31
 tags: ['git', '代理', '网络']
 ---

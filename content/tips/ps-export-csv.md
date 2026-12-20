@@ -2,8 +2,8 @@
 title: "PowerShell：对象一键导 CSV，Excel 直接打开"
 slug: ps-export-csv
 summary: "Export-Csv 把对象列表导成 CSV，注意编码带 BOM，Excel 打开不乱码。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-19
 publishedAt: 2026-11-19

@@ -2,8 +2,8 @@
 title: "gh api + --jq：GitHub 数据随便取"
 slug: gh-api-jq
 summary: "gh api 打 REST 接口自动带认证，--jq 直接提取字段，脚本取数零依赖。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["gh"]
 toolVersion: "gh 2.x"
 verifiedAt: 2026-11-30
 publishedAt: 2026-11-30

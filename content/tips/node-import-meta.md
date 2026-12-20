@@ -3,7 +3,7 @@ title: "Node.js：ESM 下获取 __dirname 与 __filename"
 slug: node-import-meta
 summary: "import.meta.url 转路径，fileURLToPath 一行拿到 ESM 下的目录与文件名。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-09-16
 publishedAt: 2026-09-16

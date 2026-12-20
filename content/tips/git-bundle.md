@@ -2,8 +2,8 @@
 title: "git bundle：没有网也能搬仓库"
 slug: git-bundle
 summary: "git bundle create 把仓库历史打成单文件，U 盘拷走，到地方直接 clone。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-12-12
 publishedAt: 2026-12-12

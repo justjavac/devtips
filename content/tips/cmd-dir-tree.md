@@ -2,7 +2,7 @@
 title: "cmd：dir 与 tree，看目录的两板斧"
 slug: cmd-dir-tree
 summary: "dir /s 递归列目录，tree /f 树状图看文件层级，输出重定向存档。"
-category: dev-basics
+category: terminal-shell
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-15

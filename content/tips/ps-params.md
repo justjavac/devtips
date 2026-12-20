@@ -2,8 +2,8 @@
 title: "PowerShell：参数类型、必传与开关"
 slug: ps-params
 summary: "param 块声明参数类型、[Parameter(Mandatory)] 强制必传、[switch] 开关。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-12
 publishedAt: 2026-10-12

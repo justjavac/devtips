@@ -5,7 +5,7 @@ summary: 'Cursor 允许 Agent 自动跑终端命令时，务必配置黑名单�
 category: ai-tools
 tools: ['cursor']
 toolVersion: 'Cursor 1.x'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-06-11
 publishedAt: 2026-06-11
 tags: ['cursor', '安全', 'Agent']
 ---

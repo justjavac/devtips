@@ -5,7 +5,7 @@ summary: '超大日志或文档别一次性硬塞，让 CLI 按模块/段落分�
 category: ai-tools
 tools: ['kimi-cli']
 toolVersion: 'Kimi CLI 最新版'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-05-15
 publishedAt: 2026-05-15
 tags: ['kimi-cli', '上下文', '效率']
 ---

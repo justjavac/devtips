@@ -2,10 +2,10 @@
 title: 'PowerShell：批量生成 UUID 与命名临时文件'
 slug: ps-guid-batch-generate
 summary: '[guid]::NewGuid() 生成不重复标识，脚本造测试文件、批量建临时目录神器。'
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: 'PowerShell 5.1 / 7.7'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-07-29
 publishedAt: 2026-07-29
 tags: ['powershell', '效率', '脚本']
 ---

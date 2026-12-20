@@ -2,8 +2,8 @@
 title: "Get-CimInstance：PowerShell 查硬件信息"
 slug: get-ciminstance
 summary: "Get-CimInstance 替代老 wmic，查 CPU、主板、BIOS、内存条型号。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-31
 publishedAt: 2026-10-31

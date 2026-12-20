@@ -2,8 +2,8 @@
 title: "Git：git blame -L 只看指定行，大文件 blame 不刷屏"
 slug: git-blame-range
 summary: "git blame -L 起始,结束 文件，只 blame 关心的那几行，大文件也能秒出。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-11-16
 publishedAt: 2026-11-16

@@ -2,7 +2,7 @@
 title: "批处理：errorlevel 判断上一步成败"
 slug: cmd-errorlevel
 summary: "上条命令成败看 errorlevel，&& 成功才执行、|| 失败才执行更简洁。"
-category: dev-basics
+category: terminal-shell
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-20

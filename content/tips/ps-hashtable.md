@@ -2,8 +2,8 @@
 title: "PowerShell：哈希表 @{}，键值对容器"
 slug: ps-hashtable
 summary: "哈希表 @{} 按 key 存取、点号取值，配置文件与参数包都离不开它。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-10
 publishedAt: 2026-10-10

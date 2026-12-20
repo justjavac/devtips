@@ -5,7 +5,7 @@ summary: '重装服务器或重装 VPS 后指纹变化连不上，正确清理�
 category: network-security
 tools: []
 toolVersion: 'OpenSSH 9.x'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-07-27
 publishedAt: 2026-07-27
 tags: ['ssh', '安全', '排障']
 ---

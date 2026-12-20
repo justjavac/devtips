@@ -5,7 +5,7 @@ summary: '服务只监听了 127.0.0.1 还是 0.0.0.0，决定局域网其他机
 category: network-security
 tools: []
 toolVersion: 'Windows 10 / 11'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-08-28
 publishedAt: 2026-08-28
 tags: ['网络', '端口', '开发环境']
 ---

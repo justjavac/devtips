@@ -2,8 +2,8 @@
 title: "PowerShell：Start-Job 后台执行"
 slug: ps-jobs
 summary: "Start-Job 把任务丢后台，Receive-Job 取结果，脚本不等长任务阻塞。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-14
 publishedAt: 2026-10-14

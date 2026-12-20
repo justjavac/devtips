@@ -2,7 +2,7 @@
 title: "cmd：mkdir 与 rd，建目录和删目录"
 slug: cmd-mkdir-rd
 summary: "mkdir 建目录、rd 删空目录，/s 连内容递归删除，谨慎使用。"
-category: dev-basics
+category: terminal-shell
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-16

@@ -5,7 +5,7 @@ summary: '文档翻译时附术语对照表，避免同一个英文词前后翻�
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-06-21
 publishedAt: 2026-06-21
 tags: ['prompt', '翻译', '文档']
 ---

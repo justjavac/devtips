@@ -3,7 +3,7 @@ title: "Node.js：Worker Threads，CPU 密集任务不卡主线程"
 slug: node-worker-threads
 summary: "node:worker_threads 开多线程跑计算，主线程事件循环不阻塞。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-09-16
 publishedAt: 2026-09-16

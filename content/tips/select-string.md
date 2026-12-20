@@ -2,8 +2,8 @@
 title: "PowerShell：Select-String 是真正的 grep"
 slug: select-string
 summary: "Select-String 支持完整正则，搜内容、取匹配、上下文行全都有。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-02
 publishedAt: 2026-12-02

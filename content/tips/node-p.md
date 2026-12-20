@@ -3,7 +3,7 @@ title: "Node.js：node -p 一行打印表达式"
 slug: node-p
 summary: "node -p 直接求值打印表达式，算数、看路径、读字段都不用写临时脚本。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-12-10
 publishedAt: 2026-12-10

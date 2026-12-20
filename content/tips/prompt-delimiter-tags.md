@@ -5,7 +5,7 @@ summary: '用户输入或抓来的网页文本用 <input> 标签包起来，降�
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-03-20
 publishedAt: 2026-03-20
 tags: ['prompt', '安全', '上下文']
 ---

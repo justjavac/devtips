@@ -5,7 +5,7 @@ summary: '喂给 AI 的日志保留报错首尾、堆栈与请求参数，删掉
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-01-25
 publishedAt: 2026-01-25
 tags: ['prompt', '上下文', '排障']
 ---

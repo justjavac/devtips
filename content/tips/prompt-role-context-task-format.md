@@ -5,7 +5,7 @@ summary: '写提示词按四段式组织，结构清楚比堆"你是世界顶级
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-02-19
 publishedAt: 2026-02-19
 tags: ['prompt', '模板', '效率']
 ---

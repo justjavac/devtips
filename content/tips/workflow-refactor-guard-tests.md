@@ -5,7 +5,7 @@ summary: '让 AI 重构老代码前先跑一遍现有测试或接口快照，确
 category: workflow
 tools: []
 toolVersion: 'Git 2.45'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-04-27
 publishedAt: 2026-04-27
 tags: ['重构', '测试', 'AI工作流']
 ---

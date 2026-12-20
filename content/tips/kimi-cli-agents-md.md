@@ -5,7 +5,7 @@ summary: '在根目录写清 AGENTS.md 的安装、测试、构建命令，Kimi 
 category: ai-tools
 tools: ['kimi-cli']
 toolVersion: 'Kimi CLI 最新版'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-01-14
 publishedAt: 2026-01-14
 tags: ['kimi-cli', 'AGENTS.md', 'AI编程']
 ---

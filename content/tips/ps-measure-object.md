@@ -2,8 +2,8 @@
 title: "PowerShell：Measure-Object 一行统计行数与总大小"
 slug: ps-measure-object
 summary: "Measure-Object 统计行数/总大小，配 Group-Object 做分组汇总。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-18
 publishedAt: 2026-11-18

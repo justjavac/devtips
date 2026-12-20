@@ -2,8 +2,8 @@
 title: "PowerShell：Write-Host 与 Write-Output 的区别"
 slug: ps-write-host-vs-output
 summary: "Write-Output 进管道可接下游，Write-Host 只上屏幕不进管道。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-09-09
 publishedAt: 2026-09-09

@@ -2,8 +2,8 @@
 title: "Git：git clean，清掉未跟踪的文件"
 slug: git-clean
 summary: "git clean -fd 删除未跟踪文件与目录，工作区秒变干净，先 -n 预览再动手。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-04
 publishedAt: 2026-10-04

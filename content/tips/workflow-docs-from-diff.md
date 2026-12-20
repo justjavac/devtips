@@ -5,7 +5,7 @@ summary: '让 AI 根据 diff 写面向人的 CHANGELOG 与 PR 描述，少写套
 category: workflow
 tools: []
 toolVersion: 'Git 2.45'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-05-29
 publishedAt: 2026-05-29
 tags: ['文档', 'PR', 'AI工作流']
 ---

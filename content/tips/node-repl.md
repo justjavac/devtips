@@ -3,7 +3,7 @@ title: "Node.js：裸敲 node 进 REPL，随手试代码"
 slug: node-repl
 summary: "终端直接输入 node 进入交互式解释器，单行验证语法、试 API 最快。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-10-24
 publishedAt: 2026-10-24

@@ -2,8 +2,8 @@
 title: "Git：git diff 基础，看工作区与暂存区的差异"
 slug: git-diff-basics
 summary: "git diff 看未暂存改动，--cached 看已暂存，两者分清提交不漏东西。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-02
 publishedAt: 2026-10-02

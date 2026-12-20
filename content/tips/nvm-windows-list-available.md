@@ -3,7 +3,7 @@ title: 'nvm-windows：查看可安装的 Node 版本列表'
 slug: nvm-windows-list-available
 summary: 'nvm list available 列出官方可安装版本，快速找到 LTS 和指定补丁版。'
 category: dev-basics
-tools: ['nvm-windows']
+tools: ["nvm-windows","nodejs"]
 toolVersion: 'nvm-windows 1.x'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20

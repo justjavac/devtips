@@ -2,8 +2,8 @@
 title: "Sort-Object 自定义排序：-Property 脚本块"
 slug: ps-sort-custom
 summary: "Sort-Object 的属性写脚本块，数字列按数值排、嵌套字段也能排。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20

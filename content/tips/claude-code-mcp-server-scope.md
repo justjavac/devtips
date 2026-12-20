@@ -2,10 +2,10 @@
 title: 'Claude Code：按作用域管理 MCP 服务器配置'
 slug: claude-code-mcp-server-scope
 summary: '区分 local、project、user 三种 MCP 作用域，避免把个人 Token 提交进仓库。'
-category: ai-tools
+category: agents
 tools: ['claude-code']
 toolVersion: 'Claude Code 1.x'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-06-15
 publishedAt: 2026-06-15
 tags: ['claude-code', 'MCP', '配置']
 ---

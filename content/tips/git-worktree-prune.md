@@ -2,8 +2,8 @@
 title: "git worktree prune：清理残留工作区记录"
 slug: git-worktree-prune
 summary: "手动删了 worktree 目录？prune 清掉 .git/worktrees 里的残留元数据。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-09-13
 publishedAt: 2026-09-13

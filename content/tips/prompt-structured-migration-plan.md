@@ -5,7 +5,7 @@ summary: '写清当前版本、目标版本与变更说明链接，让 AI 按官
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-06-18
 publishedAt: 2026-06-18
 tags: ['prompt', '升级迁移', '效率']
 ---

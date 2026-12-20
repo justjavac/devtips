@@ -3,7 +3,7 @@ title: "corepack：锁定项目的 pnpm / yarn 版本"
 slug: corepack-pnpm
 summary: "corepack 按 package.json 的 packageManager 字段自动切换包管理器版本。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-09-27
 publishedAt: 2026-09-27

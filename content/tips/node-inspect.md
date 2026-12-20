@@ -3,7 +3,7 @@ title: "Node.js：--inspect 浏览器断点调试"
 slug: node-inspect
 summary: "node --inspect-brk app.js 在浏览器里打断点调 Node，不用满屏 console.log。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-12-13
 publishedAt: 2026-12-13

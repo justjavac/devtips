@@ -3,7 +3,7 @@ title: "Node.js：读取环境变量的正确姿势"
 slug: node-env
 summary: "process.env.XXX 读环境变量，.env 文件用 --env-file 加载，无需第三方包。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-12-10
 publishedAt: 2026-12-10

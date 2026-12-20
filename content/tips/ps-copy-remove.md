@@ -2,8 +2,8 @@
 title: "PowerShell：Copy-Item / Remove-Item 复制与删除"
 slug: ps-copy-remove
 summary: "Copy-Item -Recurse 递归复制、Remove-Item 删除，比 cmd 的 copy/del 更可控。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-16
 publishedAt: 2026-12-16

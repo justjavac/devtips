@@ -2,7 +2,7 @@
 title: "cmd：del 与 ren，删除和重命名"
 slug: cmd-del-ren
 summary: "del 删文件、ren 改名，/f 强删只读、通配符批量操作要谨慎。"
-category: dev-basics
+category: terminal-shell
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-16

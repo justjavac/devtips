@@ -5,7 +5,7 @@ summary: '给 AI 下任务时写清输入、预期输出与验收标准，返工
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-01-21
 publishedAt: 2026-01-21
 tags: ['prompt', '任务拆解', '效率']
 ---

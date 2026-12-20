@@ -5,7 +5,7 @@ summary: '先检测默认端口是否被占，占用则自动递增，避免 EAD
 category: network-security
 tools: []
 toolVersion: 'Node.js 26'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-03-31
 publishedAt: 2026-03-31
 tags: ['node', '端口', '网络']
 ---

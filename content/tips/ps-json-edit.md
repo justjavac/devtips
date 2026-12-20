@@ -2,8 +2,8 @@
 title: "PowerShell 改 JSON：读、改、写回三步"
 slug: ps-json-edit
 summary: "Get-Content 读 JSON 成对象，改属性后 ConvertTo-Json 写回，配置文件脚本化。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-03
 publishedAt: 2026-12-03

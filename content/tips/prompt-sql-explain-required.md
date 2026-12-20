@@ -5,7 +5,7 @@ summary: '只贴 SQL 让 AI 调优容易瞎猜索引，附上建表语句与执�
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-08-17
 publishedAt: 2026-08-17
 tags: ['prompt', 'SQL', '性能']
 ---

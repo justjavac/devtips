@@ -2,8 +2,8 @@
 title: "PowerShell：Write-Progress 进度条"
 slug: ps-progress
 summary: "长循环里用 Write-Progress 显示进度与完成百分比，体验立刻专业。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-14
 publishedAt: 2026-10-14

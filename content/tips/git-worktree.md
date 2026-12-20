@@ -2,8 +2,8 @@
 title: "Git：git worktree 一个仓库开多个工作区"
 slug: git-worktree
 summary: "git worktree add 给同一仓库开多个工作目录，多分支并行互不干扰。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-11-17
 publishedAt: 2026-11-17

@@ -5,7 +5,7 @@ summary: 'GitHub 网页 PR 里用 Copilot 审查改动，并把意见作为普�
 category: ai-tools
 tools: ['copilot']
 toolVersion: 'GitHub Copilot'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-04-13
 publishedAt: 2026-04-13
 tags: ['copilot', 'code-review', 'GitHub']
 ---

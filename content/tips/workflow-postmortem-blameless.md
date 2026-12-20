@@ -5,7 +5,7 @@ summary: '把零散群聊记录和时间线交给 AI 整理成无指责复盘模
 category: workflow
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-08-25
 publishedAt: 2026-08-25
 tags: ['复盘', 'AI工作流', '工程文化']
 ---

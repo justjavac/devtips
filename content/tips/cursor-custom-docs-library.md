@@ -5,7 +5,7 @@ summary: '把公司内网组件库或第三方库的文档链接加进 Cursor Do
 category: ai-tools
 tools: ['cursor']
 toolVersion: 'Cursor 1.x'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-07-08
 publishedAt: 2026-07-08
 tags: ['cursor', 'Docs', '上下文']
 ---

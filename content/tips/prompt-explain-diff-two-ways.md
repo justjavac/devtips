@@ -5,7 +5,7 @@ summary: '接手别人大 PR 时让 AI 先给 30 秒摘要，再按功能块讲�
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-07-17
 publishedAt: 2026-07-17
 tags: ['prompt', '代码理解', 'Review']
 ---

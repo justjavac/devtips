@@ -5,7 +5,7 @@ summary: '让 CLI 把当前会话的结论和验证结果整理成 Markdown 复�
 category: ai-tools
 tools: ['kimi-cli']
 toolVersion: 'Kimi CLI 最新版'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-08-09
 publishedAt: 2026-08-09
 tags: ['kimi-cli', '复盘', '文档']
 ---

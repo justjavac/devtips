@@ -5,7 +5,7 @@ summary: '配置 .cursorignore 让 AI 索引忽略大文件、生成物与敏感
 category: ai-tools
 tools: ['cursor']
 toolVersion: 'Cursor 0.45+'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-05-08
 publishedAt: 2026-05-08
 tags: ['cursor', '上下文', '安全']
 ---

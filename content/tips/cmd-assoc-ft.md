@@ -2,7 +2,7 @@
 title: "cmd：assoc 与 ftype，查文件类型关联"
 slug: cmd-assoc-ft
 summary: "assoc 看扩展名对应类型，ftype 看类型绑定的程序，排查双击打不开。"
-category: dev-basics
+category: terminal-shell
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-18

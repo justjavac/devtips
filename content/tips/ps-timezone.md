@@ -2,8 +2,8 @@
 title: "PowerShell：时区查看与切换"
 slug: ps-timezone
 summary: "Get-TimeZone 看当前时区，Set-TimeZone 切换，跨国协作脚本必备。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-09-10
 publishedAt: 2026-09-10

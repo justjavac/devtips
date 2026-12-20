@@ -2,8 +2,8 @@
 title: "PowerShell：数组基础，索引、切片与遍历"
 slug: ps-arrays
 summary: "数组用逗号声明、方括号取元素，-1 取最后一个，.. 切片。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-10
 publishedAt: 2026-10-10

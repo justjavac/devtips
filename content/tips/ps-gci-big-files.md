@@ -2,8 +2,8 @@
 title: "PowerShell：Get-ChildItem 递归揪出目录里的大文件"
 slug: ps-gci-big-files
 summary: "Get-ChildItem -Recurse 配 Length 排序，一行找出目录里最大的 10 个文件。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-18
 publishedAt: 2026-11-18

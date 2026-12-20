@@ -5,7 +5,7 @@ summary: 'Few-shot 示例让 AI 模仿输入输出格式，比抽象规则更容
 category: prompting
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-02-22
 publishedAt: 2026-02-22
 tags: ['prompt', 'few-shot', '效率']
 ---

@@ -2,8 +2,8 @@
 title: "PowerShell：for / foreach / while 循环"
 slug: ps-loops
 summary: "for 数字循环、foreach 遍历集合、while 条件循环，continue/break 控制。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-11
 publishedAt: 2026-10-11

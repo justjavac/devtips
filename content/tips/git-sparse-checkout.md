@@ -2,8 +2,8 @@
 title: "git sparse-checkout：超大仓库只拉你要的目录"
 slug: git-sparse-checkout
 summary: "sparse-checkout 只检出部分目录，Monorepo 不用把整个仓库拖下来。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-12-12
 publishedAt: 2026-12-12

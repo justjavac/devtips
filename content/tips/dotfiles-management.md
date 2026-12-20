@@ -2,8 +2,8 @@
 title: "dotfiles：用 Git 管理你的开发配置"
 slug: dotfiles-management
 summary: "把 .gitconfig、.ssh/config、$PROFILE 放进 dotfiles 仓库，换电脑一键还原。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-09-29
 publishedAt: 2026-09-29

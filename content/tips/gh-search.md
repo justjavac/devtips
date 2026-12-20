@@ -2,8 +2,8 @@
 title: "gh search：终端里搜 GitHub"
 slug: gh-search
 summary: "gh search repos/code 按星数、语言、关键词搜仓库和代码，找轮子不出终端。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["gh"]
 toolVersion: "gh 2.x"
 verifiedAt: 2026-11-30
 publishedAt: 2026-11-30

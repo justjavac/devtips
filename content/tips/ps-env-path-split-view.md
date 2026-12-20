@@ -2,10 +2,10 @@
 title: 'PowerShell：把 PATH 拆成一行一条方便排查'
 slug: ps-env-path-split-view
 summary: '把一长串 PATH 按分号拆成列表输出，目录顺序和无效路径一眼可见。'
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: 'PowerShell 5.1 / 7.7'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-08-26
 publishedAt: 2026-08-26
 tags: ['powershell', '环境变量', '排障']
 ---

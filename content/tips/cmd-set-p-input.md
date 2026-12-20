@@ -2,7 +2,7 @@
 title: "批处理：set /p 读输入，set /a 做计算"
 slug: cmd-set-p-input
 summary: "set /p 交互读用户输入，set /a 直接算数，小工具脚本的两大件。"
-category: dev-basics
+category: terminal-shell
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-20

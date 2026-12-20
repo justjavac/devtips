@@ -2,8 +2,8 @@
 title: "Git：git archive 导出干净源码压缩包"
 slug: git-archive
 summary: "git archive --format=zip 导出当前提交，不带 .git 目录与未提交文件。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-09-11
 publishedAt: 2026-09-11

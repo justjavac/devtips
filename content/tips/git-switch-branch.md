@@ -2,8 +2,8 @@
 title: "Git：git switch，切换分支的现代写法"
 slug: git-switch-branch
 summary: "git switch 专注切分支：-c 新建并切换，- 切回上一个分支。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-03
 publishedAt: 2026-10-03

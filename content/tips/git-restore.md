@@ -2,8 +2,8 @@
 title: "Git：git restore，文件级后悔药"
 slug: git-restore
 summary: "git restore 丢弃工作区改动，--staged 撤出暂存，文件级撤销全靠它。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-03
 publishedAt: 2026-10-03

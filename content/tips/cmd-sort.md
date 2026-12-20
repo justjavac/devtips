@@ -2,7 +2,7 @@
 title: "cmd：sort，给文本行排序"
 slug: cmd-sort
 summary: "sort /R 降序、/M 指定内存，日志和列表一键排序去重组合。"
-category: dev-basics
+category: terminal-shell
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-17

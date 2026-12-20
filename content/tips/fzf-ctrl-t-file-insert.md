@@ -2,8 +2,8 @@
 title: 'fzf：Ctrl + T 把搜到的文件直接插进命令行'
 slug: fzf-ctrl-t-file-insert
 summary: '配置好 key-bindings 后，输入 git add 后按 Ctrl+T 模糊选文件自动补路径。'
-category: dev-basics
-tools: ['fzf']
+category: git-github
+tools: ["fzf","git"]
 toolVersion: 'fzf 0.x'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20

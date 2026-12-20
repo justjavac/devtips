@@ -24,6 +24,14 @@
     "availability": "国内访问通常需要代理"
   },
   {
+    "slug": "curl",
+    "name": "curl",
+    "desc": "跨平台命令行 HTTP 客户端，接口调试与文件传输标配",
+    "url": "https://curl.se",
+    "pricing": "免费开源",
+    "availability": "Windows 10/11 自带 curl.exe，国内直连可用"
+  },
+  {
     "slug": "cursor",
     "name": "Cursor",
     "desc": "基于 VS Code 的 AI 编程编辑器",
@@ -32,12 +40,36 @@
     "availability": "国内访问通常需要代理"
   },
   {
+    "slug": "docker",
+    "name": "Docker",
+    "desc": "容器化平台，一致化打包与部署应用环境",
+    "url": "https://www.docker.com",
+    "pricing": "个人免费 / 团队商业版订阅",
+    "availability": "安装包需官方渠道；镜像拉取建议配置国内加速镜像"
+  },
+  {
     "slug": "fzf",
     "name": "fzf",
     "desc": "命令行模糊搜索工具，文件、分支、历史边输边筛",
     "url": "https://github.com/junegunn/fzf",
     "pricing": "免费（MIT 开源）",
     "availability": "国内直连可用；winget install fzf"
+  },
+  {
+    "slug": "gh",
+    "name": "GitHub CLI",
+    "desc": "GitHub 官方命令行工具，终端管理 PR、Issue 与 CI",
+    "url": "https://cli.github.com",
+    "pricing": "免费开源",
+    "availability": "国内直连可用；gh auth login 登录后使用"
+  },
+  {
+    "slug": "git",
+    "name": "Git",
+    "desc": "分布式版本控制系统，代码协作与历史管理基石",
+    "url": "https://git-scm.com",
+    "pricing": "免费开源",
+    "availability": "国内直连可用；winget install Git.Git"
   },
   {
     "slug": "jq",
@@ -56,6 +88,14 @@
     "availability": "国内直连可用"
   },
   {
+    "slug": "nodejs",
+    "name": "Node.js",
+    "desc": "跨平台 JavaScript 运行时，前后端与 CLI 工具生态",
+    "url": "https://nodejs.org",
+    "pricing": "免费开源",
+    "availability": "国内直连可用；可用镜像源加速下载"
+  },
+  {
     "slug": "nvm-windows",
     "name": "nvm-windows",
     "desc": "Windows 上的 Node.js 版本管理器，多版本快速切换",
@@ -64,12 +104,28 @@
     "availability": "国内直连可用；GitHub Releases 下载安装"
   },
   {
+    "slug": "powershell",
+    "name": "PowerShell",
+    "desc": "Windows 跨平台命令行与自动化脚本环境",
+    "url": "https://github.com/PowerShell/PowerShell",
+    "pricing": "免费开源",
+    "availability": "Windows 自带 5.1；国内直连可装 PowerShell 7"
+  },
+  {
     "slug": "powertoys",
     "name": "PowerToys",
     "desc": "微软官方开源的效率增强套件：启动器、OCR、窗口置顶、分屏等",
     "url": "https://github.com/microsoft/PowerToys",
     "pricing": "免费（MIT 开源）",
     "availability": "国内直连可用；winget / 微软商店可装"
+  },
+  {
+    "slug": "python",
+    "name": "Python",
+    "desc": "通用编程语言，脚本自动化、数据与 AI 领域主流",
+    "url": "https://www.python.org",
+    "pricing": "免费开源",
+    "availability": "国内直连可用；建议用 py 启动器或 uv 管理"
   },
   {
     "slug": "scoop",
@@ -88,11 +144,27 @@
     "availability": "国内直连可用（TRAE 国内版）"
   },
   {
+    "slug": "uv",
+    "name": "uv",
+    "desc": "Astral 出品的极速 Python 包与项目管理工具（Rust 编写）",
+    "url": "https://github.com/astral-sh/uv",
+    "pricing": "免费开源（MIT）",
+    "availability": "国内直连可用；winget install astral-sh.uv 或 pip install uv"
+  },
+  {
     "slug": "windsurf",
     "name": "Windsurf",
     "desc": "主打 Agent 编程的 AI 原生 IDE",
     "url": "https://windsurf.com",
     "pricing": "免费额度 + Pro 订阅制",
     "availability": "国内访问通常需要代理"
+  },
+  {
+    "slug": "wsl",
+    "name": "WSL",
+    "desc": "适用于 Linux 的 Windows 子系统，原生体验 Linux 开发环境",
+    "url": "https://learn.microsoft.com/windows/wsl/",
+    "pricing": "免费（Windows 内置功能）",
+    "availability": "Windows 国内直连安装（wsl --install）"
   }
 ]

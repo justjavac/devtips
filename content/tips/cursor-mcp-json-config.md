@@ -2,10 +2,10 @@
 title: 'Cursor：配置 MCP 服务器扩展工具能力'
 slug: cursor-mcp-json-config
 summary: '通过 mcp.json 添加 MCP Server，让 Cursor 能查文档、读数据库、操作浏览器。'
-category: ai-tools
+category: agents
 tools: ['cursor']
 toolVersion: 'Cursor 1.x'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-03-05
 publishedAt: 2026-03-05
 tags: ['cursor', 'MCP', 'AI编程']
 ---

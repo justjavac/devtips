@@ -5,7 +5,7 @@ summary: 'AI 最爱写 catch 后什么都不做的"安抚式代码"，评审时�
 category: workflow
 tools: []
 toolVersion: '通用 LLM'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-06-29
 publishedAt: 2026-06-29
 tags: ['code-review', '异常处理', 'AI工作流']
 ---

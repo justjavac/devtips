@@ -2,8 +2,8 @@
 title: "PowerShell：Get-Help 与 Get-Command，自学第一课"
 slug: ps-get-help
 summary: "Get-Command 找命令，Get-Help 看用法，-Examples 直接给例子。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-08
 publishedAt: 2026-10-08

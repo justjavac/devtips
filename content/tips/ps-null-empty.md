@@ -2,8 +2,8 @@
 title: "PowerShell：空值与 $null 判断"
 slug: ps-null-empty
 summary: "$null、空字符串、空数组不是一回事，判空与判 IsNullOrWhiteSpace。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-10-13
 publishedAt: 2026-10-13

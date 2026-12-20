@@ -2,7 +2,7 @@
 title: "cmd：prompt、echo、cls，窗口个性化"
 slug: cmd-prompt-echo
 summary: "prompt 自定义命令提示符，echo off 关批处理回显，cls 清屏。"
-category: dev-basics
+category: terminal-shell
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-15

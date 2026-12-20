@@ -2,8 +2,8 @@
 title: "git rebase -i：把一串碎提交压成一个"
 slug: git-rebase-interactive
 summary: "git rebase -i HEAD~3 交互式整理提交：pick/squash/reword 随意组合。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-12-01
 publishedAt: 2026-12-01

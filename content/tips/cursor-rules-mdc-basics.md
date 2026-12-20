@@ -5,7 +5,7 @@ summary: '在项目根目录创建 .cursor/rules 目录，用 .mdc 文件写规�
 category: ai-tools
 tools: ['cursor']
 toolVersion: 'Cursor 0.45+'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-01-06
 publishedAt: 2026-01-06
 tags: ['cursor', '规则', 'AI编程']
 ---

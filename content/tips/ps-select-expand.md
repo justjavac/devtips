@@ -2,8 +2,8 @@
 title: "Select-Object -ExpandProperty 与 -Property 的区别"
 slug: ps-select-expand
 summary: "ExpandProperty 展开成纯值列表，Property 保留带列名的对象，管道里差别很大。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20

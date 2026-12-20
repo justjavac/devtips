@@ -5,7 +5,7 @@ summary: 'AI 先标出改动里最需要人看的高风险代码，Reviewer 把�
 category: workflow
 tools: []
 toolVersion: 'Git 2.45'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-07-23
 publishedAt: 2026-07-23
 tags: ['code-review', 'PR', 'AI工作流']
 ---

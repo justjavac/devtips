@@ -2,8 +2,8 @@
 title: "PowerShell：Get-Unique 与排序去重"
 slug: ps-get-unique
 summary: "Get-Unique 对排序后的输入去重，配合 Sort-Object 一秒去重列表。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-09-06
 publishedAt: 2026-09-06

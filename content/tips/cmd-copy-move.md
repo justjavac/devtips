@@ -2,7 +2,7 @@
 title: "cmd：copy 与 move，复制和移动"
 slug: cmd-copy-move
 summary: "copy 复制、move 移动/改名，/Y 覆盖不询问，批量文件管理基础。"
-category: dev-basics
+category: terminal-shell
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-16

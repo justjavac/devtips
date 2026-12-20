@@ -3,7 +3,7 @@ title: "Node.js：node --test，内置测试运行器零依赖"
 slug: node-test
 summary: "node --test 跑内置 test runner，describe/it 风格 API 自带，不用再装 Jest。"
 category: dev-basics
-tools: []
+tools: ["nodejs"]
 toolVersion: "Node.js 26"
 verifiedAt: 2026-12-13
 publishedAt: 2026-12-13

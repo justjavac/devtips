@@ -2,8 +2,8 @@
 title: "Git：分支的创建、列表与删除"
 slug: git-branch-manage
 summary: "git branch 看分支、-d 安全删除、-D 强制删除，merged 查已合并分支。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-05
 publishedAt: 2026-10-05

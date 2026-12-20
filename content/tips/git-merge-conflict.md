@@ -2,8 +2,8 @@
 title: "Git：合并冲突了？三步解决"
 slug: git-merge-conflict
 summary: "合并冲突别慌：git status 找文件，手动改冲突标记，add 后继续 merge。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-05
 publishedAt: 2026-10-05

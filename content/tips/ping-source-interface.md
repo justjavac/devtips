@@ -5,7 +5,7 @@ summary: '双网卡环境用 ping -S 指定出口网卡的 IP，判断走的是�
 category: network-security
 tools: []
 toolVersion: 'Windows 10 / 11'
-verifiedAt: 2026-12-20
+verifiedAt: 2026-01-31
 publishedAt: 2026-01-31
 tags: ['网络', 'ping', '排障']
 ---

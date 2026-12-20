@@ -2,8 +2,8 @@
 title: "Get-Volume：磁盘卷信息一屏看完"
 slug: ps-get-volume
 summary: "Get-Volume 列出各盘符容量、剩余、文件系统，比\"此电脑\"更适合脚本。"
-category: dev-basics
-tools: []
+category: terminal-shell
+tools: ["powershell"]
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-07
 publishedAt: 2026-12-07

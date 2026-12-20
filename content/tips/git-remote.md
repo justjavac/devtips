@@ -2,8 +2,8 @@
 title: "Git：git remote 管理远程仓库"
 slug: git-remote
 summary: "git remote -v 看远程地址，add 添加、rename 改名、remove 删除。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-10-06
 publishedAt: 2026-10-06

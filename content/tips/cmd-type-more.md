@@ -2,7 +2,7 @@
 title: "cmd：type 与 more，快速看文件内容"
 slug: cmd-type-more
 summary: "type 直接打印文件内容，more 分页查看长文件，不用开编辑器。"
-category: dev-basics
+category: terminal-shell
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-17

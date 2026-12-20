@@ -2,8 +2,8 @@
 title: "Git：format-patch 与 apply，补丁文件来回传"
 slug: git-format-patch-apply
 summary: "git format-patch 导出补丁文件，git apply 在别的仓库应用，离线代码评审神器。"
-category: dev-basics
-tools: []
+category: git-github
+tools: ["git"]
 toolVersion: "Git 2.45"
 verifiedAt: 2026-09-11
 publishedAt: 2026-09-11
