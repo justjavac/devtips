@@ -25,38 +25,37 @@ curl --resolve <域名>:<端口>:<目标IP> "http(s)://<域名>:<端口>/路径"
 - `<端口>`：你 URL 里访问的端口（HTTP 默认 80、HTTPS 默认 443；如果 URL 写了非标准端口，这里也必须写**同一个端口**，否则 `--resolve` 匹配不上对应端口的规则）；
 - `<目标IP>`：实际要连接的目标服务器 IP（也可写多个 IP 用逗号分隔做候选池，或指向 IPv6 地址）。
 
-## 本机实测：Host 头怎么变化的
+## 实测记录：同一个本地端口收到两种不同的 `Host` 头
 
-原理听起来抽象，我们直接在本机用真实请求验证它。在 `127.0.0.1` 的动态端口 `1755` 上起一个简单 HTTP 服务，服务返回收到的 `Host` 请求头（`hostHeader`）和真实来源 IP（`remoteIp`）：
-
-### 对照组：直接按 IP 访问（不用 `--resolve`）
+在 `127.0.0.1` 的动态端口（本次运行分配到 `4028`）起一个回显 HTTP 服务，不加 `--resolve` 用 IP 请求一次，再加 `--resolve` 用虚构域名 `staging.example.com` 请求一次，对比服务端打印出来的 `Host` 头。
 
 ```bash
-curl -sS "http://127.0.0.1:1755/check"
+curl -sS http://127.0.0.1:4028/
 ```
 
-本机真实返回（服务器收到的 Host 头是 IP 和端口）：
-
-```json
-{"hostHeader":"127.0.0.1:1755","url":"/check","remoteIp":"127.0.0.1"}
+```text
+Host header seen by server: 127.0.0.1:4028
 ```
-
-### 实验组：加 `--resolve` 用自定义域名访问
 
 ```bash
-curl -sS --resolve "myapp.internal:1755:127.0.0.1" "http://myapp.internal:1755/check"
+curl -sS --resolve staging.example.com:4028:127.0.0.1 http://staging.example.com:4028/
 ```
 
-本机真实返回：
-
-```json
-{"hostHeader":"myapp.internal:1755","url":"/check","remoteIp":"127.0.0.1"}
+```text
+Host header seen by server: staging.example.com:4028
 ```
 
-对比两条返回就能完全理解 `--resolve` 做了什么：
+![curl --resolve：不改 hosts 文件，临时把域名指向指定 IP 测试 终端实测输出截图](/images/curl-resolve-host-output.png)
 
-1. **连接的目标 IP 被指定成了 `127.0.0.1`**（`remoteIp` 显示连接确实建立在本机回环上），完全没有去 DNS 服务器查询 `myapp.internal` 这个域名（现实中它根本不存在，普通 curl 会报 DNS 解析失败 `exit code 6`，这里加 `--resolve` 后直接成功）；
-2. **HTTP 请求里的 `Host` 请求头正确带上了 `myapp.internal`**（`hostHeader` 是 `"myapp.internal:1755"`）——服务器基于 `Host` 头做虚拟主机分发的 Nginx / Caddy / 网关，看到的就是这个正式域名，从而能正确路由到对应站点配置，而不是 fallback 到 IP 默认页！
+两次返回结果只有一行不同，却完整展示了 `--resolve` 的本质：
+
+- 直接请求 IP：服务端收到 `Host header seen by server: 127.0.0.1:4028`；
+- 加 `--resolve staging.example.com:4028:127.0.0.1`：域名 `staging.example.com` 在现实中根本不存在的，但请求**没有报 DNS 解析失败**、照样连上了 `127.0.0.1:4028`（因为 `--resolve` 跳过了 DNS 查询），而且 HTTP 请求头里带的是 **`Host: staging.example.com:4028`**！
+
+**两个实战场景最能体现它的价值**：
+
+1. **测试 Nginx / 网关的虚拟主机路由**：本机或测试机上用 Nginx 按域名 `server_name` 区分多个站点时，用 `curl --resolve 站点A域名:端口:服务器IP http://站点A域名:端口/` 测试，服务器能按正式域名路由，而不是 fallback 到默认站点；
+2. **网站迁移/切 CDN 上线前预检 HTTPS**：写 `curl -v --resolve www.example.com:443:新服务器IP https://www.example.com/`——TLS 握手的 SNI 和证书域名校验都按 `www.example.com` 进行（不是按 IP 校验证书，所以不会因为 IP 不在证书 SAN 里而报证书名不匹配），提前确认新机器证书、配置全部正确后再改正式 DNS 解析，上线切换零惊吓。
 
 ## 测试 HTTPS 场景更有用
 

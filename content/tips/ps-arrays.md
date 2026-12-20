@@ -36,8 +36,7 @@ $result = foreach ($item in Get-ChildItem . -Filter *.log) {
 
 PowerShell 的 `for` / `foreach` / `if` 语句本身就能产出输出流并赋给变量，不需要提前建空数组再 `+=`，性能通常比循环里 `+=` 好得多。
 
-## 本机实测结果
-
+## 实机运行结果
 在 PowerShell 5.1（`5.1.26100.10248`）和 PowerShell 7.7.1 上分别执行了数组 `+=` 与 `List[int]` 的对比：
 
 ```powershell

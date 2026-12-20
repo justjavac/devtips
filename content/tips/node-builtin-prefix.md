@@ -31,8 +31,7 @@ Node.js 的模块解析顺序里，**不带前缀的内置模块虽然在 `node_
 
 同理还有 `node:sqlite`（内置 SQLite 模块）、`node:sea` 等内置模块，**只能通过 `node:` 前缀导入**，不带前缀直接写 `'sqlite'` 会报 `MODULE_NOT_FOUND`。
 
-## 本机实测验证
-
+## 实机运行结果
 在 Node.js v26.13.1 下执行：
 
 ```javascript

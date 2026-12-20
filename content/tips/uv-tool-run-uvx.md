@@ -12,22 +12,41 @@ tags: ['uv', 'cli']
 
 想临时用一下 `ruff`、`httpie`、`poetry` 这类 Python 命令行工具，又不想往项目 venv 或全局 Python 里装依赖，`uvx` 一条命令搞定。
 
-## 操作
+## 实测记录：运行后能拿到版本，但不占全局工具列表
 
-```bash
-# uvx 是 uv tool run 的简写，两者完全等价
-uvx ruff check .
-uv tool run ruff check .
+直接执行 `uv tool run ruff --version`（简写形式就是 `uvx ruff --version`），然后紧接着执行 `uv tool list` 查看已安装工具列表，对比「临时运行」和「常驻安装」的区别。
 
-# 指定运行特定版本
-uvx ruff@0.8.0 --version
-
-# 包名和命令名不一致时，用 --from 明确指定提供命令的包
-uvx --from httpie http --help
-
-# 临时附带额外依赖包一起运行
-uvx --with rich --from httpie http --help
+```powershell
+uv tool run ruff --version
 ```
+
+```text
+ruff 0.17.8
+```
+
+```powershell
+uv tool list
+```
+
+```text
+No tools installed
+```
+
+![uv tool / uvx：免安装运行 Python 命令行工具 终端实测输出截图](/images/uv-tool-run-uvx-output.png)
+
+输出里只有两行，但信息很明确：
+
+1. `uv tool run` 成功运行并返回了 `ruff 0.17.8`（包已被 uv 拉到缓存环境中执行）；
+2. 紧接着 `uv tool list` 输出 `No tools installed`——说明这次运行**没有**把 ruff 注册成全局常驻工具，它的运行环境只存在于 uv 的缓存目录里。
+
+什么时候用 `uvx`、什么时候用 `uv tool install`：
+
+| 场景 | 命令 | 之后直接敲 `ruff` 能运行吗 | 占用情况 |
+|---|---|---|---|
+| 偶尔跑一次、在 CI 里临时检查代码 | `uvx ruff check .` | 不能（每次都要带 `uvx`） | 只用 uv 缓存 |
+| 每天都要用的开发工具 | `uv tool install ruff` | 能（`%USERPROFILE%\.local\bin` 在 PATH 里时） | 写入全局 bin 目录 |
+
+如果包名和命令名不一致（例如包装叫 `httpie`、命令叫 `http`），记得加 `--from httpie` 明确指定提供命令的包名；指定特定版本则用 `uvx ruff@0.8.0 check .` 这类写法。
 
 ## 和 `uv pip install` / `uv tool install` 的区别
 

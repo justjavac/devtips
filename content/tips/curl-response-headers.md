@@ -29,33 +29,39 @@ curl -sS -D headers.txt -o body.json https://devtips.cn
 
 重点说下第 3 种里的 `-D`（`--dump-header`）和 `-o`（`--output`）组合，它比 `-i` 干净得多：**`-i`（`--include`）是把响应头混进正文输出流里**，如果你 `-o result.json` 存的是接口 JSON，文件第一行会是 `HTTP/1.1 200 OK`，导致后续用 `ConvertFrom-Json` 或 `JSON.parse` 解析直接失败！而 `-D headers.txt -o body.json` 各存各的，正文文件里只有纯净的正文。
 
-## 本机实测输出
+## 实测记录：`-i` 同屏查看响应头与正文内容
 
-本机用一个返回 JSON 的本地测试服务（端口 `13091`，自定义返回头 `X-Custom-Header: DevTipsLab`）执行：
+用 `curl.exe -i` 请求本地测试接口，同一屏展示返回的 HTTP 状态行、响应头字段和 JSON 响应体。注意服务端返回的自定义头 `X-Request-Id` 和请求无请求体时服务端的回显格式。
 
 ```bash
-curl -sS -D headers.txt -o body.json "http://127.0.0.1:13091/hello"
-cat headers.txt
-cat body.json
+curl.exe -i http://127.0.0.1:1929/items
 ```
-
-真实得到的 `headers.txt` 内容（HTTP 响应头每行以 `\r\n` 结束）：
 
 ```text
 HTTP/1.1 200 OK
 Content-Type: application/json
-X-Custom-Header: DevTipsLab
-Date: Sun, 20 Dec 2026 12:07:43 GMT
+X-Request-Id: req-8821
+Date: Sun, 20 Dec 2026 12:30:28 GMT
 Connection: keep-alive
 Keep-Alive: timeout=5
 Transfer-Encoding: chunked
+
+{"method":"GET","body":null}
 ```
 
-而 `body.json` 文件里只有干干净净的一行 JSON（没有任何 HTTP 头污染）：
+![curl 只取响应头或分离保存响应头与响应体 终端实测输出截图](/images/curl-response-headers-output.png)
 
-```text
-{"ok":true,"path":"/hello","message":"hello from local node server"}
-```
+从输出里能直接看到 HTTP 报文的结构：状态行和响应头（`HTTP/1.1 200 OK`、`Content-Type`、`X-Request-Id`、`Transfer-Encoding: chunked` 等）之后有一个**空行**，空行之后才是正文。
+
+`-i` 和 `-D` 两个参数千万别用混：
+
+| 需求 | 正确参数 | 原因 |
+|---|---|---|
+| 终端里肉眼排查头与体 | `-i` | 简单直观，头与体一起打印 |
+| 保存 JSON 给脚本解析（如 `ConvertFrom-Json`） | `-D headers.txt -o body.json` | 头写进单独文件；若用 `-i` 存 JSON 文件，第一行 `HTTP/1.1 200 OK` 会让 JSON 解析直接报错 |
+| 只要响应头不要正文 | `-I`（HEAD 请求） | 服务器不发送正文；但有些后端对 HEAD 响应与 GET 不完全一致，排查时也可用 `-D - -o NUL` 发 GET 只看头 |
+
+头里的 `X-Request-Id` 这类请求追踪 ID 在定位线上偶发报错时特别有用：抓包或 curl 调试失败后把这个 ID 发给后端同事，就能精确检索到这一次请求的完整日志，而不用按模糊时间范围大海捞针。
 
 ## 查看请求头与重定向链
 

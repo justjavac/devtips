@@ -32,8 +32,7 @@ git cherry-pick A^..B
 git cherry-pick -n <commit>
 ```
 
-## 本机实测验证
-
+## 本机实测记录
 在测试仓库里建 `side` 分支提交两次：先写 `c1.txt`（`feat: part one`），再写 `c2.txt`（`fix: part two`），记录第二个提交的哈希后切回 `main` 单独摘第二个提交：
 
 ```bash

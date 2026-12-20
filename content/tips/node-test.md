@@ -35,42 +35,50 @@ test('fails on purpose to show output', () => {
 node --test calc.test.mjs
 ```
 
-## 本机实测运行输出
+## 实测记录：跑一个贴近真实业务逻辑的测试文件
 
-在本机（Node.js `v26.13.1`）执行上面的测试文件（我们故意让第二条断言 `2 * 2` 等于 `5` 失败，以便看清失败报告的格式），真实输出如下：
+这次测试的是一个「标题转 slug」工具函数场景：把 `My Slug` 规范化为小写连字符 `my-slug`，并验证空字符串输入会抛出预期的错误信息。测试文件 `slug.test.mjs` 的完整内容如下：
+
+```javascript
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+test('normalizes user slug', () => {
+  assert.equal('My Slug'.toLowerCase().replace(' ', '-'), 'my-slug');
+});
+
+test('rejects empty slug input', () => {
+  assert.throws(() => { if (!''.trim()) throw new Error('empty slug'); }, /empty slug/);
+});
+```
+
+```powershell
+node --test slug.test.mjs
+```
 
 ```text
-✔ adds two numbers correctly (0.3908ms)
-✖ fails on purpose to show output (0.5022ms)
+✔ normalizes user slug (0.4123ms)
+✔ rejects empty slug input (0.2448ms)
 ℹ tests 2
 ℹ suites 0
-ℹ pass 1
-ℹ fail 1
+ℹ pass 2
+ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 51.5822
-
-✖ failing tests:
-
-test at ...\calc.test.mjs:8:1
-✖ fails on purpose to show output (0.5022ms)
-  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
-
-  4 !== 5
-
-      at TestContext.<anonymous> (file:///.../calc.test.mjs:9:10)
-    ...
-    code: 'ERR_ASSERTION',
-    actual: 4,
-    expected: 5,
-    operator: 'strictEqual',
-    diff: 'simple'
+ℹ duration_ms 66.3205
+# 退出码: 0
 ```
 
-通过 `echo $?`（bash）检查退出码，结果是 **`1`**（`node --test exit=1`）。
+![Node 内置测试框架 node:test：不装 Jest 也能写单元测试 终端实测输出截图](/images/node-test-output.png)
 
-这对 CI 来说直接可用：**只要有任何一条测试失败，`node --test` 就返回非零退出码，GitHub Actions 或流水线会自动把这次构建标红**；全部通过时退出码为 `0`。默认的报告器（spec reporter）在 TTY 终端里还会给通过的用例标绿色对勾、失败的标红色叉号，失败项下面直接列出 `actual: 4, expected: 5` 的对比详情和出错行号。
+本次运行两条断言全部通过，输出摘要为 `tests 2 / pass 2 / fail 0`，退出码为 **0**。如果把第一条断言里的 `'my-slug'` 故意改错成别的值再运行一次，`node --test` 会把失败详情（`AssertionError` 的 `actual` 和 `expected` 对比、出错行号）打印出来，并把退出码变成 **1**。
+
+这就是为什么它可以直接放进 GitHub Actions 的 `run: node --test` 步骤里——测试不通过时 CI 会自动标红阻止合并，不需要安装任何第三方测试依赖。日常使用记住三点：
+
+- 导入测试函数必须写 `import test from 'node:test'`（`node:` 前缀不能省）；
+- 断言优先从 `node:assert/strict` 导入，这样 `assert.equal` 默认使用严格相等 `===`，不会把字符串 `'1'` 和数字 `1` 当成相等；
+- 断言抛错用 `assert.throws(fn, /关键词/)` 比写 try/catch 再手动判断干净得多。
 
 ## 好用的日常写法
 

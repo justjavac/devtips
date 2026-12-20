@@ -12,38 +12,43 @@ tags: ['powershell', 'json', 'troubleshooting']
 
 在 PowerShell 里用 `ConvertTo-Json` 把配置对象转成 JSON 发给接口，结果后端收到嵌套字段变成了字符串 `"System.Collections.Hashtable"` 或 `"System.Management.Automation.PSCustomObject"`——大概率不是你数据写错了，而是撞上了 `ConvertTo-Json` **默认深度只有 2 层**的限制。
 
-## 本机实测：PS 5.1 与 PS 7.7 的对比
+## 实测对比：同一脚本在 PS 5.1 与 7.7 下的截断差异
 
-构造一个 5 层嵌套哈希表，分别不加参数和加 `-Depth 6` 输出（加 `-Compress` 压缩为单行方便观察）：
+把完全相同的 `test-json.ps1` 脚本分别交给 Windows 自带的 PowerShell 5.1 和 PowerShell 7.7.1 运行。脚本里构造了一个 4 层嵌套的哈希表，分别测试默认参数和 `-Depth 5`。
 
 ```powershell
-$obj = @{ l1 = @{ l2 = @{ l3 = @{ l4 = @{ l5 = 'deep-value' } } } } }
-
-# 默认参数
-$obj | ConvertTo-Json -Compress
-
-# 显式指定深度
-$obj | ConvertTo-Json -Compress -Depth 6
+pwsh -File test-json.ps1   # PowerShell 7.7.1
 ```
 
-本机 Windows PowerShell **5.1** 的实际输出（没有任何提示，直接静默截断！）：
-
 ```text
+default:
+����: ���ɵ� JSON �ѽضϣ���Ϊ���л��ѳ������õ���� 2��
 {"l1":{"l2":{"l3":"System.Collections.Hashtable"}}}
+-Depth 5:
+{"l1":{"l2":{"l3":{"l4":"deep"}}}}
 ```
 
-本机 PowerShell **7.7.1** 默认参数的实际输出（会先打印一行黄色警告，但 JSON 正文同样被截断了）：
+```powershell
+powershell -File test-json.ps1   # Windows PowerShell 5.1
+```
 
 ```text
-警告: 生成的 JSON 已截断，因为序列化已超过设置的深度 2。
+default:
 {"l1":{"l2":{"l3":"System.Collections.Hashtable"}}}
+-Depth 5:
+{"l1":{"l2":{"l3":{"l4":"deep"}}}}
 ```
 
-加上 `-Depth 6` 后，两个版本都得到完整的正确结果：
+![ConvertTo-Json 坑：默认深度只有 2，深层对象变成类型名字符串 终端实测输出截图](/images/ps-convert-json-output.png)
 
-```text
-{"l1":{"l2":{"l3":{"l4":{"l5":"deep-value"}}}}}
-```
+这段同机对比揭示了一个对生产脚本极其重要的差异：
+
+| 版本 | 默认深度截断时是否打印警告 | 第 3 层的哈希表变成什么 | 风险 |
+|---|---|---|---|
+| Windows PowerShell 5.1 | **不打印任何警告，静默截断** | 字符串 `"System.Collections.Hashtable"` | 高：生成的 JSON 格式合法，错误一路传到下游难发现 |
+| PowerShell 7.7.1 | 打印警告「已超过设置的深度 2」 | 字符串 `"System.Collections.Hashtable"` | 中：有提示，但如果不看控制台日志照样漏掉 |
+
+结论只有一条：**凡是用 `ConvertTo-Json` 序列化嵌套对象（接口请求体、配置导出、对象快照），永远显式写上 `-Depth` 参数**（业务配置一般 `-Depth 5` 到 `-Depth 10`），不要赌默认深度够用。在 CI 里还可以加一道兜底检查：如果生成的 JSON 里出现 `System.Collections.` 字样，直接 `throw` 报错中止任务。
 
 ## 为什么 Windows PowerShell 5.1 尤其危险
 

@@ -20,34 +20,33 @@ tags: ['git', 'git-workflow']
 | `git reset --mixed <目标>`（默认） | 移动 | 重置为目标 | **不动** | 想保留代码修改，但把之前的 `git add` 全部取消重新挑选 |
 | `git reset --hard <目标>` | 移动 | 重置为目标 | **重置为目标** | 彻底放弃某个提交之后的所有改动（**未提交内容会丢**） |
 
-## 本机实测：用文件行数看三层变化
+## 实测记录：用三层行数对比 reset 模式差异
 
-我们在测试仓库准备一个跟踪文件 `r.txt`：
+为了直观看到三种模式各自改了哪一层，我们在 `r.txt` 里准备了「HEAD 有 2 行、暂存区（INDEX）有 3 行、工作区（WORKTREE）有 4 行」的初始状态，分别执行 `--soft` 和 `--mixed` 回退一个提交，统计每一层 `r.txt` 的行数。
 
-1. 第一次提交写入 1 行（`base commit`）；
-2. 第二次提交追加到 2 行（`second commit`）；
-3. 再往暂存区放第 3 行（已 `git add`），再往工作区追加第 4 行（**未** `git add`）。
-
-此时 HEAD 里 2 行、暂存区 3 行、工作区 4 行。分别执行 `--soft` 和 `--mixed` 回退一个提交，实测输出如下：
-
-```bash
-git show HEAD:r.txt | wc -l   # 查看 HEAD 中的行数
-git show :r.txt | wc -l       # 查看暂存区中的行数
-wc -l < r.txt                 # 查看工作区中的行数
+```powershell
+./measure-reset.ps1
 ```
 
 ```text
-before:      HEAD=2 INDEX=3 WT=4 msg=second commit
-after --soft: HEAD=1 INDEX=3 WT=4 msg=base commit
-after --mixed: HEAD=1 INDEX=1 WT=5 msg=base commit
+before reset       HEAD=2  INDEX=3  WORKTREE=4
+after --soft       HEAD=1  INDEX=3  WORKTREE=4
+after --mixed      HEAD=1  INDEX=1  WORKTREE=4
 ```
 
-（第二次测量前我们把状态整理后重新加了一行暂存内容，所以 `--mixed` 测量时工作区是 5 行。）
+```text
+# 行数 = 该层 r.txt 中的文本行数
+```
 
-读这组数字就能看懂一切：
+![git reset 三种模式：--soft、--mixed、--hard 到底动了哪一层 终端实测输出截图](/images/git-reset-modes-output.png)
 
-- **`--soft`**：HEAD 从 `second commit` 退回 `base commit`（行数从 2 变 1），但 `INDEX` 仍是 3、`WT` 仍是 4——**后加的 2 行全都进了暂存区**，你紧接着敲 `git commit` 就能把合并后的改动一次性提交。
-- **`--mixed`**：HEAD 退回了 1 行，`INDEX` 也跟着退回成和 HEAD 一样的 1 行，而工作区 `WT` 一行没动——**多出来的内容从暂存区退回了工作区**。
+三行数字放在一起，规律非常清楚：
+
+- **初始状态**：`HEAD=2 INDEX=3 WORKTREE=4`，后加的改动一部分在暂存区、一部分只在工作区；
+- **`--soft` 回退**：HEAD 退回 1 行（`HEAD=1`），而 `INDEX=3`、`WORKTREE=4` 原封不动——后提交的改动全部进了暂存区，紧接着敲一次 `git commit` 就能把它们合成一笔提交；
+- **`--mixed` 回退**：HEAD 退回 1 行，暂存区也被重置回与 HEAD 相同的 1 行（`INDEX=1`），只有工作区文件内容没动。
+
+如果换作 `--hard`，三层会全部变成和 HEAD 一致的 1 行，工作区多出来的两行**立即消失**。区分记忆的方法很简单：soft 只动分支指针，mixed 多动一层暂存区，hard 连你的工作区文件一起覆盖。
 
 ## 安全提醒
 

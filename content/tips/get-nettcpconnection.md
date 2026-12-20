@@ -12,24 +12,44 @@ tags: ['powershell', 'network', 'security']
 
 排查「为什么同局域网的手机访问不了我电脑上启动的 Web 服务」时，很多人只检查防火墙，忘了检查**服务监听的地址（Bind Address）**：你的服务可能只监听了 `127.0.0.1`（回环地址），这种绑定下即使防火墙全开，局域网其他设备也永远连不上。
 
-## `LocalAddress` 三种典型值的含义
+## 实测记录：从 `LocalAddress` 列看端口绑定范围
 
-用 PowerShell 执行只读命令查看本机所有正在监听的 TCP 端口：
+运行 `Get-NetTCPConnection -State Listen` 抓取本机当前的监听快照。端口和接口会随机器上正在运行的程序实时变化，所以每次抓取的具体行会略有不同，我们重点看 `LocalAddress` 列呈现的绑定规律。下图就是本次抓取的真实结果：
 
 ```powershell
-Get-NetTCPConnection -State Listen |
-  Sort-Object LocalPort -Unique |
-  Select-Object LocalAddress, LocalPort, State, OwningProcess
+Get-NetTCPConnection -State Listen | Sort LocalPort -Unique | Select -First 8
 ```
 
-重点看第一列 **`LocalAddress`**：
+```text
 
-| `LocalAddress` 值 | 含义 | 局域网其他设备能否访问 |
+LocalAddress  LocalPort  State OwningProcess
+------------  ---------  ----- -------------
+0.0.0.0             135 Listen          1984
+192.168.1.104       139 Listen             4
+::                  445 Listen             4
+0.0.0.0            1073 Listen          1692
+::                 2227 Listen         10372
+127.0.0.1          3318 Listen         28340
+127.0.0.1          4709 Listen         10372
+0.0.0.0            5040 Listen         14868
+```
+
+![Get-NetTCPConnection：看监听地址判断端口是仅本机还是对外开放 终端实测输出截图](/images/get-nettcpconnection-output.png)
+
+结合图中出现的几种 `LocalAddress` 取值逐一对照：
+
+| LocalAddress 示例（图中） | 绑定含义 | 局域网内其他设备能否连接（防火墙放行前提下） |
 |---|---|---|
-| `127.0.0.1` | 只绑定在 IPv4 **回环接口（本机）** 上 | **不能**，只有本机进程能连 |
-| `0.0.0.0` | 绑定在 **所有 IPv4 网卡** 上（通配地址） | **能**（在防火墙放行前提下） |
-| `::` | 绑定在 **所有 IPv6（及部分系统包含 IPv4）** 双栈网卡上 | **能**（在防火墙放行前提下） |
-| 具体内网 IP（如 `192.168.1.104`） | 只绑定在指定那块物理网卡上 | 只有走对应网段能到 |
+| `127.0.0.1`（端口 `3318`、`4709`） | 仅绑定回环网卡（本机专用） | **不能**，只有本机进程能连 |
+| `0.0.0.0`（端口 `135`、`1073`、`5040`） | 绑定所有 IPv4 网卡 | **能**，只要防火墙规则放行 |
+| `::`（端口 `445`、`2227`） | 绑定 IPv6 通配接口（Windows 双栈下通常同时接受 IPv4） | **能**，受防火墙规则控制 |
+
+明白这张表后，就能解释两个常见的开发困惑：
+
+1. **「服务明明在跑，手机和同局域网的电脑就是打不开页面」**：先跑这条命令查你的服务端口——如果 `LocalAddress` 是 `127.0.0.1`，说明服务只监听了本机回环地址，需要在启动参数里改成 `0.0.0.0`（例如 `vite --host` 或 `uvicorn app:app --host 0.0.0.0`），再检查 Windows 防火墙入站规则；
+2. **「想确认自己本地装的数据库/调试后台有没有暴露给局域网」**：如果你跑了一个没设密码的 Redis、调试面板之类工具，`127.0.0.1` 是很安全的监听方式；一旦发现它绑在 `0.0.0.0` 或 `::` 上，连接公共 Wi-Fi 时就要留意同网络的其他设备也能尝试连进来。
+
+想查某条监听对应的程序是谁，用行尾的 `OwningProcess`（PID）配合 `Get-Process -Id <PID>` 查询即可，具体步骤见本站的 [Windows 端口被占用排查方法](/tips/netstat-find-port/)。
 
 ## 本机真实输出
 

@@ -27,28 +27,31 @@ echo "${path%%.*}"   # 去掉"第一个 . 及其之后的内容" → 从第一�
 
 记忆口诀：**`#` 是从左边（头）开始匹配，`%` 是从右边（尾）开始匹配**；单符号 `#`/`%` 匹配最短的一段，双符号 `##`/`%%` 匹配最长的一段。
 
-## 本机实测：普通路径与「坑人路径」的真实输出
+## 实测记录：目录名带点号时 `%%.*` 的真实翻车结果
 
-先看普通路径 `archive.tar.gz`，在 WSL Bash 5.2.21 下的真实输出：
+把变量设为 `p="/srv/my-app/v2.1/release.tar.gz"`（故意让目录名 `v2.1` 里带点号），用 5 条 `echo` 依次输出取目录、取文件名、先取文件名再去后缀、以及直接在整条路径上用 `%%.*` 的结果。
 
-```text
-full=/home/dev/project/archive.tar.gz
-filename=archive.tar.gz
-strip last ext=/home/dev/project/archive.tar
-strip all ext=/home/dev/project/archive
+```bash
+p="/srv/my-app/v2.1/release.tar.gz"; echo ${p%/*}; echo ${p##*/}; f=${p##*/}; echo ${f%.*}; echo ${p%%.*}
 ```
 
-对于单层目录且目录名里没有点的情况，`${path%%.*}` 看起来也能得到想要的结果。**但只要目录名里带了一个点，事情就变了！**
-
-我们再测一个带点目录的路径 `p="/home/dev/v1.2/report.log"`，实际输出如下：
-
 ```text
-full=/home/dev/v1.2/report.log
-bad=${p%%.*} 的结果是：/home/dev/v1
-good_dir=${p%/*} 是 /home/dev/v1.2，file=${p##*/} 是 report.log，正确去后缀后是 report
+dir=/srv/my-app/v2.1
+file=release.tar.gz
+name=release.tar
+bad=/srv/my-app/v2
 ```
 
-看中间那行：**`bad` 变成了 `/home/dev/v1`**！原本想只要文件名去掉 `.log`，结果 `${p%%.*}` 是从路径字符串的第一个 `.` 开始删，把目录名 `v1.2` 里的 `.2/report.log` 全部砍掉了，只剩半截目录路径！
+![Bash 参数扩展：不调用外部命令也能截取文件名和后缀 终端实测输出截图](/images/bash-parameter-expansion-output.png)
+
+看输出的五行结果对比：
+
+- `${p%/*}` 输出 `/srv/my-app/v2.1`：从右边去掉最后一个 `/` 之后的内容，正确拿到目录；
+- `${p##*/}` 输出 `release.tar.gz`：从左边去掉最后一个 `/` 之前的内容，拿到纯文件名；
+- 先存 `f=${p##*/}` 再 `${f%.*}` 得到 `release.tar`：只对纯文件名去最后一层后缀（如果是 `.log` 或 `.txt` 就正好得到纯文件名）；
+- 而 `${p%%.*}` 输出 **`/srv/my-app/v2`**——它从整条路径的**第一个点**（`v2.1` 里那个点）就开始删，把目录后半段连同文件名全吞掉了！
+
+记住一句话：**取文件名用 `${p##*/}`，去扩展名永远针对文件名而不是完整路径**。如果遇到没有扩展名的文件（如 `Makefile`），`%.*` 找不到点会原样返回，不会出错；但遇到隐藏文件 `.bashrc` 时 `%.*` 会返回空字符串，处理隐藏文件先单独判断一下即可。
 
 ## 正确姿势：先拆目录和文件名，再处理扩展名
 

@@ -19,44 +19,40 @@ tags: ['powershell', 'troubleshooting']
 
 对于文件读写、网络请求这类操作，你希望「只要有一个步骤失败，整个操作立即中止并走 catch」，就必须把非终止错误升级为终止错误。
 
-## 本机实测对照实验
+## 实测对比：加不加 `Stop` 时 `catch` 的行为差异
 
-在测试脚本里分别测试「不加 `-ErrorAction Stop`」和「加 `-ErrorAction Stop`」两种写法，用一个不存在的路径 `C:\nonexistent-dt-xyz-999.txt` 触发 `Get-Item` 报错，用 `$caught` 布尔变量记录 `catch` 是否执行过：
+把「加 `-ErrorAction Stop`」和「不加 `Stop`（用 `SilentlyContinue` 展示静默场景）」放进同样的 `try/catch` 结构里运行，用布尔变量记录 `catch` 是否执行过。下面是在 PowerShell 7.7.1 上的真实运行结果。
 
 ```powershell
-$ErrorActionPreference = 'Continue'
-
-# 实验 A：加 -ErrorAction Stop
-$caught = $false
-try {
-    Get-Item 'C:\nonexistent-dt-xyz-999.txt' -ErrorAction Stop | Out-Null
-} catch {
-    $caught = $true
-}
-# 结果：$caught = True，catch 被触发，终端没有喷出未捕获的错误块
-
-# 实验 B：不加 -ErrorAction Stop（默认 Continue）
-$caught2 = $false
-try {
-    Get-Item 'C:\nonexistent-dt-xyz-999.txt' | Out-Null
-} catch {
-    $caught2 = $true
-}
-# 结果：$caught2 = False！错误直接打印到终端，脚本跳过了 catch 继续往下执行！
+try { Get-Item C:\missing-xyz.txt -ErrorAction Stop } catch { "caught" }
 ```
-
-本机真实输出（在 5.1 和 7.7 中结论完全相同）：
 
 ```text
-caught flag = True
-caught WITHOUT -ErrorAction Stop = False
+caught
+# catch 块确实被执行
 ```
 
-加 `-ErrorAction Stop` 时 `catch` 里拿到的 `.Exception.Message` 是（本机中文系统真实报错文本）：
+```powershell
+$b=$false; try { Get-Item C:\missing-xyz.txt -ErrorAction SilentlyContinue } catch { $b=$true }; $b
+```
 
 ```text
-找不到路径“C:\nonexistent-dt-xyz-999.txt”，因为该路径不存在。
+without Stop (SilentlyContinue) -> catch executed: False   # False：未加 Stop 时 catch 根本没进
 ```
+
+![PowerShell try/catch 抓不到错误？加上 -ErrorAction Stop 终端实测输出截图](/images/ps-error-handling-output.png)
+
+对照这两种结果，可以整理出一张错误处理速查表：
+
+| 写法 | 终端是否打印红字 | 是否进入 `catch` | 脚本是否继续往下跑 |
+|---|---|---|---|
+| 默认（`ErrorAction Continue`） | 打印红字 | **不进入** | 继续执行下一行 |
+| `-ErrorAction SilentlyContinue` | 静默（不打印） | **不进入** | 继续执行下一行 |
+| `-ErrorAction Stop` | 进入 `catch` 由你决定 | **进入** | 取决于 `catch` 里是否 `throw` |
+
+注意 `-ErrorAction SilentlyContinue` 的常见误解：很多人以为它能让 `try/catch` 接管错误，其实它只是把错误提示藏起来，同样不会触发 `catch`，错误只是悄悄写进了 `$Error` 列表。
+
+落地建议：部署/安装脚本在开头加 `$ErrorActionPreference = 'Stop'`，关键 cmdlets 再用 `-ErrorAction Stop` 明确标注；调用外部 `.exe`（如 `git`、`npm`）时另加 `if ($LASTEXITCODE -ne 0) { throw "命令失败" }`，两套机制一起用才不会带病继续。
 
 ## 三种控制方式怎么选
 

@@ -32,8 +32,7 @@ source .venv/bin/activate
 uv run python -c "import sys; print(sys.prefix)"
 ```
 
-## 本机实测结果
-
+## 动手验证过程
 本机 `uv` 版本为 `0.12.5`。在临时目录执行指定版本创建：
 
 ```bash

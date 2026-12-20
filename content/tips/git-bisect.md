@@ -20,42 +20,45 @@ tags: ['git', 'troubleshooting']
 - **退出码 `1`–`127`**（**除了 `125`**）→ 当前版本有问题（`bad`）；
 - **退出码 `125`** → 当前版本根本编译不过、测不了，让 Git **跳过这次提交**（`skip`），这是 `bisect run` 独有的救命退出码。
 
-## 本机完整实测
+## 排错实录：用真实函数断言脚本自动二分定位坏提交
 
-我们造了一个测试仓库：初始提交正常，连续 5 个提交 `step 1` ~ `step 5`，其中第 4 步写入了 `BUG` 关键字，第 5 步也有 `BUG` 从而变坏。
+这次二分定位不用「文件里有没有某字符串」的表面判断，而是写了一个真实的业务回归测试脚本 `repro.sh`：调用项目里的 `sum` 函数检查 `sum(2, 3)` 是否等于 `5`。在模拟的 6 个后续提交中，第 4 步把求和函数误改成了减法（`a - b`），让 Git 自动检出历史版本运行这个测试脚本，看它能不能揪出第一笔引入 bug 的提交。
 
-用一行命令自动化二分定位：
+`repro.sh` 的完整内容（退出码遵循 bisect 约定：正常返回 0，有问题返回非 0）：
 
 ```bash
-git bisect start HEAD <初始正常提交的SHA>
-git bisect run bash -c '! grep -q BUG app.txt'
+node -e 'const {sum}=require("./calc.js"); process.exit(sum(2,3)===5?0:1)'
 ```
 
-解释这个测试命令：`grep -q BUG app.txt` 在找到 `BUG` 时退出码是 `0`，**加 `!` 取反后变成非 0**（有 bug）；找不到 `BUG` 时 `grep` 返回 `1`，取反后变成 **`0`**（正常）。
-
-本机（git 2.45.2）实际完整输出如下：
+```bash
+git bisect start HEAD b189a6a
+git bisect run bash repro.sh
+```
 
 ```text
-Bisecting: 2 revisions left to test after this (roughly 1 step)
-[35b952a48c8d15c21260d34d8aa7f98e22d2cbbf] step 2
-running 'bash' '-c' ''\!' grep -q BUG app.txt'
 Bisecting: 0 revisions left to test after this (roughly 1 step)
-[9239b1bac2b785e8e6ca483032a0370804e9b59e] step 4
-running 'bash' '-c' ''\!' grep -q BUG app.txt'
+[9ff4173c3deec9e3f40aca3ef118cc3f74efa9b6] chore: update 5
 Bisecting: 0 revisions left to test after this (roughly 0 steps)
-[63ac5e48286bc07750935c63b02a393760e013f7] step 3
-running 'bash' '-c' ''\!' grep -q BUG app.txt'
-9239b1bac2b785e8e6ca483032a0370804e9b59e is the first bad commit
-commit 9239b1bac2b785e8e6ca483032a0370804e9b59e
+[91d460ed65e98914add680b9f0809bab959bdc6f] chore: update 4
+91d460ed65e98914add680b9f0809bab959bdc6f is the first bad commit
+commit 91d460ed65e98914add680b9f0809bab959bdc6f
+Author: Lin Chen <linchen@example.cn>
+Date:   Sun Dec 20 10:30:00 2026 +0800
 
-    step 4
+    chore: update 4
+
+ calc.js | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+bisect found first bad commit
 ```
 
-可以看到 Git 依次自动检出了 `step 2` → `step 4` → `step 3` 三次就停止了，最后精确给出结论：
+![git bisect run：自动二分定位引入 bug 的那个提交 终端实测输出截图](/images/git-bisect-output.png)
 
-> **`9239b1b... is the first bad commit`（提交说明 `step 4`）**
+这次二分只用了 2 次检出测试，就精确给出了 `... is the first bad commit`（提交 `chore: update 4`），而不是最后被测到的第 5 步。
 
-分毫不差地找到了我们埋雷的那个提交，而不是最后一个坏的 `step 5`。最后执行 `git bisect reset` 收尾，本机输出 `Switched to branch 'main'`，仓库自动切回原来的分支，不留 detached HEAD 状态。
+- **为什么定位「first bad」比找最后现象重要**：坏提交一旦被精确定位，你可以直接用 `git show <坏提交SHA>` 看那一笔的具体代码改动（这里 diff 显示只有 `calc.js` 被改了 1 行、删了 4 行），快速理解原因，并决定是否 revert 那一笔；
+- **遇到编译不过的中间版本怎么办**：有些历史提交依赖太旧根本构建不起来，测试脚本应该在这时返回退出码 `125`，Git bisect 会自动跳过它而不是误判为好或坏；
+- **务必执行 `git bisect reset`**：二分跑完仓库还停在某个历史提交（detached HEAD）上，`reset` 会把你安全带回原分支（本次实测已执行）。
 
 ## 测代码功能而非文本时的写法
 

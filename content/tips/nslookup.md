@@ -43,42 +43,36 @@ nslookup github.com 223.5.5.5
 
 这个对比手法在排障时极其有用：**如果默认 `nslookup 域名` 解析失败或解析出奇怪的 IP，而指定 `223.5.5.5`（阿里 DNS）或 `119.29.29.29`（腾讯 DNSPod）能解析出正常公网 IP**，那说明你的网络本身是通的，问题出在**本机/路由器的默认 DNS 配置错误或污染**上；反之如果两台 DNS 服务器查出来都不一样且和权威预期不符，则要排查是否本地有代理接管了 DNS。
 
-## 本机实测输出
+## 实测记录：MX 邮件记录的优先级数值越小越优先
 
-在本机（Windows 11，已开启代理软件 Mihomo 的 TUN/Fake-IP 模式）执行上面三组查询，真实输出如下：
+用 `nslookup -type=MX` 查询 `qq.com` 的邮件交换记录。输出里除了邮件服务器域名，每条记录前面还带一个 `MX preference` 数值——理解这个数值的方向对配置邮箱域名解析很关键。
 
-**查询 `devtips.cn`（默认 DNS）：**
-```text
-服务器:  UnKnown
-Address:  198.18.0.2
-
-名称:    devtips.cn
-Address:  198.18.1.66
+```bash
+nslookup -type=MX qq.com
 ```
 
-**查询 `qq.com` 的 MX 邮件记录：**
 ```text
+Server:  UnKnown
+Address:  198.18.0.2
+
 qq.com	MX preference = 30, mail exchanger = mx1.qq.com
 qq.com	MX preference = 20, mail exchanger = mx2.qq.com
 qq.com	MX preference = 10, mail exchanger = mx3.qq.com
 ```
 
-**指定阿里 DNS `223.5.5.5` 查 `github.com`：**
-```text
-服务器:  public1.alidns.com
-Address:  223.5.5.5
+![nslookup 查 DNS 记录：A、MX 记录与指定 DNS 服务器查询 终端实测输出截图](/images/nslookup-output.png)
 
-名称:    github.com
-Address:  198.18.0.9
-```
+把查到的三条记录按 preference 从小到大排一下就很清楚：
 
-这组真实输出有两个非常值得注意的细节，正好是代理 DNS 排障的经典案例：
+| 邮件交换服务器 | MX preference 数值 | 邮件投递顺序 |
+|---|---|---|
+| `mx3.qq.com` | **10**（数值最小） | 发件方**第一优先**尝试投递的服务器 |
+| `mx2.qq.com` | 20（中等） | 第一台不可达时的备用选择 |
+| `mx1.qq.com` | 30（数值最大） | 前两台都不通时的后备选择 |
 
-1. **默认查询显示 `Address: 198.18.1.66`，指定 `223.5.5.5` 后查 `github.com` 也返回 `198.18.0.9`（还是 `198.18.x.x` 假 IP）**：
-   - `198.18.0.0/15` 段是代理 Fake-IP 保留段。即使你在命令里指定了远端 DNS `223.5.5.5`，你本机的 TUN 虚拟网卡（拦截所有 UDP 53 端口出站 DNS 流量）会在网络层把发往 `223.5.5.5:53` 的请求**截胡接管**，依然交给你本机代理进程回答假 IP！
-   - 这就是为什么本机默认 DNS 显示 `服务器: UnKnown / Address: 198.18.0.2`（代理虚拟网关），而 `nslookup` 默认输出中 `198.18.1.66` 根本不是 `devtips.cn` 的真实服务器 IP。
-2. **但查询 MX 邮件记录时返回的是真实记录（`mx1.qq.com`、`mx2.qq.com`、`mx3.qq.com`）**：
-   - 因为代理 Fake-IP 机制只对需要走代理建连的 **A/AAAA 地址记录**伪造 IP，不会篡改邮件交换（MX）这类非直接 TCP 连接的元数据记录。
+**记住规律：MX 记录和端口权重不一样，它的 `preference` 是数值越小优先级越高**。企业在配置主备邮局或防垃圾邮件网关时，通常把主邮局 MX 值设小（如 10），备用线路设大（如 20），让外部发件人优先打主线路。
+
+再看输出顶部的 `Server: UnKnown` 与 `Address: 198.18.0.2`：这是本机默认 DNS 服务器的标识，在这个环境里它解析到的是本机代理虚拟 DNS 地址（`198.18.0.2`，Fake-IP 所在网段）。这解释了为什么前面直接查 A 记录会拿到 `198.18.x.x` 的假 IP，而查 MX 记录拿到的是真实邮件服务器域名。如果你排查「为什么 A 记录 IP 变了」，用 `nslookup 域名 223.5.5.5` 对比指定 DNS 的输出能快速看出是本地 DNS 缓存还是代理接管导致（Fake-IP 网段 `198.18.x.x` 与 `<1ms` ping 延迟的关系见本站 [ping 异常延迟的成因分析](/tips/ping/)）。
 
 ## 交互模式与非交互模式的区别
 

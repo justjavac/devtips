@@ -32,8 +32,7 @@ gh api repos/justjavac/devtips/tags --jq '.[].name'
 
 `--jq` 用单引号包住过滤表达式，在 PowerShell、CMD 和 Git Bash 中单引号都能避免内部双引号转义问题，写跨平台脚本时最省心。
 
-## 本机实测输出
-
+## 运行结果与解读
 在 gh 2.89.0 已登录环境下运行上面的第 2、3 条命令，真实返回结果如下：
 
 ```json

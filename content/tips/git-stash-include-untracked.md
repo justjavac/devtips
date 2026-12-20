@@ -22,27 +22,50 @@ tags: ['git', 'git-workflow']
 
 日常最推荐的是 `-u`。`-a` 很少用：它会把 `node_modules/`、`dist/` 甚至本地 `.env` 全都塞进 stash，恢复时一旦冲突非常麻烦，而且把大目录存取一遍很拖慢速度。
 
-## 本机实测 `-u` 与忽略文件的区别
+## 实测记录：`-u` 能藏新文件，但故意留下忽略文件
 
-我们在测试仓库同时制造四种状态：
+工作区里同时放了三种东西：已跟踪文件的修改（`app.js`）、刚新建还没 `add` 的文件（`draft-note.md`）以及被 `.gitignore` 规则匹配的文件（`local.env`）。对比 `git stash -u` 执行前后的 `git status --short` 就能看清它的边界。
 
-- 已跟踪文件 `a.txt` 有修改；
-- 新建未跟踪文件 `untracked.txt`；
-- 新建被 `.gitignore`（`*.log`）忽略的 `ignored.log`。
-
-执行 `git stash push -u -m "wip with untracked"` 再 `git stash pop`，本机实测输出如下：
-
-```text
-before:  M a.txt  M r.txt ?? .gitignore ?? staged.txt ?? untracked.txt
-after stash -u: status='?? ignored.log' untracked_exists=no ignored_exists=yes
-after pop:  M a.txt  M r.txt ?? .gitignore ?? staged.txt ?? untracked.txt  ignored_exists=yes
+```bash
+git status --short
 ```
 
-可以看到执行 `-u` 后：
+```text
+ M app.js
+?? .gitignore
+?? draft-note.md
+```
 
-1. `a.txt` 等已跟踪修改全部收起，工作区恢复干净；
-2. `untracked.txt` **从磁盘上被移走了**（`untracked_exists=no`），因此 `git status` 里连未跟踪列表都干净了；
-3. 被忽略的 `ignored.log` 原样留在磁盘上（`?? ignored.log` 不显示在常规 status 里，所以 `status` 只显示 ignored.log 是因为测试前面 `.gitignore` 也曾被移动过，下一次 `pop` 后完全复原）——**忽略文件自始至终没有被动过**。
+```bash
+git stash push -u -m "login-wip"
+git status --short
+```
+
+```text
+?? local.env
+```
+
+```bash
+git stash pop && git status --short
+```
+
+```text
+ M app.js
+?? .gitignore
+?? draft-note.md
+```
+
+![git stash -u：把未跟踪新文件一起藏起来，切分支不被污染 终端实测输出截图](/images/git-stash-include-untracked-output.png)
+
+对照 stash 前后的列表：
+
+| 文件类型 | `git stash`（不加参数） | `git stash -u` | 恢复后（`pop`） |
+|---|---|---|---|
+| 已跟踪修改（` M app.js`） | 收起 | 收起 | 回到未暂存修改状态 |
+| 未跟踪新文件（`?? draft-note.md`） | **留在工作区** | **收起并从工作区移走** | 恢复为未跟踪文件 |
+| 忽略文件（如 `local.env`） | 留在工作区 | **留在工作区**（示例中它匹配了 `.gitignore`，所以 stash 后未跟踪列表里只剩它） | 仍在原地 |
+
+日常切分支修 hotfix 时推荐 `git stash push -u -m "login-wip"`：`-u` 保证新建文件不污染新分支，`-m` 给暂存记录写上用途，几天后再恢复时看 `git stash list` 一眼就知道是哪件事的半成品。`pop` 如果遇到冲突会自动保留 stash 记录不删除，保护你的数据不丢。
 
 ## 常用辅助参数
 

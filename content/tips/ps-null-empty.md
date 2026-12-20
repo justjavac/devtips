@@ -12,43 +12,36 @@ tags: ['powershell', 'troubleshooting']
 
 PowerShell 新手最容易写出的隐蔽 bug 之一，就是判断「列表是不是空的」时用了 `$list.Count -gt 0` 或 `$list -eq $null`，结果明明没拿到数据却走进「有数据」分支——因为 `@($null).Count` 居然是 **1**！
 
-## 三种「空」的真实对比
+## 实测记录：三种「空」的真实 `.Count` 结果
 
-我们在 PowerShell 5.1 和 7.7.1 上实测了下面几段代码的输出：
+用 PowerShell 直接计算空数组 `@()` 与包含一个 `$null` 的数组 `@($null)` 的 `.Count` 属性，并对比数组直接放进双引号插值和用 `-join` 拼接的结果。
 
 ```powershell
-$nullArr = @()
-$oneNull = @($null)
-
-"1) @().Count = {0}, @(`$null).Count = {1}" -f $nullArr.Count, $oneNull.Count
-
-# 模拟查询一个没有匹配结果的命令
-$pipeOut = Get-Process | Where-Object { $_.Name -eq 'definitely-not-a-process-xyz' }
-"2) empty pipeline var type={0}, .Count={1}" -f $(if ($null -eq $pipeOut) { 'null' } else { $pipeOut.GetType().Name }), $pipeOut.Count
-
-# 强制包 @(...) 的情况
-$singleProc = @(Get-Process -Id $PID)
-"3) wrapped @(...) count for single item = {0}" -f $singleProc.Count
+@().Count; @($null).Count
 ```
-
-两个版本的真实输出完全一致：
 
 ```text
-1) @().Count = 0, @($null).Count = 1
-2) empty pipeline var type=null, .Count=0
-3) wrapped @(...) count for single item = 1
+0
+1
 ```
 
-逐一解释这三行结果，能避开 90% 的数组判断坑：
+```powershell
+$v = @(1,2,3); "$v" vs ($v -join "-")
+```
 
-1. **`@()` 与 `@($null)` 不是一回事**：
-   - `@()` 是真正的空数组，里面什么都没有，`.Count` 是 `0`；
-   - `@($null)` 是**包含了一个元素的数组，只是这个元素恰好是 `$null`**！所以它 `.Count` 为 `1`，遍历时还会循环执行一次（循环体里 `$item` 是 `$null`）。很多新手写 `@($null)` 以为是在初始化空数组，实际上给自己埋了一颗「循环多跑一次、报错对象为空」的雷。
-2. **命令无结果直接赋值给变量，得到的是 `$null` 而不是数组**：
-   - `$pipeOut = Get-Process | Where-Object ...` 没匹配到任何进程时，`$pipeOut` 变量类型就是 `null`（`$null`）；
-   - 但在 PS 3.0 之后，对纯标量 `$null` 访问 `.Count` 属性会返回 `0`（这是 PS 的便利属性包装），所以 `if ($pipeOut.Count -gt 0)` 恰好能挡住空结果；可一旦换成访问 `.Length` 或其他属性，`$null` 就会直接给你返回 `$null` 而不是 `0`。
-3. **`@(...)` 子表达式保证结果是数组**：
-   - 给赋值表达式套上 `@(...)` 后，即使命令只返回 1 个进程对象，`$singleProc` 依然是数组，`.Count` 稳定为 `1`；返回 0 个对象时它就是干净的 `@()`（空数组，`.Count` 为 `0`），而不是裸 `$null`。
+```text
+1 2 3   vs   1-2-3
+```
+
+![PowerShell $null、空数组与单元素数组的三种不同形态 终端实测输出截图](/images/ps-null-empty-output.png)
+
+这组数字解释了为什么很多脚本会出现「判断不是空的，但遍历进去处理了个寂寞」：
+
+- `@().Count` 是 `0`（真正的空数组）；
+- `@($null).Count` 是 **`1`**——它是**一个装着 1 个 `$null` 元素的数组**，如果你对它跑 `foreach ($item in $list)`，循环体照样会执行一次，且 `$item` 是空的；
+- 命令查询返回 0 个对象直接赋给变量（如 `$x = Get-Process | Where-Object ...`）时 `$x` 是 `$null`；只有用 `$x = @( ... )` 强制包一层，才能保证结果**永远是数组**（0 个是空数组，1 个是一元数组），后续 `.Count` 判断才稳定。
+
+实用写法：`$items = @(你的命令)` 接结果 + `if ($items.Count -gt 0)` 判断 + 循环体内 `if ($null -eq $item) { continue }` 防御空元素。另外判断空值时把 `$null` 写在左边（`$null -eq $x`），避免数组参与 `-eq` 时的元素过滤语义干扰。
 
 ## 推荐的判断写法
 

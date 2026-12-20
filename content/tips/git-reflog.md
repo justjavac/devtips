@@ -16,29 +16,57 @@ tags: ['git', 'git-workflow']
 
 `git log` 查看的是「提交之间的父子关系链」，而 `git reflog` 查看的是**本地 HEAD 指针的移动轨迹**：你每次 commit、checkout、reset、merge、rebase，Git 都会在本地的 reflog 日志里记下一行「指针从哪里移到了哪里」。它只存在于本地，不会推送到远程，默认保留 90 天（具体天数由 `gc.reflogExpire` 配置决定）。
 
-## 找回误删提交的实测过程
+## 实测记录：用 reflog 找回被 reset 抹掉的提交
 
-在一个测试仓库中，我们故意制造「提交后立刻 reset 回退」的场景，再完整走一遍找回流程：
+先在测试仓库提交一个改动（`feat: upgrade to v2`），随后故意执行破坏性操作 `git reset --hard HEAD~1` 把它丢掉。只要曾经提交过，reflog 里就留有 HEAD 移动轨迹，可以顺着记录把分支指针拉回去。
 
 ```bash
-# 1. 查看最近的 HEAD 移动记录
-git reflog -4 --date=short
-
-# 2. 找到误删前那次提交的 SHA，直接让分支指回去
-git reset --hard b2439b8
+git reset --hard HEAD~1
 ```
-
-在本机（git 2.45.2）实测中，测试仓库 HEAD 原本在一个提交 `b2439b8`（提交说明 `feat: add v2 line`）上，执行 `git reset --hard HEAD~1` 后 `a.txt` 末尾那一行新内容立刻消失了：
 
 ```text
-after reset HEAD=096f89b, last line=line2
-096f89b HEAD@{2026-12-20}: reset: moving to HEAD~1
-b2439b8 HEAD@{2026-12-20}: commit: feat: add v2 line
-096f89b HEAD@{2026-12-20}: commit (amend): docs: complete a.txt content
-25e13e7 HEAD@{2026-12-20}: commit (initial): initial commit
+HEAD is now at cd3bd0b feat: stable version
 ```
 
-上面 `reflog` 输出里第一行清楚记录了这次破坏性操作：`reset: moving to HEAD~1`。紧接着的下一行 `b2439b8` 就是移动前的位置。对它执行 `git reset --hard b2439b8` 后，本机确认文件末尾的 `v2 line` 恢复，HEAD 重新指回 `b2439b8`。
+```bash
+git reflog -3
+```
+
+```text
+cd3bd0b reset: moving to HEAD~1
+758d494 commit: feat: upgrade to v2
+cd3bd0b commit (initial): feat: stable version
+```
+
+```bash
+git reset --hard 758d494
+```
+
+```text
+HEAD is now at 758d494 feat: upgrade to v2
+```
+
+```bash
+cat app.js
+```
+
+```text
+const version = 2;
+```
+
+![git reflog：找回被 reset 误删的提交与分支指针 终端实测输出截图](/images/git-reflog-output.png)
+
+看这三行 `reflog` 记录就能定位救回点：
+
+| reflog 记录（截取说明） | 代表的事件 | 操作意义 |
+|---|---|---|
+| `reset: moving to HEAD~1`（第一行） | 刚发生了硬回退，HEAD 移到了 `cd3bd0b` | 确认「事故就是这一步造成的」 |
+| `commit: feat: upgrade to v2`（第二行，SHA `758d494`） | 回退之前 HEAD 所在的位置 | **这就是被误删提交的精确地址** |
+| `commit (initial)`（第三行） | 更早一次初始化提交的位置 | 提供历史上下文 |
+
+示例用 `git reset --hard <旧SHA>` 把当前分支拉了回去，`cat app.js` 验证内容恢复成了 `const version = 2;`。日常操作时如果你的工作区还有别的未提交改动，**更稳妥的写法是 `git switch -c rescue <旧SHA>`** 先拉一个救援分支，避免 `reset --hard` 误伤其他未提交文件。
+
+另外记住边界：reflog 只保存**提交指针的移动历史**，如果你 `reset --hard` 丢掉的是从来没 `git add` 过的新代码，那部分没有 Git 对象备份，reflog 也救不回来。
 
 ## 恢复误删分支更安全的写法
 

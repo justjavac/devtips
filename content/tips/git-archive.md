@@ -28,8 +28,7 @@ git archive --format=zip v2.1.0 -o release-v2.1.0.zip
 git archive --format=tar HEAD src docs -o code-docs.tar
 ```
 
-## 本机实测结果
-
+## 实机运行结果
 在测试仓库里故意留了一些未跟踪/未提交的文件，然后执行 `git archive` 并解开检查内容：
 
 ```bash

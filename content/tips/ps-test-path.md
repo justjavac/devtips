@@ -22,8 +22,7 @@ tags: ['powershell']
 
 名字有点形象（`Leaf` 叶子节点对应文件，`Container` 容器节点对应目录），记住 Leaf 就是文件即可。
 
-## 本机实测输出
-
+## 实机运行结果
 在临时目录创建一个文件夹 `dt-test-path-check` 和里面的 `sample.txt` 文件，执行测试：
 
 ```powershell

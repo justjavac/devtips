@@ -30,8 +30,7 @@ uv run --with requests --with rich python my_script.py
 uv run --with "packaging>=23" python -c "import packaging; print(packaging.__version__)"
 ```
 
-## 本机实测结果
-
+## 运行结果与解读
 在本机 `uv 0.12.5` 下执行了第一条命令：
 
 ```bash

@@ -33,8 +33,7 @@ $result = if ($null -ne $val) { $val } else { 'default-value' }
 $result = if ([string]::IsNullOrWhiteSpace($val)) { 'default-value' } else { $val }
 ```
 
-## 本机实测结果
-
+## 运行结果与解读
 在测试脚本里判断 `$PSVersionTable.PSVersion.Major -ge 7` 分别走 `??`（用 `Invoke-Expression` 在 PS 7 分支内执行，避免 5.1 解析整个脚本时直接语法报错）和 `if` 兼容分支，两机实测输出：
 
 ```text

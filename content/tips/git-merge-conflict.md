@@ -12,33 +12,39 @@ tags: ['git', 'git-workflow', 'troubleshooting']
 
 merge（或 pull）碰到冲突不是 Git 坏了，而是两边改了同一个位置，Git 不敢替你猜哪边对。搞懂冲突文件里的四行标记和三条收尾命令，就不用一遇到冲突就紧张。
 
-## 冲突是怎么产生的
+## 实测记录：超时配置冲突与冲突标记的完整形态
 
-两个分支从共同祖先分开后，**修改了同一个文件的同一行（或相邻行）**，合并时 Git 无法自动决定保留哪一份，就会把冲突原样写进工作区文件，然后停下来等你决定。
+构造了一个线上很常见的配置冲突：主干把请求超时时间改成 45 秒，热修分支把它改成 60 秒，两边改的都是 `config.json` 的同一个键。执行 `git merge hotfix-timeout` 后冲突立即触发（命令返回码为 1），下面同时展示了合并命令的终端输出与冲突文件的实际内容。
 
-本机在测试仓库中实测了最典型的「两边新增同名文件不同内容」场景（add/add 冲突）：
-
-```bash
-git merge conflict-a
+```powershell
+git merge hotfix-timeout
 ```
 
-实际输出与退出码如下（**退出码是 1，不是 0**——写 CI 或脚本时不要忽略它）：
-
 ```text
-Auto-merging m.txt
-CONFLICT (add/add): Merge conflict in m.txt
+Auto-merging config.json
+CONFLICT (content): Merge conflict in config.json
 Automatic merge failed; fix conflicts and then commit the result.
-```
 
-打开冲突的 `m.txt`，文件里的真实内容是：
-
-```text
+config.json 内容：
 <<<<<<< HEAD
-choice main
+{"timeout": 45}
 =======
-choice A
->>>>>>> conflict-a
+{"timeout": 60}
+>>>>>>> hotfix-timeout
 ```
+
+![git merge 冲突处理：看懂冲突标记并干净收场 终端实测输出截图](/images/git-merge-conflict-output.png)
+
+对照冲突文件的上下两段就能看懂该改哪里：
+
+| 标记区间 | 文件里显示的内容 | 来自哪边 |
+|---|---|---|
+| `<<<<<<< HEAD` 与 `=======` 之间 | `{"timeout": 45}` | 你当前所在的分支（`main`） |
+| `=======` 与 `>>>>>>> hotfix-timeout` 之间 | `{"timeout": 60}` | 正在合进来的分支（`hotfix-timeout`） |
+
+这次与简单新增文件冲突不同，两边改的是同一个键，所以显示的是 `CONFLICT (content)` 而不是 `add/add`。处理方法是用编辑器删掉 `<<<<<<<`、`=======`、`>>>>>>>` 三行标记，保留你需要的超时值（或改成一个新的合理值如 50），然后执行 `git add config.json` 和 `git commit --no-edit` 完成合并。
+
+如果刚开始合并就发现合错了分支、冲突太多不想继续，执行 `git merge --abort`（上面测试脚本结尾就是用它干净还原测试仓库的）——只要还没 commit 合并结果，它能 100% 恢复到合并前的状态。
 
 ## 读懂冲突标记的四个部分
 

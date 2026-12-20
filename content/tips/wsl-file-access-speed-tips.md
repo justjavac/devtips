@@ -12,33 +12,41 @@ tags: ['wsl', 'performance', 'troubleshooting']
 
 在 WSL 里跑 `npm install`、`pnpm build`、`git status` 或 Python 虚拟环境操作，感觉比想象慢好几倍？先看看你的项目目录在哪：如果是在 `/mnt/c/...` 或 `/mnt/d/...` 下面，慢的主要原因很可能就是**跨文件系统访问开销**。
 
-## 本机实测：同样创建 200 个小文件差多少
+## 实测基准：500 个小文件在 ext4 与 `/mnt/d` 的多轮读写对比
 
-我们在 WSL（2.5.9.0，内核 `6.6.87.2-microsoft-standard-WSL2`）里，分别往 Linux 原生目录 `/tmp` 和 Windows 挂载目录 `/mnt/d`（通过 WSL 的 `9P` 跨系统文件协议桥接）连续创建 200 个写着一行文本的小文件，并用纳秒时间戳计算耗时：
+为了排除单次测试的偶然误差，我们把基准逻辑写成脚本 `bench.sh`：每轮在 Linux 原生 ext4 目录（`/tmp`）和 Windows NTFS 挂载目录（`/mnt/d`）各创建 500 个小文本文件并逐个读回内容，先跑 1 轮预热，再连续记录 3 轮正式耗时（单位毫秒）。
+
+`bench.sh` 的核心测量方式（写一组、读一组，分别用 `date +%s%N` 纳秒时间戳求差并换算成毫秒，输出 `write_linux`、`write_win`、`read_linux`、`read_win` 四项）。
 
 ```bash
-mkdir -p /tmp/dt-io-linux
-WIN_DIR="/mnt/d/dt-io-win-test"
-mkdir -p "$WIN_DIR"
-
-t0=$(date +%s%N)
-for i in $(seq 1 200); do echo "data $i" > "/tmp/dt-io-linux/f$i.txt"; done
-t1=$(date +%s%N)
-for i in $(seq 1 200); do echo "data $i" > "$WIN_DIR/f$i.txt"; done
-t2=$(date +%s%N)
-
-echo "linux native dir: $(( (t1 - t0) / 1000000 )) ms"
-echo "/mnt/d windows dir: $(( (t2 - t1) / 1000000 )) ms"
+bash bench.sh   # 500 个小文件，1 轮预热 + 3 轮计时（单位 ms）
 ```
-
-本机实测的真实结果：
 
 ```text
---- IO benchmark (200 small files) ---
-linux native dir: 10 ms, /mnt/d windows dir: 257 ms
+warmup:  write_linux=14ms write_win=2416ms read_linux=6ms read_win=1911ms
+round 1: write_linux=13ms write_win=1958ms read_linux=6ms read_win=1873ms
+round 2: write_linux=18ms write_win=2666ms read_linux=9ms read_win=1415ms
+round 3: write_linux=21ms write_win=2068ms read_linux=8ms read_win=1043ms
 ```
 
-同样写 200 个小文本文件，Linux 原生目录只用了 **10 ms**，而 `/mnt/d` 花了 **257 ms**——**相差约 25 倍**！（具体时间随机器磁盘类型、杀毒软件实时扫描策略波动，但「相差一个数量级以上」这一趋势在 WSL 2 里是稳定的。）
+![WSL 访问 /mnt/d 太慢？小文件读写实测对比给你答案 终端实测输出截图](/images/wsl-file-access-speed-tips-output.png)
+
+把上图的 4 行原始数据整理成表格，差距非常清楚（单位 ms，越小越快）：
+
+| 轮次 | Linux ext4 写入 | `/mnt/d` 写入 | Linux ext4 读取 | `/mnt/d` 读取 |
+|---|---|---|---|---|
+| warmup（预热轮） | 14 | 2416 | 6 | 1911 |
+| round 1 | 13 | 1958 | 6 | 1873 |
+| round 2 | 18 | 2666 | 9 | 1415 |
+| round 3 | 21 | 2068 | 8 | 1043 |
+
+这组真实数据有三个值得讲透的现象：
+
+1. **跨文件系统读写慢了约两个数量级**：ext4 写 500 个小文件只需 13–21ms，`/mnt/d` 需要 2 秒上下（相差约 100–150 倍）；读取更夸张，ext4 页缓存下只要 6–9ms，`/mnt/d` 跨协议逐个打开 Windows 文件句柄需要 1–2 秒。这正是 `node_modules` 安装在 `/mnt/c` 下时 `npm install`、`git status` 异常慢的根源；
+2. **数据有真实波动**：Windows 目录的读取耗时在不同轮次间在 1043–1911ms 之间浮动，说明会受到宿主机文件缓存状态和后台实时防护扫描调度的影响——**所以性能测试一定要多轮测量看区间，不能只挑最快或最慢的一次当结论**；
+3. **为什么预热后再测**：第一轮通常伴随着虚拟磁盘文件首次分配、连接句柄初始化等一次性开销，多轮预热后的数据才能反映稳态工作负载。
+
+实操结论：在 WSL 里跑 Linux 工具链（Node、Python、Rust 等），把项目代码放在 `~/projects`（Linux 原生 ext4 目录）下，Windows 侧想查看文件用 `explorer.exe .` 或资源管理器访问 `\\wsl$\Ubuntu\home\你的用户名` 即可，读写性能立省几十倍。只有给 Windows 原生程序共享文件时才放在 `/mnt/d` 这类挂载目录。
 
 ## 为什么 `/mnt/c`、`/mnt/d` 会这么慢
 

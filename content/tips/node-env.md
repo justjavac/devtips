@@ -34,8 +34,7 @@ console.log(`APP_NAME=${process.env.APP_NAME} APP_PORT=${process.env.APP_PORT} A
 node --env-file=.env.test show-env.mjs
 ```
 
-## 本机实测结果
-
+## 运行结果与解读
 在 Node.js `v26.13.1` 下用上面真实文件执行，输出为：
 
 ```text

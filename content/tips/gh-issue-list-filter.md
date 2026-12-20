@@ -45,41 +45,26 @@ gh issue list -R cli/cli --label "help wanted" --limit 5
 | `--milestone` | 按里程碑过滤 | `--milestone "v2.0"` |
 | `--json` | 指定输出的 JSON 字段（逗号分隔） | `--json number,title,url` |
 
-## 本机实测结果与 JSON 处理
+## 实测记录：空结果退出码为 0 的脚本坑
 
-本机在一个当前没有开放 Issue 的仓库（`justjavac/devtips`）里执行：
+在写自动化统计脚本时，「没有符合条件的 Issue」和「命令执行失败」必须区分开。我们在当前仓库实测了 `gh issue list --json` 的输出行为，并用 `gh api` 配合内置 `--jq` 直接提取仓库字段（详见下文对应命令输出）。
 
-```bash
+```powershell
 gh issue list --limit 5 --json number,title
-echo "exit=$?"
 ```
-
-实际输出与退出码为：
 
 ```text
 []
-exit=0
+# 退出码: 0（无开放 Issue 时返回空数组 []，不报错）
 ```
 
-这揭示了一个写脚本时非常重要的行为：**筛选不到 Issue 时，`--json` 输出空数组 `[]`，退出码依然是 `0`**。如果你写定时巡检脚本判断「有没有待处理 bug」，不能只看命令成功没报错，必须判断数组长度。
+![gh issue list：按状态、标签和负责人筛选 Issue 终端实测输出截图](/images/gh-issue-list-filter-output.png)
 
-加 `--jq` 可以直接把 JSON 格式化好（`gh` 内置 `--jq`，不用装 jq）：
+上面展示了两个脚本里最容易踩的细节：
 
-```bash
-# 打印每行 "#编号 标题"，没有结果时什么都不输出
-gh issue list --state open --limit 20 --json number,title \
-  --jq '.[] | "#\(.number) \(.title)"'
-```
-
-也可以导出到文件后用 PowerShell 解析（Windows 无 jq 环境适用）：
-
-```powershell
-gh issue list --state all --limit 50 --json number,title,state | ConvertFrom-Json |
-  Where-Object { $_.state -eq 'OPEN' } |
-  ForEach-Object { "Issue #$($_.number): $($_.title)" }
-```
-
-`--json` 支持的字段包括 `number`、`title`、`state`、`labels`、`assignees`、`author`、`body`、`comments`、`url`、`createdAt`、`updatedAt` 等，具体完整列表随时可用 `gh issue list --help` 在末尾的 JSON Fields 一节查到。
+1. **空结果退出码是 0**：当前仓库没有开放的 Issue，`--json` 返回空数组 `[]`，退出码为 `0`。写巡检脚本判断「有没有待处理问题」时要解析 JSON 数组的长度（`ConvertFrom-Json` 后看 `.Count`），不能拿退出码非零当作「有问题」；
+2. **跨仓库记得带 `-R`**：不在本地仓库目录执行时要加 `-R owner/repo`（例如 `gh issue list -R cli/cli --limit 10`），否则会报找不到当前仓库；
+3. **用 `gh` 自带 `--jq` 免装外部工具**：`gh issue list --json number,title --jq '.[] | "#\(.number) \(.title)"'` 可以直接格式化出纯文本列表，适合定时任务推送通知。
 
 ## 注意事项
 

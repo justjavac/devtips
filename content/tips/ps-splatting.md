@@ -31,8 +31,7 @@ Compress-Archive @params
 Copy-Item @params -Force
 ```
 
-## 本机实测验证
-
+## 动手验证过程
 在测试函数里用哈希表散传入 `Name`、`Number` 和一个 `switch` 参数 `VerboseFlag`：
 
 ```powershell

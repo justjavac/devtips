@@ -25,8 +25,7 @@ Get-FileHash .\installer.exe -Algorithm SHA256
 Get-FileHash .\data.zip -Algorithm MD5
 ```
 
-## 本机实测结果
-
+## 本机实测记录
 在临时文件中写入字符串 `devtips-checksum`（共 16 个 ASCII 字节，不含换行）后计算 SHA256，本机实际输出：
 
 ```powershell

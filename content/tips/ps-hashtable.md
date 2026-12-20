@@ -26,8 +26,7 @@ $h.ContainsKey('language')   # True
 $h.ContainsKey('missing')    # False
 ```
 
-## 本机实测输出
-
+## 本机实测记录
 在 PowerShell 5.1 和 7.7.1 上执行遍历（加上 `Sort-Object Key` 按键名排序）：
 
 ```powershell

@@ -12,40 +12,31 @@ tags: ['powershell']
 
 在 PowerShell 里把字符串数组拼成一行，经常看到 `$arr -join ','` 和 `"$arr"` 两种写法。以为双引号里放变量就能原样输出逗号分隔的列表，结果打印出来全是空格分隔——**因为把数组放进双引号插值时，PowerShell 默认用空格当分隔符**。
 
-## 本机实测对比
+## 实测记录：Trim、Split 索引与大小写替换对照
 
-执行一段包含 `Trim()`、`Split(',')`、`-join` 和 `$OFS` 的对比脚本：
+一条组合命令把去首尾空格、按逗号拆分成数组、输出「元素个数 | 第二段」、用自定义连接符拼回以及大小写敏感替换一口气跑了一遍，观察每个步骤的真实返回。
 
 ```powershell
-$s = '  Git,PowerShell,Node  '
-$s.Trim()
-$parts = $s.Trim().Split(',')
-$parts -join ' | '
-
-$arrText = @('a', 'b', 'c')
-"array -join result: '{0}' vs implicit string interpolation: '{1}'" -f ($arrText -join '-'), "$arrText"
-
-$OFS = ','
-"with OFS comma: $arrText"
-$OFS = ' '
+$p=('  git,node,python  ').Trim().Split(','); "$($p.Count) | $($p[1])"; $p -join ' -> '; 'hello world'.Replace('WORLD','X')
 ```
-
-本机在 PowerShell 5.1 和 7.7.1 上的实际输出完全一致：
 
 ```text
-Trim: '[Git,PowerShell,Node]'
-Split count=3, [1]=PowerShell
-Join: Git | PowerShell | Node
-array -join result: 'a-b-c' vs implicit string interpolation: 'a b c'
-with OFS comma: a,b,c
+3 | node
+git -> node -> python
+hello world
 ```
 
-逐项解读这组真实输出：
+![PowerShell 字符串拼接与拆分的坑：-join 和双引号插值不一样 终端实测输出截图](/images/ps-string-methods-output.png)
 
-1. `Trim: '[Git,PowerShell,Node]'`：`Trim()` 去掉了首尾空格，不改动中间内容。
-2. `Split count=3, [1]=PowerShell`：`.Split(',')` 按字符逗号切分为 3 段，索引从 0 开始，所以 `[1]` 是第二段。
-3. `'a-b-c' vs 'a b c'`：`$arrText -join '-'` 用连字符连接得到 `a-b-c`；而双引号里的 `"$arrText"` 直接把数组展开成字符串，用空格连接得到了 `a b c`！
-4. 设置 `$OFS = ','` 后：`"$arrText"` 变成了 `a,b,c`。`$OFS`（Output Field Separator，输出字段分隔符）是 PowerShell 专门控制「数组转字符串时用什么字符连接」的内置变量，**默认值为空格 `' '`**。
+逐项对照输出结果：
+
+| 步骤 | 实测输出 | 原理解释 |
+|---|---|---|
+| `$p.Count` 和 `$p[1]`（打印为 `3 \| node`） | `3` 和 `node` | 拆成了 3 段，数组索引从 0 开始，所以索引 `1` 取到的是第 2 段 `node` |
+| `$p -join ' -> '` | `git -> node -> python` | `-join` 运算符用指定的分隔符把数组拼成一个字符串 |
+| `'hello world'.Replace('WORLD','X')` | `hello world`（原样未变） | .NET 字符串的 `.Replace()` 方法**区分大小写**，找不到大写的 `WORLD` |
+
+两个顺手记住的区别：如果想要「不区分大小写」替换，用 PowerShell 的 `-replace` 运算符（它是正则运算符，默认忽略大小写）；如果想把数组放进双引号字符串里输出分隔列表，记得它的默认分隔符是空格而不是逗号，显式写 `-join ','` 最可控。
 
 ## 实用建议
 

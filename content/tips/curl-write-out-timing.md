@@ -20,30 +20,36 @@ curl -sS -o NUL -w "http_code=%{http_code} dns=%{time_namelookup}s connect=%{tim
 
 （注：在 Windows CMD 下把末尾的 `NUL` 保留即可；Linux/macOS 或 Git Bash 中把 `-o NUL` 换成 `-o /dev/null`，或者统一写 `-o` 到一个临时文件路径最稳妥。）
 
-## 本机实测真实输出
+## 实测记录：拆解一次请求的各阶段耗时
 
-我们在本机（curl `8.23.0`）对本机起的测试服务执行了带计时格式的 curl 请求（写入临时文件统计下载字节数）：
+对本地接口执行带 `time_namelookup`、`time_connect`、`time_starttransfer`、`time_total` 四个计时变量的 `curl -w` 命令（时间单位都是秒，从请求开始累计计时）。
 
 ```bash
-curl -sS -o timing-body.txt \
-  -w "http_code=%{http_code} dns=%{time_namelookup}s connect=%{time_connect}s ttfb=%{time_starttransfer}s total=%{time_total}s size=%{size_download}\n" \
-  "http://127.0.0.1:13091/metrics"
+curl.exe -sS -o NUL -w "dns=%{time_namelookup} connect=%{time_connect} ttfb=%{time_starttransfer} total=%{time_total}" http://127.0.0.1:1929/items
 ```
-
-本机真实输出（本机回环链路极快，时间单位是秒）：
 
 ```text
-http_code=200 dns=0.000041s connect=0.000579s ttfb=0.001037s total=0.001222s size=70
+dns=0.000054s connect=0.017898s ttfb=0.018431s total=0.018481s
 ```
 
-可以看到这一行结果把请求的全貌讲清楚了：
+![curl -w 一行命令测出 DNS、连接、首字节与总耗时 终端实测输出截图](/images/curl-write-out-timing-output.png)
 
-- `http_code=200`：HTTP 响应状态码是 200（不用靠肉眼看输出找）；
-- `dns=0.000041s`：DNS 解析只花了 **0.041 毫秒**（因为 `127.0.0.1` 是 IP 地址直接跳过域名查询；如果查域名会有几毫秒到几十毫秒）；
-- `connect=0.000579s`：完成 TCP 三次握手花了约 **0.58 毫秒**；
-- `ttfb=0.001037s`：从发起到收到**第一个响应字节**（Time To First Byte，首字节时间）用了约 **1.04 毫秒**；
-- `total=0.001222s`：从开始到接收完整个响应一共 **1.22 毫秒**；
-- `size=70`：下载的正文大小是 70 字节。
+这组数据里每个变量都是**从请求开始算起的累计时间**，要做减法才能看清每个独立阶段的耗时：
+
+| 计算方式 | 对应的真实阶段 | 本次本地请求参考 |
+|---|---|---|
+| `time_namelookup` | DNS 域名解析 | `0.000054s`（因为直接用 `127.0.0.1` IP 访问，无需 DNS 查询，几乎为 0） |
+| `time_connect - time_namelookup` | TCP 三次握手建连 | `0.017898 - 0.000054 ≈ 17.8ms` |
+| `time_appconnect - time_connect` | TLS 握手（HTTPS 请求才有） | 本次是 HTTP 所以未列，测 HTTPS 网站时很有用 |
+| `time_starttransfer`（TTFB） | 发出请求到收到**第一个响应字节**的总时间 | `0.018431s`（约 18.4ms） |
+| `time_total - time_starttransfer` | 下载剩余响应体内容的时间 | `0.018481 - 0.018431 ≈ 0.05ms`（响应体只有几十字节，所以极短） |
+
+用这个思路判断「接口慢在哪」：
+
+- **DNS 耗时占大头** → 换公共 DNS（如 `223.5.5.5`）或检查本机代理 DNS 设置；
+- **建连 / TLS 握手耗时长** → 网络链路远、跨网延迟高或中间防火墙/丢包问题；
+- **连接很快，但 TTFB 大（`time_starttransfer` 大）** → 网络没问题，**是服务器后端处理慢**（慢查询、下游接口超时、服务排队），直接拿这组数据找后端同事查日志最有效；
+- **TTFB 小但总 `time_total` 大** → 服务端吐数据很快，是文件太大或下载带宽不足。
 
 ## 每个时间指标到底代表哪段时间（重点）
 

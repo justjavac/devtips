@@ -33,15 +33,34 @@ curl -X POST \
 2. `-H "Content-Type: application/json"`：**必须手动加上**，覆盖 `-d` 默认的表单类型。
 3. `--data`（可简写为 `-d`）：发送请求体字符串（原样发送，不会转码或格式化）。
 
-## 本机实测回显结果
+## 实测记录：服务端回显收到的请求方法和 JSON 类型
 
-在本机 curl `8.23.0` 下向本地回显服务器 `/echo` 发送上面的请求，服务器把收到的真实方法、请求头 `Content-Type` 以及解析后的 body 原样返回：
+用 `curl.exe`（在 PowerShell 里显式加 `.exe` 后缀，避开 PowerShell 内置的 `curl` 别名指向 `Invoke-WebRequest` 的坑）向本地回显服务发送一个带 JSON 的请求体，服务端把收到的 `method` 和解析后的 `body` 原样返回。
 
-```json
-{"method":"POST","contentType":"application/json","received":{"name":"devtips","count":3}}
+```bash
+curl.exe -X POST -H "Content-Type: application/json" --data '{"name":"devtips","count":3}' http://127.0.0.1:1929/items
 ```
 
-可以看到服务器完整识别出了 POST 方法、`application/json` 类型，并正确解析出了数字 `count: 3`（JSON 类型没有走样）。
+```text
+{"method":"POST","body":{"name":"devtips","count":3}}
+```
+
+![curl 发送 JSON POST 请求的正确姿势与常见坑 终端实测输出截图](/images/curl-post-json-body-output.png)
+
+服务端回显 `{"method":"POST","body":{"name":"devtips","count":3}}` 说明：
+
+- 请求方法正确是 `POST`；
+- `body` 被服务端按 JSON 解析成了对象，其中 `"count":3` 是**数字**而不是带引号的字符串——这正得益于显式指定了 `-H "Content-Type: application/json"`。如果只写 `-d '{"name":"devtips","count":3}'` 不加请求头，curl 默认会发 `application/x-www-form-urlencoded` 头，后端很容易把 body 当表单解析导致字段为空或报 415 错误。
+
+跨终端发 JSON 的稳妥做法：
+
+| 运行环境 | 推荐写法 | 原因 |
+|---|---|---|
+| Git Bash / macOS / Linux | `--data '{"a":1}'`（外层单引号，内层双引号） | 无需转义，原样传递 |
+| PowerShell | 用 `curl.exe` 并把 JSON 写入文件，传 `--data-binary "@body.json"` | 绕开 PS 5.1 / PS 7 向原生 exe 传参时剥双引号的差异，且 `--data-binary` 不会删掉文件换行符 |
+| Windows CMD | `curl.exe -d "{\"a\":1}"`（或同样写文件 `--data-binary "@body.json"`） | CMD 不支持单引号作字符串定界符 |
+
+排查接口报错（400/422/500）时，配合加 `-i`（看响应头和错误消息）或 `-f`（HTTP 错误返回非零退出码），定位会比只看一句 `curl: (22)` 快得多。
 
 ## 不同终端下最不容易出错的 JSON 写法
 

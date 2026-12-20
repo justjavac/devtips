@@ -12,26 +12,51 @@ tags: ['network', 'troubleshooting']
 
 启动开发服务时最熟悉的报错：`Error: listen EADDRINUSE: address already in use 0.0.0.0:3000`（端口已被占用）。不管是 Java 后端、前端 Vite 还是数据库，遇到这个问题在 Windows 上分两步就能查出「到底是谁占着我的端口」——**这两步全是只读查询，不需要也不建议上来就盲目杀进程**。
 
-## 两步定位占用进程（推荐流程）
+## 实测记录：从监听端口一路查到真实进程名
 
-### 第一步：用 `netstat` 查出占用指定端口的 PID
-
-以查端口 `7897`（示例）或 `3000` 为例：
+在 PowerShell 里先用 `netstat -ano` 列出所有 `LISTENING` 状态的行（最后一列数字就是 PID），挑出其中前几个真实存在的 PID（这里是 `1984`、`4`、`1692`）交给 `Get-Process` 查询它们的程序名。下面两组输出是同一次连续查询的结果：
 
 ```powershell
-# 在 CMD 或 PowerShell 中均可运行；:3000 前带冒号避免匹配到 13000、23000 等端口
-netstat -ano | findstr LISTENING | findstr ":3000"
+netstat -ano | findstr LISTENING   # 最后一列为 PID
 ```
 
-### 第二步：拿到最后的 PID 数字，查出对应的程序名
-
-假设上一步最后一列的 PID 是 `1984`：
+```text
+TCP    0.0.0.0:135            0.0.0.0:0              LISTENING       1984
+TCP    0.0.0.0:445            0.0.0.0:0              LISTENING       4
+TCP    0.0.0.0:1073           0.0.0.0:0              LISTENING       1692
+TCP    0.0.0.0:2227           0.0.0.0:0              LISTENING       10372
+TCP    0.0.0.0:5040           0.0.0.0:0              LISTENING       14868
+```
 
 ```powershell
-Get-Process -Id 1984 | Select-Object Id, ProcessName, Path
+Get-Process -Id 1984,4,1692 | Select-Object Id, ProcessName
 ```
 
-如果 `Path` 为空（某些系统进程普通权限下读不到路径），只加 `Id, ProcessName` 也足够看出它是 `svchost`、`node`、`java` 还是 `python`。
+```text
+Id ProcessName
+  -- -----------
+1692 services   
+1984 svchost    
+   4 System
+```
+
+![Windows 端口被占用：netstat 找到 PID 再查出进程名（纯只读） 终端实测输出截图](/images/netstat-find-port-output.png)
+
+把上下两组输出按 PID 对起来看：
+
+| PID | 实测查到的进程名 | 在示例里监听的端口 | 能不能随便结束它？ |
+|---|---|---|---|
+| `1984` | `svchost` | `135`（RPC 系统服务） | **不能**，结束系统服务宿主进程可能导致系统功能异常或蓝屏 |
+| `4` | `System` | `445`（Windows 文件共享 SMB） | **绝对不能**，这是内核 System 进程 |
+| `1692` | `services` | `1073` | **不能**，属于 Windows 系统服务管理组件 |
+
+这个对照正好说明了一个安全习惯：**网上很多教程教「`netstat -ano` 查一下然后 `taskkill /F /PID` 强杀」，省略了查进程名这一步是很危险的**。Windows 上很多低位端口（135、139、445、5040 等）本来就是系统占用的，照着教程只按 PID 或按端口列表第一行盲杀很容易误伤系统。只有查出来是你自己启动的 `node`、`python`、`java`、开发服务器或数据库进程时，才用 `Stop-Process -Id <PID>`（先不加 `-Force` 让它正常退出）处理。
+
+想用纯 PowerShell 一条命令把端口和进程名直接并列显示出来，可以执行：
+
+```powershell
+Get-NetTCPConnection -State Listen | Select-Object -First 15 LocalAddress, LocalPort, OwningProcess, @{Name='ProcessName';Expression={(Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName}} | Format-Table -AutoSize
+```
 
 ## 本机真实输出示例
 

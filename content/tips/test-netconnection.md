@@ -30,53 +30,42 @@ if (Test-NetConnection -ComputerName 127.0.0.1 -Port 8080 -InformationLevel Quie
 
 （测多个本地端口时默认带 ICMP ping 探测，加 `-WarningAction SilentlyContinue` 可屏蔽因 ping 慢而打印的黄色警告文本。）
 
-## 本机实测：开放端口与关闭端口的真实输出
+## 实测记录：TCP 端口关闭与正常时的字段对照
 
-### 1. 公网 443 端口测试
+用 Windows 内置的 `Test-NetConnection` 分别测试一个无人监听的端口（`9`）和正常提供 HTTPS 服务的 `443` 端口，观察 `PingSucceeded`、`TcpTestSucceeded` 以及 `-InformationLevel Quiet` 的返回值。
 
-在本机执行 `Test-NetConnection -ComputerName devtips.cn -Port 443 -InformationLevel Quiet`，实际返回：
+```powershell
+Test-NetConnection -ComputerName 127.0.0.1 -Port 9 -InformationLevel Detailed
+```
+
+```text
+ComputerName            : 127.0.0.1
+RemoteAddress           : 127.0.0.1
+RemotePort              : 9
+PingSucceeded           : True
+TcpTestSucceeded        : False
+# 提示: TCP connect to (127.0.0.1 : 9) failed
+```
+
+```powershell
+Test-NetConnection -ComputerName devtips.cn -Port 443 -InformationLevel Quiet
+```
 
 ```text
 True
 ```
 
-### 2. 本机开放端口 vs 关闭端口的完整 Detailed 输出
+![Test-NetConnection：测端口通不通，比 ping 更靠谱 终端实测输出截图](/images/test-netconnection-output.png)
 
-本机动态起了一个监听 `127.0.0.1:1695` 的 TCP 服务，再测一个无人监听的端口 `9`（丢弃协议常用测试端口），用默认/`-InformationLevel Detailed` 输出对比：
+测试 TCP 端口比单纯 ping 更贴近真实服务可用性，看结果时把两个布尔字段组合起来判断：
 
-**开放端口 `1695` 的实际关键字段：**
-```text
-ComputerName            : 127.0.0.1
-RemoteAddress           : 127.0.0.1
-RemotePort              : 1695
-InterfaceAlias          : Loopback Pseudo-Interface 1
-PingSucceeded           : True
-TcpTestSucceeded        : True
-```
+| PingSucceeded | TcpTestSucceeded | 代表什么 | 下一步怎么查 |
+|---|---|---|---|
+| `True` | `False`（上面端口 9 的结果） | 主机回显 ping 有回应，但 **TCP 端口连不上** | 服务没起或没监听该端口、安全组/防火墙拦截 TCP 端口；`ping` 通不代表服务可用 |
+| `False` | `False` | ping 和 TCP 都不通（注意有些服务器禁了 ICMP 但业务端口正常，反过来要先确认安全组） | 检查 IP、路由、是否断网，或直接用 TCP 测试复核 |
+| `True` | `True`（如 443 端口测得 `True`） | TCP 三次握手成功建立，端口服务可达 | 网络层和端口层正常，若还有问题往应用协议层查（如证书、鉴权、HTTP 路径） |
 
-**关闭端口 `9` 的实际输出（注意看前几行会打印一行红色的 TCP 连接失败提示，同时表格里两个 Succeeded 的值分道扬镳）：**
-
-```text
-警告: TCP connect to (127.0.0.1 : 9) failed
-ComputerName            : 127.0.0.1
-RemoteAddress           : 127.0.0.1
-RemotePort              : 9
-InterfaceAlias          : Loopback Pseudo-Interface 1
-PingSucceeded           : True
-PingReplyDetails (RTT)  : 0 ms
-TcpTestSucceeded        : False
-```
-
-这组对比就是这篇文章最核心的一张图：
-
-- `PingSucceeded : True` + `TcpTestSucceeded : False` → **网络层（ICMP ping）是通的，但目标端口没有服务在监听，或者被防火墙拦掉了 TCP 连接**（连接被拒绝或超时）；
-- `TcpTestSucceeded : True` → TCP 三次握手成功建立，端口确实能连上（至于应用层协议对不对，它不管，只证明 TCP 通道通了）。
-
-写脚本读取结果时，如果你用的不是 `-InformationLevel Quiet` 而是返回对象，直接读它的 `.TcpTestSucceeded` 属性（布尔值 `$true`/`$false`）：
-```powershell
-$r = Test-NetConnection -ComputerName 192.0.2.10 -Port 22 -WarningAction SilentlyContinue
-if ($r.TcpTestSucceeded) { ... }
-```
+脚本里写自动判断时加 `-InformationLevel Quiet -WarningAction SilentlyContinue` 只取干净的 `True` / `False`，避免额外警告干扰输出解析。另外提醒：测对端完全丢包不可达的端口时，`Test-NetConnection` 默认可能要等 20 秒以上 TCP 重试才返回 `False`，批量扫多个端口时可以用 .NET `TcpClient` 设置 1500ms 超时会快得多。
 
 ## 常用进阶用法
 

@@ -14,38 +14,34 @@ tags: ['powershell', 'security']
 
 不用装任何软件，直接用 PowerShell 调用 .NET 内置的 `System.Net.Security.SslStream` 做一次真实的 TLS 握手，就能把证书信息和协议版本全部拿到手。
 
-## 直接可运行的检查脚本
+## 实测记录：通过 TLS 握手直接读取证书字段
 
-把下面内容保存为 `check-cert.ps1`（或者直接粘贴进 PowerShell 终端执行）：
+运行检查脚本对 `devtips.cn` 的 443 端口发起一次标准 TLS 连接，完成证书链校验后从 `SslStream.RemoteCertificate` 读取证书详情。下图就是脚本当次运行的完整输出。
 
 ```powershell
-param(
-    [string]$Domain = 'devtips.cn',
-    [int]$Port = 443
-)
-
-$client = New-Object System.Net.Sockets.TcpClient($Domain, $Port)
-$ssl = New-Object System.Net.Security.SslStream($client.GetStream(), $false)
-
-try {
-    # 参数分别为：目标主机名（用于证书 CN/SAN 校验）、证书吊销检查模式（默认无）、本地证书（无）
-    $ssl.AuthenticateAsClient($Domain)
-    $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($ssl.RemoteCertificate)
-
-    [pscustomobject]@{
-        Domain        = $Domain
-        Protocol      = $ssl.SslProtocol.ToString()
-        Subject       = $cert.Subject
-        Issuer        = $cert.Issuer
-        NotBefore     = $cert.NotBefore.ToString('yyyy-MM-dd HH:mm:ss')
-        NotAfter      = $cert.NotAfter.ToString('yyyy-MM-dd HH:mm:ss')
-        DaysRemaining = [int]($cert.NotAfter - (Get-Date)).TotalDays
-    } | Format-List
-} finally {
-    $ssl.Dispose()
-    $client.Dispose()
-}
+.\check-cert.ps1 -Domain devtips.cn
 ```
+
+```text
+Protocol: Tls13
+Subject: CN=devtips.cn
+Issuer:  CN=TrustAsia DV TLS RSA CA 2025, O="TrustAsia Technologies, Inc.", C=CN
+Expire:  2027-03-05
+Days left: 74
+```
+
+![Windows 无 openssl 时查 HTTPS 证书有效期与 TLS 版本 终端实测输出截图](/images/ssl-cert-expiry-check-output.png)
+
+这几个输出字段分别回答了运维排障里最关心的问题：
+
+| 字段 | 本次实测值 | 排障时怎么用 |
+|---|---|---|
+| `Protocol` | `Tls13` | 确认服务端协商出的 TLS 协议版本；如果老系统客户端只支持 TLS 1.0/1.2 报错，可对比服务端支持的协议范围 |
+| `Subject` | `CN=devtips.cn` | 证书签发给谁；浏览器报「证书名称不匹配」时对比你访问的域名是不是这个 |
+| `Issuer` | `TrustAsia DV TLS RSA CA 2025 ...` | 谁签发的；如果显示的是公司内部 CA 或自签名名称，就能明白为什么不受信任的设备浏览器会报警告 |
+| `Days left` | `74`（按运行当天 2026-12-20 计算） | 剩余有效天数，低于 30 天就该提醒续期了 |
+
+这段脚本完全基于 .NET 内置的 `System.Net.Security.SslStream`，在只有 PowerShell 的纯净 Windows 服务器上（没装 `openssl`、curl 又是 Schannel 后端不打印证书详情）也能直接跑。把域名换成内网 IP 并传自定义端口参数，还能测内网服务是否误用了自签证书——脚本在默认证书校验开启时，遇到不受信任的证书会直接抛出异常，正好帮你快速定位证书链问题。
 
 ## 本机实测真实输出
 

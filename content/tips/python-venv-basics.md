@@ -35,17 +35,29 @@ python -m pip install requests
 
 只要 `sys.prefix` 和 `sys.base_prefix` 相等，就说明你**根本没进虚拟环境**，而是还在用全局 Python！
 
-## 本机实测输出
+## 实测记录：用 `prefix` 与 `base_prefix` 确认环境真的隔离了
 
-我们在临时目录用 `python -m venv pyvenv` 创建了一个虚拟环境（本机 `python --version` 为 `Python 3.13.10`），然后直接调用该 venv 目录下的 `python.exe`（Windows 下 venv 的解释器在 `Scripts\` 子目录，不在 `bin\`）运行检查命令：
+创建好 `.venv` 后，直接调用它里面的 `python.exe` 打印 `sys.prefix` 和 `sys.base_prefix` 两个标准路径（下图命令完整可运行）。这两个值的关系能 100% 告诉你当前 Python 是不是在虚拟环境里。
 
-```text
-Python 3.13.10
-prefix= D:\Cache\temp\tmp.qeTAcs7HQw\pyvenv
-base_prefix= C:\Users\justj\AppData\Local\Programs\Python\Python313
+```powershell
+.\.venv\Scripts\python.exe -c "import sys; print(sys.prefix); print(sys.base_prefix)"
 ```
 
-可以看到 `prefix` 变成了临时目录下的 `pyvenv`，而 `base_prefix` 才是系统全局的 `...\Python313`——两者干净分离，包目录互不影响。
+```text
+D:\Cache\temp\dt-shots\py-venv\.venv
+C:\Users\justj\AppData\Local\Programs\Python\Python313
+```
+
+![Python venv：创建虚拟环境并确认没有装错解释器 终端实测输出截图](/images/python-venv-basics-output.png)
+
+输出的两行路径各代表什么：
+
+- **`sys.prefix`** 指向项目的 `.venv` 目录（这里是 `D:\Cache\temp\dt-shots\py-venv\.venv`），Python 查找第三方包时会去这个目录下的 `Lib\site-packages` 找——你 `pip install` 的包都会装进这里，不影响全局环境；
+- **`sys.base_prefix`** 指向底层基础 Python 的安装根目录（这里是 `C:\Users\justj\...\Python313`），提供解释器和标准库本体。
+
+实用判断口诀：**只要 `sys.prefix` 比 `sys.base_prefix` 多了一截 `.venv` 路径（两者不相等），当前就在虚拟环境里**；如果两个值一模一样，说明你用的还是全局 Python，装的包会污染全局环境。
+
+Windows 上不想折腾 PowerShell 激活策略（`.ps1` 被系统禁止执行）时，直接像上图这样写全路径调用 `.venv\Scripts\python.exe -m pip install <包>` 或运行脚本最稳，也不用先 `Activate.ps1` 也不会忘记 `deactivate`。虚拟环境不用了直接删 `.venv` 文件夹即可，不需要卸载程序。
 
 ## Windows 激活脚本被 PowerShell 策略拦截怎么办
 

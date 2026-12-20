@@ -114,7 +114,12 @@ tags: [windows, 剪贴板]
 线上托管在 EdgeOne Makers。平台会用 `@edgeone/is-spa` 对源码做启发式检测来决定未命中路径回退到 `/index.html` 还是 `404.html`：
 
 - 若入口文件叫 `src/main.js`，会被误判为单入口 SPA，导致**所有未知 URL 和缺失文件（含 `/ads.txt`）都返回 HTTP 200 的首页 HTML**（soft 404）。
-- 因此本项目客户端入口固定放在 **`src/client/main.js`**（配置在 `rsbuild.config.ts`），使平台识别为非 SPA 并用根目录 `404.html` 响应真实 HTTP 404。**不要把它移回 `src/main.js`。** `robots.txt` 中也只放行爬虫，不 `Disallow` 已下线旧文章 URL，以便 Google 正常抓取 404 并清理旧索引。
+- 因此本项目客户端入口固定放在 **`src/client/main.js`**（配置在 `rsbuild.config.ts`），使平台识别为非 SPA 并用根目录 `404.html` 响应真实 HTTP 404。**不要把它移回 `src/main.js`。** `robots.txt` 中也只放行爬虫，不 `Disallow` 已下线旧文章 URL 或 `.md` 文件，以便 Google 正常抓取 404 并清理旧索引、读取 `.md` 的 noindex 头。
+
+搜索与重复内容的额外配置：
+
+- 根目录 `edgeone.json` **只配置 `headers`**，给 `/tips/:slug/index.md` 下发 `X-Robots-Tag: noindex`，避免 Markdown 原文副本（含 YAML frontmatter）被当作重复内容索引；不要在其中添加指向 `/index.html` 的 `rewrites`（`audit:links` 会拦截这类 SPA 回退回归）。
+- 公开文章的实测终端截图是预先生成并提交到 `public/images/` 的静态 PNG（内容来自本机真实运行的命令输出），构建时原样拷入 `dist/images/`，CI 的 Linux 构建环境不需要浏览器。
 
 ## 接入 Google AdSense（送审前配置）
 

@@ -28,8 +28,7 @@ git worktree list
 git worktree remove ../wt-search
 ```
 
-## 本机实测验证
-
+## 动手验证过程
 在测试仓库执行 `git worktree add -b feature-a ../wt-a`，本机实际输出如下：
 
 ```text

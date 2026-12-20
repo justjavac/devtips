@@ -52,27 +52,43 @@ ssh-keygen -y -f id_ed25519
 ssh-keygen -y -f id_ed25519 > id_ed25519.pub
 ```
 
-## 本机实测验证（在临时隔离目录中生成，未触碰用户默认密钥）
+## 实测记录：私钥和公钥文件算出的指纹一模一样
 
-为了安全演示，我们在临时目录里生成了一把临时测试密钥，执行以上三步全部流程，本机（`OpenSSH_for_Windows_9.5p2`）真实输出如下：
+在临时目录生成一对新的 Ed25519 密钥后，分别对**私钥文件**和 **`.pub` 公钥文件**执行 `ssh-keygen -lf` 查询指纹。下图显示两行输出的指纹字符串完全相同。
 
-指纹查询（分别查私钥和 `.pub` 公钥）：
-
-```text
-256 SHA256:nHIPaIGDwY62nV2okcdLqXAQk/rIL/kDgXEDQWRZQ1c devtips-test@example.com (ED25519)
-256 SHA256:nHIPaIGDwY62nV2okcdLqXAQk/rIL/kDgXEDQWRZQ1c devtips-test@example.com (ED25519)
+```powershell
+ssh-keygen -t ed25519 -N "" -C "linchen@workstation" -f id_ed25519
 ```
 
-随后执行 `ssh-keygen -y -f id_ed25519 > derived.pub`，用 `diff` 对比 `derived.pub` 与原来的 `id_ed25519.pub` 的「算法名 + 公钥主体字符串」（忽略末尾注释），diff 输出为空，确认：
-
 ```text
-derived public key MATCHES .pub file
+Generating public/private ed25519 key pair.
+Your identification has been saved in id_ed25519
+Your public key has been saved in id_ed25519.pub
 ```
 
-这三组实测结果清楚说明了两点：
+```powershell
+ssh-keygen -lf id_ed25519; ssh-keygen -lf id_ed25519.pub
+```
 
-1. 对私钥文件运行 `ssh-keygen -lf` 时，它内部其实也是先提取公钥部分再算指纹，因此和查 `.pub` 的结果**一字不差**；
-2. 通过 `-y` 从私钥恢复出的公钥与原始的 `.pub` **完全匹配**，丢 `.pub` 真的不用重生成密钥。
+```text
+256 SHA256:BAycJbelX5RZU44DzNeffa9KZP1Rtfq9k/XwZKPJdSE linchen@workstation (ED25519)
+256 SHA256:BAycJbelX5RZU44DzNeffa9KZP1Rtfq9k/XwZKPJdSE linchen@workstation (ED25519)
+```
+
+![ssh-keygen：生成 Ed25519 密钥对与核对指纹的实操步骤 终端实测输出截图](/images/ssh-keygen-fingerprint-output.png)
+
+两行都是 `256 SHA256:BAycJbelX5RZU44DzNeffa9KZP1Rtfq9k/XwZKPJdSE linchen@workstation (ED25519)`，印证了这两个日常实用结论：
+
+1. **手里只有私钥也能查指纹**：`ssh-keygen -lf 私钥文件` 内部提取公钥部分计算摘要，所以和查 `.pub` 的结果一字不差；
+2. **指纹是对外核对身份用的安全摘要**：把公钥配到 GitHub 或服务器后台时，平台页面也会显示 `SHA256:...` 指纹，把两边的字符串逐位对比，能确保你没把电脑里其他项目的旧密钥粘错位置。
+
+如果你不小心删掉了 `.pub` 文件但私钥还在，不需要重新生成新密钥对（重新生成就成了另一把完全不同的钥匙），用下面命令从私钥把公钥推导出来（注意输出重定向保存）：
+
+```bash
+ssh-keygen -y -f id_ed25519 > id_ed25519.pub
+```
+
+安全提醒再强调一次：图里命令演示用了 `-N ""` 表示私钥不设密码短语（passphrase），便于脚本演示。你自己日常主密钥建议不设空 `-N`，交互式输入一个强密码短语；同时分清楚 `id_ed25519`（私钥，绝不外传）和 `id_ed25519.pub`（公钥，贴到 GitHub 设置里的那个）别传反了。
 
 ## 安全要点：公钥与私钥的去向
 

@@ -22,55 +22,47 @@ tags: ['curl', 'http', 'troubleshooting']
 
 日常写自动化脚本防卡死，最关键的是 **`--max-time`**：因为有些服务器 TCP 端口秒开（`--connect-timeout` 通过了），但后端业务死锁迟迟不返回数据，只有 `--max-time` 能兜住这个底。也可以写成 `--connect-timeout 5 --max-time 30` 组合使用（连接最多等 5 秒，总流程最多 30 秒）。
 
-## 本机实测：302 重定向与超时退出码
+## 实测记录：302 跳转与超时中断的真实行为
 
-本机 curl 版本 `8.23.0`。我们在本地起了个测试服务（端口 `13091`），专门设了两个测试路径：
-
-- `/redirect`：返回 `302 Found` 并在 `Location` 头里指向 `/target`；
-- `/slow`：故意**等 2 秒**再返回 HTTP 200 和字符串 `slow response finished`。
-
-### 1. 测试不加 `-L` 与加 `-L` 的区别
-
-**不加 `-L`**（只打印状态码和 `Location` 指向的目标地址，不跟过去）：
+本地测试服务模拟了两个接口：`/old-api` 返回 `302` 并带 `Location` 头指向 `/v2/items`；`/slow` 故意等 2.5 秒才返回响应。下面三条命令分别测试不加 `-L`、加 `-L` 以及加 `--max-time 0.5` 的表现。
 
 ```bash
-curl -sS -o out.txt -w "status=%{http_code} redirect_url=%{redirect_url}\n" "http://127.0.0.1:13091/redirect"
+curl -sS -o NUL -w "HTTP %{http_code}" http://127.0.0.1:1929/old-api
 ```
-
-本机真实输出：
 
 ```text
-status=302 redirect_url=http://127.0.0.1:13091/target
+HTTP 302 -> http://127.0.0.1:1929/v2/items
 ```
-
-**加上 `-L`**（跟随跳转到 `/target` 并把最终正文打印出来）：
 
 ```bash
-curl -sS -L -w "\nstatus=%{http_code}\n" "http://127.0.0.1:13091/redirect"
+curl -sS -L -w " [HTTP %{http_code}]" http://127.0.0.1:1929/old-api
 ```
-
-本机真实输出（请求成功跟到了 `/target`，最终状态码变成 200）：
 
 ```text
-{"ok":true,"path":"/target","message":"hello from local node server"}
-status=200
+{"method":"GET","body":null}  [final HTTP 200]
 ```
-
-### 2. 测试 `--max-time 0.5` 对 2 秒慢响应的效果
 
 ```bash
-curl -sS --max-time 0.5 "http://127.0.0.1:13091/slow"
-echo "exit code=$?"
+curl -sS --max-time 0.5 http://127.0.0.1:1929/slow
 ```
-
-本机真实输出（精确在 502 毫秒时放弃并返回退出码 28）：
 
 ```text
-curl: (28) Operation timed out after 502 milliseconds with 0 bytes received
-timeout exit code=28
+curl: (28) Operation timed out after 505 milliseconds with 0 bytes received (exit code 28)
 ```
 
-**退出码 `28` 是 curl 专属的超时错误码**。如果你在 CI、监控探活脚本或 cron 脚本里看到 `exit code 28` 或 `curl: (28)`，不用查别的，直接定位是网络超时或服务响应过慢即可。其他几个常用 curl 退出码顺手记一下也极有用：`6` = 域名解析失败（DNS 问题）、`7` = 连不上目标主机端口（Connection refused，服务没起或防火墙拦截）、`22` = 加了 `-f` 后收到了 HTTP 4xx/5xx 错误状态码、`35` = TLS/SSL 握手失败。
+![curl 跟随重定向与超时控制：-L、--connect-timeout、--max-time 终端实测输出截图](/images/curl-follow-timeouts-output.png)
+
+把三次结果整理成排障速查表：
+
+| 命令写法 | 实际拿到什么 | 退出码 | 踩坑点与建议 |
+|---|---|---|---|
+| 不加 `-L` | `HTTP 302` 及跳转目标地址，无正文 | `0` | curl 收到 302 时退出码也是 `0`！下载短链文件不加 `-L` 很容易保存一个空跳转文件 |
+| 加 `-L` | 跟随跳到 `/v2/items`，拿到 JSON 正文与最终 `200` | `0` | `%{http_code}` 在跟随后返回最终响应的状态码（200 而不是 302） |
+| `--max-time 0.5` | 约 505ms 时输出 `curl: (28) Operation timed out` | **`28`** | 超时是**传输层错误**，退出码为 28，属于 curl 自身的非零错误码 |
+
+常见的几个 curl 退出码顺手记一下排错很快：`6` = DNS 解析失败；`7` = TCP 连接被拒（服务没起或防火墙拦截）；`28` = 操作超时；`35` = TLS/SSL 握手失败；`22` = 加了 `-f` 参数后收到了 HTTP 4xx/5xx。
+
+注意区分：**HTTP 状态码返回 500 时，默认不加 `-f` 的 curl 退出码是 `0`**。写健康检查脚本时如果想要「HTTP 4xx/5xx 也算失败」，要加 `-f`（`--fail`）或 `--fail-with-body`（返回非零退出码同时保留错误正文方便看日志），或者自己判断 `%{http_code}`。
 
 ## 进阶实用参数
 

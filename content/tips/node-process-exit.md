@@ -19,41 +19,48 @@ process.exit(1);
 
 这个写法看起来干脆利落，但 `process.exit()` 的字面意思是「**立刻终止当前 Node 进程**」——**它不会等待事件循环里还没执行完的异步任务跑完**。你脚本退出前刚发起的日志上报、数据库回滚、文件清理、监控指标发送，很可能还没来得及执行就被一刀切掉了。
 
-## 本机实测：30ms 定时任务的命运
+## 实测对比：退出码都是 1，异步清理任务的结局却不同
 
-我们在本机（Node.js `v26.13.1`）写了两段测试脚本对比：启动一个 30 毫秒后打印一行日志的定时器模拟异步收尾任务，然后分别调用 `process.exit(3)` 和设置 `process.exitCode = 3`：
+写一个模拟收尾任务的脚本 `job.mjs`：启动一个 30 毫秒后打印清理完成日志的异步定时器（模拟清理临时目录或上报指标），分别测试「立刻调用 `process.exit(1)`」和「只设置 `process.exitCode = 1`」。脚本核心逻辑如下：
 
 ```javascript
-const timer = setTimeout(() => {
-  console.log('ASYNC_TASK_FINISHED: flushed report to disk');
-}, 30);
-
-if (process.argv[2] === 'immediate') {
-  console.log('sync log before exit');
-  process.exit(3);          // 立即退出进程
+setTimeout(() => console.log('cleanup: temp files removed'), 30);
+if (process.argv[2] === 'hard') {
+  console.log('before exit');
+  process.exit(1);   // 立即终止进程
 } else {
-  process.exitCode = 3;     // 只设退出码，让事件循环自然排空后退出
+  process.exitCode = 1; // 仅设置退出码，让事件循环自然排空
 }
 ```
 
-本机两次运行的完整终端输出与退出码：
-
-```text
-# 第一种写法（process.exit(3)）：
-sync log before exit
-immediate mode real exit code=3
-
-# 第二种写法（process.exitCode = 3）：
-sync log before exit
-ASYNC_TASK_FINISHED: flushed report to disk
-exitCode mode real exit code=3
+```bash
+node job.mjs hard   # 调用 process.exit(1)
 ```
 
-结果对比一目了然：
+```text
+before exit
+[process exited with code 1]
+```
 
-- 两种写法的**最终进程退出码都是 `3`**（外部脚本拿到 `if [ $? -ne 0 ]` 都会正确识别为失败）；
-- 但调用 `process.exit(3)` 的那次，**30ms 后的 `ASYNC_TASK_FINISHED` 日志完全没打出来**——异步任务被硬生生长杀了；
-- 而设置 `process.exitCode = 3` 的那次，事件循环把定时器任务跑完了，然后再以设定的 `3` 码退出。
+```bash
+node job.mjs soft   # 设置 process.exitCode = 1
+```
+
+```text
+cleanup: temp files removed
+[process exited with code 1]
+```
+
+![process.exit() vs process.exitCode：为什么前者会掐断未完成的异步任务 终端实测输出截图](/images/node-process-exit-output.png)
+
+两次运行向操作系统报告的最终退出码都是 **1**，但过程差了一行关键输出：
+
+- `process.exit(1)` 那次只打印了 `before exit` 进程就没了，`cleanup: temp files removed` **根本没机会执行**。如果这个定时器实际是在删除锁文件、回滚临时目录或发送最后的监控指标，这些收尾工作就全丢了；
+- `process.exitCode = 1` 那次把清理任务跑完了才退出，外部脚本检查 `$?` / `$LASTEXITCODE` 拿到的**同样是非零失败码 1**。
+
+至于标准输出字节本身会不会被截断：现代 Node（本机实测 v26.13.1）在调用 `process.exit()` 时会尽力同步刷新标准输出缓冲，所以小的 `console.log` 日志一般不会丢；真正危险的是**依赖事件循环异步回调才做的清理、网络请求和关闭句柄动作**。
+
+建议日常写法是主流程用 `try/catch` 包住，出错时 `console.error(err.message)` 后设置 `process.exitCode = 1` 并 `return`。如果发现设了 `exitCode` 后进程迟迟不退出，说明有未释放的句柄（如 `server.close()` 没调、数据库连接没关、`setInterval` 没清），用 `console.log(process.getActiveResourcesInfo())` 查出来关掉即可。
 
 ## 标准输出会不会被截断？
 
