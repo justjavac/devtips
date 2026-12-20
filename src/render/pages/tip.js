@@ -43,6 +43,15 @@ export function tipPage(site, assets, tip) {
   ${newer ? `<a class="pager-link pager-next" href="${tipUrl(newer.slug)}"><span class="pager-label">下一篇 →</span><span class="pager-title">${escapeHtml(newer.title)}</span></a>` : '<span></span>'}
 </nav>`;
 
+  const tagLinks = tip.tags
+    .filter((tag) => site.byTag.has(tag))
+    .map(
+      (tag) =>
+        `<a class="badge tool-badge" href="/tags/${encodeURIComponent(tag)}/">${escapeHtml(tag)}</a>`,
+    )
+    .join('');
+  const tagRow = tagLinks ? `<div class="mt-4">${tagLinks}</div>` : '';
+
   const body = `
 <article>
   <nav class="breadcrumb" aria-label="面包屑">
@@ -64,6 +73,7 @@ export function tipPage(site, assets, tip) {
         <button type="button" class="btn" data-variant="outline" data-size="sm" data-copy-markdown="${tipUrl(tip.slug)}index.md">${icons.copy()} 复制 Markdown</button>
       </span>
     </div>
+    ${tagRow}
   </header>
   ${deprecatedBanner}
   <div class="summary-box">
@@ -80,23 +90,25 @@ ${relatedSection}
 ${pager}`;
 
   const techArticle = {
-    '@context': 'https://schema.org',
     '@type': 'TechArticle',
     headline: tip.title,
     description: tip.summary,
     datePublished: tip.publishedAt,
     dateModified: tip.verifiedAt,
     articleSection: category.name,
-    author: { '@type': 'Organization', name: SITE.name, url: `${SITE.url}/about/` },
+    inLanguage: 'zh-CN',
+    author: {
+      '@type': 'Person',
+      name: SITE.authorName,
+      url: 'https://github.com/justjavac',
+    },
     publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
     mainEntityOfPage: `${SITE.url}${tipUrl(tip.slug)}`,
   };
   const firstImg = (tip.html || '').match(/<img[^>]+src="(\/[^"]+)"/);
   if (firstImg) techArticle.image = `${SITE.url}${firstImg[1]}`;
 
-  const breadcrumbItems = [
-    { '@type': 'ListItem', position: 1, name: '首页', item: `${SITE.url}/` },
-  ];
+  const breadcrumbItems = [{ '@type': 'ListItem', position: 1, name: '首页', item: `${SITE.url}/` }];
   if (categoryPublic) {
     breadcrumbItems.push({
       '@type': 'ListItem',
@@ -111,10 +123,16 @@ ${pager}`;
     name: tip.title,
     item: `${SITE.url}${tipUrl(tip.slug)}`,
   });
-  const breadcrumbLd = {
+
+  const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: breadcrumbItems,
+    '@graph': [
+      techArticle,
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbItems,
+      },
+    ],
   };
 
   return layout({
@@ -123,8 +141,9 @@ ${pager}`;
     path: tipUrl(tip.slug),
     body,
     assets,
-    jsonLd: [techArticle, breadcrumbLd],
+    jsonLd,
     ogType: 'article',
+    ogImage: firstImg ? `${SITE.url}${firstImg[1]}` : undefined,
     site,
   });
 }

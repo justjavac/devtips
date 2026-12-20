@@ -22,8 +22,8 @@ function header(path, site) {
     <a href="/" class="logo font-mono" aria-label="${SITE.name} 首页">DevTips</a>
     <nav class="hidden items-center gap-1 sm:flex" aria-label="主导航">${links}</nav>
     <div class="ml-auto flex items-center gap-2">
-      <button type="button" class="btn" data-variant="outline" data-size="sm" data-search-open>
-        ${icons.search()}<kbd class="kbd hidden sm:inline">⌘K</kbd>
+      <button type="button" class="btn" data-variant="outline" data-size="sm" data-search-open aria-label="打开搜索（快捷键 Ctrl+K）">
+        ${icons.search()}<kbd class="kbd hidden sm:inline">Ctrl K</kbd>
       </button>
       <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" data-theme-toggle aria-label="切换深浅色主题">
         <span class="theme-icon-sun">${icons.sun()}</span><span class="theme-icon-moon">${icons.moon()}</span>
@@ -44,6 +44,9 @@ function footer() {
     <div class="logo font-mono">DevTips</div>
     <p class="footer-tagline">${escapeHtml(SITE.tagline)}</p>
     <nav class="footer-links mt-4" aria-label="页脚导航">
+      <a href="/categories/">栏目</a>
+      <a href="/tools/">工具</a>
+      <a href="/tags/">标签</a>
       <a href="/about/">关于本站</a>
       <a href="/privacy/">隐私政策</a>
       <a href="/contact/">联系我们</a>
@@ -74,7 +77,7 @@ function searchDialog() {
 </dialog>`;
 }
 
-export function layout({ title, description = SITE.description, path = '/', body, assets, jsonLd, ogType = 'website', prevUrl, nextUrl, site, robots, allowAds = true }) {
+export function layout({ title, description = SITE.description, path = '/', body, assets, jsonLd, ogType = 'website', ogImage, prevUrl, nextUrl, site, robots, allowAds = true }) {
   const fullTitle = path === '/' ? `${SITE.name} — ${SITE.tagline}` : `${title} · ${SITE.name}`;
   const canonical = `${SITE.url}${path}`;
   const cssTags = (assets?.css ?? []).map((href) => `<link rel="stylesheet" href="${escapeAttr(href)}">`).join('\n  ');
@@ -84,6 +87,9 @@ export function layout({ title, description = SITE.description, path = '/', body
     ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${escapeAttr(ADSENSE_CLIENT)}" crossorigin="anonymous"></script>`
     : '';
   const robotsTag = robots ? `<meta name="robots" content="${escapeAttr(robots)}">` : '';
+  const defaultCover = `${SITE.url}/images/og-cover.png`;
+  const shareImage = ogImage || defaultCover;
+  const isDefaultCover = shareImage === defaultCover;
 
   return `<!doctype html>
 <html lang="zh-CN">
@@ -101,7 +107,13 @@ export function layout({ title, description = SITE.description, path = '/', body
   <meta property="og:title" content="${escapeAttr(fullTitle)}">
   <meta property="og:description" content="${escapeAttr(description)}">
   <meta property="og:url" content="${escapeAttr(canonical)}">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="${escapeAttr(shareImage)}">
+  <meta property="og:image:alt" content="${escapeAttr(fullTitle)}">
+  ${isDefaultCover ? '<meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">' : ''}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeAttr(fullTitle)}">
+  <meta name="twitter:description" content="${escapeAttr(description)}">
+  <meta name="twitter:image" content="${escapeAttr(shareImage)}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="${SITE.name} RSS" href="/feed.xml">
   ${adsenseTag}

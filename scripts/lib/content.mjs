@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { createMarkdownRenderer } from './markdown.mjs';
+import { enhanceImages } from './images.mjs';
 import {
   MIN_CATEGORY_TIPS,
   MIN_TOOL_TIPS,
@@ -102,7 +103,7 @@ export async function loadSite(root) {
         draft: false,
         verifiedAt: normalizeDate(fm.verifiedAt, 'verifiedAt', file),
         publishedAt: normalizeDate(fm.publishedAt, 'publishedAt', file),
-        html: md.render(content),
+        html: enhanceImages(md.render(content), root),
         raw,
       });
     }

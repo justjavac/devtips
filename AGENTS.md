@@ -30,6 +30,7 @@
   - build：`onAfterBuild` 从 manifest 读取带 hash 的静态资源路径，把所有路由写入 `dist/`。
 - 新增页面类型或分页时改 `src/render/index.js` 的 `buildRoutes`；站点常量（名称、域名、GitHub、作者与联系邮箱）改 `src/render/site.js`。
 - **列表页均为纯静态分页**：首页与公开栏目、工具、标签详情页每页 10 条（`PAGE_SIZE` 在 `src/render/index.js`），共用 `src/render/components/pagination.js`，带页码导航与 `rel="prev"/"next"`。`sitemap.xml` 直接从 `buildRoutes` 实际生成的 HTML 路由（排除 `404.html`）生成，与磁盘产物一一对应。
+- **图片与分享卡片**：正文 PNG 图片在 `scripts/lib/images.mjs` 构建时自动注入真实 `width`/`height`（读取 IHDR）与 `decoding="async"` 防 CLS；社交分享默认封面为 `public/images/og-cover.png`（1200×630），文章有首图时自动作为 `og:image`（`summary_large_image`）。文章标签仅链接 `site.byTag` 中已有公开页的标签（≥3 篇），不产生孤儿页或死链。
 
 ## 合规页面与广告配置
 

@@ -779,3 +779,23 @@ html.dark .code-block .shiki span {
 .notfound .btn {
   margin-top: 2rem;
 }
+
+.btn.is-copied {
+  color: var(--verified);
+  border-color: var(--verified);
+}
+
+.btn.is-failed {
+  color: var(--destructive, #dc2626);
+}
+
+.search-item-summary {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

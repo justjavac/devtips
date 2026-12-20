@@ -85,11 +85,16 @@ for (const file of htmlFiles) {
       errors.push(`内部死链: ${path.relative(distDir, file)} -> ${href}（期望文件 ${target}）`);
     }
   }
-  for (const m of html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)) {
+  for (const m of html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"[^>]*>/g)) {
     const src = m[1];
-    if (!src.startsWith('/')) continue;
-    if (!fileSet.has(src.replace(/^\/+/, ''))) {
-      errors.push(`缺失本地图片: ${path.relative(distDir, file)} -> ${src}`);
+    const tag = m[0];
+    if (src.startsWith('/')) {
+      if (!fileSet.has(src.replace(/^\/+/, ''))) {
+        errors.push(`缺失本地图片: ${path.relative(distDir, file)} -> ${src}`);
+      }
+      if (!/\bwidth="\d+"/.test(tag) || !/\bheight="\d+"/.test(tag)) {
+        errors.push(`图片缺少 width/height 属性（CLS 风险）: ${path.relative(distDir, file)} -> ${src}`);
+      }
     }
   }
 }

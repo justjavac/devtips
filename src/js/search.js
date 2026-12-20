@@ -10,10 +10,17 @@ export function initSearch() {
   let active = -1;
 
   const loadIndex = () => {
-    indexPromise ||= fetch('/search-index.json').then((res) => {
-      if (!res.ok) throw new Error('search index unavailable');
-      return res.json();
-    });
+    if (!indexPromise) {
+      indexPromise = fetch('/search-index.json')
+        .then((res) => {
+          if (!res.ok) throw new Error('search index unavailable');
+          return res.json();
+        })
+        .catch((err) => {
+          indexPromise = null;
+          throw err;
+        });
+    }
     return indexPromise;
   };
 
@@ -61,7 +68,8 @@ export function initSearch() {
         (item, i) => `<li>
           <a href="/tips/${item.slug}/" class="search-item${i === active ? ' is-active' : ''}" data-index="${i}">
             <span class="search-item-title">${highlight(item.title, query)}</span>
-            <span class="search-item-meta">${escapeHtml([item.categoryName, item.tools.join(' / ')].filter(Boolean).join(' · ') + ` · 实测于 ${item.verifiedAt}`)}</span>
+            <span class="search-item-summary">${highlight(item.summary || '', query)}</span>
+            <span class="search-item-meta">${escapeHtml([item.categoryName, item.tools.join(' / ')].filter(Boolean).join(' · ') + ` · 更新于 ${item.publishedAt}`)}</span>
           </a>
         </li>`,
       )

@@ -134,6 +134,19 @@ ${intro}
     <span class="section-meta">${tools.length} 个</span>
   </div>
   <div class="tool-cloud">${toolCloud}</div>
+</section>
+<section class="mt-12" aria-label="按标签浏览">
+  <div class="section-head">
+    <h2 class="section-title">按标签浏览</h2>
+    <span class="section-meta"><a href="/tags/">全部标签 →</a></span>
+  </div>
+  <div class="tool-cloud">${[...site.byTag.entries()]
+    .sort((a, b) => b[1].length - a[1].length)
+    .map(
+      ([tag, items]) =>
+        `<a class="badge tool-badge" href="/tags/${encodeURIComponent(tag)}/">${escapeHtml(tag)} <span class="tool-count">${items.length}</span></a>`,
+    )
+    .join('')}</div>
 </section>`;
 
   const jsonLd =
