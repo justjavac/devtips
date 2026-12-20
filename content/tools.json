@@ -1,11 +1,11 @@
 [
   {
-    "slug": "powertoys",
-    "name": "PowerToys",
-    "desc": "微软官方开源的效率增强套件：启动器、OCR、窗口置顶、分屏等",
-    "url": "https://github.com/microsoft/PowerToys",
-    "pricing": "免费（MIT 开源）",
-    "availability": "国内直连可用；winget / 微软商店可装"
+    "slug": "claude-code",
+    "name": "Claude Code",
+    "desc": "Anthropic 官方终端 AI 编程助手",
+    "url": "https://www.anthropic.com/claude-code",
+    "pricing": "订阅制（Pro / Max）或 API 按量计费",
+    "availability": "国内直连不可用，需境外网络与账号"
   },
   {
     "slug": "codex",
@@ -14,6 +14,22 @@
     "url": "https://github.com/openai/codex",
     "pricing": "CLI 免费开源；使用需 ChatGPT 订阅或 API 额度",
     "availability": "国内访问需代理；可接 OpenAI 或兼容 Responses API 的第三方模型"
+  },
+  {
+    "slug": "copilot",
+    "name": "GitHub Copilot",
+    "desc": "GitHub 与 OpenAI 的代码补全与 AI 编程助手",
+    "url": "https://github.com/features/copilot",
+    "pricing": "免费版 + Pro 订阅制",
+    "availability": "国内访问通常需要代理"
+  },
+  {
+    "slug": "cursor",
+    "name": "Cursor",
+    "desc": "基于 VS Code 的 AI 编程编辑器",
+    "url": "https://cursor.com",
+    "pricing": "免费额度 + Pro 订阅制",
+    "availability": "国内访问通常需要代理"
   },
   {
     "slug": "fzf",
@@ -32,12 +48,12 @@
     "availability": "国内直连可用；winget install jqlang.jq"
   },
   {
-    "slug": "scoop",
-    "name": "Scoop",
-    "desc": "免管理员的 Windows 命令行包管理器，工具装进用户目录",
-    "url": "https://scoop.sh/",
-    "pricing": "免费（MIT 开源）",
-    "availability": "国内直连可用；安装脚本一键部署"
+    "slug": "kimi-cli",
+    "name": "Kimi CLI",
+    "desc": "月之暗面开源的命令行 AI 编程助手",
+    "url": "https://github.com/MoonshotAI/kimi-cli",
+    "pricing": "CLI 开源免费；模型走 Kimi API 按量或会员额度",
+    "availability": "国内直连可用"
   },
   {
     "slug": "nvm-windows",
@@ -46,5 +62,37 @@
     "url": "https://github.com/coreybutler/nvm-windows",
     "pricing": "免费（MIT 开源）",
     "availability": "国内直连可用；GitHub Releases 下载安装"
+  },
+  {
+    "slug": "powertoys",
+    "name": "PowerToys",
+    "desc": "微软官方开源的效率增强套件：启动器、OCR、窗口置顶、分屏等",
+    "url": "https://github.com/microsoft/PowerToys",
+    "pricing": "免费（MIT 开源）",
+    "availability": "国内直连可用；winget / 微软商店可装"
+  },
+  {
+    "slug": "scoop",
+    "name": "Scoop",
+    "desc": "免管理员的 Windows 命令行包管理器，工具装进用户目录",
+    "url": "https://scoop.sh/",
+    "pricing": "免费（MIT 开源）",
+    "availability": "国内直连可用；安装脚本一键部署"
+  },
+  {
+    "slug": "trae",
+    "name": "TRAE",
+    "desc": "字节跳动推出的 AI 编程 IDE",
+    "url": "https://www.trae.cn",
+    "pricing": "国内版免费（含内置模型额度）",
+    "availability": "国内直连可用（TRAE 国内版）"
+  },
+  {
+    "slug": "windsurf",
+    "name": "Windsurf",
+    "desc": "主打 Agent 编程的 AI 原生 IDE",
+    "url": "https://windsurf.com",
+    "pricing": "免费额度 + Pro 订阅制",
+    "availability": "国内访问通常需要代理"
   }
 ]

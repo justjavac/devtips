@@ -1,6 +1,7 @@
 import { SITE } from '../site.js';
 import { escapeAttr, escapeHtml } from '../utils.js';
 import { layout } from '../layout.js';
+import { icons } from '../icons.js';
 import { tipCard } from '../components/tip-card.js';
 import { dirList } from '../components/dir-list.js';
 
@@ -74,11 +75,30 @@ export function homePage(site, assets, pageSize, page = 1) {
 
   const path = pageHref(safePage);
 
+  const intro =
+    safePage === 1
+      ? `<section class="home-intro" aria-label="站点介绍">
+    <h1 class="home-tagline">${escapeHtml(SITE.tagline)}</h1>
+    <p class="home-lead">${escapeHtml(SITE.description)}</p>
+    <button type="button" class="home-search" data-search-open aria-label="打开搜索">
+      <span class="home-search-icon">${icons.search()}</span>
+      <span class="home-search-placeholder">搜索技巧、工具、标签…</span>
+      <kbd class="kbd">Ctrl K</kbd>
+    </button>
+  </section>`
+      : '';
+
+  const sectionTitle =
+    safePage === 1
+      ? `<h2 class="section-title">最新</h2>`
+      : `<h1 class="section-title">最新技巧（第 ${safePage} 页）</h1>`;
+
   const body = `
+${intro}
 <section aria-label="最新技巧">
   <div class="section-head">
-    <h2 class="section-title">最新</h2>
-    <span class="section-meta">${tips.length} 条</span>
+    ${sectionTitle}
+    <span class="section-meta">${tips.length} 条${totalPages > 1 ? ` · 第 ${safePage}/${totalPages} 页` : ''}</span>
   </div>
   <div class="tip-list">
     ${pageItems.map((tip) => tipCard(tip, site)).join('\n    ')}

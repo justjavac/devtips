@@ -95,9 +95,17 @@ export async function loadSite(root) {
     tip.newerSlug = tips[i - 1]?.slug ?? null;
   });
   for (const tip of tips) {
-    const sameTool = tips.filter((t) => t.slug !== tip.slug && t.tools.some((tool) => tip.tools.includes(tool)));
-    const sameTag = tips.filter((t) => t.slug !== tip.slug && t.tags.some((tag) => tip.tags.includes(tag)));
-    tip.related = [...new Set([...sameTool, ...sameTag])].slice(0, 3).map((t) => t.slug);
+    tip.related = tips
+      .filter((t) => t.slug !== tip.slug)
+      .map((t) => {
+        const sharedTools = t.tools.filter((tool) => tip.tools.includes(tool)).length;
+        const sharedTags = t.tags.filter((tag) => tip.tags.includes(tag)).length;
+        return { slug: t.slug, score: sharedTools * 2 + sharedTags, publishedAt: t.publishedAt };
+      })
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score || b.publishedAt.localeCompare(a.publishedAt))
+      .slice(0, 3)
+      .map((entry) => entry.slug);
   }
 
   const issuesDir = path.join(contentDir, 'issues');

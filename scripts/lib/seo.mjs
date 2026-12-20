@@ -34,20 +34,24 @@ export function buildSitemap(site, pageSize = 10) {
   const add = (loc, lastmod) => {
     urls.push(`  <url>\n    <loc>${SITE.url}${loc}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}\n  </url>`);
   };
+  const latest = (items, fallback) => items?.[0]?.publishedAt ?? fallback;
 
-  add('/', site.tips[0]?.publishedAt);
+  const siteLatest = site.tips[0]?.publishedAt;
   const totalPages = Math.ceil(site.tips.length / pageSize);
-  for (let page = 2; page <= totalPages; page += 1) add(`/page/${page}/`);
-  for (const tip of site.tips) add(tipUrl(tip.slug), tip.verifiedAt);
-  add('/categories/');
-  for (const category of site.categories) add(`/categories/${category.slug}/`);
-  add('/tools/');
-  for (const tool of site.tools) add(`/tools/${tool.slug}/`);
-  add('/tags/');
-  for (const tag of site.byTag.keys()) add(`/tags/${encodeURIComponent(tag)}/`);
-  add('/issues/');
-  for (const issue of site.issues) add(`/issues/${issue.month}/`);
-  add('/about/');
+  add('/', siteLatest);
+  for (let page = 2; page <= totalPages; page += 1) {
+    add(`/page/${page}/`, site.tips[(page - 1) * pageSize]?.publishedAt ?? siteLatest);
+  }
+  for (const tip of site.tips) add(tipUrl(tip.slug), tip.verifiedAt ?? tip.publishedAt);
+  add('/categories/', siteLatest);
+  for (const category of site.categories) add(`/categories/${category.slug}/`, latest(site.byCategory.get(category.slug), siteLatest));
+  add('/tools/', siteLatest);
+  for (const tool of site.tools) add(`/tools/${tool.slug}/`, latest(site.byTool.get(tool.slug), siteLatest));
+  add('/tags/', siteLatest);
+  for (const [tag, items] of site.byTag) add(`/tags/${encodeURIComponent(tag)}/`, latest(items, siteLatest));
+  add('/issues/', latest(site.issues, siteLatest));
+  for (const issue of site.issues) add(`/issues/${issue.month}/`, issue.publishedAt);
+  add('/about/', siteLatest);
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

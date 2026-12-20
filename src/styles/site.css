@@ -158,9 +158,6 @@ html.dark .theme-icon-moon {
 }
 
 .tip-item {
-  display: grid;
-  grid-template-columns: 3.4rem 1fr;
-  gap: 0 1.1rem;
   padding: 1.1rem 0.25rem;
   border-top: 1px solid var(--border);
 }
@@ -169,13 +166,56 @@ html.dark .theme-icon-moon {
   border-bottom: 1px solid var(--border);
 }
 
-.tip-item-date {
-  padding-top: 0.22rem;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.78rem;
+.home-intro {
+  padding: 0.5rem 0 1.5rem;
+}
+
+.home-tagline {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.home-lead {
+  margin: 0.5rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.75;
   color: var(--muted-foreground);
-  transition: color 0.12s;
+}
+
+.home-search {
+  margin-top: 1.1rem;
+  width: 100%;
+  max-width: 34rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card, transparent);
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.home-search:hover {
+  border-color: var(--verified);
+  color: var(--foreground);
+}
+
+.home-search-icon svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.home-search-placeholder {
+  flex: 1;
 }
 
 .tip-item-title {
@@ -189,10 +229,6 @@ html.dark .theme-icon-moon {
 }
 
 .tip-item-title a:hover {
-  color: var(--verified);
-}
-
-.tip-item:hover .tip-item-date {
   color: var(--verified);
 }
 
@@ -212,13 +248,8 @@ html.dark .theme-icon-moon {
 }
 
 @media (max-width: 639px) {
-  .tip-item {
-    grid-template-columns: 2.9rem 1fr;
-    gap: 0 0.75rem;
-  }
-
-  .tip-item-date {
-    font-size: 0.72rem;
+  .home-tagline {
+    font-size: 1.4rem;
   }
 }
 

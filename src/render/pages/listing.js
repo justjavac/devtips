@@ -41,7 +41,7 @@ export function categoriesIndexPage(site, assets) {
   <p class="listing-desc">每条技巧只属于一个栏目，URL 与分类保持稳定。</p>
 </header>
 ${rows}`;
-  return layout({ title: '栏目', description: 'DevTips 栏目：AI 编程工具、Prompt 与上下文工程、AI 工作流、基础开发技巧。', path: '/categories/', body, assets });
+  return layout({ title: '栏目', description: `DevTips 栏目：${site.categories.map((c) => c.name).join('、')}。`, path: '/categories/', body, assets });
 }
 
 export function toolsIndexPage(site, assets) {
@@ -62,7 +62,7 @@ export function toolsIndexPage(site, assets) {
   <p class="listing-desc">按工具浏览技巧。每个工具页附官网、定价与国内可用性档案。</p>
 </header>
 ${rows}`;
-  return layout({ title: '工具', description: '按开发工具浏览实测技巧：Cursor、Claude Code、Kimi CLI、Git、Copilot 等。', path: '/tools/', body, assets });
+  return layout({ title: '工具', description: `按开发工具浏览实测技巧：${site.tools.slice(0, 6).map((t) => t.name).join('、')}等。`, path: '/tools/', body, assets });
 }
 
 export function toolPage(site, assets, tool) {

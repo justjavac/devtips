@@ -17,7 +17,7 @@
 | 包管理器 | pnpm | Rstack 生态惯例，见假设 §10 |
 | 部署 | 纯静态产物（`dist/`）→ 静态托管/CDN；ICP 备案前用境外节点，备案后切国内 CDN | 见假设 §10 |
 
-**与 PLAN §7 的对应**：栏目冷启动砍到 4 个（`ai-tools` / `prompting` / `workflow` / `dev-basics`，MCP 与 LLM API 后拆）、难度分级与首页"热门"后置、满 30 篇时出第一期月刊——均按 PLAN 建议执行，本方案不再重复论证。
+**与 PLAN §7 的对应**：栏目冷启动砍到 4 个（`ai-tools` / `prompting` / `workflow` / `dev-basics`，MCP 与 LLM API 后拆；上线后按需扩展新栏目）、难度分级与首页"热门"后置、满 30 篇时出第一期月刊——均按 PLAN 建议执行，本方案不再重复论证。
 
 ## 2. 总体架构
 
@@ -41,7 +41,7 @@ devtips/
 │   ├── tips/*.md                # 技巧正文（frontmatter + 正文）
 │   ├── issues/2026-11.md        # 月刊：frontmatter(month, title) + 手写导语
 │   ├── tools.json               # 工具档案：名称/官网/定价/国内可用性（手工维护）
-│   └── categories.json          # 4 个栏目的名称/slug/一句话描述
+│   └── categories.json          # 栏目的名称/slug/一句话描述（冷启动 4 个，可扩展）
 ├── src/
 │   ├── main.js                  # 浏览器端唯一入口：import CSS + 初始化各交互模块
 │   ├── js/                      # theme.js / search.js / copy.js
@@ -106,7 +106,7 @@ deprecated:                                          # 可选：PLAN §2.3 失�
 
 | 路径 | 内容 |
 |---|---|
-| `/index.html` | 首页：定位语 + 搜索框 + 卡片流（首屏 10 条）+ 栏目入口 4 格 + 工具徽章云 |
+| `/index.html` | 首页：定位语 + 搜索框 + 卡片流（首屏 10 条）+ 栏目入口 + 工具徽章云 |
 | `/tips/:slug/index.html` | 详情页（BLUF 结构，见 PLAN §5.3） |
 | `/tips/:slug/index.md` | 同篇 Markdown 原文（"复制 Markdown"按钮的 fetch 目标 + AI 爬虫友好） |
 | `/categories/:cat/`、`/tools/:tool/`、`/tags/:tag/` | 聚合页 |
