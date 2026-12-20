@@ -2,7 +2,7 @@
 title: "takeown：夺回文件所有权"
 slug: takeown
 summary: "文件删不掉提示权限？takeown /F 夺所有权，再 icacls 授权即可操作。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-12-04

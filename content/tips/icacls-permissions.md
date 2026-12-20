@@ -2,7 +2,7 @@
 title: "icacls：命令行查看和修改 NTFS 权限"
 slug: icacls-permissions
 summary: "icacls 文件看权限，/grant 授权 /deny 拒绝，脚本化权限管理。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-12-04

@@ -2,7 +2,7 @@
 title: "Windows：手机热点开\"按流量计费\"，系统更新乖乖排队"
 slug: win-metered-connection
 summary: "把热点 Wi-Fi 设为按流量计费，Windows 自动收紧后台更新和同步。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-15

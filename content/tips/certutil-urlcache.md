@@ -2,7 +2,7 @@
 title: "certutil -urlcache：清空证书缓存"
 slug: certutil-urlcache
 summary: "certutil -urlcache * delete 清理 CRL/OCSP 缓存，证书更新后排查用。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-24

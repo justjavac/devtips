@@ -2,7 +2,7 @@
 title: "scp 与 sftp：SSH 传文件"
 slug: scp-sftp
 summary: "scp 一行拷文件到远程，sftp 交互式管理远程目录。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "OpenSSH 9.x"
 verifiedAt: 2026-09-21

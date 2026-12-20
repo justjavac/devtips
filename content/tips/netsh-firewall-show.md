@@ -2,7 +2,7 @@
 title: "netsh advfirewall：查看防火墙当前状态"
 slug: netsh-firewall-show
 summary: "netsh advfirewall show allprofiles 看三个配置文件防火墙开关，异常排查第一步。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-12-15

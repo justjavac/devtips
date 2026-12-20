@@ -2,7 +2,7 @@
 title: "Windows：动态锁，拿着手机离开电脑自动锁屏"
 slug: win-dynamic-lock
 summary: "手机与电脑蓝牙配对后开启动态锁，人走远了电脑自己锁屏。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-15

@@ -2,7 +2,7 @@
 title: "SmartScreen：拦截未知程序的那道蓝窗"
 slug: smartscreen-basics
 summary: "Windows 下载的程序首次运行弹蓝窗，点'更多信息'才能运行，别乱点。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-25

@@ -2,7 +2,7 @@
 title: "npm：outdated 看过期依赖，audit 查已知漏洞"
 slug: npm-outdated-audit
 summary: "npm outdated 列过期依赖三列对比，npm audit 按依赖树查漏洞并分级。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "npm 11 / pnpm 12"
 verifiedAt: 2026-11-21

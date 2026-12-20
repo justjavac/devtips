@@ -2,7 +2,7 @@
 title: "网络：Test-NetConnection 测端口通不通"
 slug: test-netconnection
 summary: "Test-NetConnection 测 TCP 连通性，-Port 指定端口，比 ping 更接近真相。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-11-22

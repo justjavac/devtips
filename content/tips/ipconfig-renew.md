@@ -2,7 +2,7 @@
 title: "ipconfig /release 与 /renew：重新获取 IP"
 slug: ipconfig-renew
 summary: "ipconfig /release + /renew 重新租约，换路由器或网段冲突后救急。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-23

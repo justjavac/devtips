@@ -2,7 +2,7 @@
 title: "PowerShell：Invoke-WebRequest 下载文件"
 slug: ps-download
 summary: "Invoke-WebRequest -Uri -OutFile 直接下载，带进度、支持代理与请求头。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-14

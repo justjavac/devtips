@@ -2,7 +2,7 @@
 title: "Resolve-DnsName：PowerShell 查 DNS"
 slug: resolve-dnsname
 summary: "Resolve-DnsName 直接返回 IP 对象，不用解析 nslookup 文本。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-24

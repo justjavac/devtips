@@ -2,7 +2,7 @@
 title: "netstat：常用参数组合速查"
 slug: netstat-basics
 summary: "netstat -an 看所有连接，-b 看进程名，-e 看网卡统计。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-29

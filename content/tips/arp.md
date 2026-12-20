@@ -2,7 +2,7 @@
 title: "arp -a：看 IP 与 MAC 地址的对应表"
 slug: arp
 summary: "arp -a 列出局域网内 IP-MAC 映射，排查 IP 冲突与网关异常。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-29

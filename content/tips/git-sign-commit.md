@@ -2,7 +2,7 @@
 title: "Git：提交签名，确认代码出自你手"
 slug: git-sign-commit
 summary: "git config 开启 GPG 签名，GitHub 上提交旁多出 Verified 标。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Git 2.45"
 verifiedAt: 2026-09-12

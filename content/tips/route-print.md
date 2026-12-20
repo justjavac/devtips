@@ -2,7 +2,7 @@
 title: "route print：看路由表"
 slug: route-print
 summary: "route print 列出本机路由，排查双网卡/VPN 下流量走错出口。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-29

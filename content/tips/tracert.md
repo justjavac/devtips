@@ -2,7 +2,7 @@
 title: "tracert：看数据包在哪一跳断了"
 slug: tracert
 summary: "tracert 逐跳显示路由与延迟，定位是家里断、运营商断还是远端断。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-28

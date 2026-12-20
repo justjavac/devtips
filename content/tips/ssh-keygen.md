@@ -2,7 +2,7 @@
 title: "ssh-keygen：生成 SSH 密钥对"
 slug: ssh-keygen
 summary: "ssh-keygen -t ed25519 生成密钥，GitHub/GitLab 免密推送。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "OpenSSH 9.x"
 verifiedAt: 2026-09-21

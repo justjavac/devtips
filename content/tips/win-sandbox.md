@@ -2,7 +2,7 @@
 title: "Windows：Windows 沙盒，一次性干净系统随便造"
 slug: win-sandbox
 summary: "可疑文件丢进沙盒里运行，关闭即焚毁全部痕迹，不留任何数据。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11 专业版"
 verifiedAt: 2026-11-15

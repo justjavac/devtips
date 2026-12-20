@@ -2,7 +2,7 @@
 title: "Git：credential.helper，凭据存哪最安全"
 slug: git-credential-helper
 summary: "manager / store 存储 HTTPS 凭据，免每次输密码；store 是明文慎用。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Git 2.45"
 verifiedAt: 2026-09-15

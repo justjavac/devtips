@@ -2,7 +2,7 @@
 title: "Get-NetFirewallRule：查防火墙规则"
 slug: get-netfirewallrule
 summary: "Get-NetFirewallRule 按名称/方向/状态过滤规则，比图形界面翻列表快。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-12-16

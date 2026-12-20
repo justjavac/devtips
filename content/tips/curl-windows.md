@@ -2,7 +2,7 @@
 title: "curl.exe：Windows 自带的 curl 真身"
 slug: curl-windows
 summary: "Windows 自带 curl.exe，测接口、下文件、跟重定向一条命令。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "curl 8.x"
 verifiedAt: 2026-09-22

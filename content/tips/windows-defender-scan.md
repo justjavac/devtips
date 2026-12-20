@@ -2,7 +2,7 @@
 title: "Defender 命令行扫描：MpCmdRun"
 slug: windows-defender-scan
 summary: "Windows 安全中心自带命令行杀毒，快速扫描文件不装第三方软件。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-25

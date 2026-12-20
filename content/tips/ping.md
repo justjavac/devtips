@@ -2,7 +2,7 @@
 title: "ping：测连通性与延迟"
 slug: ping
 summary: "ping -t 持续测、-n 指定次数、-l 指定包大小，判断断流丢包第一步。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-28

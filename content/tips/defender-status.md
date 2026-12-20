@@ -2,7 +2,7 @@
 title: "Get-MpComputerStatus：查看 Defender 防护状态"
 slug: defender-status
 summary: "Get-MpComputerStatus 一行看实时防护、病毒库更新时间，脚本巡检用。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-25

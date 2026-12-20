@@ -2,7 +2,7 @@
 title: "网络：ipconfig /flushdns 清 DNS 缓存"
 slug: ipconfig-flushdns
 summary: "域名改了 IP 还连旧地址？ipconfig /flushdns 清本机 DNS 缓存立生效。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-22

@@ -2,7 +2,7 @@
 title: "netsh interface ip show config：看本机 IP 与 DNS"
 slug: netsh-interface-show
 summary: "netsh 列出每个网卡的 IP、网关、DHCP 状态，排查网络配置一目了然。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-23

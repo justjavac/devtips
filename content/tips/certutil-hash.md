@@ -2,7 +2,7 @@
 title: "certutil -hashfile：系统自带的文件哈希工具"
 slug: certutil-hash
 summary: "certutil -hashfile 文件 SHA256 算哈希，不装任何工具校验下载完整性。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-24

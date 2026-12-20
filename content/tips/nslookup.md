@@ -2,7 +2,7 @@
 title: "nslookup：查 DNS 解析结果"
 slug: nslookup
 summary: "nslookup 域名 查解析到的 IP，换 DNS 服务器对比排查解析异常。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-28

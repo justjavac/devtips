@@ -2,7 +2,7 @@
 title: "Windows：以其他用户身份运行，低成本隔离流氓软件"
 slug: win-runas-other-user
 summary: "新建受限账户，用 runas 让不信任的软件在受限身份下跑，扫盘也翻不了天。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-15

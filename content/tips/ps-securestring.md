@@ -2,7 +2,7 @@
 title: "PowerShell：ConvertFrom-SecureString 加密保存密码"
 slug: ps-securestring
 summary: "ConvertFrom-SecureString 用 Windows DPAPI 加密密码存文件，免明文写脚本。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "PowerShell 5.1 / 7.7"
 verifiedAt: 2026-12-20

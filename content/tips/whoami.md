@@ -2,7 +2,7 @@
 title: "whoami：当前用户与权限信息"
 slug: whoami
 summary: "whoami /groups 查所属用户组，/priv 查特权，脚本里判断权限用。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-04

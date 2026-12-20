@@ -2,7 +2,7 @@
 title: "Node.js：内置 fetch，不再装 node-fetch"
 slug: node-fetch
 summary: "Node 18+ 原生支持全局 fetch，GET/POST 一行搞定。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Node.js 26"
 verifiedAt: 2026-09-17

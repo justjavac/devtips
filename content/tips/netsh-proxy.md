@@ -2,7 +2,7 @@
 title: "netsh winhttp：查看与设置系统级代理"
 slug: netsh-proxy
 summary: "netsh winhttp show proxy 看 WinHTTP 代理，命令行工具不走系统代理时用它。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-09-22

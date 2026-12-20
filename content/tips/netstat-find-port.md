@@ -2,7 +2,7 @@
 title: "网络：netstat -ano 找到占用端口的进程"
 slug: netstat-find-port
 summary: "netstat -ano | findstr :端口 秒查端口被谁占用，配合 tasklist 定位进程。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-11-22

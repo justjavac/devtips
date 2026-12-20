@@ -2,7 +2,7 @@
 title: "Get-NetAdapter：网卡状态与速度"
 slug: get-netadapter
 summary: "Get-NetAdapter 列出所有网卡及链路速度，千兆只跑百兆先查这里。"
-category: dev-basics
+category: network-security
 tools: []
 toolVersion: "Windows 10 / 11"
 verifiedAt: 2026-10-31
