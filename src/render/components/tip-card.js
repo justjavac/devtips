@@ -5,7 +5,7 @@ export function tipCard(tip, site) {
   const tools = tip.tools
     .map((slug) => site.toolsBySlug[slug])
     .filter(Boolean)
-    .map(toolBadge)
+    .map((tool) => toolBadge(tool, site))
     .join('');
   return `<article class="tip-item">
   <div class="tip-item-body">

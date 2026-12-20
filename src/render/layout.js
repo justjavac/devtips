@@ -1,19 +1,26 @@
-import { SITE } from './site.js';
+import { SITE, ADSENSE_CLIENT } from './site.js';
 import { icons } from './icons.js';
 import { escapeAttr, escapeHtml } from './utils.js';
 
 const themeInitScript = `(function(){try{var s=localStorage.getItem('theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
 
-function header(path) {
-  const navLinks = SITE.nav.map((item) => {
-    const active = item.href === '/' ? path === '/' : path.startsWith(item.href);
+function navItems(site) {
+  const items = [...SITE.nav];
+  if (site?.issues?.length) items.push({ label: '月刊', href: '/issues/' });
+  items.push({ label: '关于', href: '/about/' });
+  return items;
+}
+
+function header(path, site) {
+  const links = navItems(site).map((item) => {
+    const active = item.href === '/' ? path === '/' || path.startsWith('/page/') : path.startsWith(item.href);
     return `<a href="${item.href}" class="nav-link${active ? ' is-active' : ''}"${active ? ' aria-current="page"' : ''}>${item.label}</a>`;
   }).join('');
 
   return `<header class="site-header">
   <div class="mx-auto flex h-14 max-w-4xl items-center gap-3 px-4">
     <a href="/" class="logo font-mono" aria-label="${SITE.name} 首页">DevTips</a>
-    <nav class="hidden items-center gap-1 sm:flex" aria-label="主导航">${navLinks}</nav>
+    <nav class="hidden items-center gap-1 sm:flex" aria-label="主导航">${links}</nav>
     <div class="ml-auto flex items-center gap-2">
       <button type="button" class="btn" data-variant="outline" data-size="sm" data-search-open>
         ${icons.search()}<kbd class="kbd hidden sm:inline">⌘K</kbd>
@@ -23,7 +30,7 @@ function header(path) {
       </button>
       <details class="mobile-nav sm:hidden">
         <summary class="btn" data-variant="ghost" data-size="icon-sm" aria-label="打开菜单">${icons.menu()}</summary>
-        <nav class="mobile-nav-panel" aria-label="移动端导航">${navLinks}</nav>
+        <nav class="mobile-nav-panel" aria-label="移动端导航">${links}</nav>
       </details>
     </div>
   </div>
@@ -37,12 +44,14 @@ function footer() {
     <div class="logo font-mono">DevTips</div>
     <p class="footer-tagline">${escapeHtml(SITE.tagline)}</p>
     <nav class="footer-links mt-4" aria-label="页脚导航">
-      <a href="/feed.xml">${icons.rss('footer-icon')} RSS 订阅</a>
-      <a href="${escapeAttr(SITE.github)}" target="_blank" rel="noopener">${icons.github('footer-icon')} GitHub 投稿</a>
+      <a href="/about/">关于本站</a>
+      <a href="/privacy/">隐私政策</a>
+      <a href="/contact/">联系我们</a>
+      <a href="/feed.xml">${icons.rss('footer-icon')} RSS</a>
       <a href="/sitemap.xml">Sitemap</a>
-      <a href="/about/">关于</a>
+      <a href="${escapeAttr(SITE.github)}" target="_blank" rel="noopener">${icons.github('footer-icon')} GitHub</a>
     </nav>
-    <p class="footer-copy">© ${year} ${SITE.name} · 每条技巧均经实机验证并标注工具版本与实测日期</p>
+    <p class="footer-copy">© ${year} ${SITE.name} · 精选技巧均附验证环境、操作步骤与适用边界说明</p>
   </div>
 </footer>`;
 }
@@ -65,12 +74,16 @@ function searchDialog() {
 </dialog>`;
 }
 
-export function layout({ title, description = SITE.description, path = '/', body, assets, jsonLd, ogType = 'website', prevUrl, nextUrl }) {
+export function layout({ title, description = SITE.description, path = '/', body, assets, jsonLd, ogType = 'website', prevUrl, nextUrl, site, robots }) {
   const fullTitle = path === '/' ? `${SITE.name} — ${SITE.tagline}` : `${title} · ${SITE.name}`;
   const canonical = `${SITE.url}${path}`;
   const cssTags = (assets?.css ?? []).map((href) => `<link rel="stylesheet" href="${escapeAttr(href)}">`).join('\n  ');
   const jsTags = (assets?.js ?? []).map((src) => `<script src="${escapeAttr(src)}" defer></script>`).join('\n  ');
   const jsonLdTag = jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : '';
+  const adsenseTag = ADSENSE_CLIENT
+    ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${escapeAttr(ADSENSE_CLIENT)}" crossorigin="anonymous"></script>`
+    : '';
+  const robotsTag = robots ? `<meta name="robots" content="${escapeAttr(robots)}">` : '';
 
   return `<!doctype html>
 <html lang="zh-CN">
@@ -79,6 +92,7 @@ export function layout({ title, description = SITE.description, path = '/', body
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(fullTitle)}</title>
   <meta name="description" content="${escapeAttr(description)}">
+  ${robotsTag}
   <link rel="canonical" href="${escapeAttr(canonical)}">
   ${prevUrl ? `<link rel="prev" href="${escapeAttr(prevUrl)}">` : ''}
   ${nextUrl ? `<link rel="next" href="${escapeAttr(nextUrl)}">` : ''}
@@ -90,12 +104,13 @@ export function layout({ title, description = SITE.description, path = '/', body
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="${SITE.name} RSS" href="/feed.xml">
+  ${adsenseTag}
   <script>${themeInitScript}</script>
   ${cssTags}
   ${jsonLdTag}
 </head>
 <body>
-  ${header(path)}
+  ${header(path, site)}
   <main class="mx-auto max-w-4xl px-4 py-8">${body}</main>
   ${footer()}
   ${searchDialog()}

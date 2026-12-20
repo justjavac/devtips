@@ -71,7 +71,9 @@ export const pluginContent = () => ({
       const site = await loadSite(api.context.rootPath);
       const routes = buildRoutes(site, assets);
       await writeRoutes(routes, api.context.distPath);
-      api.logger.info(`[content] 已生成 ${routes.length} 个路由`);
+      api.logger.info(
+        `[content] 已生成 ${routes.length} 个路由（公开技巧 ${site.tips.length} 篇，草稿保留未发布 ${site.draftCount ?? 0} 篇）`,
+      );
     });
   },
 });

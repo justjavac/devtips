@@ -2,6 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { createMarkdownRenderer } from './markdown.mjs';
+import {
+  MIN_CATEGORY_TIPS,
+  MIN_TOOL_TIPS,
+  MIN_TAG_TIPS,
+  MIN_ISSUE_TIPS,
+  MIN_PUBLIC_ISSUES,
+} from '../../src/render/policy.js';
 
 let rendererPromise = null;
 function getRenderer() {
@@ -41,6 +48,7 @@ function validateTip(fm, file, dict) {
     if (!dict.toolSlugs.has(tool)) fail(file, `tools 包含未登记的工具：${tool}`);
   }
   if (fm.tags !== undefined && !Array.isArray(fm.tags)) fail(file, 'tags 必须是数组');
+  if (fm.draft !== undefined && typeof fm.draft !== 'boolean') fail(file, 'draft 必须是布尔值 true 或 false');
   if (fm.deprecated !== undefined) {
     if (typeof fm.deprecated !== 'object' || !fm.deprecated?.atVersion) {
       fail(file, 'deprecated 需要 atVersion 字段');
@@ -51,6 +59,11 @@ function validateTip(fm, file, dict) {
 function pushMap(map, key, value) {
   if (!map.has(key)) map.set(key, []);
   map.get(key).push(value);
+}
+
+function loadMarkdownFile(file) {
+  if (!fs.existsSync(file)) return null;
+  return matter(fs.readFileSync(file, 'utf8'));
 }
 
 export async function loadSite(root) {
@@ -65,7 +78,8 @@ export async function loadSite(root) {
 
   const tipsDir = path.join(contentDir, 'tips');
   const seenSlugs = new Set();
-  const tips = [];
+  const publishedTips = [];
+  let draftCount = 0;
   if (fs.existsSync(tipsDir)) {
     for (const file of fs.readdirSync(tipsDir).filter((f) => f.endsWith('.md')).sort()) {
       const raw = fs.readFileSync(path.join(tipsDir, file), 'utf8');
@@ -73,14 +87,19 @@ export async function loadSite(root) {
       validateTip(fm, file, dict);
       if (seenSlugs.has(fm.slug)) fail(file, `slug 重复：${fm.slug}`);
       seenSlugs.add(fm.slug);
-      if (!/^##\s/m.test(content)) fail(file, '正文必须包含至少一个二级标题（## 问题 → 方案 …）');
-      tips.push({
+      if (!/^##\s/m.test(content)) fail(file, '正文必须包含至少一个二级标题（## 操作 等）');
+      if (fm.draft === true) {
+        draftCount += 1;
+        continue;
+      }
+      publishedTips.push({
         ...fm,
         slug: String(fm.slug),
         title: String(fm.title),
         summary: String(fm.summary),
         tools: fm.tools ?? [],
         tags: (fm.tags ?? []).map(String),
+        draft: false,
         verifiedAt: normalizeDate(fm.verifiedAt, 'verifiedAt', file),
         publishedAt: normalizeDate(fm.publishedAt, 'publishedAt', file),
         html: md.render(content),
@@ -88,6 +107,7 @@ export async function loadSite(root) {
       });
     }
   }
+  const tips = publishedTips;
   tips.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug));
 
   tips.forEach((tip, i) => {
@@ -108,14 +128,35 @@ export async function loadSite(root) {
       .map((entry) => entry.slug);
   }
 
+  const byCategory = new Map();
+  const byTool = new Map();
+  const byTagAll = new Map();
+  const byMonth = new Map();
+  for (const tip of tips) {
+    pushMap(byCategory, tip.category, tip);
+    pushMap(byMonth, tip.publishedAt.slice(0, 7), tip);
+    for (const tool of tip.tools) pushMap(byTool, tool, tip);
+    for (const tag of tip.tags) pushMap(byTagAll, tag, tip);
+  }
+
+  const publicCategories = categories.filter(
+    (c) => (byCategory.get(c.slug)?.length ?? 0) >= MIN_CATEGORY_TIPS,
+  );
+  const publicTools = tools.filter((t) => (byTool.get(t.slug)?.length ?? 0) >= MIN_TOOL_TIPS);
+  const byTag = new Map(
+    [...byTagAll.entries()].filter(([, items]) => items.length >= MIN_TAG_TIPS),
+  );
+
   const issuesDir = path.join(contentDir, 'issues');
-  const issues = [];
+  let issues = [];
   if (fs.existsSync(issuesDir)) {
     for (const file of fs.readdirSync(issuesDir).filter((f) => f.endsWith('.md')).sort()) {
       const raw = fs.readFileSync(path.join(issuesDir, file), 'utf8');
       const { data: fm, content } = matter(raw);
       const month = String(fm.month ?? file.replace(/\.md$/, ''));
       if (!/^\d{4}-\d{2}$/.test(month)) fail(file, `month 必须是 YYYY-MM 形式：${month}`);
+      if (fm.draft === true) continue;
+      if ((byMonth.get(month)?.length ?? 0) < MIN_ISSUE_TIPS) continue;
       const firstParagraph = content.trim().split(/\n\s*\n/)[0] ?? '';
       issues.push({
         month,
@@ -126,30 +167,28 @@ export async function loadSite(root) {
       });
     }
   }
+  if (issues.length < MIN_PUBLIC_ISSUES) issues = [];
   issues.sort((a, b) => b.month.localeCompare(a.month));
 
-  const aboutFile = path.join(contentDir, 'about.md');
-  const about = fs.existsSync(aboutFile)
-    ? { html: md.render(matter(fs.readFileSync(aboutFile, 'utf8')).content) }
-    : { html: '<p>关于页面内容缺失。</p>' };
-
-  const byCategory = new Map();
-  const byTool = new Map();
-  const byTag = new Map();
-  const byMonth = new Map();
-  for (const tip of tips) {
-    pushMap(byCategory, tip.category, tip);
-    pushMap(byMonth, tip.publishedAt.slice(0, 7), tip);
-    for (const tool of tip.tools) pushMap(byTool, tool, tip);
-    for (const tag of tip.tags) pushMap(byTag, tag, tip);
-  }
+  const renderMarkdownPage = (name) => {
+    const parsed = loadMarkdownFile(path.join(contentDir, `${name}.md`));
+    return parsed ? { html: md.render(parsed.content) } : { html: `<p>${name} 内容缺失。</p>` };
+  };
+  const about = renderMarkdownPage('about');
+  const privacy = renderMarkdownPage('privacy');
+  const contact = renderMarkdownPage('contact');
 
   return {
     tips,
+    draftCount,
     categories,
+    publicCategories,
     tools,
+    publicTools,
     issues,
     about,
+    privacy,
+    contact,
     tipsBySlug: Object.fromEntries(tips.map((t) => [t.slug, t])),
     categoriesBySlug: Object.fromEntries(categories.map((c) => [c.slug, c])),
     toolsBySlug: Object.fromEntries(tools.map((t) => [t.slug, t])),

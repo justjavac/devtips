@@ -9,7 +9,8 @@
     "dev": "rsbuild dev",
     "build": "rsbuild build",
     "preview": "rsbuild preview",
-    "new": "node scripts/new-tip.mjs"
+    "new": "node scripts/new-tip.mjs",
+    "audit:links": "node scripts/audit-links.mjs"
   },
   "devDependencies": {
     "@rsbuild/core": "^2.3.2",

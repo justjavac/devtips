@@ -29,39 +29,13 @@ ${items}
 `;
 }
 
-export function buildSitemap(site, pageSize = 10) {
-  const urls = [];
-  const add = (loc, lastmod) => {
-    urls.push(`  <url>\n    <loc>${SITE.url}${loc}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}\n  </url>`);
-  };
-  const latest = (items, fallback) => items?.[0]?.publishedAt ?? fallback;
-
-  const siteLatest = site.tips[0]?.publishedAt;
-  const totalPages = Math.ceil(site.tips.length / pageSize);
-  add('/', siteLatest);
-  for (let page = 2; page <= totalPages; page += 1) {
-    add(`/page/${page}/`, site.tips[(page - 1) * pageSize]?.publishedAt ?? siteLatest);
-  }
-  for (const tip of site.tips) add(tipUrl(tip.slug), tip.verifiedAt ?? tip.publishedAt);
-
-  const addListingPages = (basePath, items) => {
-    add(`${basePath}/`, latest(items, siteLatest));
-    const pages = Math.ceil(items?.length / pageSize || 0);
-    for (let page = 2; page <= pages; page += 1) {
-      add(`${basePath}/page/${page}/`, items[(page - 1) * pageSize]?.publishedAt ?? siteLatest);
-    }
-  };
-
-  add('/categories/', siteLatest);
-  for (const category of site.categories) addListingPages(`/categories/${category.slug}`, site.byCategory.get(category.slug));
-  add('/tools/', siteLatest);
-  for (const tool of site.tools) addListingPages(`/tools/${tool.slug}`, site.byTool.get(tool.slug));
-  add('/tags/', siteLatest);
-  for (const [tag, items] of site.byTag) addListingPages(`/tags/${encodeURIComponent(tag)}`, items);
-  add('/issues/', latest(site.issues, siteLatest));
-  for (const issue of site.issues) add(`/issues/${issue.month}/`, issue.publishedAt);
-  add('/about/', siteLatest);
-
+export function buildSitemap(routes) {
+  const urls = routes
+    .filter((r) => r.type === 'html' && r.path !== '/404.html')
+    .map((r) => {
+      const lastmod = r.lastmod ? `\n    <lastmod>${r.lastmod}</lastmod>` : '';
+      return `  <url>\n    <loc>${SITE.url}${r.path}</loc>${lastmod}\n  </url>`;
+    });
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.join('\n')}
@@ -90,10 +64,14 @@ export function buildLlmsTxt(site) {
     `> ${SITE.description}`,
     '',
     '## 栏目',
-    ...site.categories.map((c) => `- [${c.name}](${SITE.url}/categories/${c.slug}/): ${c.desc}`),
-    '',
-    '## 月刊',
-    ...site.issues.map((issue) => `- [${issue.month}《${issue.title}》](${SITE.url}/issues/${issue.month}/)`),
+    ...site.publicCategories.map((c) => `- [${c.name}](${SITE.url}/categories/${c.slug}/): ${c.desc}`),
+    ...(site.issues.length > 0
+      ? [
+          '',
+          '## 月刊',
+          ...site.issues.map((issue) => `- [${issue.month}《${issue.title}》](${SITE.url}/issues/${issue.month}/)`),
+        ]
+      : []),
     '',
     '## 技巧（Markdown 版本）',
     ...site.tips.map((tip) => `- [${tip.title}](${SITE.url}${tipUrl(tip.slug)}index.md): ${tip.summary}`),

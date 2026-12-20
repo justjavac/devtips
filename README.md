@@ -1,6 +1,6 @@
 # DevTips
 
-写给开发者的每日实测技巧站。每条技巧 1–3 分钟读完，经过实机验证并标注工具版本与实测日期。
+面向开发者的实战技巧手册。公开发布的文章均经本机实测验证，标明验证环境、工具版本与适用边界；候选笔记以草稿形式保留在仓库中，完善后再发布。
 
 - 线上站点：<https://devtips.cn>
 - GitHub 仓库：<https://github.com/justjavac/devtips>
@@ -32,8 +32,10 @@ pnpm new              # 交互式新建技巧文章骨架（支持管道输入�
 ```
 content/
 ├── tips/<slug>.md          # 技巧文章（每篇一个技巧）
-├── issues/YYYY-MM.md       # 月刊（正文首段作列表摘要）
+├── issues/YYYY-MM.md       # 月刊（正文首段作列表摘要；满足门槛才公开）
 ├── about.md                # 关于页
+├── privacy.md              # 隐私政策页（含 Google 广告 Cookie 披露）
+├── contact.md              # 联系我们页
 ├── categories.json         # 栏目登记（slug / name / desc）
 └── tools.json              # 工具登记（slug / name / desc / url / pricing / availability）
 ```
@@ -68,8 +70,10 @@ tags: [windows, 剪贴板]
 
 - `slug` 只允许小写字母、数字、连字符且全站唯一，与文件名一致；`summary` ≤ 60 字。
 - `category` 与 `tools` 必须先在 `categories.json` / `tools.json` 中登记（`tools` 没有可写 `[]`）。
-- `verifiedAt` 必须实机验证后如实填写，不可写占位日期。
+- `verifiedAt` 必须实机验证后如实填写，不可写占位日期，且不晚于 `publishedAt`。
 - 正文至少包含一个 `## ` 二级标题；`summary` 会自动渲染成页首结论，正文无需重复抄写。
+- **`draft: true` 草稿不发布**：未精修或尚未本机验证完的文章先加 `draft: true`（只保留在仓库中，不生成页面、不进列表/sitemap/搜索索引）。达到精选实测标准后去掉 `draft` 再上线。
+- **聚合页最小篇数门槛**：栏目、工具、标签在已发布文章数 ≥3 篇时才生成公开页面（`src/render/policy.js`）；月刊需单期 ≥5 篇且公开期数 ≥2 期才公开。未达标聚合项不生成页面、不进索引，文章上的徽章自动渲染为纯文本以避免死链。
 
 完整的规范、月刊与工具登记格式、常见校验错误见 [add-content skill](.agents/skills/add-content/SKILL.md)。
 
@@ -84,8 +88,9 @@ tags: [windows, 剪贴板]
 | `/categories/`、`/categories/:slug/`（及 `/page/:n/`） | 栏目索引与聚合页（每页 10 条静态分页） |
 | `/tools/`、`/tools/:slug/`（及 `/page/:n/`） | 工具索引与详情（含技巧列表，每页 10 条静态分页） |
 | `/tags/`、`/tags/:tag/`（及 `/page/:n/`） | 标签索引与聚合页（每页 10 条静态分页） |
-| `/issues/`、`/issues/:month/` | 月刊索引与详情 |
-| `/feed.xml`、`/sitemap.xml` | RSS（最新 20 条）与全站 sitemap |
+| `/issues/`、`/issues/:month/` | 月刊索引与详情（仅在满足月刊公开门槛时生成） |
+| `/about/`、`/privacy/`、`/contact/` | 关于本站、隐私政策、联系我们（页脚全站展示入口） |
+| `/feed.xml`、`/sitemap.xml` | RSS（最新 20 条公开文章）与全站 sitemap（直接由实际 HTML 路由生成，与实际产物 1:1 对应） |
 | `/search-index.json`、`/llms.txt` | 前端搜索数据源与 AI 友好索引 |
 
 ## 目录结构
@@ -94,18 +99,39 @@ tags: [windows, 剪贴板]
 ├── content/                    # 全部内容与元数据
 ├── plugins/rsbuild-plugin-content.mjs  # Rsbuild SSG 插件（dev middleware + build 写入）
 ├── scripts/
-│   ├── lib/                    # content.mjs（加载与校验）、markdown.mjs、seo.mjs
+│   ├── lib/                    # content.mjs（加载与校验、draft 过滤）、markdown.mjs、seo.mjs
+│   ├── audit-links.mjs         # 构建产物内部死链与 sitemap 一致性审计（pnpm run audit:links）
 │   └── new-tip.mjs             # pnpm new 脚手架
 └── src/
-    ├── main.js                 # 客户端入口（样式 + theme/search/copy）
+    ├── client/main.js          # 客户端入口（样式 + theme/search/copy）
     ├── js/                     # 浏览器端原生交互模块
     ├── styles/                 # Tailwind + Basecoat + 站点样式
     └── render/                 # 构建期 HTML 模板（layout / components / pages）
 ```
 
+## EdgeOne Makers 托管与 404 行为
+
+线上托管在 EdgeOne Makers。平台会用 `@edgeone/is-spa` 对源码做启发式检测来决定未命中路径回退到 `/index.html` 还是 `404.html`：
+
+- 若入口文件叫 `src/main.js`，会被误判为单入口 SPA，导致**所有未知 URL 和缺失文件（含 `/ads.txt`）都返回 HTTP 200 的首页 HTML**（soft 404）。
+- 因此本项目客户端入口固定放在 **`src/client/main.js`**（配置在 `rsbuild.config.ts`），使平台识别为非 SPA 并用根目录 `404.html` 响应真实 HTTP 404。**不要把它移回 `src/main.js`。** `robots.txt` 中也只放行爬虫，不 `Disallow` 已下线旧文章 URL，以便 Google 正常抓取 404 并清理旧索引。
+
+## 接入 Google AdSense（送审前配置）
+
+广告代码与 `ads.txt` 都通过环境变量自动生成，代码位于 `src/render/site.js`、`src/render/layout.js` 和 `src/render/index.js`：
+
+1. 在 AdSense 后台（**使用已有同一个 AdSense 账号**，不要重复开户）添加网站 `devtips.cn`，拿到发布商 ID（形如 `pub-1234567890123456`）或广告代码中的 `ca-pub-1234567890123456`。
+2. 在 EdgeOne Makers 控制台「项目设置 → 环境变量」为生产环境添加（或在构建环境注入）以下任一变量：
+   - `ADSENSE_CLIENT=ca-pub-1234567890123456`，或
+   - `ADSENSE_PUB_ID=pub-1234567890123456`
+3. 重新部署后：
+   - 每个页面 `<head>` 中会直接静态输出 AdSense 脚本（无需 JS 执行即可被审核爬虫看到）；
+   - 自动生成 `/ads.txt`（内容为 `google.com, pub-..., DIRECT, f08c47fec0942fa0`，`Content-Type: text/plain`）。
+4. 未配置合法 ID 时不输出任何广告代码、不生成 `/ads.txt`（访问返回 404）。面向欧洲经济区/英国/瑞士访客展示广告时，在 AdSense「隐私权和消息」中开启 Google 认证的同意管理消息（UMP）。
+
 ## 贡献与 CI
 
 1. 新增/修改内容遵循上面的规则（建议交给 `add-content` skill 执行）。
-2. 提交前本地运行 `pnpm build`（含内容校验）确保通过。
+2. 提交前本地运行 `pnpm build`（含内容校验）与 `pnpm run audit:links`（内部死链与 sitemap 一致性检查）。注意用 `pnpm run audit:links`，不要写 `pnpm audit`（后者是 pnpm 内置安全漏洞审计）。
 3. 使用 `feat(content): …` 或 `fix(content): …` 等 Conventional Commits 格式提交 PR。
-4. GitHub Actions（`.github/workflows/ci.yml`）在 push 到 `main` 和 PR 时自动运行 `pnpm build`。
+4. GitHub Actions（`.github/workflows/ci.yml`）在 push 到 `main` 和 PR 时自动运行 `pnpm build` 与 `pnpm run audit:links`。

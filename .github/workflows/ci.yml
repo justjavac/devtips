@@ -26,3 +26,6 @@ jobs:
 
       - name: Validate content and build
         run: pnpm build
+
+      - name: Audit links and sitemap
+        run: pnpm run audit:links

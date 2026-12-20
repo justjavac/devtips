@@ -4,10 +4,12 @@ import { icons } from '../icons.js';
 import { layout } from '../layout.js';
 import { tipCard } from '../components/tip-card.js';
 import { categoryBadge, verifiedBadge } from '../components/badges.js';
+import { MIN_TOOL_TIPS } from '../policy.js';
 
 export function tipPage(site, assets, tip) {
   const category = site.categoriesBySlug[tip.category];
   const tools = tip.tools.map((slug) => site.toolsBySlug[slug]).filter(Boolean);
+  const categoryPublic = (site.byCategory.get(category.slug)?.length ?? 0) > 0 && site.publicCategories.some((c) => c.slug === category.slug);
 
   const deprecatedBanner = tip.deprecated
     ? `<div class="alert-deprecated" role="alert">
@@ -17,7 +19,12 @@ export function tipPage(site, assets, tip) {
     : '';
 
   const metaTools = tools.length > 0
-    ? `${tools.map((tool) => `<a href="/tools/${escapeAttr(tool.slug)}/"><strong>${escapeHtml(tool.name)}</strong></a>`).join('、')} ${escapeHtml(tip.toolVersion)}`
+    ? `${tools.map((tool) => {
+        const name = `<strong>${escapeHtml(tool.name)}</strong>`;
+        return (site.byTool.get(tool.slug)?.length ?? 0) >= MIN_TOOL_TIPS
+          ? `<a href="/tools/${escapeAttr(tool.slug)}/">${name}</a>`
+          : name;
+      }).join('、')} ${escapeHtml(tip.toolVersion)}`
     : escapeHtml(tip.toolVersion);
 
   const feedbackUrl = `${SITE.github}/issues/new?title=${encodeURIComponent(`失效反馈：${tip.title}`)}&body=${encodeURIComponent(`技巧链接：${SITE.url}${tipUrl(tip.slug)}\n实测版本：${tip.toolVersion}\n\n问题描述：\n`)}`;
@@ -44,7 +51,7 @@ export function tipPage(site, assets, tip) {
 <article>
   <nav class="breadcrumb" aria-label="面包屑">
     <ol>
-      <li><a href="/categories/${escapeAttr(category.slug)}/">${escapeHtml(category.name)}</a></li>
+      <li>${categoryPublic ? `<a href="/categories/${escapeAttr(category.slug)}/">${escapeHtml(category.name)}</a>` : `<span>${escapeHtml(category.name)}</span>`}</li>
       <li aria-hidden="true">${icons.chevronRight()}</li>
       <li aria-current="page"><span>${escapeHtml(tip.title)}</span></li>
     </ol>
@@ -52,22 +59,25 @@ export function tipPage(site, assets, tip) {
   <header class="tip-header">
     <h1 class="tip-title">${escapeHtml(tip.title)}</h1>
     <div class="tip-meta">
-      <span>适用：${metaTools}</span>
+      <span>验证环境：${metaTools}</span>
       ${verifiedBadge(tip)}
-      ${categoryBadge(category)}
+      ${categoryBadge(category, site)}
       ${tip.difficulty ? `<span class="badge tool-badge">${escapeHtml(tip.difficulty)}</span>` : ''}
       <span class="tip-meta-actions">
         <button type="button" class="btn" data-variant="outline" data-size="sm" data-copy-markdown="${tipUrl(tip.slug)}index.md">${icons.copy()} 复制 Markdown</button>
-        <a class="btn" data-variant="ghost" data-size="sm" href="${escapeAttr(feedbackUrl)}" target="_blank" rel="noopener">失效了？</a>
       </span>
     </div>
   </header>
   ${deprecatedBanner}
   <div class="summary-box">
-    <strong>结论</strong>
+    <strong>核心结论</strong>
     <p>${escapeHtml(tip.summary)}</p>
   </div>
   <div class="prose">${tip.html}</div>
+  <footer class="tip-meta mt-8">
+    <span>本文由维护者在本机环境实测整理 · 发布 ${escapeHtml(tip.publishedAt)} · 校订 ${escapeHtml(tip.verifiedAt)}</span>
+    <span class="tip-meta-actions"><a class="btn" data-variant="ghost" data-size="sm" href="${escapeAttr(feedbackUrl)}" target="_blank" rel="noopener">失效或勘误反馈</a></span>
+  </footer>
 </article>
 ${relatedSection}
 ${pager}`;
@@ -79,7 +89,9 @@ ${pager}`;
     description: tip.summary,
     datePublished: tip.publishedAt,
     dateModified: tip.verifiedAt,
-    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    articleSection: category.name,
+    author: { '@type': 'Organization', name: SITE.name, url: `${SITE.url}/about/` },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
     mainEntityOfPage: `${SITE.url}${tipUrl(tip.slug)}`,
   };
 
@@ -91,5 +103,6 @@ ${pager}`;
     assets,
     jsonLd,
     ogType: 'article',
+    site,
   });
 }

@@ -1,7 +1,17 @@
 User-agent: *
 Allow: /
 
-# AI 爬虫放行（GEO 基建，PLAN §8.3）
+# Google AdSense 审核与广告抓取专用爬虫显式放行
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
+User-agent: AdsBot-Google-Mobile
+Allow: /
+
+# AI 爬虫放行
 User-agent: GPTBot
 Allow: /
 
@@ -15,9 +25,6 @@ User-agent: PerplexityBot
 Allow: /
 
 User-agent: Google-Extended
-Allow: /
-
-User-agent: Bytespider
 Allow: /
 
 Sitemap: https://devtips.cn/sitemap.xml

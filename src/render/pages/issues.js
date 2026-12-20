@@ -26,7 +26,7 @@ export function issuesIndexPage(site, assets) {
   <p class="listing-desc">每月精选归档，适合整期转发传播。</p>
 </header>
 ${rows}`;
-  return layout({ title: '月刊', description: 'DevTips 月刊：每月实测技巧精选。', path: '/issues/', body, assets });
+  return layout({ title: '月刊', description: 'DevTips 月刊：每月实测技巧精选。', path: '/issues/', body, assets, site });
 }
 
 export function issuePage(site, assets, issue) {
@@ -63,5 +63,6 @@ ${sections}`;
     path: `/issues/${issue.month}/`,
     body,
     assets,
+    site,
   });
 }

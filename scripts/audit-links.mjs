@@ -1,0 +1,105 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadSite } from './lib/content.mjs';
+
+const root = process.cwd();
+const distDir = path.join(root, 'dist');
+
+if (!fs.existsSync(path.join(distDir, 'index.html'))) {
+  console.error('[audit] 未找到 dist/index.html，请先运行 pnpm build');
+  process.exit(1);
+}
+
+function walk(dir, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full, out);
+    else out.push(full);
+  }
+  return out;
+}
+
+const allFiles = walk(distDir);
+const htmlFiles = allFiles.filter((f) => f.endsWith('.html'));
+const fileSet = new Set(allFiles.map((f) => path.relative(distDir, f).split(path.sep).join('/')));
+
+function urlToFile(url) {
+  const clean = url.split('#')[0].split('?')[0];
+  let p = decodeURIComponent(clean);
+  if (!p.startsWith('/')) return null;
+  p = p.replace(/^\/+/, '');
+  if (p === '') return 'index.html';
+  if (p.endsWith('/')) return `${p}index.html`;
+  const last = p.split('/').pop();
+  if (!last.includes('.')) return `${p}/index.html`;
+  return p;
+}
+
+const errors = [];
+
+for (const file of htmlFiles) {
+  const html = fs.readFileSync(file, 'utf8');
+  for (const m of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+    const href = m[1];
+    if (
+      href.startsWith('http://') ||
+      href.startsWith('https://') ||
+      href.startsWith('mailto:') ||
+      href.startsWith('#') ||
+      href.startsWith('//')
+    ) {
+      continue;
+    }
+    const target = urlToFile(href);
+    if (!target || !fileSet.has(target)) {
+      errors.push(`内部死链: ${path.relative(distDir, file)} -> ${href}（期望文件 ${target}）`);
+    }
+  }
+}
+
+const sitemapFile = path.join(distDir, 'sitemap.xml');
+if (!fs.existsSync(sitemapFile)) {
+  errors.push('缺少 dist/sitemap.xml');
+} else {
+  const sitemap = fs.readFileSync(sitemapFile, 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace('https://devtips.cn', ''));
+  const seen = new Set();
+  for (const loc of locs) {
+    if (seen.has(loc)) errors.push(`sitemap 重复 URL: ${loc}`);
+    seen.add(loc);
+    const target = urlToFile(loc);
+    if (!target || !fileSet.has(target)) {
+      errors.push(`sitemap 包含不存在的页面: ${loc}`);
+    }
+  }
+
+  const non404Pages = htmlFiles
+    .map((f) => path.relative(distDir, f).split(path.sep).join('/'))
+    .filter((rel) => rel !== '404.html')
+    .map((rel) => {
+      if (rel.endsWith('/index.html')) return `/${rel.slice(0, -'index.html'.length)}`;
+      if (rel === 'index.html') return '/';
+      return `/${rel}`;
+    })
+    .filter((p) => p.endsWith('/'));
+
+  for (const p of non404Pages) {
+    if (!seen.has(p)) errors.push(`页面未写入 sitemap: ${p}`);
+  }
+}
+
+const site = await loadSite(root);
+const searchIndex = JSON.parse(fs.readFileSync(path.join(distDir, 'search-index.json'), 'utf8'));
+if (searchIndex.length !== site.tips.length) {
+  errors.push(`search-index 条数 (${searchIndex.length}) 与已发布文章数 (${site.tips.length}) 不一致`);
+}
+
+if (errors.length > 0) {
+  console.error(`[audit] 发现 ${errors.length} 个问题：`);
+  for (const e of errors.slice(0, 50)) console.error('  -', e);
+  process.exit(1);
+}
+
+console.log(
+  `[audit] 通过：${site.tips.length} 篇公开文章，全部内部链接有效，sitemap 与实际页面一一对应（${htmlFiles.length - 1} 个公开 HTML 页）。`,
+);

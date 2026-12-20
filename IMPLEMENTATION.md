@@ -24,10 +24,10 @@
 ```
 content/*.md ──► SSG 渲染层（Node，模板字符串函数）──► 静态 HTML
                      ▲                                    │
-Rsbuild 打包 src/main.js + src/styles/main.css ──► 带 hash 的 CSS/JS ──► 注入 <link>/<script>
+Rsbuild 打包 src/client/main.js + src/styles/main.css ──► 带 hash 的 CSS/JS ──► 注入 <link>/<script>
 ```
 
-- **Rsbuild 只有一个入口** `src/main.js`（全局交互 + 引入 CSS）。不做 MPA——页面由内容驱动，数量动态。
+- **Rsbuild 只有一个客户端入口** `src/client/main.js`（全局交互 + 引入 CSS）。不做 SPA 路由——页面由内容驱动，数量动态。入口放在 `src/client/` 子目录而非 `src/main.js`，可避免 EdgeOne Makers 的 SPA 启发式检测把站点误判为单入口 SPA 并回退到 `/index.html`。
 - **SSG 层实现为 Rsbuild 插件** `plugins/rsbuild-plugin-content.mjs`：
   - `rsbuild dev`：`onBeforeStartDevServer` 钩子注册 middleware，按请求路径**按需渲染** HTML 返回；内容文件改动后刷新浏览器即生效，无需重启（配合 `dev.watchFiles` 监听 `content/`）。
   - `rsbuild build`：`output.manifest: true` 生成资产清单，`onAfterBuild` 钩子经 `environments.web.manifest` 读取带 hash 的 JS/CSS 路径（见 [output.manifest](https://rsbuild.rs/config/output/manifest) 与 [插件钩子](https://rsbuild.rs/plugins/dev/hooks)），渲染全部页面写入 `dist/`，同时产出 RSS/sitemap/搜索索引。
@@ -109,13 +109,14 @@ deprecated:                                          # 可选：PLAN §2.3 失�
 | `/index.html` | 首页：定位语 + 搜索框 + 卡片流（首屏 10 条）+ 栏目入口 + 工具徽章云 |
 | `/tips/:slug/index.html` | 详情页（BLUF 结构，见 PLAN §5.3） |
 | `/tips/:slug/index.md` | 同篇 Markdown 原文（"复制 Markdown"按钮的 fetch 目标 + AI 爬虫友好） |
-| `/categories/:cat/`、`/tools/:tool/`、`/tags/:tag/` | 聚合页（第 1 页，每页 10 条） |
+| `/categories/:cat/`、`/tools/:tool/`、`/tags/:tag/` | 聚合页（仅收录文章数达 `src/render/policy.js` 门槛时生成） |
 | `/categories/:cat/page/:n/`、`/tools/:tool/page/:n/`、`/tags/:tag/page/:n/` | 聚合页静态分页（第 2 页起） |
-| `/issues/:yyyy-mm/` | 月刊页：导语 + 当月 tip 按栏目分组 |
-| `/about/`、`/404.html` | 静态页 |
-| `/feed.xml` | RSS（最新 20 条，模板字符串手写 XML） |
-| `/sitemap.xml` | 全部页面 + lastmod |
-| `/search-index.json` | `[{title, slug, summary, tools, tags, category, publishedAt}]`，搜索数据源 |
+| `/issues/:yyyy-mm/` | 月刊页：导语 + 当月已发布 tip 按栏目分组（单期 ≥5 篇且公开期数 ≥2 期时生成） |
+| `/about/`、`/privacy/`、`/contact/` | 关于、隐私政策、联系我们（源文件在 `content/*.md`） |
+| `/404.html` | 自定义 404 页（线上未命中路径返回 HTTP 404） |
+| `/feed.xml` | RSS（最新 20 条已发布文章，模板字符串手写 XML） |
+| `/sitemap.xml` | 由实际生成的 HTML 路由（排除 `404.html`）直接生成，与磁盘页面一一对应 |
+| `/search-index.json` | `[{title, slug, summary, tools, tags, category, publishedAt}]`，仅含非草稿已发布文章 |
 | `/page/:n/` | 首页分页静态页（第 2 页起，每页 10 条；第 1 页即 `/`） |
 
 ### 4.3 开发体验
@@ -141,7 +142,7 @@ import { pluginContent } from './plugins/rsbuild-plugin-content.mjs';
 
 export default defineConfig({
   plugins: [pluginTailwindcss(), pluginContent()],
-  source: { entry: { index: './src/main.js' } },
+  source: { entry: { index: './src/client/main.js' } },
   output: { manifest: true },
 });
 ```
@@ -173,14 +174,15 @@ export default defineConfig({
 | 移动端导航 | `details/summary` 或原生 JS 切换，零依赖 |
 | 主题切换 | 原生 JS 切换 `<html class="dark">` |
 
-## 6. 浏览器端交互（`src/main.js`，全部原生）
+## 6. 浏览器端交互（`src/client/main.js`，全部原生）
 
 按模块懒加载，事件全部委托到 `document`：
 
 1. **theme.js**：读取 `localStorage` → 切换 class → 写回；监听系统主题变化。
 2. **search.js**：`Cmd/Ctrl+K` 或点击搜索框打开 `<dialog>`；首次打开时 `fetch('/search-index.json')`；输入时按 标题(3) > 工具/标签(2) > summary(1) 加权打分，渲染前 10 条；↑↓ 键选择、Enter 跳转。自写约 100 行，不引第三方库。
 3. **copy.js**：点击 `[data-copy]` → 读取相邻代码块文本 → `navigator.clipboard.writeText` → 按钮变 ✓ 1.5s。详情页"复制 Markdown"按钮 fetch 同路径 `.md` 复制全文。
-4. 首页、栏目、工具、标签列表分页均为纯静态 HTML 页（`/` 与 `/page/:n/`，以及 `<base>/page/:n/`）+ 共用 `pagination.js` 页码导航（上一页/下一页/页码），无需浏览器端 JS；`<head>` 输出 `rel="prev"` / `rel="next"` 与各自独立 canonical，并写入 sitemap。
+4. 未标 `draft: true` 的文章才进入公开 `site.tips`（草稿保留在仓库中，不生成页面、不进 sitemap/RSS/搜索索引/相关推荐）；栏目、工具、标签页仅当收录数 ≥3 篇时生成，徽章在不达标时渲染为纯文本，保证零内部死链。
+5. 首页、栏目、工具、标签列表分页均为纯静态 HTML 页（`/` 与 `/page/:n/`，以及 `<base>/page/:n/`）+ 共用 `pagination.js` 页码导航（上一页/下一页/页码），无需浏览器端 JS；`<head>` 输出 `rel="prev"` / `rel="next"` 与各自独立 canonical，并写入 sitemap。
 
 ## 7. SEO / GEO 基建（PLAN §8.3，随骨架一并落地）
 
