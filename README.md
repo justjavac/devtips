@@ -71,6 +71,7 @@ tags: [windows, 剪贴板]
 - `slug` 只允许小写字母、数字、连字符且全站唯一，与文件名一致；`summary` ≤ 60 字。
 - `category` 与 `tools` 必须先在 `categories.json` / `tools.json` 中登记（`tools` 没有可写 `[]`）。
 - `verifiedAt` 必须实机验证后如实填写，不可写占位日期，且不晚于 `publishedAt`。
+- 可选 `updatedAt: YYYY-MM-DD`（须 ≥ `publishedAt`）：后续实质扩充/校订文章时填写真实更新日期，用于页尾「内容更新」、`dateModified`、sitemap `lastmod` 与搜索结果日期，不改动原 `publishedAt` 与 `verifiedAt`。
 - 正文至少包含一个 `## ` 二级标题；`summary` 会自动渲染成页首结论，正文无需重复抄写。
 - **`draft: true` 草稿不发布**：未精修或尚未本机验证完的文章先加 `draft: true`（只保留在仓库中，不生成页面、不进列表/sitemap/搜索索引）。达到精选实测标准后去掉 `draft` 再上线。
 - **聚合页最小篇数门槛**：栏目、工具、标签在已发布文章数 ≥3 篇时才生成公开页面（`src/render/policy.js`）；月刊需单期 ≥5 篇且公开期数 ≥2 期才公开。未达标聚合项不生成页面、不进索引，文章上的徽章自动渲染为纯文本以避免死链。
