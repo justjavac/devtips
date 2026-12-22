@@ -7,6 +7,7 @@ tools: ['uv']
 toolVersion: 'uv 0.12.5'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['uv']
 ---
 
@@ -68,3 +69,92 @@ urllib3==2.8.1
 - **`.in` 与 `.txt` 分工**：`requirements.in` 进仓库供人阅读修改，`requirements.txt` 也进仓库供 CI 和生产部署安装；不要手改生成出来的 `.txt`。
 - **编译时用的解释器版本影响解析结果**：Python 版本不同，可用的包版本和依赖标记（environment markers）可能不同。团队部署在 Python 3.12 容器里，就用对应 Python 版本执行 compile（可用 `uv python pin 3.12` 或激活对应 venv 后再编译）。
 - 输出头部默认带完整编译命令和注释，加 `--no-header` / `--no-annotate` 可关闭（方便做最小化 diff，但一般会降低可读性，按需使用）。
+
+## 常见报错与排查对照
+
+`uv pip compile` 只解析依赖图并生成文本锁定文件（不改动当前环境），踩坑集中在跨平台标记、哈希校验与升级语义上：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 在 Windows 上生成的 requirements.txt 拿到 Linux 部署装时报找不到合适发行版或漏了系统专用依赖 | uv pip compile 默认针对「当前运行平台与 Python 版本」解析，平台相关依赖标记（如 sys_platform == 'win32'）在非目标平台上被裁剪 | 跨平台锁定加 --python-platform（如 linux、windows、macos）与 --python-version 指定目标环境；若产物本身区分平台 wheel，需确认目标平台兼容性 |
+| 生成的 lock 文件别人拿去 pip install 时提示哈希不匹配或想开启严格哈希校验 | compile 默认只锁定版本号 ==x.y.z，不带 --generate-hashes 时不会写入每个包的 sha256 哈希列表 | 对供应链安全要求高的项目加 --generate-hashes 生成全量哈希锁，安装端用 pip install --require-hashes 或 uv pip install --require-hashes 校验 |
+| 改了 requirements.in 里的版本范围后直接运行 uv pip compile，结果某些包版本没变 | 如果输出文件名已存在，uv pip compile 默认会尊重已有锁定文件里已满足的版本（偏好已锁定版本，减少不必要变动）；升级语义要显式触发 | 想升级全部包用 --upgrade（或 -U）；只升级某个包用 --upgrade-package 包名；注意加 -o 输出路径与源文件区分避免误把锁文件当输入宽约束循环 |
+| 离线环境跑 uv pip compile --offline 报 Because xxx was not found in the cache ... unsatisfiable | --offline 禁止任何网络请求，只能从本地 uv 缓存里找元数据；之前没在这台机器（或不同索引 URL 下）下载/解析过的包不在缓存里 | 先在联网机器预热或提交锁定后的 requirements.txt 配合 wheel 离线包目录（uv pip download / --find-links）分发；离线环境直接装锁文件更稳 |
+| 把宽约束文件和锁文件混用：requirements.in 里写了 ==1.2.3 又想保留自动更新空间 | 锁文件里的精确钉死会覆盖 .in 语义；另外锁定的是「一组兼容版本组合」，并不保证新版本包自身功能没有破坏性 bug（semver 不严格保证） | 锁文件提交进仓库保证可复现构建，升级通过 uv pip compile --upgrade 显式生成 PR 并用测试套件验证后再合入 |
+
+## 进阶实战：锁定清单、离线重复一致性与无解冲突真实报错
+
+下面脚本用真实 `uv` 对 `requests>=2.31` 和 `packaging>=23` 做解析并写入临时锁文件，检查传递依赖的 `==` 钉死行与 `# via` 注释；接着断网（`--offline`）再编译一遍验证锁定结果一字不差；最后输入一对数学上不可能的约束 `packaging>=23` 与 `packaging<20`，验证求解器报错与退出码。
+
+```python
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+
+
+def run_uv(args, cwd):
+    env = {**os.environ, "UV_HTTP_TIMEOUT": "25"}
+    return subprocess.run(["uv", *args], cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8", timeout=90)
+
+
+def extract_pins(path):
+    pins = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        if "==" in s:
+            pins.append(s.split("\\")[0].strip())
+    return sorted(pins)
+
+
+with tempfile.TemporaryDirectory() as td:
+    td = Path(td)
+    (td / "requirements.in").write_text("requests>=2.31\npackaging>=23\n", encoding="utf-8")
+
+    r1 = run_uv(["pip", "compile", "requirements.in", "-o", "requirements.txt"], td)
+    assert r1.returncode == 0, r1.stderr
+    pins1 = extract_pins(td / "requirements.txt")
+    body = (td / "requirements.txt").read_text(encoding="utf-8")
+    print(f"compile_online exit=0 pinned_count={len(pins1)}")
+    print("pins:", ", ".join(pins1))
+    print("has_transitive_comment via_requests=", "# via requests" in body)
+    assert len(pins1) >= 5 and "# via requests" in body
+
+    r2 = run_uv(["pip", "compile", "--offline", "requirements.in", "-o", "repeat.txt"], td)
+    pins2 = extract_pins(td / "repeat.txt")
+    print(f"compile_offline_repeat exit={r2.returncode} identical_pins={pins1 == pins2}")
+    assert r2.returncode == 0 and pins1 == pins2
+
+    (td / "conflict.in").write_text("packaging>=23\npackaging<20\n", encoding="utf-8")
+    rc = run_uv(["pip", "compile", "--offline", "conflict.in", "-o", "conflict.lock"], td)
+    err_lines = [l.strip() for l in rc.stderr.splitlines() if "Because" in l or "unsatisfiable" in l or "conflicting" in l]
+    print(f"impossible_constraint_compile exit={rc.returncode} lock_created={(td / 'conflict.lock').exists()}")
+    for l in err_lines[:3]:
+        print("  reason:", l)
+    assert rc.returncode != 0 and not (td / "conflict.lock").exists()
+
+    r4 = run_uv(["pip", "compile", "--help"], td)
+    has_flag = "--generate-hashes" in r4.stdout
+    print("help_supports --generate-hashes=", has_flag)
+    assert has_flag
+
+    print("ALL_ASSERTIONS_PASSED")
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：uv 0.12.5（在线元数据解析 + 离线缓存重复编译 + 无解冲突检测）；本次执行退出码为 0）：
+
+```text
+compile_online exit=0 pinned_count=6
+pins: certifi==2026.11.20, charset-normalizer==3.5.3, idna==3.22, packaging==26.4, requests==2.34.2, urllib3==2.8.1
+has_transitive_comment via_requests= True
+compile_offline_repeat exit=0 identical_pins=True
+impossible_constraint_compile exit=1 lock_created=False
+  reason: ╰─▶ Because you require packaging>=23 and packaging<20, we can conclude that
+  reason: your requirements are unsatisfiable.
+help_supports --generate-hashes= True
+ALL_ASSERTIONS_PASSED
+```
+
+在线编译锁定了 **6 个包**（`requests` 自身加上传递依赖 `certifi`、`charset-normalizer`、`idna`、`urllib3`，以及单独声明的 `packaging`），且锁文件里正确标出了传递关系注释 `# via requests`。随后用 `--offline` 完全断网重跑，`compile_offline_repeat exit=0 identical_pins=True`——同样的输入和缓存下离线重解析得到完全一致的钉死版本。无解约束测试也干脆：同时要求 `packaging>=23` 和 `packaging<20` 时 `uv` 以 `exit=1` 失败，原因明确写着 `Because you require packaging>=23 and packaging<20, we can conclude that your requirements are unsatisfiable.`，并且**不会生成半截的 `conflict.lock` 文件**（`lock_created=False`）——这一点很重要：失败的锁生成不会把一份残缺文件覆盖到你原来的锁文件路径上（如果你指定的是已存在的 `-o` 文件，建议先输出到新文件确认无误再替换，或确认 uv 原子写策略）。脚本最后还核实了当前 `uv 0.12.5` 支持 `--generate-hashes` 参数。

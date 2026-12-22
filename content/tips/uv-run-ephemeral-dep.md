@@ -7,6 +7,7 @@ tools: ['uv']
 toolVersion: 'uv 0.12.5'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['python', 'uv', 'cli']
 ---
 
@@ -101,3 +102,99 @@ uv 看到文件头部这段 `/// script` 注释块，就会**自动读取 `depen
   另外 `uv run --no-project` 可以明确告诉 uv 不要查找父目录的 `pyproject.toml`，在纯独立目录测试时很有用。
 - **联网要求**：第一次运行某个包（或 `--refresh` 强制刷新）时需要能访问 PyPI（或配置的镜像源）。在无法连外网的机器上首次运行没缓存过的包会失败；提前在有网机器上跑一遍预热 uv cache 后，断网环境也可以用缓存直接运行（可加 `--offline` 强制只用本地缓存）。
 - **包名和导入名不同**：`--with` 后面填的是 **PyPI 发行包名**（如 `beautifulsoup4`、`Pillow`），不是你 `import` 的模块名（`bs4`、`PIL`）。写 `--with beautifulsoup4` 是对的，写 `--with bs4` 会装错包或报错。
+
+## 常见报错与排查对照
+
+`uv run --with` 看似「随处可跑」，但如果不加 `--no-project`，在已有项目的目录里它的行为可能和你预期不一样：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 在项目目录里跑 uv run --with xxx 结果顺便把项目 .venv 创建/同步了一遍，或者项目原有依赖干扰了测试 | 不加 --no-project 时 uv run 默认把当前目录当项目处理：会先确保项目环境与 pyproject.toml / uv.lock 同步，再在其上叠加 --with 的临时包 | 只想在纯净临时环境跑脚本而不碰当前项目环境与锁文件时，显式加 --no-project（或 --isolated 隔离项目环境，按需选择） |
+| 加了 --with requests==2.28 后运行又报版本不对，怀疑缓存坏了 | 临时环境遵循依赖解析规则：如果项目环境或脚本内联依赖里已经钉死了另一个 requests 版本，两者会冲突或解析合并约束 | 先检查是不是没带 --no-project 导致项目依赖混了进来；显式把版本约束写清楚（如 --with "requests>=2.31,<3"）并查看 uv 报错里的冲突来源 |
+| PEP 723 脚本里 dependencies 写了包名，换一台机器 uv run script.py 报要求联网解析超时 | PEP 723 的内联元数据声明的是依赖范围而非精确锁文件，每次缓存过期或新机器都要访问包索引解析最新满足版本 | 网络受限环境给脚本内联元数据里钉死确切版本号（如 "packaging==26.4"），并提前在目标机器用 uv run 预热一次缓存后加 --offline 运行 |
+| 脚本顶部明明写了 # /// script 注释块，uv run 却没按内联依赖执行 | PEP 723 对注释块的格式有严格要求：起始行必须恰好是 # /// script、结束行必须是 # ///，每行以 # 开头，块内是合法 TOML，位置在模块 docstring 之后且不能有拼写偏差 | 运行 uv run --help 或 uv script --help 核对支持版本（建议 uv 0.4+ 以上新版），确保注释块顶格书写且 TOML 语法正确 |
+| 以为 uv run --with 装好的包以后都能在系统 python 里直接 import | uv run --with 只在这次命令派生的临时隔离 overlay 环境里注入包路径，子 python 进程退出后，系统全局 python 并没有多装这个包 | 验证方式：uv run --with xxx 结束后回到普通终端运行系统 python -c "import xxx" 应当报 ModuleNotFoundError；想长期保留某工具用 uv tool install |
+
+## 进阶实战：宿主项目零污染验证、多 --with 与 PEP 723 版本比较
+
+为了验证 `--no-project` 真的不会污染宿主项目，脚本特意在一个含有 `pyproject.toml` 的项目目录里运行，先记录 `pyproject.toml` 的 SHA256 并检查不存在 `.venv`；然后测单包 `--with`、双 `--with` 在线后离线复跑，以及 PEP 723 内联依赖脚本解决版本号字符串排序错误的场景。
+
+```python
+import hashlib
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+
+
+def run_uv(args, cwd):
+    env = {**os.environ, "UV_HTTP_TIMEOUT": "25"}
+    return subprocess.run(["uv", *args], cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8", timeout=90)
+
+
+with tempfile.TemporaryDirectory() as td:
+    td = Path(td)
+    pyproject = td / "pyproject.toml"
+    pyproject.write_text(
+        '[project]\nname = "host-project"\nversion = "0.1.0"\nrequires-python = ">=3.13"\n',
+        encoding="utf-8",
+    )
+    before_hash = hashlib.sha256(pyproject.read_bytes()).hexdigest()
+
+    r1 = run_uv(
+        [
+            "run", "--no-project", "--with", "packaging",
+            "python", "-c",
+            "import packaging, importlib.util; print('packaging_ver=' + packaging.__version__); print('unrequested_rich_present=' + str(importlib.util.find_spec('rich') is not None))",
+        ],
+        td,
+    )
+    print(f"run_with_packaging exit={r1.returncode} out={r1.stdout.strip()!r}")
+    assert r1.returncode == 0 and "packaging_ver=" in r1.stdout and "unrequested_rich_present=False" in r1.stdout
+
+    code_two = "import packaging, idna; print(f'two_with_ok packaging={packaging.__version__} idna={idna.__version__}')"
+    r2 = run_uv(["run", "--no-project", "--with", "packaging", "--with", "idna", "python", "-c", code_two], td)
+    assert r2.returncode == 0, r2.stderr[-500:]
+    r2b = run_uv(["run", "--offline", "--no-project", "--with", "packaging", "--with", "idna", "python", "-c", code_two], td)
+    print(f"run_two_with online_then_offline first={r2.returncode} offline_repeat={r2b.returncode} out={r2b.stdout.strip()!r}")
+    assert r2b.returncode == 0 and "two_with_ok packaging=" in r2b.stdout
+
+    script_path = td / "pep723_demo.py"
+    script_path.write_text(
+        "# /// script\n"
+        '# requires-python = ">=3.11"\n'
+        '# dependencies = ["packaging"]\n'
+        "# ///\n"
+        "from packaging.version import Version\n"
+        "pairs = [('1.10.0', '1.9.0'), ('2.0', '2.0.0')]\n"
+        "for a, b in pairs:\n"
+        "    print(f'{a} > {b} -> str_sort:{a > b} Version:{Version(a) > Version(b)}')\n",
+        encoding="utf-8",
+    )
+    r3 = run_uv(["run", "--offline", "--no-project", str(script_path.name)], td)
+    print(f"pep723_inline_script offline exit={r3.returncode}")
+    for l in r3.stdout.strip().splitlines():
+        print(" ", l)
+    assert r3.returncode == 0 and "Version:True" in r3.stdout
+
+    after_hash = hashlib.sha256(pyproject.read_bytes()).hexdigest()
+    venv_created = (td / ".venv").exists()
+    print(f"host_project_pyproject_unchanged={before_hash == after_hash} host_dot_venv_created={venv_created}")
+    assert before_hash == after_hash and not venv_created
+
+    print("ALL_ASSERTIONS_PASSED")
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：uv 0.12.5（在带 pyproject.toml 的宿主目录内用 --no-project 隔离执行）；本次执行退出码为 0）：
+
+```text
+run_with_packaging exit=0 out='packaging_ver=26.4\nunrequested_rich_present=False'
+run_two_with online_then_offline first=0 offline_repeat=0 out='two_with_ok packaging=26.4 idna=3.22'
+pep723_inline_script offline exit=0
+  1.10.0 > 1.9.0 -> str_sort:False Version:True
+  2.0 > 2.0.0 -> str_sort:False Version:False
+host_project_pyproject_unchanged=True host_dot_venv_created=False
+ALL_ASSERTIONS_PASSED
+```
+
+第 1 组在只声明了 `--with packaging` 的环境里，`packaging` 版本是 `26.4`，而未声明的 `rich` 包检测结果为 `unrequested_rich_present=False`（没有被顺手带进来）。第 2 组同时传两个 `--with`（`packaging` 和 `idna`）在线跑通后，立刻 `--offline` 断网重跑同样成功，输出 `two_with_ok packaging=26.4 idna=3.22`。第 3 组 PEP 723 脚本演示了一个非常经典的程序错误：用字符串比较版本号 `'1.10.0' > '1.9.0'` 得到 **`False`**（因为按字符比 `'1'` 等于 `'1'`，下一位 `'0'` 小于 `'9'`！），而换成 `packaging.version.Version` 比较后 `1.10.0 > 1.9.0` 正确得到 `True`（同时 `'2.0' > '2.0.0'` 用 `Version` 比较也是 `False`，因为 `Version` 会把 `2.0` 规范化为 `2.0.0` 相等而非字符串长度大小）——而这段 PEP 723 脚本是完全离线（`--offline`）跑通的。最后检查 `host_project_pyproject_unchanged=True`、`host_dot_venv_created=False`：宿主项目的 `pyproject.toml` 哈希没变，目录里也没有多出 `.venv`，隔离性得到实证。

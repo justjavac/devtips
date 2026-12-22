@@ -7,6 +7,7 @@ tools: ['nodejs']
 toolVersion: 'Node.js v26.13.1'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
+updatedAt: 2026-12-22
 tags: ['nodejs', 'security', 'http']
 ---
 接 GitHub Webhook、支付回调或第三方开放平台回调时，官方文档都会要求你「验证请求的 `X-Hub-Signature-256`（或类似签名头）是否匹配」。很多人嫌麻烦直接用普通字符串相等 `===` 比较，或者用 MD5 哈希一把梭——既不安全也容易被绕过。
@@ -86,3 +87,104 @@ tampered amount -> timingSafeEqual: false
    （传 Buffer 时建议按 `utf8` 读十六进制字符串本身的字节长度做前置校验，或者直接比较 `Buffer.from(a, 'hex')` 前先检查字符串长度一致。）
 2. **必须对「原始请求体字符串」做签名，不能对 `JSON.parse` 后再 `JSON.stringify` 的对象签**：签名是对原始字节序列计算的，如果你先解析成对象再序列化，字段顺序或空格变化都会让字符串不同，导致正常签名也算错！在 Express 等框架中需要保留 raw body（例如 `express.raw({ type: '*/*' })` 或 `express.json({ verify: (req, res, buf) => { req.rawBody = buf; } })`）。
 3. **GitHub 等平台的签名头带前缀**：很多平台传的签名头格式是 `sha256=8ee760...`（前面带 `sha256=` 算法前缀），比较前记得去掉前缀：`const sig = req.headers['x-hub-signature-256'].replace(/^sha256=/, '')`。
+
+## 常见报错与排查对照
+
+HMAC 校验的逻辑一旦上线就是安全边界，很多「测试能过、线上被拒」或「安全漏洞」来自字节编码和 Buffer 长度细节：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 调用 crypto.timingSafeEqual(a, b) 抛 ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH 直接把服务搞崩 | timingSafeEqual 要求两个 Buffer 字节长度必须完全相等，长度不等不会返回 false 而是直接抛 RangeError | 比较前先判断 a.length === b.length（不相等直接 return false），并校验 hex 字符串长度与字符集合法性 |
+| 攻击者传 61 字节畸形 hex 签名时服务报 500，正常请求却是好的 | Buffer.from(hexStr, "hex") 遇到非法字符（如 g-z）或奇数长度会「截断解析」而不是报错，悄悄产出更短的 Buffer，随后喂给 timingSafeEqual 触发长度异常 | 解码前先用正则 /^[0-9a-f]{64}$/i 严格校验 64 位十六进制串，再转 Buffer 并确认字节数正好是 32 |
+| Webhook 提供方签名明明是对的，本地验证却永远 false（尤其 GitHub/Stripe 类接口） | 后端框架（Express bodyParser.json() 等）先把 body 解析成对象，你拿 JSON.stringify(解析后的对象) 去签名：键顺序、空格、数字格式变了，字节流已经不是原始字节 | 必须用未经解析的原始请求体字节（raw body）计算 HMAC——在 JSON 中间件之前用 express.raw({type:"application/json"}) 或自行收集 Buffer 块 |
+| 密钥一样的 hex 签名和 base64 签名互相比对失败，以为算法不对 | SHA-256 原始摘要都是 32 字节，但 hex 编码是 64 个 ASCII 字符，base64 编码是 44 个字符（末尾带 =），字符串形式完全不同 | 先确认双方约定的编码格式（GitHub 默认 sha256=+hex，部分厂商用 base64），按约定格式解码成 32 字节原始摘要再比 |
+| 只校验 HMAC 不加时间戳，抓包的人半年后还能重放这笔「支付成功」回调 | 纯 HMAC 只证明「持有密钥的人签过这段内容」，不证明「这是刚刚发的、不是录制的旧请求」 | 把 timestamp 纳入被签名内容（如 ts.body 或 t.ts,v1.sig 头格式），并校验 Math.abs(now - ts) 时间差在允许窗口（如 5 分钟）内 |
+
+## 进阶实战：带时间戳防重放的签名验证器与原始字节陷阱验证
+
+把正文的 `timingSafeEqual` 升级成接近 Stripe/GitHub 生产实践的方案：签名内容包含 `时间戳 + "." + 原始请求体`，请求头形如 `t=...,v1=...`，并具备时间窗容差与畸形 hex 防御。下面脚本在 Node 26 上跑通正常请求、JSON 重序列化失败、20 分钟前旧签名重放被拒、畸形 hex 安全返回 false 等 6 个场景。
+
+```javascript
+import crypto from 'node:crypto';
+
+const secret = 'whsec_test_9f8e7d6c5b4a';
+
+function signGitHubLike(timestampSec, rawBody) {
+  return 'sha256=' + crypto.createHmac('sha256', secret).update(`${timestampSec}.${rawBody}`, 'utf8').digest('hex');
+}
+
+function safeEqualHex(hexPart, expectedFullHex) {
+  if (typeof hexPart !== 'string' || !/^[0-9a-f]{64}$/i.test(hexPart)) return false;
+  const a = Buffer.from(hexPart, 'hex');
+  const b = Buffer.from(expectedFullHex.slice('sha256='.length), 'hex');
+  if (a.length !== b.length || a.length !== 32) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+function verifyWebhook(rawBody, headerSig, nowSec, toleranceSec = 300) {
+  const parts = headerSig.split(',');
+  const tsPart = parts.find(p => p.startsWith('t='));
+  const sigPart = parts.find(p => p.startsWith('v1='));
+  if (!tsPart || !sigPart) return { ok: false, reason: 'missing_fields' };
+  const ts = Number(tsPart.slice(2));
+  if (!Number.isInteger(ts)) return { ok: false, reason: 'bad_timestamp' };
+  const expected = signGitHubLike(ts, rawBody);
+  if (!safeEqualHex(sigPart.slice(3), expected)) {
+    return { ok: false, reason: 'signature_mismatch' };
+  }
+  const age = Math.abs(nowSec - ts);
+  if (age > toleranceSec) return { ok: false, reason: 'timestamp_out_of_tolerance', ageSec: age };
+  return { ok: true, reason: 'accepted' };
+}
+
+const now = 1790000000;
+const rawBody = '{ "orderId": "A100", "amount": 199.00 }';
+const ts = now - 20;
+const sig = signGitHubLike(ts, rawBody);
+const header = `t=${ts},v1=${sig.slice('sha256='.length)}`;
+
+console.log('fresh_valid_request=', JSON.stringify(verifyWebhook(rawBody, header, now)));
+if (!verifyWebhook(rawBody, header, now).ok) throw new Error('fresh valid request should pass');
+
+const compactReserialized = JSON.stringify(JSON.parse(rawBody));
+console.log('json_key_spacing_diff=', JSON.stringify(compactReserialized) !== JSON.stringify(rawBody));
+const headerWithCompactBody = `t=${ts},v1=${signGitHubLike(ts, compactReserialized).slice('sha256='.length)}`;
+console.log('reserialized_body_signature_check=', verifyWebhook(rawBody, headerWithCompactBody, now).reason);
+
+const replayTs = now - 1200;
+const replaySig = signGitHubLike(replayTs, rawBody);
+const replayHeader = `t=${replayTs},v1=${replaySig.slice('sha256='.length)}`;
+const replayCheck = verifyWebhook(rawBody, replayHeader, now, 300);
+console.log('replay_20min_ago_even_with_valid_hmac=', JSON.stringify(replayCheck));
+if (replayCheck.ok || replayCheck.reason !== 'timestamp_out_of_tolerance') throw new Error('replay should be rejected by timestamp window');
+
+const oddHex = 'abc123zz';
+console.log('malformed_hex_rejected_safely=', safeEqualHex(oddHex, sig) === false);
+try {
+  crypto.timingSafeEqual(Buffer.from('ab', 'hex'), Buffer.from('abcd', 'hex'));
+  console.log('unequal_buffers_threw=false');
+} catch (e) {
+  console.log('unequal_buffers_threw=', e.code || e.name);
+}
+
+const digestB64 = crypto.createHmac('sha256', secret).update(rawBody).digest('base64');
+const digestHex = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
+console.log(`encoding_lengths b64=${digestB64.length} hex=${digestHex.length} same_bytes=${Buffer.from(digestB64, 'base64').equals(Buffer.from(digestHex, 'hex'))}`);
+
+console.log('ALL_ASSERTIONS_PASSED');
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Node.js v26.13.1（node:crypto 原生实现）；本次执行退出码为 0）：
+
+```text
+fresh_valid_request= {"ok":true,"reason":"accepted"}
+json_key_spacing_diff= true
+reserialized_body_signature_check= signature_mismatch
+replay_20min_ago_even_with_valid_hmac= {"ok":false,"reason":"timestamp_out_of_tolerance","ageSec":1200}
+malformed_hex_rejected_safely= true
+unequal_buffers_threw= ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH
+encoding_lengths b64=44 hex=64 same_bytes=true
+ALL_ASSERTIONS_PASSED
+```
+
+几个关键结果都精确符合预期：刚签发的合法请求返回 `{"ok":true,"reason":"accepted"}`；而把原始请求体 `'{ "orderId": "A100", "amount": 199.00 }'` 先 `JSON.parse` 再 `JSON.stringify`（只是去掉了冒号和逗号后的空格），得到的紧凑字符串签名拿去验证原始请求体就报 `signature_mismatch`——字节差一个空格签名就全变。防重放方面，一个 20 分钟前（`ageSec:1200`）生成但 **HMAC 完全正确** 的旧签名请求，在 300 秒容差窗口下被明确拒绝（`reason:"timestamp_out_of_tolerance"`）。安全边界测试也很有价值：畸形 hex `abc123zz` 被正则直接拦在门外安全返回 `false`，而如果不做长度保护直接把 2 字节和 4 字节 Buffer 喂给 `timingSafeEqual`，会抛出 `ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH`。最后打印的编码长度 `base64=44`、`hex=64` 但解码回字节完全相等（`same_bytes=true`），说明两者只是同一组 32 字节的不同文本外壳。

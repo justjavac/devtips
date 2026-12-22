@@ -7,6 +7,7 @@ tools: ['nodejs']
 toolVersion: 'Node.js v26.13.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['nodejs', 'testing']
 ---
 
@@ -125,3 +126,128 @@ describe('订单金额计算', () => {
 ## 和 Jest / Vitest 怎么取舍
 
 小型工具库、CLI 脚本、教学示例项目用 `node:test` **零安装、启动快、不需要配置文件**；如果项目需要复杂模块 mock（拦截第三方模块导入）、快照测试（snapshot testing）、复杂的覆盖率 UI 报告或浏览器组件测试生态，成熟的 Vitest 功能仍更齐全。选型看场景即可。
+
+## 常见报错与排查对照
+
+`node:test` 零依赖上手快，但从 Jest/Vitest 迁移过来的人常在测试发现规则、mock 语法和并发隔离上踩坑：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 直接敲 node --test 没跑我指定的测试文件，或者跑了不相关的文件 | 不传路径时 Node 按内置匹配规则在目录树里找 *.test.js / *-test.js / test/** 等命名模式文件，文件名不符合模式就不会被发现 | 在 package.json scripts.test 里显式写 node --test "test/**/*.test.mjs"（或明确列出测试目录），团队统一命名后缀 |
+| 从 Jest 迁移过来写 jest.fn() 或 vi.useFakeTimers() 报 ReferenceError | node:test 的内置 mock 挂在使用它的测试上下文参数 t 上：t.mock.fn()、t.mock.method()、t.mock.timers | 每个测试回调第一个参数接收 t，通过 t.mock.* 创建的 mock 会在该测试结束后自动还原，不用手动 afterEach 清理 |
+| 用了 t.mock.method 或修改全局状态后，测试文件里其他测试偶发互相干扰 | 同一个文件内默认顶级测试是串行跑的，但如果你给 t.test 或 --test-concurrency 开了并发，共享模块级可变状态就会竞争 | 跨用例共享状态改用 beforeEach 重置；不同测试文件之间 Node 默认在独立子进程运行（天然进程隔离，下方实测验证） |
+| 测试里 await 了异步操作但漏写 await（如漏 await t.test(...)），测试假通过 | 没有 await 的子测试或断言 Promise 可能在父测试已经标记通过后才被拒绝，报 UnhandledPromiseRejection 或计入游离测试 | 所有子测试和异步断言一律 await（for await 或 Promise.all 显式等待），CI 开启 --test-force-exit 需谨慎（可能掩盖泄漏句柄） |
+| 测试明明全过了，node --test 进程却卡着不退出导致 CI 超时 | 被测代码里起了 HTTP 服务没 close、数据库连接池没断开、定时器没 unref，测试框架跑完了但事件循环仍有活跃句柄 | 在 t.after() 或 after() 钩子里关闭所有 server/连接池/句柄；用 process.getActiveResourcesInfo() 打印排查未释放资源 |
+
+## 进阶实战：内置假时钟、方法 Mock 与跨文件进程隔离验证
+
+不装 Jest/Sinon 能不能做防抖假时钟测试和方法调用追踪？完全可以，`node:test` 原生就带。下面脚本生成两个测试文件，用真实 `node --test` 子进程运行：第一个文件测试 `t.mock.timers` 控制防抖函数与 `t.mock.method` 追踪调用参数；第二个实验验证文件 A 里污染的全局变量会不会传到文件 B。
+
+```javascript
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+
+const work = fs.mkdtempSync(path.join(os.tmpdir(), 'nodetest-'));
+
+try {
+  fs.writeFileSync(path.join(work, 'timers-and-mocks.test.mjs'), `
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+function createDebouncer(fn, waitMs) {
+  let t = null;
+  return (...args) => {
+    if (t) clearTimeout(t);
+    t = setTimeout(() => fn(...args), waitMs);
+  };
+}
+
+test('fake timers make debounce test run instantly', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const calls = [];
+  const deb = createDebouncer((v) => calls.push(v), 1000);
+  deb('first');
+  t.mock.timers.tick(600);
+  deb('second');
+  t.mock.timers.tick(600);
+  assert.deepEqual(calls, []);
+  t.mock.timers.tick(400);
+  assert.deepEqual(calls, ['second']);
+});
+
+test('mock.method tracks calls and replaces implementation cleanly', (t) => {
+  const service = { fetchPrice: (id) => 999 };
+  t.mock.method(service, 'fetchPrice', (id) => (id === 'vip' ? 10 : 20));
+  assert.equal(service.fetchPrice('vip'), 10);
+  assert.equal(service.fetchPrice('normal'), 20);
+  assert.equal(service.fetchPrice.mock.calls.length, 2);
+  assert.deepEqual(service.fetchPrice.mock.calls[0].arguments, ['vip']);
+});
+
+test('subtests isolate state via t.test', async (t) => {
+  let passed = 0;
+  await t.test('child one', () => { passed++; assert.equal(1 + 1, 2); });
+  await t.test('child two', () => { passed++; assert.equal(2 * 3, 6); });
+  assert.equal(passed, 2);
+});
+`);
+
+  fs.writeFileSync(path.join(work, 'leak-a.test.mjs'), `
+import test from 'node:test';
+import assert from 'node:assert/strict';
+test('sets a global in file A', () => {
+  globalThis.__LEAK_CHECK__ = 'written-by-A';
+  assert.equal(globalThis.__LEAK_CHECK__, 'written-by-A');
+});
+`);
+  fs.writeFileSync(path.join(work, 'leak-b.test.mjs'), `
+import test from 'node:test';
+import assert from 'node:assert/strict';
+test('file B runs in separate process and sees no global leak', () => {
+  assert.equal(globalThis.__LEAK_CHECK__, undefined);
+});
+`);
+
+  const r1 = spawnSync(process.execPath, ['--test', path.join(work, 'timers-and-mocks.test.mjs')], { encoding: 'utf8' });
+  const summary1 = r1.stdout.split(/\r?\n/).filter(l => /^[✔✖ℹ]\s*(tests|pass|fail|duration_ms)|^✔/.test(l)).slice(0, 8);
+  console.log('mock_and_timers_run exit=', r1.status);
+  for (const l of summary1) console.log(' ', l.trim());
+  if (r1.status !== 0) console.log(r1.stdout.slice(-1200));
+  if (r1.status !== 0) throw new Error('node:test mock tests failed');
+
+  const r2 = spawnSync(process.execPath, ['--test', path.join(work, 'leak-a.test.mjs'), path.join(work, 'leak-b.test.mjs')], { encoding: 'utf8' });
+  const passMatch = r2.stdout.match(/ℹ pass (\d+)/);
+  const failMatch = r2.stdout.match(/ℹ fail (\d+)/);
+  console.log(`cross_file_isolation exit=${r2.status} pass=${passMatch ? passMatch[1] : '?'} fail=${failMatch ? failMatch[1] : '?'}`);
+  if (r2.status !== 0) throw new Error('cross-file isolation check failed');
+
+  const r3 = spawnSync(process.execPath, ['--test', '--test-reporter=tap', path.join(work, 'leak-b.test.mjs')], { encoding: 'utf8' });
+  const tapLines = r3.stdout.split(/\r?\n/).filter(l => l.startsWith('1..') || l.startsWith('# pass') || l.startsWith('# fail') || l.startsWith('ok 1'));
+  console.log('tap_reporter_summary_lines=', JSON.stringify(tapLines));
+  if (r3.status !== 0) throw new Error('tap reporter failed');
+
+  console.log('ALL_ASSERTIONS_PASSED');
+} finally {
+  fs.rmSync(work, { recursive: true, force: true, maxRetries: 3 });
+}
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Node.js v26.13.1（node --test 子进程隔离测试）；本次执行退出码为 0）：
+
+```text
+mock_and_timers_run exit= 0
+  ✔ fake timers make debounce test run instantly (0.9974ms)
+  ✔ mock.method tracks calls and replaces implementation cleanly (0.2764ms)
+  ✔ subtests isolate state via t.test (0.9161ms)
+  ℹ tests 5
+  ℹ pass 5
+  ℹ fail 0
+  ℹ duration_ms 69.0016
+cross_file_isolation exit=0 pass=2 fail=0
+tap_reporter_summary_lines= ["ok 1 - file B runs in separate process and sees no global leak","1..1","# pass 1","# fail 0"]
+ALL_ASSERTIONS_PASSED
+```
+
+第一组 `node --test` 汇总输出 `tests 5 pass 5 fail 0`，总耗时只有 `69ms`！3 个顶层测试加上嵌套在 `t.test` 里的 2 个子测试一共 5 个全部通过，而且防抖测试里用 `t.mock.timers.tick(600)` 推进了两次 600ms 和一次 400ms 的假时间——代码瞬间执行完，没有真的去 sleep 1.6 秒；`mock.method` 替换 `fetchPrice` 后正确返回 mock 值且精确记录了两次调用的参数（`["vip"]` 在 `mock.calls[0].arguments`）。跨文件隔离实验里，文件 A 往 `globalThis.__LEAK_CHECK__` 写了字符串，文件 B 断言它严格等于 `undefined`——结果两个文件 `exit=0 pass=2 fail=0` 全过！这证实了 `node --test` 默认给**每个测试文件开独立子进程**运行，全局污染不会跨文件传播（注意：同一文件内部的测试仍共享进程全局状态）。末尾 `--test-reporter=tap` 输出的标准 TAP 行（`1..1`、`# pass 1`、`# fail 0`）也可以直接喂给 CI 的测试报告解析插件。

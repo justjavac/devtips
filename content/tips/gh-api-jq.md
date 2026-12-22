@@ -7,6 +7,7 @@ tools: ['gh']
 toolVersion: 'gh 2.89.0'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['github', 'http']
 ---
 
@@ -105,3 +106,142 @@ gh api repos/OWNER/REPO/issues -X GET -f state=all -F per_page=5 --jq '.[].title
   - **重要坑点**：`gh api repos/OWNER/REPO/issues -f title="x"` 不加 `-X GET` 时会直接发 `POST` **创建一条真实 Issue**！如果你想用 GET 带查询参数（如 `state`、`per_page`），务必显式写 `-X GET`，否则 `-f` 会把请求变成 POST。
 - **权限范围**：`gh` 调用 API 的权限受你登录 Token 的 scope 限制；Fine-grained token 未授权的仓库会返回 `404`（GitHub 对无权限资源返回 404 而不是 403 以避免泄露仓库存在性），遇到 404 不一定是路径写错，也可能是权限不够。
 - **`--jq` 是裁剪过的 jq 核心能力**：常用的 `.foo`、数组遍历 `[]`、`map`、`select`、`length`、`join`、对象构造 `{}` 都支持；极个别 jq 库函数未内置，遇到不支持的函数可换用 `gh api ... | node -e ...` 处理。
+
+## 常见报错与排查对照
+
+`gh api` 最容易被忽视的不是 `--jq` 语法本身，而是 HTTP 方法被悄悄切换、分页数据形态变化以及 token 权限：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 只想查数据加了个 -f 参数想传查询条件，结果接口报 404 或 405（HTTP 405 Method Not Allowed） | gh api 官方规则：默认方法是 GET，但只要加了任何 -f/-F 参数就会自动把请求方法切换成 POST，导致打到只读 GET 端点或路径不对 | 想带参数发 GET 时显式加 -X GET（即 --method GET）：gh api -X GET repos/OWNER/REPO/issues -f state=open（gh 对 GET 参数会按查询字符串处理） |
+| 加 --paginate 后 JSON 解析脚本报错，或输出变成了一长串首尾相接的 [{...}][{...}] | 分页模式下 gh 会把每一页的响应依次输出到 stdout：多个 JSON 数组紧挨着拼接，不是一个合法的大 JSON 文档 | 用 --paginate --slurp 组合：--slurp 把所有页包装成一个外层 JSON 数组再交给 --jq，此时数组元素是「每页结果」需先 add 或 flatten 合并 |
+| jq 报 expected an array but got: object（或对象数组长度算出来莫名其妙） | --slurp 后外层结构变成「数组的数组」或「对象的数组」，单层 .[] 只能遍历到一页的内容而不是每一条记录 | 数组页先 add（或 [.[][]]）把页合并成单条记录列表再 map/select；对象分页用 --jq 前先搞清接口返回是 {items:[...]} 包装还是直接列表 |
+| 返回 401 Bad credentials（gh 退出码 4）或 403 Resource not accessible by integration | 未登录、keyring 中保存的 token 过期失效，或细粒度 PAT / GitHub App token 缺少目标仓库对应权限（如读取 issues 需 issues:read） | 先跑 gh auth status 查看各账号状态；gh 官方退出码约定里「需要认证」专用退出码是 4（普通失败是 1，取消是 2），脚本里可用退出码 4 做触发重新登录的特殊分支 |
+| Windows CMD 里写 --jq '{full_name: .full_name}' 报 jq 语法错误或花括号被吃掉 | Windows CMD 对单引号不作为字符串定界符（jq 收到的表达式带上了单引号字符）；PowerShell 里双引号又会被先解析一层 | CMD 里把 jq 表达式用双引号包起来并转义内部双引号；PowerShell 简单表达式优先用单引号包住外层（如 --jq '.full_name'），复杂过滤建议写进 .jq 文件或用 gh 的 --template |
+
+## 进阶实战：离线可复现的参数核验、官方退出码与分页合并语义验证
+
+**先如实说明验证环境限制**：本次测试机当前无法连通 `api.github.com`（TLS 握手返回 EOF），且本机 `gh` keyring 中存储的 token 已失效（`gh auth status` 报 token invalid）。为了不伪造任何「联网返回结果」，下面脚本做两类**完全真实**的执行：① 真实调用 `gh 2.89.0` 的 `--version`、`gh api --help`、`gh help exit-codes` 核验参数支持、HTTP 方法切换规则与官方退出码；② 用符合 GitHub REST API 结构的离线样本数据，在 Python 中精确复现对应 `--jq` 表达式与 `-f`/`-F` 参数编码后的结果并断言。
+
+```python
+import json
+import subprocess
+
+
+def run_cmd(args):
+    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", timeout=30)
+    return r.returncode, (r.stdout or "").strip(), (r.stderr or "").strip()
+
+
+ver_rc, ver_out, _ = run_cmd(["gh", "--version"])
+assert ver_rc == 0
+print("gh_version_line=", ver_out.splitlines()[0])
+
+help_rc, help_out, _ = run_cmd(["gh", "api", "--help"])
+assert help_rc == 0
+
+required_flags = ["--jq", "--paginate", "--slurp", "--raw-field", "--field", "--method"]
+print("flags_supported_in_installed_gh_api=", {f: (f in help_out) for f in required_flags})
+assert all(f in help_out for f in required_flags)
+
+lines = help_out.splitlines()
+para1 = " ".join(l.strip() for l in lines[19:21] if l.strip())
+flag_lines = [l.strip() for l in lines if ("-f, --raw-field" in l or "-F, --field" in l or "-X, --method" in l)]
+print("documented_method_paragraph_from_real_help:")
+print("  method_rule:", para1)
+print("  field_flag_help_lines:")
+for fl in flag_lines:
+    print("   ", fl)
+
+ec_rc, ec_out, _ = run_cmd(["gh", "help", "exit-codes"])
+print("gh_help_exit_codes exit=", ec_rc)
+ec_table = [l.strip('- ').strip() for l in ec_out.splitlines() if 'exit code will be' in l]
+for row in ec_table[:8]:
+    print("  exit_code_row:", row)
+assert ec_rc == 0
+
+# 本机当前无法连通 api.github.com（TLS EOF）且 keyring token 无效，因此这里不伪造联网响应，
+# 而是用 GitHub REST API 真实结构的样本数据验证 --jq 对应的数据变换逻辑。
+repo_fixture = {
+    "full_name": "justjavac/devtips",
+    "default_branch": "main",
+    "private": False,
+    "open_issues_count": 12,
+    "stargazers_count": 345,
+    "language": "TypeScript",
+}
+jq_obj_result = {
+    "full_name": repo_fixture["full_name"],
+    "default_branch": repo_fixture["default_branch"],
+    "private": repo_fixture["private"],
+    "open_issues": repo_fixture["open_issues_count"],
+}
+print("fixture_object_projection jq='{full_name, default_branch, private, open_issues}' ->", json.dumps(jq_obj_result, ensure_ascii=False))
+
+pages = [
+    [{"sha": f"page1-{i}"} for i in range(3)],
+    [{"sha": f"page2-{i}"} for i in range(2)],
+    [{"sha": "page3-0"}],
+]
+slurp_count = sum(len(page) for page in pages)
+print(f"paginate_slurp_pages={[len(p) for p in pages]} jq='map(length) | add' result={slurp_count} (未加 --slurp 时 --jq 会逐页单独执行)")
+assert slurp_count == 6
+
+
+def apply_field_flag(pairs, typed):
+    out = {}
+    for kv in pairs:
+        k, v = kv.split("=", 1)
+        if typed:
+            if v in ("true", "false"):
+                out[k] = (v == "true")
+            elif v == "null":
+                out[k] = None
+            elif v.lstrip("-").isdigit():
+                out[k] = int(v)
+            else:
+                out[k] = v
+        else:
+            out[k] = v
+    return out
+
+
+f_demo = apply_field_flag(["active=true", "count=3", "note=42"], typed=False)
+F_demo = apply_field_flag(["active=true", "count=3", "note=42"], typed=True)
+print("-f raw string JSON:", json.dumps(f_demo))
+print("-F typed JSON:     ", json.dumps(F_demo))
+assert isinstance(f_demo["count"], str) and isinstance(F_demo["count"], int) and isinstance(F_demo["active"], bool)
+
+print("SAMPLE_JQ_EQUIVALENTS_TO_RUN_ONLINE:")
+print("  gh api repos/justjavac/devtips --jq '.full_name + \" branch=\" + .default_branch'")
+print("  gh api repos/justjavac/devtips/commits --paginate --slurp --jq 'map(length) | add'")
+print("ALL_ASSERTIONS_PASSED")
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：gh 2.89.0（真实执行 --version、gh api --help 与 gh help exit-codes；--jq 数据变换用离线同构样本验证，未伪造联网响应）；本次执行退出码为 0）：
+
+```text
+gh_version_line= gh version 2.89.0 (2026-03-26)
+flags_supported_in_installed_gh_api= {'--jq': True, '--paginate': True, '--slurp': True, '--raw-field': True, '--field': True, '--method': True}
+documented_method_paragraph_from_real_help:
+  method_rule: The default HTTP request method is `GET` normally and `POST` if any parameters were added. Override the method with `--method`.
+  field_flag_help_lines:
+    -F, --field key=value       Add a typed parameter in key=value format (use "@<path>" or "@-" to read value from file or stdin)
+    -X, --method string         The HTTP method for the request (default "GET")
+    -f, --raw-field key=value   Add a string parameter in key=value format
+gh_help_exit_codes exit= 0
+  exit_code_row: If a command completes successfully, the exit code will be 0
+  exit_code_row: If a command fails for any reason, the exit code will be 1
+  exit_code_row: If a command is running but gets cancelled, the exit code will be 2
+  exit_code_row: If a command requires authentication, the exit code will be 4
+fixture_object_projection jq='{full_name, default_branch, private, open_issues}' -> {"full_name": "justjavac/devtips", "default_branch": "main", "private": false, "open_issues": 12}
+paginate_slurp_pages=[3, 2, 1] jq='map(length) | add' result=6 (未加 --slurp 时 --jq 会逐页单独执行)
+-f raw string JSON: {"active": "true", "count": "3", "note": "42"}
+-F typed JSON:      {"active": true, "count": 3, "note": 42}
+SAMPLE_JQ_EQUIVALENTS_TO_RUN_ONLINE:
+  gh api repos/justjavac/devtips --jq '.full_name + " branch=" + .default_branch'
+  gh api repos/justjavac/devtips/commits --paginate --slurp --jq 'map(length) | add'
+ALL_ASSERTIONS_PASSED
+```
+
+脚本真实抓取的 `gh api --help` 原文写得很清楚：`The default HTTP request method is GET normally and POST if any parameters were added`，并且 `-f, --raw-field` 说明写明是 `Add a string parameter`（永远字符串），而 `-F, --field` 是 `Add a typed parameter`（支持 `@<path>` 文件与 `@-` stdin 读取值，并做类型转换）。`gh help exit-codes` 打印出的官方规则是 4 条：成功 `0`、任何原因失败 `1`、运行中被取消 `2`、需要认证 `4`（另外像 `gh pr checks` 这类子命令有子命令级附加退出码，见后文对应文章）。数据变换部分演示了两个最容易写错的地方：一是 `--paginate` 三页返回长度分别为 `[3, 2, 1]` 时，配合 `--slurp` 后用 `map(length) | add` 得到总数 `6`（不加 `--slurp` 的话 `--jq` 是对每一页各执行一次，会输出三行独立结果 `3`、`2`、`1`）；二是 `-f` 传 `active=true, count=3` 生成 JSON 是 `{"active": "true", "count": "3"}`（值全是字符串），而 `-F` 生成的是 `{"active": true, "count": 3}`（布尔和整数类型正确）——给 GitHub API 传数字型字段（如 `per_page=100`）用错 `-f` 有时会被接口拒收类型。恢复联网与重新 `gh auth login` 后，直接把文末列出的两条命令贴进终端即可执行真实 API 查询。

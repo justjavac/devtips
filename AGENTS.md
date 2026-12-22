@@ -47,7 +47,7 @@
 
 任何内容改动（新增技巧文章、月刊、栏目、工具登记、修改关于页）**必须使用 `add-content` skill**（`.agents/skills/add-content/SKILL.md`）。核心规则速览：
 
-- 技巧文章在 `content/tips/<slug>.md`，必填 frontmatter：title / slug / summary(≤60字) / category / toolVersion / verifiedAt / publishedAt；可选 `draft: true` 暂存仓库不发布。
+- 技巧文章在 `content/tips/<slug>.md`，必填 frontmatter：title / slug / summary(≤60字) / category / toolVersion / verifiedAt / publishedAt；可选 `draft: true` 暂存仓库不发布；可选 `updatedAt: YYYY-MM-DD`（≥ publishedAt）记录后续内容校订/扩充日期，用于页尾「内容更新」、`dateModified` 与 sitemap `lastmod`（不改动原 `publishedAt` 与 `verifiedAt`）。
 - slug 只允许小写字母、数字、连字符，全站唯一；category 与 tools 必须先在 `categories.json` / `tools.json` 登记（tools 为空写 `[]`）。
 - 正文至少一个 `## ` 二级标题；`summary` 会自动渲染成页首「核心结论」callout，正文开头不要再重复抄写。
 - `verifiedAt` 必须实机验证后如实填写，禁止占位日期；公开发布的文章 `verifiedAt` 不能晚于 `publishedAt`。

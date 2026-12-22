@@ -7,6 +7,7 @@ tools: ['curl']
 toolVersion: 'curl 8.23.0 (Windows)'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
+updatedAt: 2026-12-22
 tags: ['curl', 'http']
 ---
 调接口联调时经常碰到服务端要求「必须带特定的 `User-Agent` 或 `X-Api-Key` 请求头才放行」，或者对方做了简单防盗链检查 `Referer` / `User-Agent`。用 curl 发请求时默认只带 `User-Agent: curl/8.x` 和一个 `Accept: */*`，被对方服务端拦下返回 403，还以为是接口地址写错了。
@@ -82,3 +83,115 @@ curl.exe -b cookies.txt -i https://example.com/profile
 ```
 
 这比每次手动复制一大串 `Set-Cookie` 字符串再贴到 `-H "Cookie: ..."` 里省事得多（当然自定义少量 Cookie 直接 `-H "Cookie: session=abc123"` 或 `-b "session=abc123"` 直接传字符串也可以）。
+
+## 常见报错与排查对照
+
+自定义请求头最常见的争议是「我明明加了，服务端怎么说没收到/收到了两个」——几乎都是同名头合并、PowerShell 引号转义或请求被重定向转发导致的：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 加了两个同名 -H "X-Tag: ..." 后服务端只显示其中一个（以为被覆盖了） | 不少 HTTP 框架的 headers.get("X-Tag") 只返回第一个或合并后的字符串，掩盖了实际发送了多个同名头的事实 | 确认重复头是否允许：调试时看服务端原始请求头列表（get_all / raw headers），或 curl -v 看 > 开头的发送行 |
+| 从 headers.txt 用 -H @文件 读取时，注释行或空行被当成请求头发了出去 | 旧版本 curl 或特殊格式文件对注释/空行处理不一致（CRLF 行尾残留的 \r 也可能混进头值末尾！） | 确保 headers.txt 是 LF 换行 UTF-8 编码；实测 curl 8.23 会忽略 # 注释与空行，但仍建议先 cat 检查文件内容并清理 \r |
+| 在 Windows PowerShell 5.1 里执行 curl 报 "无法绑定参数 Headers" 或参数被拆碎 | PowerShell 里的 curl 是 Invoke-WebRequest 的别名（不是 curl.exe），参数体系完全不同；且 PS 对双引号转义方式与 CMD 不同 | 显式写 curl.exe 调用真正的 curl；传 JSON/特殊头参数外层用双引号、内部双引号用 \" 或在 PS 7 用单引号，复杂请求改用 -H @file |
+| 设置了请求头后经过 301/302 跳转，自定义头丢失了（或担心泄露到了别的域名） | curl -L 跨主机重定向时默认会丢弃 Authorization 等敏感头，普通自定义头一般保留；若 -H 写在 --next 之后则只对后一组 URL 生效 | 跨域跳转鉴权不要依赖自定义头盲传；分段测试每个请求时用 --next 明确分隔多组独立 curl 参数 |
+| 改了 -A 浏览器 UA 后被网站直接拒绝（403）或返回验证页 | 服务端风控会同时校验 UA、TLS 指纹（JA3/JA4）、HTTP/2 指纹、Cookie 与 Referer，Schannel 的 TLS 指纹和浏览器完全不同 | 不要把改 UA 当成反爬绕过工具；自建接口调试优先联系后端把测试 UA 加白名单，或直接用后端提供的 mock/token |
+
+## 进阶实战：验证请求头删除语法、重复头、@文件与 -K 配置文件
+
+正文已经演示了基础 `-H` 与 `-A`，这里用本地回显服务把四个更容易踩坑的细节一次验清：`-H "Name:"`（冒号删除头）和 `-H "Name;"`（分号发送空值头）的区别、多个同名头如何同时存在、`-H @文件` 对注释与空行的处理，以及 `-K` 配置文件传 URL 和请求头。
+
+```python
+import json
+import subprocess
+import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+
+class EchoHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        body = {
+            "path": self.path,
+            "userAgent": self.headers.get("User-Agent"),
+            "accept": self.headers.get("Accept"),
+            "xTagAll": self.headers.get_all("X-Tag") or [],
+            "xCustom": self.headers.get_all("X-Custom") or [],
+            "acceptLang": self.headers.get("Accept-Language"),
+        }
+        payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def log_message(self, fmt, *args):
+        pass
+
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), EchoHandler)
+thread = threading.Thread(target=server.serve_forever, daemon=True)
+thread.start()
+port = server.server_address[1]
+url = f"http://127.0.0.1:{port}/echo"
+
+try:
+    def run_curl(args):
+        r = subprocess.run(["curl", "-sS", "--noproxy", "*", "-w", "\n__HTTP__%{http_code}", *args], capture_output=True, text=True, encoding="utf-8")
+        out = r.stdout
+        body_text, _, meta = out.rpartition("\n__HTTP__")
+        data = json.loads(body_text) if r.returncode == 0 and meta.strip() == "200" else None
+        return r.returncode, meta.strip(), data, r.stderr.strip()
+
+    print(f"curl_bin_version={subprocess.run(['curl', '--version'], capture_output=True, text=True).stdout.splitlines()[0]}")
+
+    rc, http, data, _ = run_curl([url])
+    print("default:", json.dumps(data, ensure_ascii=False))
+    assert rc == 0 and data["userAgent"].startswith("curl/") and data["accept"] == "*/*"
+
+    rc, http, data, _ = run_curl([
+        "-A", "DevTipsAgent/3.0", "-H", "Accept:", "-H", "X-Tag: one", "-H", "X-Tag: two", url
+    ])
+    print("dup_and_remove_colon:", json.dumps(data, ensure_ascii=False))
+    assert rc == 0 and data["xTagAll"] == ["one", "two"] and data["accept"] is None
+
+    rc_s, _, data_semi, _ = run_curl(["-H", "Accept;", url])
+    rc_c, _, data_colon, _ = run_curl(["-H", "Accept:", url])
+    print(f"semicolon_vs_colon: semi_accept={data_semi['accept']!r} colon_accept={data_colon['accept']!r}")
+    assert rc_s == 0 and rc_c == 0 and data_semi["accept"] == "" and data_colon["accept"] is None
+
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        hf = td / "headers.txt"
+        hf.write_text("# comment line\n\nX-Custom: from-file-1\nUser-Agent: FileUA/1.0\n", encoding="utf-8")
+        rc, http, data, _ = run_curl(["-H", f"@{hf}", url])
+        print("header_file:", json.dumps(data, ensure_ascii=False))
+        assert rc == 0 and data["xCustom"] == ["from-file-1"] and data["userAgent"] == "FileUA/1.0"
+
+        cf = td / "curl.cfg"
+        cf.write_text(f'url = "{url}"\nheader = "X-Custom: from-config"\nuser-agent = "ConfigUA/2.2"\n', encoding="utf-8")
+        rc, http, data, _ = run_curl(["-K", str(cf)], )
+        print("config_file:", json.dumps(data, ensure_ascii=False))
+        assert rc == 0 and data["xCustom"] == ["from-config"] and data["userAgent"] == "ConfigUA/2.2"
+
+    print("ALL_ASSERTIONS_PASSED")
+finally:
+    server.shutdown()
+    server.server_close()
+    thread.join(timeout=5)
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：curl 8.23.0 (Windows, Schannel) + 本地 127.0.0.1 回环回显服务器（随机端口）；本次执行退出码为 0）：
+
+```text
+curl_bin_version=curl 8.23.0 (Windows) libcurl/8.23.0 Schannel zlib/1.3.2 WinIDN WinLDAP
+default: {"path": "/echo", "userAgent": "curl/8.23.0", "accept": "*/*", "xTagAll": [], "xCustom": [], "acceptLang": null}
+dup_and_remove_colon: {"path": "/echo", "userAgent": "DevTipsAgent/3.0", "accept": null, "xTagAll": ["one", "two"], "xCustom": [], "acceptLang": null}
+semicolon_vs_colon: semi_accept='' colon_accept=None
+header_file: {"path": "/echo", "userAgent": "FileUA/1.0", "accept": "*/*", "xTagAll": [], "xCustom": ["from-file-1"], "acceptLang": null}
+config_file: {"path": "/echo", "userAgent": "ConfigUA/2.2", "accept": "*/*", "xTagAll": [], "xCustom": ["from-config"], "acceptLang": null}
+ALL_ASSERTIONS_PASSED
+```
+
+实测结果对几个流传很广的说法给出了精确答案：第一，`-H "Accept;"`（分号）发送的是「值为空字符串的 Accept 头」，服务端拿到的是空串 `''`；而 `-H "Accept:"`（冒号）才是彻底不发这个头，服务端拿到 `None`（null）——很多人想删头却写成 `Header=` 等号赋值，curl 会把它当成非法头格式忽略或报错，记住**冒号删除、分号发空值**。第二，连续两个 `-H "X-Tag: one"`、`-H "X-Tag: two"` 确实同时发出了两个同名头，服务端 `get_all` 返回 `["one", "two"]`。第三，`-H @headers.txt` 成功忽略了 `# comment line` 注释行和空行，并且文件里的 `User-Agent: FileUA/1.0` 成功覆盖了默认 UA。第四，`-K curl.cfg` 把 `url` 也写进配置文件后，命令行不用再传 URL 就能正常发起请求，非常适合把一长串固定调试参数沉淀成项目内的 `scripts/debug.curlrc`（注意别把真实密钥提交进仓库，把配置文件加进 `.gitignore`）。

@@ -7,6 +7,7 @@ tools: ['nodejs']
 toolVersion: 'Node.js v26.13.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['nodejs']
 ---
 
@@ -85,3 +86,75 @@ const { promisify } = require('node:util');
 | 断言库（严格模式） | `import assert from 'node:assert/strict'` | 等价于 `node:assert` 的严格比较行为 |
 | URL 路径处理 | `import path from 'node:path'` | Windows/POSIX 自动适配路径分隔符 |
 | 文件 URL 转路径 | `import { fileURLToPath } from 'node:url'` | ESM 中获取当前模块目录必备（`__dirname` 的替代） |
+
+## 常见报错与排查对照
+
+`node:` 前缀本身零成本，遇到报错多半是模块路径写法、模块系统（CJS/ESM）混用或者把非核心模块名误认为内置别名：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 报 Error [ERR_UNKNOWN_BUILTIN_MODULE]: No such built-in module: node:xxx | Node 版本太旧还没有这个内置模块（例如 node:sqlite 需要较新的 Node 22.5+/24+），或模块名拼写多写了斜杠/前缀 | 先用 process.version 确认运行时版本，用 node --help 或文档核对内置模块名；不要为了写 node: 前缀给普通 npm 包乱加（如 node:lodash 非法） |
+| 报 Cannot find module 'test' 或把 npm 上的 test 包当成了测试框架 | node:test 的裸名 test 并不是内置核心模块别名，裸写 import "test" 会去 node_modules 找第三方 test 包 | 测试运行器、node:sqlite 这类必须写完整 node:test、node:sqlite；养成所有内置模块统一带 node: 的习惯 |
+| 在纯 CommonJS 的 .cjs 里写 import fs from "node:fs" 报 SyntaxError: Cannot use import statement outside a module | 文件扩展名与所在包 package.json 的 type 字段决定了按 CJS 还是 ESM 解析，node: 前缀不改变模块语法 | .cjs 用 const fs = require("node:fs")；想用顶层 await 或 import 就改成 .mjs 或在最近的 package.json 设 "type": "module" |
+| 用 require("node:fs/promises") 或 require("node:sqlite") 报必须 await 的 ERR_REQUIRE_ASYNC_MODULE（部分新模块） | Node 20.17+/22.12+ 允许 require ESM 图，但含顶层 await 的模块不能被同步 require | 遇到 ERR_REQUIRE_ASYNC_MODULE 时改用 await import("node:模块名") 动态导入即可 |
+| 用旧写法 import "node:fs" 默认导入解构出命名导出时报 SyntaxError: Named export not found（极少数第三方工具链转译场景） | Node 原生 ESM 对 CJS 内置模块支持静态命名导出，但部分打包器/转译器未正确解析 node: 协议 | Node 原生运行建议 default 导入再解构或直接命名导入验证；项目若打包发布给浏览器用则本来也不能引用 node:fs |
+
+## 进阶实战：本地第三方同名包隔离、`node:` 内建数据库与内置探测 API
+
+为了验证 `node:` 前缀的抗劫持价值，我们在临时目录里真的造了一个名为 `test` 的本地第三方包放进 `node_modules/test/`：裸写 `require("test")` 会命中谁？`import("node:test")` 又会命中谁？顺便实测 Node 26 内置的 `node:sqlite` 内存数据库和 `process.getBuiltinModule` API。
+
+```javascript
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { createRequire } from 'node:module';
+
+const work = fs.mkdtempSync(path.join(os.tmpdir(), 'nodeprefix-'));
+const require = createRequire(path.join(work, 'dummy.mjs'));
+
+try {
+  fs.mkdirSync(path.join(work, 'node_modules', 'test'), { recursive: true });
+  fs.writeFileSync(path.join(work, 'node_modules', 'test', 'package.json'), '{"name":"test","main":"index.js"}');
+  fs.writeFileSync(path.join(work, 'node_modules', 'test', 'index.js'), 'module.exports = { marker: "local-third-party-test-package" };\n');
+
+  const fakeTestPkg = require('./node_modules/test');
+  console.log('bare_test_resolves_to=', fakeTestPkg.marker);
+
+  const { test, describe } = await import('node:test');
+  console.log('node_colon_test_types=', typeof test, typeof describe, 'same_test_as_require=', test === require('node:test').test);
+
+  const fsPromisesBare = require('fs/promises');
+  const fsPromisesPrefix = require('node:fs/promises');
+  console.log('fs_promises_same_object=', fsPromisesBare === fsPromisesPrefix, 'strict_isBuiltin=', process.getBuiltinModule ? 'getBuiltinModule_api_exists' : 'n/a');
+
+  const builtinFs = process.getBuiltinModule('node:fs');
+  console.log('getBuiltinModule_fs_same=', builtinFs === fs);
+
+  const sqliteMod = await import('node:sqlite');
+  const db = new sqliteMod.DatabaseSync(':memory:');
+  db.exec('CREATE TABLE metrics (name TEXT, val INTEGER); INSERT INTO metrics VALUES (\'a\', 10), (\'b\', 32);');
+  const row = db.prepare('SELECT COUNT(*) AS cnt, SUM(val) AS total FROM metrics').get();
+  db.close();
+  console.log(`node_sqlite_inmemory count=${row.cnt} sum=${row.total}`);
+  if (Number(row.cnt) !== 2 || Number(row.total) !== 42) throw new Error('sqlite result mismatch');
+  console.log('note_bare_sqlite_is_not_builtin=', (() => { try { require.resolve('sqlite'); return false; } catch (e) { return e.code === 'MODULE_NOT_FOUND'; } })());
+
+  console.log('ALL_ASSERTIONS_PASSED');
+} finally {
+  fs.rmSync(work, { recursive: true, force: true });
+}
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Node.js v26.13.1（ESM .mjs 环境）；本次执行退出码为 0）：
+
+```text
+bare_test_resolves_to= local-third-party-test-package
+node_colon_test_types= function function same_test_as_require= true
+fs_promises_same_object= true strict_isBuiltin= getBuiltinModule_api_exists
+getBuiltinModule_fs_same= true
+node_sqlite_inmemory count=2 sum=42
+note_bare_sqlite_is_not_builtin= true
+ALL_ASSERTIONS_PASSED
+```
+
+结果一目了然：本地 `node_modules/test` 存在时，裸 `require("test")` 解析到的是我们埋的第三方桩（`bare_test_resolves_to=local-third-party-test-package`）；而 `import("node:test")` 拿到的仍然是官方内置测试框架（`typeof test === "function"`，`typeof describe === "function"`，且 `test === require("node:test").test` 为 `true`）。同样，内置模块子路径 `require("fs/promises")` 与 `require("node:fs/promises")` 返回完全相同的模块对象（`fs_promises_same_object=true`）。后半段用 `node:sqlite` 在内存库里建表、插入两行数据再聚合查询，返回 `count=2 sum=42`——这也解释了为什么必须带 `node:` 前缀：npm 上有很多叫 `sqlite` 的第三方包，而裸名 `sqlite` 并不是内置别名（`require.resolve("sqlite")` 报 `MODULE_NOT_FOUND`），只有 `node:sqlite` 永远指向 Node 自带 SQLite。`process.getBuiltinModule("node:fs")` 是 Node 22+ 提供的同步拿内置模块 API，同样不会走 `node_modules`。

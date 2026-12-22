@@ -7,6 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1.26100 / PowerShell 7.7.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['powershell', 'troubleshooting']
 ---
 
@@ -91,3 +92,106 @@ without Stop (SilentlyContinue) -> catch executed: False   # False：未加 Stop
   ```
 
 把「PowerShell cmdlets 用 `-ErrorAction Stop`」和「外部 exe 命令检查 `$LASTEXITCODE -ne 0`」这两条规则在脚本里同时落实好，你的自动化脚本才算真正做到了「出错必停、失败可知」，不会带着半成品结果继续跑下去。
+
+## 常见报错与排查对照
+
+PowerShell 里 cmdlet 和原生 exe 是两套错误机制，下面 5 类情况是自动化脚本「静默失败继续跑」的重灾区：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| git、scp 或编译器已经报错退出，脚本却继续往下执行且 $? 显示 True | 原生程序退出码非零不会自动变成 PowerShell 错误，$? 只表示上一条 PowerShell 语句是否成功执行 | 每次调用外部命令后立即检查 $LASTEXITCODE，非 0 就 throw；PS 7.4+ 也可设 $PSNativeCommandUseErrorActionPreference = $true |
+| 开启 $PSNativeCommandUseErrorActionPreference 后，工具正常打一行进度/警告到 stderr 也进 catch | 该开关会把原生命令写到 stderr 的文本包装成错误记录并按错误策略处理 | 对习惯往 stderr 写进度条的 CLI 保持默认 $false，改用退出码判断成败；stderr 用 2>临时文件 单独留存 |
+| PS 5.1 中 try { git ... 2>&1 } catch 报 NativeCommandError，且 catch 抓到的内容缺行 | 2>&1 把 stderr 每行包装成 ErrorRecord，遇到 ErrorActionPreference=Stop 时第一行 stderr 就提前终止执行 | 需要捕获完整原生 stderr 时不要用 2>&1 混入输出流，改为 2> $errFile 重定向到临时文件，执行完用 Get-Content -Raw 读取 |
+| 自己写的重试函数里用 Write-Output 打印每次尝试日志，调用方拿到返回值后属性全乱了 | PowerShell 函数里任何未接收的输出都会并入返回值管道，调用方赋值时日志字符串和业务对象混在一起 | 进度日志用 Write-Host 或 [Console]::WriteLine 直接写控制台，函数内部只 return 最终业务对象 |
+| 函数内部 catch 里处理了错误，但调用方完全不知道失败过 | catch 块里只做了日志记录没有重新抛出，错误被吞掉且脚本继续以退出码 0 结束 | 局部恢复不了就执行 throw（原样重抛保留堆栈）或 throw "上下文信息: $($_.Exception.Message)"，让顶层统一决定退出码 |
+
+## 进阶实战：带指数退避与干净返回对象的原生命令重试器
+
+网络请求、远端 API 或文件锁经常「前两次超时、第三次成功」。下面脚本生成一个真实的外部 Node 命令模拟这种抖动（第 1、2 次写 stderr 并以退出码 7 退出，第 3 次输出 JSON 并以 0 退出），再用一个生产可用的重试函数包装它。注意函数内部日志走的是 `Write-Host`，不会污染返回给调用方的结构化对象。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$work = Join-Path ([IO.Path]::GetTempPath()) ('errlab-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory -Path $work | Out-Null
+
+function Invoke-NativeWithRetry {
+    param(
+        [string]$FilePath,
+        [string[]]$ArgumentList,
+        [int]$MaxAttempts = 4,
+        [int]$BaseDelayMs = 40
+    )
+    for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
+        $errFile = Join-Path ([IO.Path]::GetTempPath()) ('err-' + [guid]::NewGuid().ToString('N') + '.log')
+        try {
+            $stdout = & $FilePath @ArgumentList 2>$errFile
+            $code = $LASTEXITCODE
+            $stderrText = ''
+            if (Test-Path -LiteralPath $errFile) {
+                $stderrText = (Get-Content -LiteralPath $errFile -Raw -ErrorAction SilentlyContinue)
+                if ($null -eq $stderrText) { $stderrText = '' }
+            }
+            if ($code -eq 0) {
+                return [pscustomobject]@{ Success = $true; Attempt = $attempt; StdOut = ($stdout -join "`n"); StdErr = $stderrText.Trim() }
+            }
+            Write-Host ("attempt={0} exit={1} stderr={2}" -f $attempt, $code, $stderrText.Trim())
+        } finally {
+            Remove-Item -LiteralPath $errFile -Force -ErrorAction SilentlyContinue
+        }
+        if ($attempt -lt $MaxAttempts) {
+            Start-Sleep -Milliseconds ($BaseDelayMs * [math]::Pow(2, $attempt - 1))
+        }
+    }
+    return [pscustomobject]@{ Success = $false; Attempt = $MaxAttempts; StdOut = ''; StdErr = 'max attempts reached' }
+}
+
+try {
+    $flakyJs = Join-Path $work 'flaky.mjs'
+    @'
+import fs from 'node:fs';
+const counter = process.argv[2];
+let n = 0;
+if (fs.existsSync(counter)) n = Number(fs.readFileSync(counter, 'utf8'));
+n += 1;
+fs.writeFileSync(counter, String(n));
+if (n < 3) {
+  process.stderr.write(`temporary timeout on attempt ${n}\n`);
+  process.exit(7);
+}
+process.stdout.write(JSON.stringify({ ok: true, attempt: n }) + '\n');
+'@ | Set-Content -LiteralPath $flakyJs -Encoding utf8
+
+    $counterFile = Join-Path $work 'count.txt'
+    $r = Invoke-NativeWithRetry -FilePath 'node' -ArgumentList @($flakyJs, $counterFile) -MaxAttempts 4 -BaseDelayMs 30
+    if ($r -is [array]) { throw 'function return value polluted by progress output' }
+    if (-not $r.Success -or $r.Attempt -ne 3) { throw 'retry wrapper did not succeed on attempt 3' }
+    Write-Output ("retry_final success={0} attempt={1} stdout={2}" -f $r.Success, $r.Attempt, $r.StdOut.Trim())
+
+    try {
+        Get-Content -LiteralPath (Join-Path $work 'no-such-file.txt') -ErrorAction Stop | Out-Null
+    } catch {
+        Write-Output ("catch_terminating type={0} fqid={1}" -f $_.Exception.GetType().Name, $_.FullyQualifiedErrorId)
+    }
+
+    & cmd /c "exit 5" 2>$null
+    Write-Output ("native_exit_code={0}" -f $LASTEXITCODE)
+    if ($LASTEXITCODE -ne 5) { throw 'LASTEXITCODE check failed' }
+    Write-Output 'ALL_ASSERTIONS_PASSED'
+} finally {
+    Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+}
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1（调用本机 node v26.13.1 作为外部原生命令）；本次执行退出码为 0）：
+
+```text
+attempt=1 exit=7 stderr=temporary timeout on attempt 1
+attempt=2 exit=7 stderr=temporary timeout on attempt 2
+retry_final success=True attempt=3 stdout={"ok":true,"attempt":3}
+catch_terminating type=ItemNotFoundException fqid=PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+native_exit_code=5
+ALL_ASSERTIONS_PASSED
+```
+
+真实输出依次打印了 `attempt=1 exit=7` 和 `attempt=2 exit=7` 两次失败尝试，第 3 次拿到 `{"ok":true,"attempt":3}` 并成功返回单个 `PSCustomObject`（脚本专门断言了 `$r -is [array]` 为假，确认返回值没被日志行撑成数组）。后面两行对照了 PowerShell 原生错误的捕获结果：`Get-Content -ErrorAction Stop` 抛出的是 `ItemNotFoundException`（`FullyQualifiedErrorId` 为 `PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand`），而原生命令 `cmd /c "exit 5"` 结束后体现的失败信号是 `$LASTEXITCODE=5`。写跨平台脚本时把这两套信号分开处理，比盲目把所有 stderr 都当异常稳定得多。

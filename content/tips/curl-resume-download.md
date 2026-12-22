@@ -7,6 +7,7 @@ tools: ['curl']
 toolVersion: 'curl 8.23.0 (Windows)'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
+updatedAt: 2026-12-22
 tags: ['curl', 'http', 'cli']
 ---
 用 `curl` 从远程服务器下载一个大文件，下到一半网络断了，重跑 `curl -o big.zip` 又得从头开始下——尤其对方还是跨境服务器时特别崩溃。`curl` 内置了断点续传参数 `-C -`（`--continue-at -`），能接着本地已经下载的那半截文件继续往后下。
@@ -95,3 +96,155 @@ Request Range: bytes=500-
 ### 其他分段/并发下载相关参数
 
 - `curl -r 0-1048575 -o part1 ...` 和 `curl -r 1048576-2097151 -o part2 ...`：手动指定字节区间（`0` 起算、闭区间含首尾）把一个大文件拆成两段并行下载，下完用 `type part1 part2 > merged.bin`（CMD）或 PowerShell 字节拼接合并；在服务器支持高并发分段时往往能跑满带宽（类似轻量版多线程下载器思路，但普通场景单连接续传 `-C -` 足够简单可靠）。
+
+## 常见报错与排查对照
+
+`curl -C -` 不是万能的，它的正常工作依赖本地残片大小、服务端 Range 支持以及目标文件稳定性三者配合：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| curl: (18) end of response with N bytes missing（或 transfer closed with outstanding read data remaining），退出码 18 | 服务端声明的 Content-Length 还没传完连接就断了（网络抖动、代理断流或服务端进程崩溃） | 这正是断点续传的适用场景：保留本地未下完的文件不动，重新执行 curl -C - -o 同一路径 接着下 |
+| curl: (33) HTTP server does not seem to support byte ranges. Cannot resume.，退出码 33 | 本地已有残片并从 offset 开始请求时，服务端忽略 Range 直接回 200 全量（不支持断点，或走了 CDN 动态压缩/代理去掉了 Range） | 确认 URL 指向支持静态字节范围的源站（看首次 Range 请求是否返回 206 与 Content-Range）；不支持就只能删掉残片全量重下 |
+| 续传拼接出来的文件大小对，但解压报错、SHA256 和官网对不上 | 下载期间远端文件被重新发布覆盖了！新文件前半段和旧残片根本不是同一份内容，硬拼后必然损坏 | 续传前确认远端文件有稳定 ETag/Last-Modified；严格场景先核对 If-Range 或重新全量下载到临时文件后原子替换 |
+| 本地残片比远端文件还大（比如手动追加了字节），curl -C - 直接报错退出码 33 或行为异常 | curl 按本地文件字节数发 Range: bytes=<本地大小>-，起点超出远端总长度被服务端回 416 | 先检查本地残片大小是否小于远端 Content-Length；不一致时删除残片重新下载，不要手动往二进制文件里垫字节 |
+| 脚本判断下载失败就 rm 删文件重下，导致每次都从 0 开始永远下不完大文件 | 把可恢复的 28（超时）/18（断流）和不可恢复的 404/403 一视同仁全删了重头来 | 只对超时/断流类错误保留残片做有限次数续传重试（配 --max-time 与重试间隔），403/404 立即终止报错 |
+
+## 进阶实战：真实断流中断、不支持 Range 服务器与重复续传边界测试
+
+正文用的是手动 `-r 0-499` 模拟残片，这次更进一步：让本地服务器**故意只写 3000 字节就强行关闭 TCP 连接**制造真实断流，然后用 `-C -` 续传回完整的 8192 字节并做 SHA256 校验；随后再测试「文件已经下完整后重复执行 `-C -`」和「服务端不支持 Range 回 200」两种极端情况。
+
+```python
+import hashlib
+import socket
+import subprocess
+import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+TOTAL = 8192
+SOURCE = bytes((i * 7 + 13) % 256 for i in range(TOTAL))
+range_log = []
+
+
+class H(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def do_GET(self):
+        rng = self.headers.get("Range")
+        range_log.append((self.path, rng))
+
+        if self.path == "/range-server":
+            if rng and rng.startswith("bytes="):
+                spec = rng[6:].split("-")[0]
+                start = int(spec)
+                if start >= TOTAL:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{TOTAL}")
+                    self.send_header("Content-Length", "0")
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    return
+                chunk = SOURCE[start:]
+                self.send_response(206)
+                self.send_header("Content-Range", f"bytes {start}-{TOTAL - 1}/{TOTAL}")
+            else:
+                chunk = SOURCE
+                self.send_response(200)
+            self.send_header("Content-Length", str(len(chunk)))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            try:
+                self.wfile.write(chunk)
+            except OSError:
+                pass
+            self.close_connection = True
+            return
+
+        if self.path == "/cut-midway":
+            cut_at = 3000
+            self.send_response(200)
+            self.send_header("Content-Length", str(TOTAL))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(SOURCE[:cut_at])
+            self.wfile.flush()
+            try:
+                self.connection.shutdown(socket.SHUT_WR)
+            except OSError:
+                pass
+            self.connection.close()
+            self.close_connection = True
+            return
+
+        if self.path == "/no-range-server":
+            self.send_response(200)
+            self.send_header("Content-Length", str(TOTAL))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            try:
+                self.wfile.write(SOURCE)
+            except OSError:
+                pass
+            self.close_connection = True
+            return
+
+    def log_message(self, fmt, *args):
+        pass
+
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), H)
+thread = threading.Thread(target=server.serve_forever, daemon=True)
+thread.start()
+base = f"http://127.0.0.1:{server.server_address[1]}"
+
+try:
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        target = td / "download.bin"
+
+        r1 = subprocess.run(["curl", "-sS", "--noproxy", "*", "-o", str(target), f"{base}/cut-midway"], capture_output=True, text=True, encoding="utf-8")
+        size_after_cut = target.stat().st_size if target.exists() else 0
+        print(f"unexpected_disconnect: exit={r1.returncode} partial_size={size_after_cut} err=[{r1.stderr.strip().splitlines()[0] if r1.stderr.strip() else ''}]")
+        assert r1.returncode == 18 and size_after_cut == 3000
+
+        r2 = subprocess.run(["curl", "-sS", "--noproxy", "*", "-C", "-", "-o", str(target), f"{base}/range-server"], capture_output=True, text=True, encoding="utf-8")
+        final_hash = hashlib.sha256(target.read_bytes()).hexdigest()
+        src_hash = hashlib.sha256(SOURCE).hexdigest()
+        print(f"resume_after_real_cut: exit={r2.returncode} final_size={target.stat().st_size} sha256_match={final_hash == src_hash}")
+        assert r2.returncode == 0 and target.read_bytes() == SOURCE
+        print("range_header_seen_for_resume=", [rng for p, rng in range_log if p == "/range-server"])
+
+        before_hash = final_hash
+        r3 = subprocess.run(["curl", "-sS", "--noproxy", "*", "-C", "-", "-o", str(target), f"{base}/range-server"], capture_output=True, text=True, encoding="utf-8")
+        after_hash = hashlib.sha256(target.read_bytes()).hexdigest()
+        print(f"resume_already_complete: exit={r3.returncode} file_still_identical={before_hash == after_hash} stderr=[{r3.stderr.strip()}]")
+        assert after_hash == before_hash
+
+        no_range_target = td / "no_range.bin"
+        no_range_target.write_bytes(SOURCE[:1000])
+        no_range_before = no_range_target.read_bytes()
+        r4 = subprocess.run(["curl", "-sS", "--noproxy", "*", "-C", "-", "-o", str(no_range_target), f"{base}/no-range-server"], capture_output=True, text=True, encoding="utf-8")
+        unchanged = no_range_target.read_bytes() == no_range_before
+        print(f"server_ignores_range_resume: exit={r4.returncode} local_partial_untouched={unchanged} err=[{r4.stderr.strip().splitlines()[0] if r4.stderr.strip() else ''}]")
+        assert r4.returncode == 33 and unchanged
+
+    print("ALL_ASSERTIONS_PASSED")
+finally:
+    server.shutdown()
+    server.server_close()
+    thread.join(timeout=5)
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：curl 8.23.0 (Windows) + 支持/不支持 Range 的本地回环服务（含真实断连模拟）；本次执行退出码为 0）：
+
+```text
+unexpected_disconnect: exit=18 partial_size=3000 err=[curl: (18) end of response with 5192 bytes missing]
+resume_after_real_cut: exit=0 final_size=8192 sha256_match=True
+range_header_seen_for_resume= ['bytes=3000-']
+resume_already_complete: exit=0 file_still_identical=True stderr=[]
+server_ignores_range_resume: exit=33 local_partial_untouched=True err=[curl: (33) HTTP server does not seem to support byte ranges. Cannot resume.]
+ALL_ASSERTIONS_PASSED
+```
+
+第 1 步真实断流触发 `exit=18`（`curl: (18) end of response with 5192 bytes missing`），本地留下精确 3000 字节的残片；紧接着 `curl -C -` 自动发 `Range: bytes=3000-`（`range_header_seen_for_resume` 实测记录），续到 `8192` 字节且 `sha256_match=True`。另外两个边界结论非常实用：第一，**文件已经完整下载后再次执行 `-C -`**，curl 8.23 收到服务端 416 后并没有报错，而是返回 `exit=0` 且原文件哈希纹丝不动（幂等安全！脚本放在定时任务里重复跑不会把下好的文件弄坏）。第二，对**不支持 Range** 的服务器执行 `-C -`，curl 以 `exit=33` 拒绝续传（`HTTP server does not seem to support byte ranges`），更重要的是本地原有的 1000 字节残片原封未动（`local_partial_untouched=True`）——curl 不会傻乎乎地往残片后面追加一整份全量文件。

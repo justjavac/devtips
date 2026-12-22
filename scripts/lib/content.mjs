@@ -50,6 +50,11 @@ function validateTip(fm, file, dict) {
   }
   if (fm.tags !== undefined && !Array.isArray(fm.tags)) fail(file, 'tags 必须是数组');
   if (fm.draft !== undefined && typeof fm.draft !== 'boolean') fail(file, 'draft 必须是布尔值 true 或 false');
+  if (fm.updatedAt !== undefined && fm.updatedAt !== null) {
+    const updatedAt = normalizeDate(fm.updatedAt, 'updatedAt', file);
+    const publishedAt = normalizeDate(fm.publishedAt, 'publishedAt', file);
+    if (updatedAt < publishedAt) fail(file, `updatedAt（${updatedAt}）不能早于 publishedAt（${publishedAt}）`);
+  }
   if (fm.deprecated !== undefined) {
     if (typeof fm.deprecated !== 'object' || !fm.deprecated?.atVersion) {
       fail(file, 'deprecated 需要 atVersion 字段');
@@ -103,6 +108,7 @@ export async function loadSite(root) {
         draft: false,
         verifiedAt: normalizeDate(fm.verifiedAt, 'verifiedAt', file),
         publishedAt: normalizeDate(fm.publishedAt, 'publishedAt', file),
+        updatedAt: fm.updatedAt ? normalizeDate(fm.updatedAt, 'updatedAt', file) : null,
         html: enhanceImages(md.render(content), root),
         raw,
       });

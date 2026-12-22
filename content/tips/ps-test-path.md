@@ -7,6 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1 / 7.7.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['powershell']
 ---
 
@@ -80,3 +81,96 @@ $full = Join-Path (Join-Path $root 'config') 'app.json'
   Test-Path -LiteralPath 'C:\data\report[1].csv' -PathType Leaf
   ```
   涉及用户传入的不确定文件名时，`Get-Item`、`Get-Content`、`Remove-Item` 同样都建议优先用 `-LiteralPath` 代替 `-Path`，避免 `[` `]` 被当成通配符区间解析。
+
+## 常见报错与排查对照
+
+`Test-Path` 看似简单，实际使用中 80% 的问题来自通配符展开、语法校验与真实存在混淆，以及把返回的字符串当布尔值用：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 目录里有 report[1].csv，但 Test-Path "report[1].csv" 返回 False | 方括号 [] 在 PowerShell 路径通配符里代表字符集合匹配（匹配单字符 1 而不是字面带括号的文件名） | 改用 -LiteralPath 参数；对通配符目录加 -LiteralPath 后星号 * 也会被当普通字符，要分清两者 |
+| Test-Path 对「当前存在但是目录」的路径返回 True，结果后续 Get-Content 读目录报错 | Test-Path 默认对文件、目录、注册表键、证书等都一视同仁返回 True | 校验文件必须加 -PathType Leaf，校验目录加 -PathType Container；想拿扩展名等属性直接用 Get-Item |
+| Test-Path -IsValid 返回了 True，紧接着读写文件还是报错 | -IsValid 只检查字符串是否符合当前文件系统的路径命名语法（比如有没有 < > 非法字符），完全不检查磁盘上有没有该文件或权限 | 「语法是否合法」和「文件是否存在」分开检查：先 Test-Path -IsValid 防注入异常字符，再用 Test-Path -PathType Leaf 查存在性 |
+| 用 Resolve-Path 规范化一个还没创建的新文件路径，报路径不存在 | Resolve-Path 会真实访问文件系统解析符号链接与相对路径，目标不存在时直接报错 | 尚未创建的路径只用 Join-Path（纯字符串拼接）或 [IO.Path]::GetFullPath（规范化 .. 但不查盘） |
+| 写 Test-Path (Resolve-Path $p -Relative) 结果换成别的机器跑得到一长串 ..\..\ | Resolve-Path -Relative 计算的是相对于「当前 PowerShell 工作目录」的相对路径，而不是相对于你传给它的某个目录参数 | 先 Push-Location 到基准目录再用相对路径并在 finally 里 Pop-Location，或 PS 7 用 [IO.Path]::GetRelativePath($root, $full) |
+
+## 进阶实战：写一个防目录穿越的安全路径拼接函数
+
+处理用户上传文件名、解压归档或接收外部路径参数时，最怕 `..\..\` 跳出目标根目录把系统文件覆盖了。下面脚本实现一个基于 `[IO.Path]::GetFullPath` 规范化路径后校验根前缀的 `Resolve-SafeChildPath` 函数，在 Windows PowerShell 5.1 上实测拦截目录穿越和绝对路径注入。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$work = Join-Path ([IO.Path]::GetTempPath()) ('tplab-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory -Path $work | Out-Null
+
+function Resolve-SafeChildPath {
+    param([string]$RootDir, [string]$RelativePath)
+    if ([IO.Path]::IsPathRooted($RelativePath)) { throw "Absolute path not allowed: $RelativePath" }
+    $rootFull = [IO.Path]::GetFullPath($RootDir).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
+    $combined = [IO.Path]::GetFullPath((Join-Path $rootFull $RelativePath))
+    if (-not $combined.StartsWith($rootFull, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Path escapes root: $RelativePath"
+    }
+    return $combined
+}
+
+try {
+    $root = Join-Path $work 'site'
+    New-Item -ItemType Directory -Path (Join-Path $root 'docs') -Force | Out-Null
+    [IO.File]::WriteAllText((Join-Path $root 'docs/guide.md'), 'hi')
+    [IO.File]::WriteAllText((Join-Path $root 'a[1].csv'), 'x')
+    [IO.File]::WriteAllText((Join-Path $work 'outside.txt'), 'outside')
+
+    Write-Output '== 1. 通配符 Test-Path vs LiteralPath 与真实数量 =='
+    Write-Output ("testpath_csv_wildcard={0} testpath_literal_bracket={1}" -f (Test-Path (Join-Path $root '*.csv')), (Test-Path -LiteralPath (Join-Path $root 'a[1].csv')))
+    Write-Output ("testpath_literal_star_on_bracket={0}" -f (Test-Path -LiteralPath (Join-Path $root 'a*.csv')))
+
+    Write-Output '== 2. Test-Path -IsValid 只查语法不查磁盘 =='
+    $badSyntax = Join-Path $root 'bad<>name.txt'
+    Write-Output ("bad_syntax_isvalid={0} good_syntax_isvalid={1} good_syntax_exists={2}" -f (Test-Path -IsValid $badSyntax), (Test-Path -IsValid (Join-Path $root 'not-created-yet.txt')), (Test-Path (Join-Path $root 'not-created-yet.txt')))
+
+    Write-Output '== 3. Join-Path 不查存在 vs Resolve-Path 必须存在 =='
+    $j = Join-Path $root 'new\deep\file.txt'
+    Write-Output ("join_nonexist_ok={0} resolve_nonexist={1}" -f ($null -ne $j), (Test-Path (Resolve-Path -LiteralPath $root -Relative)))
+    $relResolved = Resolve-Path -LiteralPath (Join-Path $root 'docs\guide.md') -Relative
+    Write-Output ("resolve_existing_relative={0}" -f $relResolved)
+
+    Write-Output '== 4. 防目录穿越：安全拼接白名单内文件 =='
+    $safe1 = Resolve-SafeChildPath -RootDir $root -RelativePath 'docs\guide.md'
+    $safe2 = Resolve-SafeChildPath -RootDir $root -RelativePath 'new\deep\file.txt'
+    Write-Output ("safe_child_inside_docs={0} normalize_dotdot_ok={1}" -f (Test-Path -LiteralPath $safe1 -PathType Leaf), ($safe2.EndsWith('site\new\deep\file.txt')))
+    foreach ($evil in '..\outside.txt', '..\..\Windows\win.ini', 'C:\Windows\win.ini') {
+        try {
+            [void](Resolve-SafeChildPath -RootDir $root -RelativePath $evil)
+            Write-Output "UNEXPECTED_ALLOWED $evil"
+        } catch {
+            Write-Output ("blocked_traversal input=[{0}] reason=[{1}]" -f $evil, $_.Exception.Message)
+        }
+    }
+    Write-Output 'ALL_ASSERTIONS_PASSED'
+} finally {
+    Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+}
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows PowerShell 5.1.26100；本次执行退出码为 0）：
+
+```text
+== 1. 通配符 Test-Path vs LiteralPath 与真实数量 ==
+testpath_csv_wildcard=True testpath_literal_bracket=True
+testpath_literal_star_on_bracket=False
+== 2. Test-Path -IsValid 只查语法不查磁盘 ==
+bad_syntax_isvalid=False good_syntax_isvalid=True good_syntax_exists=False
+== 3. Join-Path 不查存在 vs Resolve-Path 必须存在 ==
+join_nonexist_ok=True resolve_nonexist=True
+resolve_existing_relative=..\..\..\..\Cache\temp\tplab-367910dd\site\docs\guide.md
+== 4. 防目录穿越：安全拼接白名单内文件 ==
+safe_child_inside_docs=True normalize_dotdot_ok=True
+blocked_traversal input=[..\outside.txt] reason=[Path escapes root: ..\outside.txt]
+blocked_traversal input=[..\..\Windows\win.ini] reason=[Path escapes root: ..\..\Windows\win.ini]
+blocked_traversal input=[C:\Windows\win.ini] reason=[Absolute path not allowed: C:\Windows\win.ini]
+ALL_ASSERTIONS_PASSED
+```
+
+第 1 步确认了 `-LiteralPath` 的行为边界：对真实存在的 `a[1].csv`，加 `-LiteralPath` 能返回 True；但一旦传 `-LiteralPath` 且里面写了星号 `a*.csv`，星号不再展开而是按字面查找名为 `a*.csv` 的文件，结果自然是 False。第 3 步 `Resolve-Path -Relative` 返回了 `..\..\..\..\Cache\temp\...`，因为脚本运行时工作目录在临时沙盒里而目标文件在另一个临时根下，正好印证了「-Relative 相对的是当前工作目录」。第 4 步 `Resolve-SafeChildPath` 先把绝对路径直接拒绝，再把 `..\outside.txt` 规范化后用「根目录全路径 + 目录分隔符」做前缀比对（注意尾部加上分隔符，否则 `site2` 会被误判为在 `site` 下面），三种恶意路径全部被拦下并输出明确原因。

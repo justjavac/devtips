@@ -7,6 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1 / 7.7.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['powershell']
 ---
 
@@ -85,3 +86,91 @@ $ordered | ConvertTo-Json -Compress
 ## 与 PSCustomObject 的选择
 
 哈希表适合做键值映射和 `@cmdlet @hash` 参数散开（Splatting）；如果你希望按列展示表格（`Format-Table`）或者用 `Select-Object` 选属性，用 `[pscustomobject]@{ ... }` 更自然——自定义对象的键顺序默认就是书写顺序，而且属性可以直接用于 `Where-Object { $_.name -eq ... }`。
+
+## 常见报错与排查对照
+
+哈希表是 PowerShell 里装配置和查表的核心结构，它的键比较规则、枚举器锁和浅拷贝行为经常出乎意料：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 明明键存在却取到 $null，或者 ContainsKey 返回了出乎意料的结果 | 默认 [hashtable] 键比较不区分大小写（Port 和 port 是同一个键），而点语法在默认非严格模式下对不存在的键静默返回 $null | 写配置键时统一大小写规范；严格校验配置完整性时在模块顶部加 Set-StrictMode -Version Latest（缺失键点访问会抛 PropertyNotFoundException） |
+| 遍历哈希表并顺手删除过期键，中途抛 InvalidOperationException: Collection was modified | .GetEnumerator() 拿到的是活动集合视图，枚举过程中增删键会使枚举器失效 | 先快照键列表再遍历删除：foreach ($k in @($h.Keys)) { ... $h.Remove($k) }，先快照外层数组 |
+| 两个脚本互相合并配置后，发现原默认配置 $base 也被改掉了 | 哈希表赋值是浅拷贝，$copy = $h 或只复制顶层键时，嵌套哈希表仍指向同一个内部对象 | 合并函数递归时逐层新建哈希表返回新对象（如下方脚本），确保 $Base 的嵌套层也是深拷贝 |
+| 往函数传哈希表参数时报无法将 IDictionary 转换为 Hashtable | 函数形参写了 [hashtable]，而调用方传来的是 [ordered]@{}（OrderedDictionary）或 PS 7.5+ JSON 转出的 OrderedHashtable | 形参类型放宽为 [System.Collections.IDictionary] 或 [System.Collections.IDictionary<string,object>]（键非字符串时不要用后者） |
+| 往函数里传哈希表想顺带接收「引用参数」式的修改，结果没生效或污染了外部表 | 直接传 $h 传的是引用，函数内 $h.Add() 会改到外部表；若函数内先 $h = @{} 重新赋值又只改局部变量 | 想纯函数不改外部就函数内先复制副本；想把哈希表当输出参数带回值时用 [ref] 或显式 return 新表 |
+
+## 进阶实战：不可变深合并配置与安全的枚举删除对照
+
+生产环境的配置合并（默认配置 + 环境覆盖）最容易犯两个错：改坏了默认配置对象、遍历时删键崩溃。下面脚本用一个递归 `Merge-Hashtable` 深拷贝合并解决第一个问题，并真实触发一次 `Collection was modified` 异常后用快照键列表的方式安全完成删除。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+function Merge-Hashtable {
+    param([hashtable]$Base, [hashtable]$Override)
+    $result = @{}
+    foreach ($k in $Base.Keys) {
+        if ($Base[$k] -is [hashtable]) {
+            $result[$k] = Merge-Hashtable -Base $Base[$k] -Override @{}
+        } else {
+            $result[$k] = $Base[$k]
+        }
+    }
+    foreach ($k in $Override.Keys) {
+        if ($result.ContainsKey($k) -and $result[$k] -is [hashtable] -and $Override[$k] -is [hashtable]) {
+            $result[$k] = Merge-Hashtable -Base $result[$k] -Override $Override[$k]
+        } else {
+            $result[$k] = $Override[$k]
+        }
+    }
+    return $result
+}
+
+$base = @{
+    server = @{ host = '127.0.0.1'; port = 8080; tls = $false }
+    retry  = @{ max = 3; delayMs = 100 }
+}
+$prodOverride = @{
+    server = @{ port = 443; tls = $true }
+}
+$merged = Merge-Hashtable -Base $base -Override $prodOverride
+Write-Output ("merged_host={0} port={1} tls={2} retry_max={3}" -f $merged.server.host, $merged.server.port, $merged.server.tls, $merged.retry.max)
+Write-Output ("base_not_mutated port={0} tls={1}" -f $base.server.port, $base.server.tls)
+if ($merged.server.port -ne 443 -or $base.server.port -ne 8080) { throw 'merge mutation or override failed' }
+
+$h = @{ keep = 'yes'; empty = $null; drop = 'x' }
+Write-Output ("empty_exists_containsKey={0} dot_value_is_null={1}" -f $h.ContainsKey('empty'), ($null -eq $h.empty))
+
+$threw = $false
+try {
+    foreach ($entry in $h.GetEnumerator()) {
+        if ($null -eq $entry.Value) { $h.Remove($entry.Key) }
+    }
+} catch {
+    $threw = $true
+    Write-Output ("remove_during_enum_threw={0} type={1}" -f $threw, $_.Exception.GetType().Name)
+}
+
+$cleanH = @{ keep = 'yes'; nil = $null }
+foreach ($k in @($cleanH.Keys)) {
+    if ($null -eq $cleanH[$k]) { [void]$cleanH.Remove($k) }
+}
+Write-Output ("safe_snapshot_keys_cleaned nil_exists={0} keep_value={1}" -f $cleanH.ContainsKey('nil'), $cleanH['keep'])
+Write-Output ("first_loop_threw_on_ps7={0}" -f $threw)
+Write-Output 'ALL_ASSERTIONS_PASSED'
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1（示例语法兼容 Windows PowerShell 5.1）；本次执行退出码为 0）：
+
+```text
+merged_host=127.0.0.1 port=443 tls=True retry_max=3
+base_not_mutated port=8080 tls=False
+empty_exists_containsKey=True dot_value_is_null=True
+remove_during_enum_threw=True type=InvalidOperationException
+safe_snapshot_keys_cleaned nil_exists=False keep_value=yes
+first_loop_threw_on_ps7=True
+ALL_ASSERTIONS_PASSED
+```
+
+第 1 部分输出 `merged_host=127.0.0.1 port=443 tls=True retry_max=3`：覆盖层只给了 `server` 下的 `port` 和 `tls`，深合并保留了没写的 `host=127.0.0.1` 和整个 `retry` 子表；而 `base_not_mutated port=8080 tls=False` 证明原默认表完全没被污染（脚本里嵌套层递归时也新建了 `$result` 哈希表，所以是真正的深拷贝而非浅拷贝）。第 2 部分在 PowerShell 7.7 上同样抛出 `InvalidOperationException`（`remove_during_enum_threw=True`），说明这个问题在现代 .NET 上也没变；改用 `@($cleanH.Keys)` 先把键枚举成独立数组快照后，`nil` 键被干净移除而 `keep` 完好保留。另外注意 `empty_exists_containsKey=True` 与 `dot_value_is_null=True` 同时成立：哈希表里「键存在但值为 $null」和「键不存在」是两回事，删除逻辑若只判断 `$h[$k] -eq $null` 就会把这两种键一起删掉。

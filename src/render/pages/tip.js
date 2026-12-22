@@ -19,9 +19,10 @@ export function tipPage(site, assets, tip) {
 
   const toolBadges = tools.map((tool) => toolBadge(tool, site)).join('');
   const dateLine =
-    tip.publishedAt === tip.verifiedAt
+    (tip.publishedAt === tip.verifiedAt
       ? `实测与校订日期：${escapeHtml(tip.verifiedAt)}`
-      : `发布 ${escapeHtml(tip.publishedAt)} · 最近实测 ${escapeHtml(tip.verifiedAt)}`;
+      : `发布 ${escapeHtml(tip.publishedAt)} · 最近实测 ${escapeHtml(tip.verifiedAt)}`) +
+    (tip.updatedAt ? ` · 内容更新 ${escapeHtml(tip.updatedAt)}` : '');
 
   const feedbackUrl = `${SITE.issuesUrl.replace(/\/$/, '')}/new?title=${encodeURIComponent(`失效反馈：${tip.title}`)}&body=${encodeURIComponent(`技巧链接：${SITE.url}${tipUrl(tip.slug)}\n实测版本：${tip.toolVersion}\n\n问题描述：\n`)}`;
 
@@ -94,7 +95,7 @@ ${pager}`;
     headline: tip.title,
     description: tip.summary,
     datePublished: tip.publishedAt,
-    dateModified: tip.verifiedAt,
+    dateModified: tip.updatedAt ?? tip.verifiedAt,
     articleSection: category.name,
     inLanguage: 'zh-CN',
     author: {

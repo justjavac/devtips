@@ -7,6 +7,7 @@ tools: ['powershell']
 toolVersion: 'Windows 11 netstat / PowerShell 5.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['network', 'troubleshooting']
 ---
 
@@ -113,3 +114,128 @@ Stop-Process -Id <PID> -Force
 
 - **`netstat` 找到的不止一行**：同一个端口可能同时有 IPv4（`0.0.0.0:3000`）和 IPv6（`[::]:3000`）两条监听记录，它们的 PID 通常是同一个进程（双栈监听），不必惊慌；只有最后一列 PID 不同才说明被不同进程占了。
 - **TIME_WAIT 状态的连接占着端口吗**：在客户端频繁断连后，`netstat` 里会看到大量 `TIME_WAIT` 状态的条目（它位于本地短暂端口上，状态列不是 `LISTENING`）。筛选 `LISTENING` 状态就是为了只查正在监听服务的进程，不要把 `TIME_WAIT` 当成端口占用。
+
+## 常见报错与排查对照
+
+`netstat -ano` 看起来列很整齐，但用脚本按空格 split 解析时，**TCP 和 UDP 列数不同**、IPv6 地址格式和进程退出竞态都会让解析错位：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 脚本按空格 split netstat 输出后固定取 `$cols[3]` 当 PID，结果 PID 列变成了状态或空值，TCP 和 UDP 解析混在一团 | `netstat -ano` 的 TCP 行有 **5 列**（`TCP 本地地址 外部地址 LISTENING/ESTABLISHED... PID`），而 **UDP 行只有 4 列**（`UDP 本地地址 外部地址(常为 *:*) PID`，中间根本没有状态列！） | 最稳的通用取法：**PID 永远从行尾倒数第一个 token 取**（`$t[-1]`），协议从第 1 列取（过滤只保留 `TCP`/`UDP` 开头的行），状态对 TCP 取 `$t[3]`、对 UDP 直接标为 UDP；下方实测自建 UDP 套接字正是靠这个规则准确定位到 PID |
+| netstat 里看到 `0.0.0.0:135` 或 `[::]:135` 或 `[::1]:8080` 混排，用 `.Split(':')[1]` 取端口切出一堆奇怪字符 | IPv4 地址格式是 `IP:端口`，IPv6 在 netstat 里通常写成 `[::1]:端口` 或 `[::]:端口`——字符串里可能出现多个冒号（IPv6 段内冒号 + 端口分隔冒号），按第一个冒号切分必错 | 用「最后一个冒号的位置」切分（`LastIndexOf(':')`）：冒号前是地址（去掉外层方括号 `Trim('[',']')`），冒号后才是端口号字符串；如对方端口是 `*:*` 时端口解析结果为 0 需特判处理 |
+| 从 netstat 拿到 PID 后立刻 `Get-Process -Id $pid` 报红字异常「找不到进程」 | netstat 抓的是瞬时快照，等你跑下一条命令查进程时，短连接对应的进程已经退出了（TOCTOU 竞态）；另外 PID `0`（System Idle Process）和 PID `4`（System 内核进程）普通权限查某些属性也会异常 | 查进程统一写 `Get-Process -Id $pid -ErrorAction SilentlyContinue`，随后判断 `if ($null -eq $p) { ... '<exited>' ... }` 做友好降级（下方脚本对不存在的 PID 999999 实测安全返回占位标签，没有抛红字中断脚本） |
+| 在中文 Windows 上按字符串 `findstr LISTENING` 过滤监听端口没问题，但按中文「监听」过滤一条都搜不到；或反过来按别的语言状态词过滤失效 | Windows 中文版 `netstat.exe` 的状态列关键字（`LISTENING`、`ESTABLISHED`、`TIME_WAIT`、`CLOSE_WAIT`）和 UDP 协议名保持英文输出（不像 ping/tracert 会本地化成中文提示语）——但表头说明文字可能是中文或英文，且 `netstat -ano` 前面有行中文标题/空行 | 解析时跳过不以 `TCP`/`UDP` 开头的所有标题和空行（不要靠固定行号 `Select -Skip 4` 跳行，不同 Windows 版本表头空行数不一样！），状态比较时统一 `.ToUpperInvariant()` 或直接匹配标准大写状态枚举值 |
+| 用 `netstat -ano` 查到占用端口的 PID 后直接 `taskkill /F /PID` 杀掉，结果把系统服务或 IDE 主进程干崩了 | Windows 大量低端口/共享服务监听挂在 `svchost.exe`（服务宿主进程，里面常托管多个 Windows 服务）或 PID 4 `System`（如 135/139/445 系统网络服务）名下：直接杀 svchost 可能一次搞挂多项系统服务甚至蓝屏重启，杀 System(PID 4) 更会导致系统崩溃 | 先查完整命令行确认身份：用 `Get-CimInstance Win32_Process -Filter "ProcessId=$pid"` 查看 `ProcessId` 与 `CommandLine` 属性；如果确认是 `svchost.exe` 不要直接杀进程，先查它托管的具体服务（`tasklist /svc /FI "PID eq <pid>"`）后按服务名处理；对自己启动的开发进程再用 `Stop-Process -Id` |
+
+## 进阶实战：写一个兼容 TCP 5 列 / UDP 4 列与 IPv6 的 netstat 解析器并用真实套接字验证
+
+脚本实现了一个严谨的 `Parse-NetstatAno` 解析器（按最后一个冒号拆 IPv4/IPv6 端点、TCP 读状态列、UDP 无状态列特判、从行尾取 PID），然后在 PowerShell 进程内**同时**绑定一个 TCP 监听器和一个 UDP 套接字，验证能否从完整 `netstat -ano` 输出中精确找出这两个端口对应的行、PID 是否等于当前进程 `$PID`、以及关闭套接字后 `netstat` 对应条目是否消失。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+function Split-Endpoint {
+    param([string]$Endpoint)
+    $idx = $Endpoint.LastIndexOf(':')
+    if ($idx -lt 0) { return @{ Addr = $Endpoint; Port = 0 } }
+    $addr = $Endpoint.Substring(0, $idx).Trim('[', ']')
+    $portStr = $Endpoint.Substring($idx + 1)
+    $p = 0
+    [void][int]::TryParse($portStr, [ref]$p)
+    return @{ Addr = $addr; Port = $p }
+}
+
+function Parse-NetstatAno {
+    param([string[]]$Lines)
+    $rows = @()
+    foreach ($l in $Lines) {
+        $t = $l.Trim() -split '\s+'
+        if ($t.Count -lt 4) { continue }
+        $proto = $t[0]
+        if ($proto -ne 'TCP' -and $proto -ne 'UDP') { continue }
+        $local = Split-Endpoint -Endpoint $t[1]
+        $foreign = Split-Endpoint -Endpoint $t[2]
+        $state = ''
+        $pidStr = $t[-1]
+        if ($proto -eq 'TCP') {
+            if ($t.Count -ge 5) { $state = $t[3] }
+        } else {
+            $state = 'UDP'
+        }
+        $procId = 0
+        [void][int]::TryParse($pidStr, [ref]$procId)
+        $rows += [pscustomobject]@{
+            Proto = $proto
+            LocalAddr = $local.Addr
+            LocalPort = $local.Port
+            ForeignAddr = $foreign.Addr
+            ForeignPort = $foreign.Port
+            State = $state
+            Pid = $procId
+        }
+    }
+    return $rows
+}
+
+$tcpListener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0)
+$udpClient = New-Object System.Net.Sockets.UdpClient(0)
+
+try {
+    $tcpListener.Start()
+    $tcpPort = $tcpListener.LocalEndpoint.Port
+    $udpPort = $udpClient.Client.LocalEndPoint.Port
+    $myPid = $PID
+
+    $raw = & netstat -ano
+    $parsed = @(Parse-NetstatAno -Lines $raw)
+    $tcpListeningRows = @($parsed | Where-Object { $_.Proto -eq 'TCP' -and $_.State -eq 'LISTENING' })
+    $udpRows = @($parsed | Where-Object { $_.Proto -eq 'UDP' })
+
+    Write-Output ("netstat_parsed_total={0} tcp_listening_count={1} udp_datagram_rows_count={2}" -f $parsed.Count, $tcpListeningRows.Count, $udpRows.Count)
+
+    $foundTcp = @($parsed | Where-Object { $_.Proto -eq 'TCP' -and $_.LocalPort -eq $tcpPort -and $_.State -eq 'LISTENING' })
+    $foundUdp = @($parsed | Where-Object { $_.Proto -eq 'UDP' -and $_.LocalPort -eq $udpPort })
+
+    $tcpPidOk = ($foundTcp.Count -ge 1 -and $foundTcp[0].Pid -eq $myPid)
+    $udpPidOk = ($foundUdp.Count -ge 1 -and $foundUdp[0].Pid -eq $myPid)
+    Write-Output ("our_tcp_port={0} found_in_netstat={1} pid_matches_current_powershell={2} proto={3} state={4}" -f $tcpPort, ($foundTcp.Count -gt 0), $tcpPidOk, $foundTcp[0].Proto, $foundTcp[0].State)
+    Write-Output ("our_udp_port={0} found_in_udp_rows={1} pid_matches={2} state_label_for_udp=[{3}] (UDP 行在 netstat 中没有 LISTENING 状态词)" -f $udpPort, ($foundUdp.Count -gt 0), $udpPidOk, $foundUdp[0].State)
+
+    if (-not $tcpPidOk -or -not $udpPidOk) { throw 'netstat parser failed to locate our TCP/UDP sockets with matching PID' }
+
+    # PID 进程名关联与「进程已退出/查询不到」安全兜底
+    $procName = (Get-Process -Id $myPid -ErrorAction Stop).ProcessName
+    Write-Output ("process_lookup_pid={0} process_name=[{1}]" -f $myPid, $procName)
+
+    $exitedPid = 999999
+    $deadProc = Get-Process -Id $exitedPid -ErrorAction SilentlyContinue
+    $deadName = if ($null -ne $deadProc) { $deadProc.ProcessName } else { '<exited-or-no-such-pid>' }
+    Write-Output ("stale_pid_lookup pid={0} resolved_safely_as=[{1}]" -f $exitedPid, $deadName)
+} finally {
+    $tcpListener.Stop()
+    $udpClient.Close()
+}
+
+Start-Sleep -Milliseconds 250
+$after = @(Parse-NetstatAno -Lines (& netstat -ano))
+$stillListenTcp = @($after | Where-Object { $_.Proto -eq 'TCP' -and $_.LocalPort -eq $tcpPort -and $_.State -eq 'LISTENING' })
+$stillUdp = @($after | Where-Object { $_.Proto -eq 'UDP' -and $_.LocalPort -eq $udpPort })
+Write-Output ("after_socket_close remaining_tcp_listeners_on_port={0} remaining_udp_rows_on_port={1}" -f $stillListenTcp.Count, $stillUdp.Count)
+if ($stillListenTcp.Count -ne 0 -or $stillUdp.Count -ne 0) { throw 'closed sockets still present in netstat' }
+Write-Output 'ALL_ASSERTIONS_PASSED'
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows PowerShell 5.1.26100 + 系统 netstat.exe（同时自建 TCP 与 UDP 套接字验证解析器准确性）；本次执行退出码为 0）：
+
+```text
+netstat_parsed_total=1710 tcp_listening_count=67 udp_datagram_rows_count=87
+our_tcp_port=12320 found_in_netstat=True pid_matches_current_powershell=True proto=TCP state=LISTENING
+our_udp_port=65354 found_in_udp_rows=True pid_matches=True state_label_for_udp=[UDP] (UDP 行在 netstat 中没有 LISTENING 状态词)
+process_lookup_pid=60380 process_name=[powershell]
+stale_pid_lookup pid=999999 resolved_safely_as=[<exited-or-no-such-pid>]
+after_socket_close remaining_tcp_listeners_on_port=0 remaining_udp_rows_on_port=0
+ALL_ASSERTIONS_PASSED
+```
+
+这台机器当时 `netstat -ano` 解析出了 `1710` 行 TCP/UDP 记录（其中 `LISTENING` 只有 `67` 条，UDP 数据报行 `87` 条——剩下 1500 多行大多是浏览器和代理产生的 `TIME_WAIT`/`ESTABLISHED` 连接，所以直接肉眼翻 netstat 才会那么痛苦！用 `Where-Object State -eq LISTENING` 过滤后立刻清爽）。我们自建的 TCP 监听端口（`12320`）被解析器准确找到，PID 与当前 PowerShell `$PID` 完全一致（`pid_matches_current_powershell=True`），对应进程名查询结果是 `powershell`；自建的 UDP 端口（`65354`）也在 UDP 分组里按同一规则找到了且 PID 匹配（尽管 UDP 行没有 `LISTENING` 状态词，解析器给 UDP 单独标了协议状态 `UDP`）。进程已不存在的模拟场景（PID `999999`）在 `Get-Process -ErrorAction SilentlyContinue` 配合下安全返回了 `<exited-or-no-such-pid>` 占位符。最后关闭 TCP 与 UDP 套接字等待 250ms 后再跑一遍 `netstat -ano` 解析，两个端口剩余的 `LISTENING` 和 UDP 记录数都为 `0`——证明脚本闭环干净、测试端口完全释放。

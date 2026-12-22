@@ -7,6 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
+updatedAt: 2026-12-22
 tags: ['git', 'git-workflow', 'troubleshooting']
 ---
 改写历史后想强推（比如刚执行了 `git commit --amend` 或本地 rebase），很多人图省事直接敲 `git push --force`。但如果就在你改历史的这几分钟里，同事往同一个分支推了一笔新提交，`--force` 会**把同事刚推的提交无声覆盖掉**。
@@ -86,3 +87,135 @@ git push origin main
 ```
 
 把 `--force-with-lease` 当成强推的唯一默认姿势（可以写进 Git 别名 `git config --global alias.pushf "push --force-with-lease"`），只在脚本里确认非共享分支的极端场景才考虑 `--force`。
+
+## 常见报错与排查对照
+
+正文讲了 `--force-with-lease` 能挡住「远端被别人推了新提交而你没 fetch」的情况，但实测发现 **`git fetch` 本身也会刷新租约依据**——下面这几个边界更重要：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 我明明用了 --force-with-lease 没加 --force，还是把同事刚推的提交覆盖了（本机实测可复现！） | 默认 --force-with-lease 检查的「期望远端值」是你本地的远程跟踪引用 origin/分支。如果你刚执行了 git fetch（例如 IDE 自动后台 fetch）把本地 origin/main 更新到了同事的提交，但你本地 HEAD 并没有合并同事的提交，此时 lease 认为「我知道远端在 origin/main 这个值」，于是照样允许强推覆盖！ | 两种解法：① 强推时同时加 --force-if-includes（要求远端跟踪引用包含在你本地分支历史/reflog 可达范围内才放行）；② 最稳妥用显式租约 git push --force-with-lease=refs/heads/main:<你亲眼确认过的远端SHA> |
+| 报错 ! [rejected] main -> main (stale info)，退出码 1 | 你本地记录的远程跟踪引用（origin/main）落后于服务器真实位置：同事推了新提交而你还没 fetch，lease 判定你对远端状态的预期已经过期 | 这是安全保护在正常工作！先 git fetch origin 拉取最新引用，再 git log HEAD..origin/main 看同事推了什么，把远端新提交 rebase 或 merge 进本地分支后再正常 push（不要为了绕过保护直接改 --force） |
+| 报错提示 remote ref updated since checkout 并伴随 --force-if-includes 拒绝 | 加了 --force-if-includes 后，Git 检查远端当前值是否出现在本地分支历史（或自上次 checkout 以来的 reflog 可达历史）里；你 fetch 了但没 merge 进本地分支，所以不包含 | 先 git merge origin/main（或 git rebase origin/main）把远端新提交真正纳入本地分支历史，确认代码融合正确后再 push |
+| 团队协作分支（如 main / develop / release 分支）执行强推后，别人 pull 时大量冲突或历史错乱 | 重写公共分支历史会让所有已经基于旧提交开发的人本地分支与远端分叉，别人 pull 会把旧历史又 merge 回来造成「幽灵提交复活」 | 公共主分支严禁任何强推（仓库平台设置 Branch Protection 勾选 Block force pushes 并在服务端禁止强推，不要只靠本地自觉）；只有个人 feature 分支在 rebase/amend 后才用带租约的强推 |
+| 显式 --force-with-lease=分支:SHA 语法在 Windows CMD / PowerShell 里写错冒号或 ref 路径导致拒绝或语法错误 | refspec 格式要求完整的远端引用名（如 refs/heads/feature-x，写全 refs/heads/ 前缀最不容易歧义）加英文冒号加 40 位（或可唯一解析的完整）提交 SHA，中间不能有空格 | 标准写法：git push origin HEAD:refs/heads/feature-x --force-with-lease=refs/heads/feature-x:<完整40位SHA>；先 git ls-remote origin refs/heads/feature-x 查看服务器此刻真实的 SHA 再填入期望 SHA |
+
+## 进阶实战：实测「fetch 后纯 lease 失效」陷阱与 `--force-if-includes` 救场对比
+
+这段实验在本地 bare 远端上演示正文没展开、但在现代 IDE 自动 fetch 背景下极易踩中的场景：Carol 推了一笔新提交到远端 `main`；Bob 本地有一笔重写历史的提交，此时 Bob 执行了 `git fetch`（本地 `origin/main` 已更新成 Carol 的提交，但 Bob 的 HEAD **不包含** Carol 的代码）。接着对比：① 加 `--force-if-includes` 强推会发生什么；② 只加纯 `--force-with-lease` 会发生什么；③ 显式 `--force-with-lease=refs/heads/main:<期望SHA>` 在错误和正确期望 SHA 下的表现。
+
+```bash
+set -euo pipefail
+exec 2>&1
+export GIT_TERMINAL_PROMPT=0
+export GIT_CONFIG_COUNT=1
+export GIT_CONFIG_KEY_0=core.hooksPath
+export GIT_CONFIG_VALUE_0=/dev/null
+export GIT_AUTHOR_NAME="Lab Author"
+export GIT_AUTHOR_EMAIL="author@example.com"
+export GIT_COMMITTER_NAME="Lab Committer"
+export GIT_COMMITTER_EMAIL="committer@example.com"
+export LC_ALL=C
+WORK=$(mktemp -d)
+trap 'cd /; rm -rf "$WORK"' EXIT
+cd "$WORK"
+
+git init --bare -q -b main remote.git
+git clone -q remote.git bob
+cd bob
+git config --local commit.gpgsign false
+echo base > shared.txt
+git add shared.txt
+git commit -q -m "base commit"
+git push -q origin main
+BASE_SHA=$(git rev-parse HEAD)
+cd ..
+
+git clone -q remote.git carol
+cd carol
+git config --local commit.gpgsign false
+echo "carol work" > carol.txt
+git add carol.txt
+git commit -q -m "carol: add feature"
+git push -q origin main
+CAROL_SHA=$(git rev-parse HEAD)
+cd ..
+
+cd bob
+echo "bob rewrite" > bob.txt
+git add bob.txt
+git commit -q -m "bob: rewritten local work"
+BOB_SHA=$(git rev-parse HEAD)
+
+echo "== 1. Bob 只执行了 fetch（更新了本地 origin/main 跟踪引用）但没合并 Carol 代码 =="
+git fetch -q origin
+echo "bob_HEAD_contains_carol=$(git merge-base --is-ancestor "$CAROL_SHA" HEAD && echo yes || echo no) bob_origin_main_is_carol=$([ "$(git rev-parse origin/main)" = "$CAROL_SHA" ] && echo yes || echo no)"
+
+echo "-- 纯 --force-with-lease（租约锚在已被 fetch 更新的 origin/main 上）+ --force-if-includes："
+set +e
+OUT_INC=$(git push --force-with-lease --force-if-includes origin main 2>&1)
+RC_INC=$?
+set -e
+echo "push_with_force_if_includes exit=$RC_INC"
+echo "$OUT_INC" | grep -E 'rejected|updated since' | head -3 | sed 's/^/  /'
+REMOTE_AFTER_INC=$(git -C "$WORK/remote.git" rev-parse main)
+echo "remote_main_after_force_if_includes_still_carol=$([ "$REMOTE_AFTER_INC" = "$CAROL_SHA" ] && echo yes || echo no)"
+[ "$RC_INC" -ne 0 ]
+[ "$REMOTE_AFTER_INC" = "$CAROL_SHA" ]
+
+echo "== 2. 不带 --force-if-includes：因为本地跟踪引用已被 fetch 刷新，lease 会放行覆盖！ =="
+set +e
+OUT_PLAIN_LEASE=$(git push --force-with-lease origin main 2>&1)
+RC_PLAIN=$?
+set -e
+REMOTE_AFTER_PLAIN=$(git -C "$WORK/remote.git" rev-parse main)
+echo "plain_force_with_lease_after_fetch exit=$RC_PLAIN remote_overwrote_carol=$([ "$REMOTE_AFTER_PLAIN" = "$BOB_SHA" ] && echo yes || echo no)"
+[ "$RC_PLAIN" -eq 0 ]
+[ "$REMOTE_AFTER_PLAIN" = "$BOB_SHA" ]
+
+echo "== 3. 显式期望 SHA 租约：指定错误期望 SHA 拒绝；指定当前远端正确 SHA 才放行 =="
+cd "$WORK/carol"
+git fetch -q origin
+git switch -q -c carol-recovery origin/main
+echo "carol rebuilt on top" > rebuild.txt
+git add rebuild.txt
+git commit -q -m "carol: rebuilt commit on top"
+REBUILT_SHA=$(git rev-parse HEAD)
+
+set +e
+git push --force-with-lease=refs/heads/main:"$BASE_SHA" origin carol-recovery:main >/dev/null 2>&1
+RC_WRONG_EXPECT=$?
+set -e
+REMOTE_NOW=$(git -C "$WORK/remote.git" rev-parse main)
+echo "explicit_lease_wrong_expected exit=$RC_WRONG_EXPECT remote_unchanged=$([ "$REMOTE_NOW" = "$BOB_SHA" ] && echo yes || echo no)"
+[ "$RC_WRONG_EXPECT" -ne 0 ]
+[ "$REMOTE_NOW" = "$BOB_SHA" ]
+
+git push -q --force-with-lease=refs/heads/main:"$BOB_SHA" origin carol-recovery:main
+REMOTE_FINAL=$(git -C "$WORK/remote.git" rev-parse main)
+echo "explicit_lease_correct_expected exit=0 remote_matches_rebuilt=$([ "$REMOTE_FINAL" = "$REBUILT_SHA" ] && echo yes || echo no) history_keeps_bob=$(git merge-base --is-ancestor "$BOB_SHA" "$REMOTE_FINAL" && echo yes || echo no)"
+[ "$REMOTE_FINAL" = "$REBUILT_SHA" ]
+echo "ALL_ASSERTIONS_PASSED"
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（本地 bare 远端 + bob/carol 两个独立克隆沙盒）；本次执行退出码为 0）：
+
+```text
+warning: You appear to have cloned an empty repository.
+== 1. Bob 只执行了 fetch（更新了本地 origin/main 跟踪引用）但没合并 Carol 代码 ==
+bob_HEAD_contains_carol=no bob_origin_main_is_carol=yes
+-- 纯 --force-with-lease（租约锚在已被 fetch 更新的 origin/main 上）+ --force-if-includes：
+push_with_force_if_includes exit=1
+   ! [rejected]        main -> main (remote ref updated since checkout)
+  hint: Updates were rejected because the tip of the remote-tracking branch has
+  hint: been updated since the last checkout. If you want to integrate the
+remote_main_after_force_if_includes_still_carol=yes
+== 2. 不带 --force-if-includes：因为本地跟踪引用已被 fetch 刷新，lease 会放行覆盖！ ==
+plain_force_with_lease_after_fetch exit=0 remote_overwrote_carol=yes
+== 3. 显式期望 SHA 租约：指定错误期望 SHA 拒绝；指定当前远端正确 SHA 才放行 ==
+explicit_lease_wrong_expected exit=1 remote_unchanged=yes
+explicit_lease_correct_expected exit=0 remote_matches_rebuilt=yes history_keeps_bob=yes
+ALL_ASSERTIONS_PASSED
+```
+
+这组实测结果每一个都应该刻进 Git 使用习惯里：第 1 步 Bob `git fetch` 后状态是 `bob_HEAD_contains_carol=no`（Bob 代码里没有 Carol 的提交），但 `bob_origin_main_is_carol=yes`（本地 `origin/main` 已经被 fetch 刷成了 Carol 的 SHA）。这时如果 Bob 执行 **纯 `--force-with-lease`**（第 2 步），结果 `exit=0 remote_overwrote_carol=yes`——**Carol 的远端提交被直接覆盖掉了**！因为 lease 检查的基准 `origin/main` 已经被 fetch 更新成了最新值，租约「不知道你还没把别人的代码合进来」。而第 1 步加 `--force-if-includes` 后，同样的推送被明确拒绝（`exit=1`，提示 `remote ref updated since checkout`），远端稳稳保住了 Carol 的提交（`remote_main_after_force_if_includes_still_carol=yes`）——强烈建议把 `git config --global push.useForceIfIncludes true` 了解并开启（或在命令里带上这个参数）。第 3 步显式期望 SHA 租约也验证得很准：填旧 `BASE_SHA` 拒绝（`exit=1` 远端不动），填远端此刻真实的 Bob 的 SHA 后推送成功（`exit=0`），且 Carol 的新提交是在远端最新代码之上重建的（`history_keeps_bob=yes`，既推上去了又没丢别人的工作）。

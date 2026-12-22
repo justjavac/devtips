@@ -7,6 +7,7 @@ tools: ['wsl']
 toolVersion: 'WSL 2.5.9.0'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['wsl']
 ---
 
@@ -105,3 +106,99 @@ wsl -d Ubuntu -u root -e bash -c "whoami"
 - **调用后 WSL 虚拟机会短暂驻留**：执行完命令后 VM 不会立刻关机，一般空闲几十秒后才自动回收内存。脚本连续调用多条命令时，比每条都重新冷启动快得多——尽量把相关命令合并到同一个 `bash -c` 里用 `&&` 串起来。
 - **Windows 路径转换**：Windows 程序传给 `wsl -e` 的参数不会自动把 `D:\foo` 转成 `/mnt/d/foo`（`wsl` 只对 `--cd` 和互操作路径做了部分转换），给 Linux 程序的参数请自己写成 `/mnt/d/...` 形式。
 - **在 Git Bash 里运行会被 MSYS 改写参数路径**：Git Bash 会把传给 `.exe` 的 `/`、`/mnt/d/...` 这类以斜杠开头的参数自动转换成 Windows 盘符路径。本机实测在 Git Bash 执行 `wsl.exe -d Ubuntu df -h /`，Linux 收到的 `/` 变成了 `C:/Users/.../windows-bash/...` 而报 `No such file or directory`；改成 `MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu df -h /` 后立即正常返回磁盘占用（`/` 挂载 1007G）。在 PowerShell 里运行则没有这个问题。
+
+## 常见报错与排查对照
+
+从 Windows 一条命令调用 WSL，最大的坑不在 Linux 命令本身，而在 **PowerShell 先对参数做了什么处理** 以及 **环境变量/退出码怎么跨边界传**：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| wsl --cd ~ 想进 Linux 家目录，结果 pwd 显示 /mnt/c/Users/你的用户名 | 未加引号的 ~ 在传给 wsl.exe 之前就被 PowerShell 展开成了 Windows 用户目录 C:\Users\... | 给 wsl.exe 传字面量波浪号加单引号：wsl --cd '~' -e pwd（实测输出 /home/ubuntu）；或干脆省略 --cd 配合 Linux 内 cd ~ |
+| wsl bash -c "echo $HOME" 打印出来的是空行或 Windows 上的路径 | 双引号在 Windows PowerShell 里先做了变量展开，$HOME 被 PowerShell 替换成 Windows 家目录或空字符串再交给 Linux | 外层命令用单引号包 bash 脚本体（如 wsl -e bash -c 'echo $HOME'），需要 PowerShell 插值的部分单独拼接或用参数传入 |
+| 直接 wsl -l -v 或 wsl --status 在管道里变成一行行乱码或字符间带空格 | wsl.exe 的部分内置查询命令输出 UTF-16LE（每字符带 \0 字节），PowerShell 默认按控制台编码解码导致乱码或空字节 | 用 ProcessStartInfo 指定 StandardOutputEncoding = [Text.Encoding]::Unicode 捕获，或先去掉 NUL 字节再解析；纯 Linux 命令输出是 UTF-8/单字节不受影响 |
+| PowerShell 里 export 的变量在 wsl 里读不到，或者读到了但没自动转路径 | Windows 环境变量默认不会全部自动同步进 WSL 用户环境（PATH 默认同步，普通自定义变量需显式声明 WSLENV） | 设置 $env:WSLENV = "MY_VAR/p"（多个用冒号隔开）：标志 /p 表示值是路径并在 Win 与 WSL 之间自动转换盘符格式 |
+| wsl 里跑了脚本失败退出，PowerShell 检查 $LASTEXITCODE 却是 0 | 外面多套了一层 shell 且末尾加了或逻辑 true 兜底或 echo 命令把退出码覆盖成了最后一个命令（echo）的 0 | 保留原退出码写 bash -c "cmd; exit $?"，并在 Windows 侧每次调用后立即读取 $LASTEXITCODE（避免后面穿插其他原生命令覆盖它） |
+
+## 进阶实战：WSLENV 路径透传、引号展开的 ~ 与退出码互传
+
+这一段专门测试 Windows PowerShell 调 WSL 时最容易踩的「边界行为」：`~` 加不加单引号的真实落点差异、`WSLENV` 的 `/p` 标志能不能自动把 `D:\...` 转成 `/mnt/d/...`、Linux 退出码能不能原样传回 `$LASTEXITCODE`，以及 WSL 里能不能反向调用 Windows 程序。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+Write-Output '== 1. 显式 -d 指定发行版与 -e 不走登录 shell =='
+$distro = 'Ubuntu'
+$who = (& wsl -d $distro -e whoami).Trim()
+$sh = (& wsl -d $distro -e bash -c 'printf "%s" "$0"').Trim()
+Write-Output ("linux_user={0} shell0={1}" -f $who, $sh)
+if (-not $who -or $sh -ne 'bash') { throw 'wsl exec identity failed' }
+
+Write-Output '== 2. --cd 切换 Linux 工作目录 vs Windows 路径继承 =='
+$work = Join-Path ([IO.Path]::GetTempPath()) ('wslcd-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory -Path $work | Out-Null
+try {
+    $pwdInherit = (& wsl -d $distro -e bash -c 'pwd').Trim()
+    $pwdCdWin = (& wsl -d $distro --cd $work -e pwd).Trim()
+    $pwdCdTildeUnquoted = (& wsl -d $distro --cd ~ -e pwd).Trim()
+    $pwdCdTildeQuoted = (& wsl -d $distro --cd '~' -e pwd).Trim()
+    Write-Output ("inherit_pwd_has_mnt={0} cd_win_pwd={1}" -f $pwdInherit.StartsWith('/mnt/'), $pwdCdWin.StartsWith('/mnt/'))
+    Write-Output ("tilde_unquoted_pwd={0} tilde_quoted_pwd={1}" -f $pwdCdTildeUnquoted, $pwdCdTildeQuoted)
+    if (-not $pwdCdTildeQuoted.StartsWith('/home/')) { throw 'quoted tilde did not map to linux home' }
+    if (-not $pwdCdWin.StartsWith('/mnt/')) { throw '--cd windows path mapping failed' }
+
+    $expectedWin = (Resolve-Path $work).Path
+    $expectedMapped = (& wsl -d $distro -e wslpath -u $expectedWin).Trim()
+
+    Write-Output '== 3. WSLENV 环境变量跨边界传递与 /p 自动路径转换 =='
+    $env:DEV_TIPS_WIN_DIR = $expectedWin
+    $env:DEV_TIPS_FLAG = 'flag-ok'
+    $oldWslEnv = $env:WSLENV
+    $env:WSLENV = if ($oldWslEnv) { "DEV_TIPS_WIN_DIR/p:DEV_TIPS_FLAG:$oldWslEnv" } else { 'DEV_TIPS_WIN_DIR/p:DEV_TIPS_FLAG' }
+    try {
+        $gotDir = (& wsl -d $distro -e bash -c 'printf "%s" "$DEV_TIPS_WIN_DIR"').Trim()
+        $gotFlag = (& wsl -d $distro -e bash -c 'printf "%s" "$DEV_TIPS_FLAG"').Trim()
+        Write-Output ("wslenv_path_translated={0} wslenv_flag={1}" -f ($gotDir -eq $expectedMapped), $gotFlag)
+        if ($gotDir -ne $expectedMapped -or $gotFlag -ne 'flag-ok') { throw 'WSLENV translation failed' }
+
+        Write-Output '== 4. 退出码双向透传 =='
+        & wsl -d $distro -e bash -c 'exit 42' | Out-Null
+        $code42 = $LASTEXITCODE
+        & wsl -d $distro -e bash -c 'exit 0' | Out-Null
+        $code0 = $LASTEXITCODE
+        Write-Output ("wsl_exit_42_got={0} wsl_exit_0_got={1}" -f $code42, $code0)
+        if ($code42 -ne 42 -or $code0 -ne 0) { throw 'exit code passthrough failed' }
+
+        Write-Output '== 5. WSL 内部回调 Windows 程序（双向互操作） =='
+        $interop = (& wsl -d $distro -e bash -c 'cmd.exe /c echo interop-ok 2>/dev/null').Trim()
+        Write-Output ("wsl_to_win_output={0}" -f ($interop -replace "`r", ''))
+        if ($interop -notmatch 'interop-ok') { throw 'wsl to windows interop failed' }
+    } finally {
+        $env:WSLENV = $oldWslEnv
+        Remove-Item Env:DEV_TIPS_WIN_DIR -ErrorAction SilentlyContinue
+        Remove-Item Env:DEV_TIPS_FLAG -ErrorAction SilentlyContinue
+    }
+} finally {
+    Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+}
+Write-Output 'ALL_ASSERTIONS_PASSED'
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1 调用本机 WSL 2.5.9.0（Ubuntu 发行版）；本次执行退出码为 0）：
+
+```text
+== 1. 显式 -d 指定发行版与 -e 不走登录 shell ==
+linux_user=ubuntu shell0=bash
+== 2. --cd 切换 Linux 工作目录 vs Windows 路径继承 ==
+inherit_pwd_has_mnt=True cd_win_pwd=True
+tilde_unquoted_pwd=/mnt/c/Users/justj tilde_quoted_pwd=/home/ubuntu
+== 3. WSLENV 环境变量跨边界传递与 /p 自动路径转换 ==
+wslenv_path_translated=True wslenv_flag=flag-ok
+== 4. 退出码双向透传 ==
+wsl_exit_42_got=42 wsl_exit_0_got=0
+== 5. WSL 内部回调 Windows 程序（双向互操作） ==
+wsl_to_win_output=interop-ok
+ALL_ASSERTIONS_PASSED
+```
+
+第 2 步是本机实测最打脸直觉的一行：`--cd ~`（不加引号）落到 `/mnt/c/Users/justj`，而 `--cd '~'`（加单引号）落到 `/home/ubuntu`——因为 `~` 是在 Windows 侧被 PowerShell 展开后才交给 `wsl.exe` 的。第 3 步 `WSLENV` 表现完美：Windows 侧把 `DEV_TIPS_WIN_DIR` 设为 `D:\Cache\temp\wslcd-...` 并打上 `/p` 标志后，Linux 里读到的已经是自动转换好的 `/mnt/d/...` 路径（`wslenv_path_translated=True`），普通字符串变量 `DEV_TIPS_FLAG` 也原样送达。第 4 步 `bash -c "exit 42"` 让 PowerShell 的 `$LASTEXITCODE` 精确变成 `42`，`exit 0` 则是 `0`，所以 Windows 侧完全可以靠 `$LASTEXITCODE` 判断 Linux 命令成败。第 5 步验证 WSL 双向互操作正常，在 Linux bash 里调用 `cmd.exe` 输出 `interop-ok` 并成功传回。

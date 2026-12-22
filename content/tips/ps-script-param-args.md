@@ -7,6 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 7.7.1'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
+updatedAt: 2026-12-22
 tags: ['powershell', 'cli']
 ---
 给自己的 `.ps1` 脚本加命令行参数，如果只是直接在脚本里读 `$args[0]`、`$args[1]`，既不清晰也不支持 `-Env prod` 这种按名字传参，传错了类型或参数名也没有任何校验提示。PowerShell 标准的做法是在脚本**第一行**写 `param(...)` 参数声明块。
@@ -95,3 +96,96 @@ Env=prod Port=443 Color=green Extra=extra1,extra2
 - `[ValidateNotNullOrEmpty()]`：禁止传空字符串或 `$null`；
 - `[ValidatePattern('^v\d+\.\d+$')]`：用正则限制格式（如必须形如 `v1.2`）；
 - `[switch]$Force`：声明布尔开关参数（调用时写 `-Force` 即为 `$true`，不写为 `$false`）。注：`switch` 参数不要放进 `ValueFromRemainingArguments` 收集逻辑里混用，保持显式声明最清晰。
+
+## 常见报错与排查对照
+
+一旦脚本加了参数校验和 `SupportsShouldProcess`，报错大多发生在「参数绑定阶段」（函数体一行都没执行），看懂这一点能省掉大量瞎调试的时间：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| CI 流水线里调用 .ps1 卡死不动，最后超时取消 | [Parameter(Mandatory=$true)] 参数漏传时 PowerShell 会交互式提示输入参数值，无人值守环境一直等输入 | 自动化调用务必传全所有 Mandatory 参数；也可在脚本内用 [switch] 自定义必填组合并用 $PSCmdlet.ThrowTerminatingError 主动报错 |
+| 报 The assignment expression is not valid 或 param 语句解析失败 | param() 前面写了变量赋值、函数定义等可执行语句；param() 必须是脚本或函数体里的第一条可执行语句 | param() 放在最顶部（只允许注释、#requires、using 语句在前面），所有初始化逻辑一律放到 param() 结束之后 |
+| 位置参数和命名参数混用，后面的裸值跑到了意料之外的参数里 | 显式命名参数绑定后，剩余位置参数仍按 param 声明顺序或 Position 编号依次填空槽 | 调用方优先显式写全 -ParamName 或用哈希表 splatting；脚本作者只给最核心 1 个参数写 Position = 0 |
+| ValidatePattern 明明只想限制字母数字，结果 "abc_def!" 也校验通过了 | [ValidatePattern] 只要字符串中存在任意子串匹配正则就算通过，没写首尾锚点 ^ 和 $ | 需要全串匹配时正则必须写成 ^[a-zA-Z0-9]+$ 形式，用 ^ 锁头、$ 锁尾 |
+| [ValidateScript({ Test-Path $_ })] 在定时任务或计划任务里报找不到路径，手动跑却正常 | 验证脚本块里的相对路径按执行时的当前工作目录解析，计划任务默认工作目录常是 C:\Windows\System32 | 在 param 校验中用绝对路径或 $PSScriptRoot 拼接基准路径，或者把文件存在性检查放进 Begin 块给出友好错误 |
+
+## 进阶实战：带 -WhatIf 预演、参数校验与哈希表 splatting 的完整脚本
+
+一个真正好用的运维脚本，不能只在参数对的时候跑通，还要在参数错的时候「在进入业务逻辑前就被拦下」，并且提供 `-WhatIf` 让使用者在执行前预览动作。下面脚本在临时目录生成一个带完整参数声明与 `ShouldProcess` 的子脚本 `Invoke-Deploy.ps1`，然后测试预演、正式调用与 4 种非法参数。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$work = Join-Path ([IO.Path]::GetTempPath()) ('paramlab-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory -Path $work | Out-Null
+
+try {
+    $scriptPath = Join-Path $work 'Invoke-Deploy.ps1'
+    @'
+[CmdletBinding(SupportsShouldProcess = $true)]
+param(
+    [Parameter(Mandatory = $true, Position = 0)]
+    [ValidateNotNullOrEmpty()]
+    [string]$Service,
+
+    [ValidateRange(1, 65535)]
+    [int]$Port = 8080,
+
+    [ValidateSet('dev', 'staging', 'prod')]
+    [string]$Env = 'dev',
+
+    [ValidatePattern('^[a-z0-9-]+$')]
+    [string]$Region = 'cn-north'
+)
+
+if ($PSCmdlet.ShouldProcess("$Env/$Service", "Deploy binding port $Port region $Region")) {
+    Write-Output "EXECUTED service=$Service env=$Env port=$Port region=$Region"
+}
+'@ | Set-Content -LiteralPath $scriptPath -Encoding utf8
+
+    Write-Output '== 1. 位置参数 + -WhatIf 预演（不执行动作） =='
+    & $scriptPath 'api-gateway' -Port 8443 -Env prod -WhatIf
+
+    Write-Output '== 2. 哈希表 splatting 正式调用 =='
+    $splat = @{ Service = 'web'; Env = 'staging'; Port = 9000; Region = 'us-west-2' }
+    & $scriptPath @splat
+
+    Write-Output '== 3. 四类参数绑定拦截（进入函数体前失败） =='
+    $badCalls = @(
+        @{ Name = 'port_out_of_range'; Splat = @{ Service = 'api'; Port = 70000 } },
+        @{ Name = 'env_not_in_set'; Splat = @{ Service = 'api'; Env = 'prod2' } },
+        @{ Name = 'empty_service'; Splat = @{ Service = '' } },
+        @{ Name = 'region_bad_char'; Splat = @{ Service = 'api'; Region = 'cn_north' } }
+    )
+    foreach ($case in $badCalls) {
+        $s = $case.Splat
+        try {
+            & $scriptPath @s -ErrorAction Stop | Out-Null
+            Write-Output ("UNEXPECTED_PASS {0}" -f $case.Name)
+        } catch {
+            $firstLine = ($_.Exception.Message -split "`r?`n")[0]
+            Write-Output ("blocked {0}: {1}" -f $case.Name, $firstLine)
+        }
+    }
+    Write-Output 'ALL_ASSERTIONS_PASSED'
+} finally {
+    Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+}
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1；本次执行退出码为 0）：
+
+```text
+== 1. 位置参数 + -WhatIf 预演（不执行动作） ==
+What if: 正在对目标“prod/api-gateway”执行操作“Deploy binding port 8443 region cn-north”。
+== 2. 哈希表 splatting 正式调用 ==
+EXECUTED service=web env=staging port=9000 region=us-west-2
+== 3. 四类参数绑定拦截（进入函数体前失败） ==
+blocked port_out_of_range: 无法验证参数 'Port' 上的自变量。参数 70000 大于允许的最大范围 65535。提供小于或等于 65535 的参数，然后重试该命令。
+blocked env_not_in_set: 无法验证参数 'Env' 上的自变量。参数“prod2”不属于 ValidateSet 属性指定的集“dev,staging,prod”。请提供位于集中的参数，然后重试该命令。
+blocked empty_service: 无法验证参数 'Service' 上的自变量。参数为 Null 或空。提供不为 Null 或空的参数，然后重试该命令。
+blocked region_bad_char: 无法验证参数 'Region' 上的自变量。参数“cn_north”与“^[a-z0-9-]+$”模式不匹配。提供与“^[a-z0-9-]+$”匹配的参数，然后重试该命令。
+ALL_ASSERTIONS_PASSED
+```
+
+第 1 步 `-WhatIf` 只打印了 PowerShell 原生格式的预演提示（`What if: 正在对目标“prod/api-gateway”执行操作...`），没有进入 `ShouldProcess` 块输出 `EXECUTED`；第 2 步通过 `$splat` 哈希表 splatting 正式调用才真正输出 `EXECUTED ...`。第 3 步四种非法输入全部被参数绑定器在进入脚本主体前拦截，而且每条错误信息都直接指出参数名和具体限制规则（范围上限 65535、`ValidateSet` 允许集合 `dev,staging,prod`、不能为空、正则模式 `^[a-z0-9-]+$`）。给团队写内部工具时把错误信息交给这套内建校验机制，比自己在函数体里手写一堆 `if (...) { Write-Host "参数错误"; return }` 可靠得多——手写 `return` 默认退出码还是 0，CI 根本发现不了失败，而参数绑定失败会返回非零退出码。

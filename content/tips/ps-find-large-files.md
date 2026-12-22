@@ -7,6 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 7.7.1'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
+updatedAt: 2026-12-22
 tags: ['powershell', 'troubleshooting']
 ---
 C 盘空间告急，想知道某个项目或下载目录里到底是哪几个大文件吃掉了空间，不想为此专门下载 WizTree / TreeSize 这类 GUI 软件——Windows 自带的 PowerShell 用 `Get-ChildItem` 加 `Sort-Object` 和 `Measure-Object` 就能快速拉一份「最大文件排行榜」和总占用统计。
@@ -96,3 +97,90 @@ Get-ChildItem -Path $Dir -Recurse -File -ErrorAction SilentlyContinue |
 ```
 
 这个分组汇总扫描的文件数多时（比如十几万个文件）会花十几秒到几十秒，因为要对每个文件做一次字符串替换建组，大目录下耐心等它跑完即可。
+
+## 常见报错与排查对照
+
+扫描磁盘找大文件在语法层面没几行代码，真正耗时或出错的点在于权限拒绝、符号链接循环、路径长度和统计口径：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 递归扫描报 Access to the path ... is denied 且脚本中断 | 目录树里存在无读取权限的系统目录（如其他用户的 AppData、System Volume Information） | 加 -ErrorAction SilentlyContinue 跳过不可读目录，并把 -ErrorAction 配合 $Error 检查或日志记录确认漏扫范围可接受 |
+| 扫描包含目录联接（Junction）或符号链接的目录时，同一批文件被重复统计好几遍 | PowerShell 5.1 或旧参数写法跟随 ReparsePoint 递归进入链接目标，可能跨盘重复甚至形成环 | PS 7 扫描时加 -FollowSymlink:$false 或显式过滤 Attributes 不含 ReparsePoint 的目录；确认用 -Attributes 条件排除 |
+| 路径特别深的 node_modules 或工作区报路径长度超过限制（260 字符） | Windows 传统 Win32 MAX_PATH 限制在未开启长路径支持或 .NET Framework 老 API 下仍会触发 | PowerShell 7 使用 .NET 长路径支持较好；脚本路径参数改用 \?\ 前缀或先 New-PSDrive 映射到深层目录 |
+| 按大小分组找重复文件，把大小相同但内容不同的视频/镜像误判成重复文件 | 文件大小相等只是重复的必要非充分条件（不同内容完全可以恰好一样大） | 先按 Length 分组筛出候选，再只对候选算 SHA256 二次确认——直接对全部文件哈希则纯属浪费磁盘 IO |
+| 统计各目录占用空间之和比磁盘属性显示的已用空间小很多 | 硬链接（HardLink）同一份数据多个目录项会被重复计数；稀疏文件按逻辑长度 Length 算远大于实际占用簇数 | 明确统计口径是「逻辑文件大小总和」还是「实际磁盘占用」；清理前对重复文件优先用硬链接合并而不是直接删 |
+
+## 进阶实战：先按大小粗筛再哈希确认的磁盘去重审计脚本
+
+对目录里所有文件无差别算 SHA256，在海量小文件场景下 90% 的哈希计算都是浪费。专业去重工具（如 rmlint、czkawka）的标准做法是「尺寸分组 → 仅对尺寸重复的候选算哈希 → 按哈希分组确认」。下面脚本故意放了 5 个同尺寸候选（其中 1 个大小相同但内容不同）和 2 个尺寸唯一的文件，验证只哈希必要的文件并算出真实可回收空间。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$work = Join-Path ([IO.Path]::GetTempPath()) ('dedup-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory -Path $work | Out-Null
+$script:hashCalls = 0
+
+function Get-TrackedHash {
+    param([string]$Path)
+    $script:hashCalls++
+    (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
+}
+
+try {
+    foreach ($d in 'a', 'b', 'c') { New-Item -ItemType Directory -Path (Join-Path $work $d) | Out-Null }
+    $contentX = New-Object byte[] 4096
+    for ($i = 0; $i -lt 4096; $i++) { $contentX[$i] = [byte]($i % 251) }
+    $contentY = New-Object byte[] 4096
+    for ($i = 0; $i -lt 4096; $i++) { $contentY[$i] = [byte](($i * 3) % 251) }
+    if (($contentX -join ',') -eq ($contentY -join ',')) { $contentY[0] = 250 }
+
+    [IO.File]::WriteAllBytes((Join-Path $work 'a/dup1.bin'), $contentX)
+    [IO.File]::WriteAllBytes((Join-Path $work 'b/copy of dup1.dat'), $contentX)
+    [IO.File]::WriteAllBytes((Join-Path $work 'c/same-size-other.bin'), $contentY)
+    $contentZ = New-Object byte[] 8192
+    [IO.File]::WriteAllBytes((Join-Path $work 'a/big1.log'), $contentZ)
+    [IO.File]::WriteAllBytes((Join-Path $work 'b/big1-copy.log'), $contentZ)
+    [IO.File]::WriteAllBytes((Join-Path $work 'c/single-100B.txt'), (New-Object byte[] 100))
+    [IO.File]::WriteAllBytes((Join-Path $work 'c/single-200B.txt'), (New-Object byte[] 200))
+
+    $files = @(Get-ChildItem -LiteralPath $work -Recurse -File)
+    $sizeGroups = $files | Group-Object Length | Where-Object { $_.Count -gt 1 }
+    $candidates = @($sizeGroups | ForEach-Object { $_.Group })
+    Write-Output ("total_files={0} size_candidates={1} skipped_by_size={2}" -f $files.Count, $candidates.Count, ($files.Count - $candidates.Count))
+
+    $dupGroups = $candidates | Group-Object { Get-TrackedHash -Path $_.FullName } | Where-Object { $_.Count -gt 1 }
+    $totalWaste = 0L
+    foreach ($g in $dupGroups) {
+        $len = $g.Group[0].Length
+        $waste = $len * ($g.Count - 1)
+        $totalWaste += $waste
+        $rel = $g.Group | ForEach-Object { $_.FullName.Substring($work.Length + 1) }
+        Write-Output ("dup size={0}B reclaim={1}B files=[{2}]" -f $len, $waste, ($rel -join ', '))
+    }
+    Write-Output ("hash_calls={0} total_reclaim_bytes={1}" -f $script:hashCalls, $totalWaste)
+    if ($script:hashCalls -ne 5 -or $totalWaste -ne 12288) { throw 'dedup math mismatch' }
+
+    $cutoff = (Get-Date).AddDays(-7)
+    $null = New-Item -ItemType File -Path (Join-Path $work 'old.tmp') -Force
+    (Get-Item -LiteralPath (Join-Path $work 'old.tmp')).LastWriteTime = $cutoff.AddDays(-2)
+    $old = @(Get-ChildItem -LiteralPath $work -File | Where-Object { $_.LastWriteTime -lt $cutoff })
+    Write-Output ("older_than_7d_count={0} file={1}" -f $old.Count, ($old.Name -join ','))
+    Write-Output 'ALL_ASSERTIONS_PASSED'
+} finally {
+    Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+}
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1；本次执行退出码为 0）：
+
+```text
+total_files=7 size_candidates=5 skipped_by_size=2
+dup size=8192B reclaim=8192B files=[a\big1.log, b\big1-copy.log]
+dup size=4096B reclaim=4096B files=[a\dup1.bin, b\copy of dup1.dat]
+hash_calls=5 total_reclaim_bytes=12288
+older_than_7d_count=1 file=old.tmp
+ALL_ASSERTIONS_PASSED
+```
+
+输出里 `total_files=7 size_candidates=5 skipped_by_size=2` 说明两个独有尺寸的文件连哈希都没碰过，最终 `hash_calls=5` 精确等于候选数。更有说服力的是 4096 字节那一组：`c/same-size-other.bin` 大小同样是 4096 字节但内容不同，经过 SHA256 二次分组后被正确排除，没有和 `a/dup1.bin`、`b/copy of dup1.dat` 混在一起；最终只找出两组真重复（8192B 一组、4096B 一组），可安全回收的字节数是每组保留 1 份后的总和 `8192 + 4096 = 12288`（`total_reclaim_bytes=12288`）。末尾顺带演示了按 `LastWriteTime` 筛选超过 7 天未修改的清理候选，真正删除前建议先输出完整路径人工确认或导出 CSV。

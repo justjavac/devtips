@@ -7,6 +7,7 @@ tools: ['wsl']
 toolVersion: 'GNU grep (WSL2 Ubuntu bash 5.2)'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
+updatedAt: 2026-12-22
 tags: ['wsl', 'bash', 'cli']
 ---
 在服务器或 WSL 里排查问题，九成时间都在翻日志。一个几百 MB 甚至几 GB 的日志文件直接 `cat` 或者拉到底部看既慢又找不到重点，而掌握 `grep` 最常用的四个参数组合，几秒钟就能把 ERROR 行连同时间行号精准捞出来。
@@ -87,3 +88,89 @@ grep -rnI "api_key" /etc/
 ## 退出码小提示（写脚本判断「有没有匹配到」）
 
 `grep` 找到匹配行退出码为 **0**；**一行都没匹配到退出码为 `1`**（注意此时不是报错，只是没找到！只有文件不存在等真错误才是退出码 `2`）。所以在带 `set -e` 的脚本里如果直接写 `grep "NOT_EXIST_KEY" file.log` 会因为退出码 1 让脚本意外中止，这种情况改用 `grep ... || true` 或放进 `if grep -q ...; then` 条件判断里最安全。
+
+## 常见报错与排查对照
+
+grep 写进脚本后和交互式敲命令的行为差别很大，尤其是退出码、二进制文件判定、缓冲策略和别名颜色这几处：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 只打印 grep: xxx.log: binary file matches，匹配行本身不出来 | 文件里混入了 NUL 字节被 GNU grep 判为二进制文件，默认只提示「有匹配」而不打印正文 | 日志目录统一加 -I 跳过二进制或损坏文件；确需检查二进制内容时用 -a 强制按文本处理 |
+| 开启 set -e 的脚本在 grep 没匹配到关键字时直接退出 | grep 退出码 1 表示「未找到匹配」而非程序崩溃，0 才是找到匹配，2 才是读写或参数错误 | 用 if grep -q "ERROR" app.log; then ... fi 判断有无；纯统计场景先取出 grep -c 结果并单独兼容退出码 1 |
+| grep -rc ERROR logs 输出一堆 文件名:数字，没法直接做整数比较 | 多文件或递归模式下 -c 按每个文件分别计数并带文件名前缀 | 统计总匹配行数用 先用 grep -rhI --include="*.log" ERROR logs 输出匹配行，再经管道交给 wc -l 计数，或按文件名用循环逐个读取计数 |
+| tail -f 管道给 grep 后终端迟迟不出新日志，积压一批才一起刷出来 | stdout 接到管道时 grep 默认使用块缓冲（通常 4KB），不是按行立即输出 | GNU grep 加 --line-buffered 强制行缓冲，例如 tail -f app.log 经管道交给 grep --line-buffered -e ERROR -e FATAL |
+| 管道下游正则明明能匹配，却因字符串里多出乱码比对失败 | 交互式 shell 配置了 alias grep="grep --color=auto"，或输出被外层工具加了 ANSI 颜色码 | 脚本里显式写 grep --color=never 或用 command grep 绕过别名函数，保证输出是纯文本 |
+
+## 进阶实战：带二进制保护的状态码统计与堆栈上下文提取
+
+真实日志目录里经常混着写坏的二进制缓存文件、健康检查心跳日志和多行异常堆栈。下面脚本造出两个正常 `.log` 文件和一个含 NUL 字节且藏有假 `status=599` 的 `corrupt.log`，演示如何只统计有效文本日志、按状态码做频次排行并抓取崩溃上下文。
+
+```bash
+set -euo pipefail
+exec 2>&1
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+cd "$WORK"
+mkdir -p logs
+
+cat > logs/api.log <<'LOG'
+2026-12-22T10:00:01 INFO  request ok status=200 trace=TR-01
+2026-12-22T10:00:02 ERROR upstream timeout status=504 trace=TR-02
+  at HttpClient.send (client.js:88)
+  at Router.dispatch (router.js:41)
+2026-12-22T10:00:03 INFO  health status=200 trace=TR-03
+2026-12-22T10:00:04 FATAL database pool exhausted trace=TR-04
+  at Pool.acquire (pool.js:19)
+LOG
+
+cat > logs/worker.log <<'LOG'
+2026-12-22T10:00:05 WARN  retrying job status=503 trace=TR-05
+2026-12-22T10:00:06 ERROR job failed status=500 trace=TR-06
+2026-12-22T10:00:07 INFO  job done status=200 trace=TR-07
+LOG
+
+printf 'binary ERROR status=599 \x00\x01\x02 hidden' > logs/corrupt.log
+
+echo "== 1. 递归过滤 *.log 且用 -I 跳过含 NUL 的二进制文件 =="
+grep -rnI --include='*.log' -E 'ERROR|FATAL' logs || true
+echo "error_lines=$(grep -rhI --include='*.log' -E 'ERROR|FATAL' logs | wc -l) (binary skipped)"
+
+echo "== 2. -o 只截取匹配的状态码部分并做频次排行 =="
+grep -rhoIE --include='*.log' 'status=[0-9]{3}' logs | sort | uniq -c | sort -rn
+
+echo "== 3. -A 2 抓取 FATAL 后面的两行堆栈上下文 =="
+grep -A 2 'FATAL' logs/api.log
+
+echo "== 4. 先 -v 剔除健康检查，再统计业务 ERROR 行数 =="
+biz_err=$(grep -v 'trace=TR-03' logs/api.log | grep -c 'ERROR' || true)
+echo "api_biz_error_lines=$biz_err"
+[ "$biz_err" -eq 1 ]
+
+echo "== 5. 用 -l 只列出含 ERROR 的文件名（适合脚本批量收集问题文件） =="
+grep -rlI --include='*.log' 'ERROR' logs | sort
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：WSL2 Ubuntu（GNU grep 3.11 / bash 5.2.21）；本次执行退出码为 0）：
+
+```text
+== 1. 递归过滤 *.log 且用 -I 跳过含 NUL 的二进制文件 ==
+logs/worker.log:2:2026-12-22T10:00:06 ERROR job failed status=500 trace=TR-06
+logs/api.log:2:2026-12-22T10:00:02 ERROR upstream timeout status=504 trace=TR-02
+logs/api.log:6:2026-12-22T10:00:04 FATAL database pool exhausted trace=TR-04
+error_lines=3 (binary skipped)
+== 2. -o 只截取匹配的状态码部分并做频次排行 ==
+      3 status=200
+      1 status=504
+      1 status=503
+      1 status=500
+== 3. -A 2 抓取 FATAL 后面的两行堆栈上下文 ==
+2026-12-22T10:00:04 FATAL database pool exhausted trace=TR-04
+  at Pool.acquire (pool.js:19)
+== 4. 先 -v 剔除健康检查，再统计业务 ERROR 行数 ==
+api_biz_error_lines=1
+== 5. 用 -l 只列出含 ERROR 的文件名（适合脚本批量收集问题文件） ==
+logs/api.log
+logs/worker.log
+```
+
+输出第 2 步里 `status=599` 完全没出现在频次排行中，因为加了 `-I` 后 `corrupt.log` 被整体跳过，最终 `error_lines=3` 与两个文本日志里的 3 条 ERROR/FATAL 精确一致。第 3 步 `grep -A 2` 只打印出一行堆栈，是因为示例文件里 FATAL 行后面本来就只有一行内容了——`-A 2` 的含义是「最多向后多带 2 行」，遇到文件结束不会硬凑。若要把这套逻辑用于 `set -e` 脚本，建议像第 4 步那样给可能零匹配的管道显式加 `|| true`，避免计数为 0 时误杀整个脚本。

@@ -7,6 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1.26100 / PowerShell 7.7.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['powershell']
 ---
 
@@ -98,3 +99,100 @@ $port = if ($portInput) { $portInput } else { 8080 }
 所以处理端口、数字阈值、布尔开关等配置时，**一定要用 `$null -ne` 或 `??` 判断是否为 `$null`**，不要用 `if ($val)` 来判断真假——否则用户传了合法的 `0` 或 `$false` 也会被你的默认值悄悄覆盖。
 
 PS 7 里还有一个容易踩的细节：`$a?.b` 仅对 `$null` 保护；如果属性名写错（在非严格模式 Set-StrictMode 下），PS 默认对不存在的属性也返回 `$null` 而不报错，因此显式加上 `Set-StrictMode -Version Latest` 可以帮助排查拼错的属性名。
+
+## 常见报错与排查对照
+
+`??` 和 `??=` 在语法解析阶段就有严格前提，下面这几类报错即使背熟了运算符含义也容易踩中：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 在 Windows PowerShell 5.1 运行含 $x ?? 'a' 的文件，报 Unexpected token '??' in expression or statement | PowerShell 在运行前会对整个脚本文件做语法编译，5.1 解析器根本不认识 ?? 这个 token | 写在 if ($PSVersionTable.PSVersion.Major -ge 7) 分支里也救不了 5.1 解析失败——5.1 要加载的 .ps1 文件里不能出现任何 ?? 字面量 |
+| 写 $x = Get-Config ?? 'default' 结果报参数绑定错误（如无法将 '??' 转换为某类型）而不是空值兜底 | PowerShell 在命令调用参数位置把 ?? 当成传给命令的普通参数，而不是表达式运算符 | 用括号或子表达式把命令包成表达式再跟 ??：$x = (Get-Config) ?? $default |
+| $config = $env:APP_PORT ?? 8080 之后做数值比较 $config -gt 100 结果不符合预期 | 环境变量读出来永远是字符串（或 $null），?? 兜底后可能混入 string 和 int 两种类型；PS 字符串比较按字典序 | 取值后用 [int] 显式转换并配合 ValidateRange 或 TryParse 校验，统一类型再做数值比较 |
+| $x ??= $y 在 PS 7 里能跑，但希望空字符串 "" 也赋默认值时发现没赋值 | ?? 和 ??= 判断的唯一条件是 $null，空字符串、空数组、$false、0 都不是 $null，不会被覆盖 | 对配置项连空字符串也视为缺失时，用 [string]::IsNullOrWhiteSpace 判断后显式赋值，不要强行改语义乱用 ?? |
+| 用 $a ?? $b ?? $c 链式兜底时左侧函数执行了多次副作用（如重复写日志、重复请求接口） | 链式 ?? 只有在前一项为 $null 时才继续求值，但写法嵌套不当时容易把副作用命令重复写进表达式 | 把可能产生副作用或耗时的命令结果先赋给局部变量缓存一次，再对变量用 ?? 链式选择 |
+
+## 进阶实战：一套代码在 5.1 与 7.7 双版本实跑对比配置解析
+
+「兼容 5.1 和 7+」最可靠的证明方式不是嘴上说兼容，而是真的生成一个只使用 5.1 语法的子脚本，分别交给 `powershell.exe` 和 `pwsh.exe` 执行，再比对两份输出是否逐字节一致。下面脚本还在外层直接跑了 PS 7 专属的空合并赋值运算符 `??=`。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$work = Join-Path ([IO.Path]::GetTempPath()) ('coal-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory -Path $work | Out-Null
+
+try {
+    $childPath = Join-Path $work 'resolve.ps1'
+    @'
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+function Resolve-Setting {
+    param($ParamValue, $EnvValue, $FileValue, $DefaultValue, [switch]$TrimBlank)
+    foreach ($v in @($ParamValue, $EnvValue, $FileValue, $DefaultValue)) {
+        if ($null -eq $v) { continue }
+        if ($TrimBlank -and $v -is [string] -and [string]::IsNullOrWhiteSpace($v)) { continue }
+        return $v
+    }
+    return $null
+}
+$cases = @(
+    [pscustomobject]@{ Name = 'env_over_file'; Out = (Resolve-Setting $null 'prod' 'dev' 'local') },
+    [pscustomobject]@{ Name = 'zero_preserved'; Out = (Resolve-Setting 0 '30' $null 10) },
+    [pscustomobject]@{ Name = 'false_preserved'; Out = (Resolve-Setting $false $true $true $true) },
+    [pscustomobject]@{ Name = 'default_used'; Out = (Resolve-Setting $null $null $null 'fallback') },
+    [pscustomobject]@{ Name = 'blank_kept_null_only'; Out = ('[' + (Resolve-Setting '   ' 'env' $null 'def') + ']') },
+    [pscustomobject]@{ Name = 'blank_skipped_trimblank'; Out = (Resolve-Setting '   ' 'env' $null 'def' -TrimBlank) }
+)
+foreach ($c in $cases) { Write-Output ("{0}={1}" -f $c.Name, $c.Out) }
+'@ | Set-Content -LiteralPath $childPath -Encoding utf8
+
+    $ps5Out = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $childPath)
+    $ps5Exit = $LASTEXITCODE
+    $ps7Out = @(& pwsh -NoProfile -ExecutionPolicy Bypass -File $childPath)
+    $ps7Exit = $LASTEXITCODE
+    Write-Output ("ps5_exit={0} ps7_exit={1}" -f $ps5Exit, $ps7Exit)
+    if ($ps5Exit -ne 0 -or $ps7Exit -ne 0) { throw 'child powershell exit code non-zero' }
+    Write-Output '-- PowerShell 5.1 子进程输出 --'
+    $ps5Out | ForEach-Object { Write-Output $_ }
+    Write-Output '-- PowerShell 7.7 子进程输出 --'
+    $ps7Out | ForEach-Object { Write-Output $_ }
+    if (($ps5Out -join "`n") -ne ($ps7Out -join "`n")) { throw '5.1 and 7.7 outputs differ' }
+
+    $a = $null
+    $a ??= 'ps7-init'
+    $b = 0
+    $b ??= 99
+    $c = $false
+    $c ??= $true
+    Write-Output ("ps7_null_coalescing_assignment a={0} b={1} c={2}" -f $a, $b, $c)
+    if ($a -ne 'ps7-init' -or $b -ne 0 -or $c -ne $false) { throw '??= check failed' }
+    Write-Output 'ALL_ASSERTIONS_PASSED'
+} finally {
+    Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+}
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：外层脚本在 PowerShell 7.7.1 执行，内部同时调用本机 powershell.exe（5.1）与 pwsh（7.7.1）双版本验证；本次执行退出码为 0）：
+
+```text
+ps5_exit=0 ps7_exit=0
+-- PowerShell 5.1 子进程输出 --
+env_over_file=prod
+zero_preserved=0
+false_preserved=False
+default_used=fallback
+blank_kept_null_only=[   ]
+blank_skipped_trimblank=env
+-- PowerShell 7.7 子进程输出 --
+env_over_file=prod
+zero_preserved=0
+false_preserved=False
+default_used=fallback
+blank_kept_null_only=[   ]
+blank_skipped_trimblank=env
+ps7_null_coalescing_assignment a=ps7-init b=0 c=False
+ALL_ASSERTIONS_PASSED
+```
+
+两组子进程输出 6 行完全一致，退出码都是 0（`ps5_exit=0 ps7_exit=0`）。重点看中间四行：`zero_preserved=0` 和 `false_preserved=False` 说明基于 `$null` 判断的 `Resolve-Setting` 不会把 `0` 或 `$false` 误当成「没填」而覆盖成默认值（`False` 是 PowerShell 把布尔 `$false` 插入字符串时的标准显示形式，传给后续 `-eq $false` 判断依然是布尔假值）；而 `blank_kept_null_only=[   ]` 对比 `blank_skipped_trimblank=env` 说明，是否把纯空白字符串视为「未配置」应该用显式开关 `-TrimBlank`（内部走 `[string]::IsNullOrWhiteSpace`）控制，而不是混进 `$null` 判断里偷偷改变行为。末尾的 PS 7 `??=` 实测也再次印证：`a` 从 `$null` 变成了 `ps7-init`，而 `b=0`、`c=False` 原封不动。

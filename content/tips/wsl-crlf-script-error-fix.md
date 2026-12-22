@@ -7,6 +7,7 @@ tools: ['wsl']
 toolVersion: 'WSL 2.5.9.0 (Ubuntu bash 5.2)'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
+updatedAt: 2026-12-22
 tags: ['wsl', 'bash', 'troubleshooting']
 ---
 在 Windows 上用 VS Code、记事本写好了一个 `.sh` 脚本，拿到 WSL（或 Linux 服务器）里 `chmod +x` 后直接运行 `./run.sh`，结果终端报「找不到文件 / 找不到解释器」并返回退出码 **127**——可你明明 `ls` 看到这个文件就在那里！这种现象九成九是 **Windows 换行符（CRLF，`\r\n`）混进了脚本文件**导致的。
@@ -86,3 +87,115 @@ after_exit=0
 2. **VS Code 右下角状态栏点换行符**：VS Code 窗口右下角状态栏会显示当前文件的换行模式（`CRLF` 或 `LF`），点击它就能直接切换成 `LF` 后按 `Ctrl + S` 保存；也可以在项目 `.vscode/settings.json` 里设 `"files.eol": "\n"` 让全团队保存时默认用 LF。
 
 另外提醒一下 **Bash 的 `source` / `.` 加载方式与直接执行的区别**：在有些 Bash 版本里用 `bash run.sh`（显式交给 bash 读文件内容解释）可能容忍行尾 `\r` 跑到参数末尾或恰好 `echo` 打印出来看不出报错，但**只要走 `./run.sh` 让 Linux 内核按 shebang 找解释器，`\r` 就会卡住执行**——所以最稳妥的做法永远是在 Linux 下运行 shell 脚本前确认它是 LF 格式。
+
+## 常见报错与排查对照
+
+报 `required file not found`（exit 127）时脚本文件明明就在眼前，这种「文件存在却报找不到」的错位感最容易让人误判方向：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 执行 ./run.sh 报 cannot execute: required file not found，退出码 127 | shebang 行是 #!/bin/bash\r，Linux 内核把解释器路径当成字面量 "/bin/bash\r"，系统里没有带 \r 的文件名所以报 ENOENT | 用 sed -i "s/\r$//" 或 python 二进制读写把 \r\n 换成 \n；先用 od -c 直接检查 run.sh 首行字节 确认末尾有 \r |
+| 去掉 CRLF 后执行报 bad interpreter: /bin/bash^M: no such file or directory | 和上面同源，只是执行入口不同：直接 ./run.sh 走内核 shebang 解析报 ENOENT，某些调用方式或工具会先解析 #! 字符串再 exec | 根因相同都是行尾 \r，统一按字节检查并清除 \r\n 里的 \r，不要只看文本编辑器里「看起来正常」 |
+| 文件首行有 UTF-8 BOM（EF BB BF）时执行提示第 1 行 No such file or directory 但后面命令居然跑了 | BOM 在 #! 前面导致内核不把它识别为 shebang 脚本，退回交给当前 bash 解释，bash 把带 BOM 的 #!... 当成第一条命令名去找所以找不到 | 同样用二进制方式剥掉开头 3 字节 EF BB BF（sed 1s/^\xef\xbb\xbf//）；带 BOM 的 shell 脚本应一律存成 UTF-8 无 BOM |
+| Windows 上用 Git Bash 执行没问题，拷进 WSL 就报 127；或者用 sudo ./run.sh 报找不到 | sudo 下不继承交互 shell 的别名/函数或执行权限位丢失（脚本没有 x 权限时报 Permission denied 而非 127，注意区分） | Linux 侧跑脚本前确保 chmod +x 并保留 LF 换行；跨系统传脚本优先走 Git（配 .gitattributes eol=lf）而不是共享盘复制粘贴 |
+| 用 VS Code 批量改完换行后，其他同事 pull 下来又变回 CRLF | 本地转换了工作区文件，但仓库没配 .gitattributes 强制 eol=lf，且同事本机 core.autocrlf=true 在 checkout 时又转成 CRLF | 仓库根目录提交 .gitattributes 写明 *.sh text eol=lf，并执行 git add --renormalize . 重新规范化索引里的行尾 |
+
+## 进阶实战：一次复现 CRLF、UTF-8 BOM 与混合换行三种陷阱并安全修复
+
+CRLF 和 BOM 都会让脚本第一行「出问题」，但触发机理和退出码并不一样。下面脚本同时造出纯 LF、纯 CRLF、带 UTF-8 BOM、以及一半 CRLF 一半 LF 的混合换行脚本各一份，先跑一遍记录真实报错，再做二进制级精准修复（只把 `\r\n` 转成 `\n`，保留文件里原本就正确的 LF 行）。
+
+```bash
+set -euo pipefail
+exec 2>&1
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+cd "$WORK"
+mkdir -p scripts/sub
+
+printf '#!/bin/bash\necho LF_OK\n' > scripts/lf.sh
+printf '#!/bin/bash\r\necho CRLF_OK\r\n' > scripts/crlf.sh
+printf '\xEF\xBB\xBF#!/bin/bash\necho BOM_OK\n' > scripts/bom.sh
+printf '#!/bin/bash\r\n# already LF line\necho MIXED_OK\r\n' > scripts/sub/mixed.sh
+
+chmod +x scripts/*.sh scripts/sub/*.sh
+
+echo "== 1. 修复前逐个尝试直接执行（复现 127 与 BOM 行1异常） =="
+for f in scripts/crlf.sh scripts/bom.sh scripts/lf.sh; do
+  rc=0
+  out=$(./"$f" 2>&1) || rc=$?
+  disp=$(printf '%s' "$out" | tr '\r' '#')
+  echo "$f -> exit=$rc output=[$disp]"
+done
+
+echo "== 2. 识别所有异常脚本：CRLF 与 UTF-8 BOM 扫描 =="
+while IFS= read -r -d '' f; do
+  has_cr=no
+  if grep -q $'\r' "$f"; then has_cr=yes; fi
+  has_bom=no
+  if [ "$(head -c 3 "$f" | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then has_bom=yes; fi
+  echo "scan $f crlf=$has_cr bom=$has_bom"
+done < <(find scripts -name '*.sh' -type f -print0 | sort -z)
+
+echo "== 3. 二进制安全修复：CRLF 转 LF 并剥 BOM，保留混合文件里原本的 LF 行 =="
+python3 - <<'PY'
+from pathlib import Path
+fixed = 0
+for p in sorted(Path('scripts').rglob('*.sh')):
+    b = p.read_bytes()
+    orig = b
+    if b.startswith(b'\xef\xbb\xbf'):
+        b = b[3:]
+    b = b.replace(b'\r\n', b'\n')
+    if b != orig:
+        p.write_bytes(b)
+        fixed += 1
+        print(f"repaired {p} bytes {len(orig)}->{len(b)}")
+print(f"repaired_total={fixed}")
+assert fixed == 3
+PY
+
+for f in scripts/lf.sh scripts/crlf.sh scripts/bom.sh scripts/sub/mixed.sh; do
+  chmod +x "$f"
+  out=$(./"$f")
+  disp=$(printf '%s' "$out" | tr '\r' '#')
+  echo "after $f exit=0 out=[$disp]"
+done
+
+echo "== 4. 验证修复后 CRLF 计数归零 =="
+cr_left=0
+while IFS= read -r -d '' f; do
+  if grep -q $'\r' "$f"; then cr_left=$((cr_left + 1)); fi
+done < <(find scripts -name '*.sh' -type f -print0)
+echo "remaining_crlf_files=$cr_left"
+[ "$cr_left" -eq 0 ]
+echo "ALL_ASSERTIONS_PASSED"
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：WSL 2.5.9.0 / Ubuntu（GNU bash 5.2.21，WSL 内原生 ext4 /tmp）；本次执行退出码为 0）：
+
+```text
+== 1. 修复前逐个尝试直接执行（复现 127 与 BOM 行1异常） ==
+scripts/crlf.sh -> exit=127 output=[bash: line 18: ./scripts/crlf.sh: cannot execute: required file not found]
+scripts/bom.sh -> exit=0 output=[./scripts/bom.sh: line 1: ﻿#!/bin/bash: No such file or directory
+BOM_OK]
+scripts/lf.sh -> exit=0 output=[LF_OK]
+== 2. 识别所有异常脚本：CRLF 与 UTF-8 BOM 扫描 ==
+scan scripts/bom.sh crlf=no bom=yes
+scan scripts/crlf.sh crlf=yes bom=no
+scan scripts/lf.sh crlf=no bom=no
+scan scripts/sub/mixed.sh crlf=yes bom=no
+== 3. 二进制安全修复：CRLF 转 LF 并剥 BOM，保留混合文件里原本的 LF 行 ==
+repaired scripts/bom.sh bytes 27->24
+repaired scripts/crlf.sh bytes 27->25
+repaired scripts/sub/mixed.sh bytes 46->44
+repaired_total=3
+after scripts/lf.sh exit=0 out=[LF_OK]
+after scripts/crlf.sh exit=0 out=[CRLF_OK]
+after scripts/bom.sh exit=0 out=[BOM_OK]
+after scripts/sub/mixed.sh exit=0 out=[MIXED_OK]
+== 4. 验证修复后 CRLF 计数归零 ==
+remaining_crlf_files=0
+ALL_ASSERTIONS_PASSED
+```
+
+第 1 步展示了非常有意思的真实差异：CRLF 脚本直接报 `exit=127 ... required file not found`；而带 UTF-8 BOM 的脚本在 bash 里执行时退出码居然是 `0`（内核不认 BOM 开头的 shebang 后回退给 bash，bash 报了一行 `﻿#!/bin/bash: No such file or directory` 后继续执行了第 2 行 `echo BOM_OK`）——也就是说 BOM 不会让脚本完全跑不了，但会在日志里留下一行诡异报错并污染 `stderr`，一旦调用方对 stderr 敏感或解释器是 Python 等非 bash 程序，后果完全不同。第 3 步用 Python `b.replace(b"\r\n", b"\n")` 而不是粗暴删除所有 `\r`，所以 `mixed.sh` 原本正确的 LF 行原样保留（字节数 46 变 44 只少了两个 CR），4 个脚本修复后全部以退出码 0 干净运行，`remaining_crlf_files=0`。

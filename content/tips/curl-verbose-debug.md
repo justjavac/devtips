@@ -7,6 +7,7 @@ tools: ['curl']
 toolVersion: 'curl 8.23.0 (Windows, Schannel)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['curl', 'network', 'troubleshooting']
 ---
 
@@ -81,3 +82,150 @@ curl.exe -v --max-time 10 -o NUL https://devtips.cn 2>&1
   ```
 - **`-vv` 或 `--trace-ascii`**：`-v` 只显示头不显示收发数据正文；如果你在排查 POST body 格式（比如确认自己发的 JSON 字节有没有乱码），用 `--trace-ascii trace.txt` 把收发的原始数据块（含 body 预览）记录到文件里检查（**注意：这个文件会记录 Cookie 和 Token 等敏感头内容，排查完及时删除**）。
 - **把输出保存到日志文件**：在 PowerShell 中想保存完整 `-v` 诊断结果给同事看，写 `curl.exe -v https://example.com -o NUL 2> curl-debug.log` 即可（注意只用 Windows 原生 `curl.exe` 避免 PowerShell 的 curl 别名把 stderr 变成错误记录对象）。
+
+## 常见报错与排查对照
+
+会看 `-v` 的人很多，但把 `-v` 用进排障脚本和发给别人排查时，下面这几点能救命（尤其是密钥泄露这条，本机实测触目惊心）：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 把 curl -v 的完整日志直接贴到 GitHub Issue、工单群或公司大群求助，事后账号/接口被盗刷 | 本机 curl 8.23.0 实测：`-v` 会原封不动地把客户端发出的 `> Authorization: Bearer ...` 和 `> Cookie: ...` 以**明文完整打印到 stderr**，服务端返回的 `< Set-Cookie:` 会话值也会打印出来；curl **没有** `--redact-header` 之类的自动脱敏参数（实测本机 curl 不存在该参数） | 贴日志前必须先用文本替换手动把 `Authorization`、`Cookie`、`Set-Cookie`、`api-key` 等整行值替换为 `<REDACTED>`（本脚本先验证原始 stderr 里确实含有完整密钥，再示范替换后打印）；长期抓包调试可用环境变量文件或本地临时凭证，用完立即吊销轮换 |
+| 执行 curl -v 后只把 stdout 管道给 grep 或 Select-String 筛选 '< ' 开头的响应头行，发现筛出来是空的 | `-v` 的详细日志全部写到 **stderr**，响应正文写到 **stdout**：如果你只把 stdout 管道给 grep，根本收不到 stderr 里的日志；另外在某些终端 `curl` 是 PowerShell 的 `Invoke-WebRequest` 别名 | 明确使用 curl.exe 并在 bash 中把 stderr 合并进管道（2>&1）再过滤；或者像本脚本一样把 stderr 单独留作日志流、用 -o 文件把正文单独保存 |
+| 开着 `-v` 又加 `-i` 把输出重定向保存成 html/json 文件，打开文件发现顶部多了 HTTP 头导致 JSON 解析失败 | `-i`（--include）会把响应头写进输出文件（即 stdout 或 `-o` 指定的文件），叠加 `-v` 的屏幕/日志信息更让人分不清哪段是文件内容 | 要文件干净可解析用 `curl -sS -D headers.txt -o body.json URL`（或 `-v -o body.json`）：本机实测加 `-o body.json` 后 curl 的 stdout 是 0 行、body.json 第一个字符就是 `{` 且不含 `HTTP/`，所有头信息都在 stderr/`-D` 文件里 |
+| 用了 `--trace-time` 想看精确到毫秒的时间戳，发现时间戳后面跟着一长串进度条字符，时间戳还对不齐 | ① curl 8.23 的 `--trace-time` 时间戳格式是 `HH:MM:SS.ffffff`（**6 位小数微秒**）；② 默认的进度条（progress meter）不受 `--trace-time` 控制，照样用 `\r` 回车覆盖输出到 stderr 并和 trace 行混排——本机实测不加 `-s` 时 stderr 里混进了 `% Total ...` 进度表头和大量回车覆盖行 | 组合使用 `curl -s -v --trace-time URL`：`-s` 只关闭进度条而不关闭 `-v` 日志！本机实测 `-s -v --trace-time` 得到 18 行非空输出，**每一行**都严格匹配 `^\d{2}:\d{2}:\d{2}\.\d{6} ` 时间戳前缀（`all_non_empty_lines_prefixed_with_timestamp=True`） |
+| 排查「重定向后请求头丢了」用 `-v` 看到 `> Authorization` 出现了两次就以为第二次一定带着（跨域跳转实际没带） | curl 出于安全策略，当重定向跳到**不同主机**（跨域，比如从 api.a.com 跳到 sso.b.com）时会丢弃 `Authorization` 头（只保留非敏感头）；同一主机跳转则会保留。手动 `-H "Authorization: ..."` 传的自定义头与内部 auth 处理在不同版本/条件下表现也略有差异 | 排查重定向鉴权问题时加 `--location-trusted` 需极度谨慎（它允许跨域携带凭证，仅用于完全可信内网）；常规排查在 `-v` 日志里直接看每一跳 `> ` 区块的完整请求头列表，本机实测一次 302→200 链路中 `> GET` 行数精确为 `2`、`< HTTP/` 状态行数也精确为 `2` |
+
+## 进阶实战：stdout/stderr 分流解剖、敏感凭证泄露实证与安全时间戳日志
+
+脚本在本地服务上制造一跳 302 跳转（并附带 `Set-Cookie` 响应头）和最终 200 JSON 响应，用 `-v -L -o body.json` 同时发送包含测试密钥的 `Authorization` 与 `Cookie` 请求头。Python 分开捕获 stdout、stderr 和落盘的 body 文件，精确统计三类前缀行数，并实证原始 `-v` 日志包含多少明文凭证，最后演示 `-s -v --trace-time` 生成干净时间戳日志。
+
+```python
+import json
+import os
+import re
+import subprocess
+import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+
+class H(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/redir":
+            self.send_response(302)
+            self.send_header("Location", "/final")
+            self.send_header("Set-Cookie", "session=srv-secret-cookie-777; Path=/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        body = b'{"ok":true,"stage":"final"}'
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, fmt, *args):
+        pass
+
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), H)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+base = f"http://127.0.0.1:{server.server_address[1]}"
+clean_env = {k: v for k, v in os.environ.items() if k.lower() not in ("http_proxy", "https_proxy", "all_proxy", "no_proxy", "ftp_proxy")}
+
+AUTH_SECRET = "Bearer token-SUPER-SECRET-999"
+COOKIE_SECRET = "my-cookie-plain-abc123"
+
+try:
+    with tempfile.TemporaryDirectory() as td:
+        body_file = Path(td) / "body.json"
+        r = subprocess.run(
+            [
+                "curl", "-v", "-L", "-o", str(body_file),
+                "-H", f"Authorization: {AUTH_SECRET}",
+                "-H", f"Cookie: {COOKIE_SECRET}",
+                base + "/redir",
+            ],
+            capture_output=True, text=True, encoding="utf-8", env=clean_env,
+        )
+        assert r.returncode == 0, r.stderr
+        vlog = r.stderr
+        vlines = vlog.splitlines()
+        info_lines = [l for l in vlines if l.startswith("* ")]
+        out_lines = [l for l in vlines if l.startswith("> ")]
+        in_lines = [l for l in vlines if l.startswith("< ")]
+        get_lines = [l for l in out_lines if l.startswith("> GET ")]
+        http_lines = [l for l in in_lines if l.startswith("< HTTP/")]
+
+        body_content = body_file.read_text(encoding="utf-8")
+        print(f"stream_split_proof stdout_when_-o_is_body_to_file stdout_lines={len(r.stdout.splitlines())} body_file_is_pure_json={body_content.startswith('{')} has_http_header_in_body={'HTTP/' in body_content}")
+        print(f"verbose_prefix_counts '*_info'={len(info_lines)} '> _outgoing'={len(out_lines)} '< _incoming'={len(in_lines)}")
+        print(f"redirect_hop_evidence outgoing_GET_count={len(get_lines)} incoming_status_line_count={len(http_lines)}")
+        assert r.stdout == "" and body_content.startswith("{") and "HTTP/" not in body_content
+        assert len(get_lines) == 2 and len(http_lines) == 2
+
+        print("credential_leak_check_in_raw_v_log:")
+        print("  authorization_token_in_plaintext_in_stderr=", AUTH_SECRET in vlog)
+        print("  cookie_value_in_plaintext_in_stderr=", COOKIE_SECRET in vlog)
+        print("  response_set_cookie_value_visible_in_stderr=", "srv-secret-cookie-777" in vlog)
+        assert AUTH_SECRET in vlog and COOKIE_SECRET in vlog
+
+        print("-- sanitized sample of real -v lines (脚本打印前主动把密钥替换为 <REDACTED> 展示安全示范) --")
+        sample_candidates = [
+            l for l in vlines
+            if l.startswith("* ") or l.startswith("> GET") or l.startswith("> Authorization") or l.startswith("> Host") or l.startswith("< HTTP/") or l.startswith("< Location")
+        ]
+        for l in sample_candidates[:12]:
+            s = l.replace(AUTH_SECRET, "<REDACTED-AUTH>").replace("srv-secret-cookie-777", "<REDACTED-COOKIE>")
+            print(" ", s)
+
+        r2 = subprocess.run(
+            ["curl", "-s", "-v", "--trace-time", "-o", "NUL", "--max-time", "5", base + "/final"],
+            capture_output=True, text=True, encoding="utf-8", env=clean_env,
+        )
+        ts_lines = [l for l in r2.stderr.splitlines() if re.match(r"^\d{2}:\d{2}:\d{2}\.\d{6}\s", l)]
+        non_empty_lines = [l for l in r2.stderr.splitlines() if l.strip()]
+        print(f"trace_time_silent_verbose_lines={len(ts_lines)} all_non_empty_lines_prefixed_with_timestamp={len(ts_lines) == len(non_empty_lines)}")
+        for l in ts_lines[:3]:
+            print("  trace_sample:", l[:60])
+        assert len(ts_lines) > 5 and len(ts_lines) == len(non_empty_lines)
+
+    print("ALL_ASSERTIONS_PASSED")
+finally:
+    server.shutdown()
+    server.server_close()
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：curl 8.23.0 (Windows, Schannel) + 本地 302→200 回环服务（分离捕获 stdout 与 stderr）；本次执行退出码为 0）：
+
+```text
+stream_split_proof stdout_when_-o_is_body_to_file stdout_lines=0 body_file_is_pure_json=True has_http_header_in_body=False
+verbose_prefix_counts '*_info'=12 '> _outgoing'=14 '< _incoming'=13
+redirect_hop_evidence outgoing_GET_count=2 incoming_status_line_count=2
+credential_leak_check_in_raw_v_log:
+  authorization_token_in_plaintext_in_stderr= True
+  cookie_value_in_plaintext_in_stderr= True
+  response_set_cookie_value_visible_in_stderr= True
+-- sanitized sample of real -v lines (脚本打印前主动把密钥替换为 <REDACTED> 展示安全示范) --
+  *   Trying 127.0.0.1:7372...
+  * Established connection to 127.0.0.1 (127.0.0.1 port 7372) from 127.0.0.1 port 7373 
+  > GET /redir HTTP/1.1
+  > Host: 127.0.0.1:7372
+  > Authorization: <REDACTED-AUTH>
+  * Request completely sent off
+  * HTTP 1.0, assume close after body
+  < HTTP/1.0 302 Found
+  < Location: /final
+  * shutting down connection #0
+  * Issue another request to this URL: 'http://127.0.0.1:7372/final'
+  * Hostname 127.0.0.1 was found in DNS cache
+trace_time_silent_verbose_lines=18 all_non_empty_lines_prefixed_with_timestamp=True
+  trace_sample: 21:34:49.501000 *   Trying 127.0.0.1:7372...
+  trace_sample: 21:34:49.526000 * Established connection to 127.0.0.1 (127.0
+  trace_sample: 21:34:49.526000 * using HTTP/1.x
+ALL_ASSERTIONS_PASSED
+```
+
+实测输出给了几个非常硬核的事实：第一，加了 `-o body.json` 后，curl 的标准输出是空的（`stdout_lines=0`），`body.json` 文件内容是纯净的 `{"ok":true,"stage":"final"}` JSON（不含 `HTTP/` 头），而 stderr 里解析出了 `12` 行 `* ` 信息行、`14` 行 `> ` 发送行、`13` 行 `< ` 接收行（发送行多出的 12 行是两跳的请求头）。跳转链路上 `> GET` 精确为 `2` 行、`< HTTP/` 状态行精确为 `2` 行（第一跳 `< HTTP/1.0 302 Found`、第二跳 `200 OK`）。第二，凭证泄露检查三项全部为 `True`：原始 stderr 里完整包含了 `Bearer token-SUPER-SECRET-999`、`my-cookie-plain-abc123` 以及服务端 `Set-Cookie` 里的 `srv-secret-cookie-777`——原文一字未遮！文章代码块里展示的样例日志之所以显示 `<REDACTED-AUTH>`，是脚本在打印展示前主动替换了密钥（脚本注释和代码里写明了这一步是打印前主动脱敏），而不是 curl 自动脱敏。第三，`--trace-time` 时间戳格式是 6 位微秒（样例 `21:34:49.501000`），配合 `-s` 关闭进度条后 18 行非空输出全部带标准时间戳前缀，可以直接用行首时间做相邻事件差值算出精确的建连耗时和首包等待间隔。

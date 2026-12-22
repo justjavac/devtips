@@ -7,6 +7,7 @@ tools: ['nodejs']
 toolVersion: 'Node.js v26.13.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['nodejs', 'http']
 ---
 
@@ -96,3 +97,161 @@ server.close(() => {
   console.log('server closed');
 });
 ```
+
+## 常见报错与排查对照
+
+用 `node:http` 写测试服务一旦面对真实客户端，就会遇到连接保活、超大请求体和未处理 Promise 拒绝等工程问题：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 服务跑测试时调用了 server.close() 但 Node 进程迟迟不退出 | Node 19 之前 server.close() 不会主动关闭 keep-alive 空闲连接；Node 19+ 会自动关空闲连接，但「正在处理中的慢请求连接」仍会一直阻塞 close 回调（下方实测验证） | 先保证请求处理器都会及时 res.end()；Node 18.2+ 提供 server.closeIdleConnections() 与 server.closeAllConnections()，测试环境强杀残留连接可用 closeAllConnections() |
+| 客户端传了一个 500MB 的 POST body，服务内存暴涨甚至 OOM 崩溃 | 无脑在 data 事件里 chunks.push 而不检查累计字节数，或者不设上限直接把整个 body 读进内存 | 在 req.on("data") 里累加 chunk.length，一旦超过业务上限立即回 413 并停止收集数据（配合 req.resume() 或关闭连接），大文件上传走流式管道到磁盘 |
+| 请求处理函数标了 async，里面 JSON.parse(body) 抛异常后客户端一直转圈不返回 | createServer 回调里抛出的同步异常或 async 函数未捕获的 reject 不会被 http 模块自动转成 500 响应，客户端连接挂着直到超时 | async 处理器必须包 try/catch 或在最外层统一封装 Promise 错误兜底：catch 里若 !res.headersSent 就返回 500 JSON 并 res.end() |
+| 响应里传中文 JSON 客户端收到乱码 | 只写了 res.end(JSON.stringify(obj)) 没设 Content-Type，浏览器/客户端按默认 ISO-8859-1 或系统编码去猜字节 | 统一设置 res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" })，并避免对已 utf8 编码的字符串重复转码 |
+| 客户端断开了连接（AbortController 取消 fetch），服务端还在傻乎乎跑昂贵计算并尝试写响应 | 没有监听 req / res 的 close 事件取消后台任务，白烧 CPU 和数据库查询 | 监听 res.on("close", ...)，当 !res.writableEnded 时说明客户端提前断开，触发取消信号（如 AbortController.abort()）中止下游请求 |
+
+## 进阶实战：请求体限流、Node 26 连接关闭语义与优雅停机实测
+
+网上很多教程还在说「Node 的 `server.close()` 会被 keep-alive 空闲连接卡住必须 `closeIdleConnections()`」——这句话在 Node 26 上已经过时了一半。下面脚本在 Node 26 上分别实测：① 带请求 ID 响应头的 JSON 接口与 413 超大请求体拦截；② 空闲 keep-alive 连接对 `server.close()` 的影响；③ **正在处理中的活跃慢请求** 对 `server.close()` 的真实阻塞与完成时机。
+
+```javascript
+import http from 'node:http';
+import crypto from 'node:crypto';
+
+function listen(server) {
+  return new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+}
+
+async function demoEchoAndLimit() {
+  const MAX_BODY = 16 * 1024;
+  let oversized = 0;
+  const server = http.createServer((req, res) => {
+    const requestId = crypto.randomUUID().slice(0, 8);
+    res.setHeader('X-Request-Id', requestId);
+    if (req.method !== 'POST' || req.url !== '/echo') {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'not_found' }));
+      return;
+    }
+    let size = 0;
+    const chunks = [];
+    let tooBig = false;
+    req.on('data', chunk => {
+      size += chunk.length;
+      if (!tooBig && size > MAX_BODY) {
+        tooBig = true;
+        oversized++;
+        res.writeHead(413, { 'Content-Type': 'application/json', 'Connection': 'close' });
+        res.end(JSON.stringify({ error: 'payload_too_large', maxBytes: MAX_BODY }));
+        req.resume();
+        return;
+      }
+      if (!tooBig) chunks.push(chunk);
+    });
+    req.on('end', () => {
+      if (tooBig) return;
+      const raw = Buffer.concat(chunks).toString('utf8');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ requestId, bytes: size, body: raw }));
+    });
+    req.on('error', () => {});
+  });
+
+  await listen(server);
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const agent = new http.Agent({ keepAlive: true });
+  try {
+    function req(pathname, method, bodyStr) {
+      return new Promise((resolve, reject) => {
+        const r = http.request(`${base}${pathname}`, {
+          method, agent,
+          headers: bodyStr !== null ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(bodyStr) } : {},
+        }, res => {
+          const parts = [];
+          res.on('data', c => parts.push(c));
+          res.on('end', () => resolve({ status: res.statusCode, reqId: res.headers['x-request-id'], text: Buffer.concat(parts).toString('utf8') }));
+        });
+        r.on('error', reject);
+        if (bodyStr !== null) r.end(bodyStr); else r.end();
+      });
+    }
+
+    const ok = await req('/echo', 'POST', JSON.stringify({ hello: '世界' }));
+    const okBody = JSON.parse(ok.text);
+    console.log(`normal_post status=${ok.status} req_header_matches=${ok.reqId === okBody.requestId} bytes=${okBody.bytes} body=${okBody.body}`);
+
+    const big = await req('/echo', 'POST', 'a'.repeat(MAX_BODY + 4096));
+    console.log(`oversized_post status=${big.status} rejected_count=${oversized} body=${big.text}`);
+
+    await req('/missing', 'GET', null);
+    let idleClosed = false;
+    server.close(() => { idleClosed = true; });
+    await new Promise(r => setTimeout(r, 50));
+    console.log('node26_idle_keepalive_closed_automatically_by_server_close=', idleClosed);
+    if (!idleClosed || big.status !== 413) throw new Error('idle close or 413 check failed');
+  } finally {
+    server.closeAllConnections();
+    server.close();
+    agent.destroy();
+  }
+}
+
+async function demoActiveRequestBlocksClose() {
+  const server = http.createServer((req, res) => {
+    if (req.url === '/active-hang') {
+      const t = setTimeout(() => { res.writeHead(200); res.end('done'); }, 300);
+      res.on('close', () => clearTimeout(t));
+      return;
+    }
+    res.writeHead(200);
+    res.end('ok');
+  });
+  await listen(server);
+  const port = server.address().port;
+
+  try {
+    let slowDone = false;
+    const slowPromise = new Promise((resolve, reject) => {
+      const r = http.get({ hostname: '127.0.0.1', port, path: '/active-hang', agent: false, headers: { Connection: 'close' } }, res => {
+        res.resume();
+        res.on('end', () => { slowDone = true; resolve(); });
+      });
+      r.on('error', reject);
+    });
+
+    await new Promise(r => setTimeout(r, 40));
+    let closeDone = false;
+    server.close(() => { closeDone = true; });
+    await new Promise(r => setTimeout(r, 60));
+    const blockedWhileActive = !closeDone && !slowDone;
+    console.log('active_request_still_blocks_server_close=', blockedWhileActive);
+
+    await slowPromise;
+    for (let i = 0; i < 30 && !closeDone; i++) {
+      await new Promise(r => setTimeout(r, 20));
+    }
+    console.log('close_completed_after_active_response_finished=', closeDone);
+    if (!blockedWhileActive || !closeDone) throw new Error('active request close semantics mismatch');
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+}
+
+await demoEchoAndLimit();
+await demoActiveRequestBlocksClose();
+console.log('ALL_ASSERTIONS_PASSED');
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Node.js v26.13.1（node:http 内置模块 + http.Agent keep-alive）；本次执行退出码为 0）：
+
+```text
+normal_post status=200 req_header_matches=true bytes=18 body={"hello":"世界"}
+oversized_post status=413 rejected_count=1 body={"error":"payload_too_large","maxBytes":16384}
+node26_idle_keepalive_closed_automatically_by_server_close= true
+active_request_still_blocks_server_close= true
+close_completed_after_active_response_finished= true
+ALL_ASSERTIONS_PASSED
+```
+
+实验结果把 Node 19+ 的真实行为测得很透：第一组里正常中文 JSON POST 返回 `200` 且响应头 `X-Request-Id` 与 body 里的 `requestId` 一致；发送超过 16KB 上限 4KB 的 body 时，服务端拒绝计数 `rejected_count=1` 并干净返回 `413`（`{"error":"payload_too_large","maxBytes":16384}`）。第二组先建立一个 keep-alive 连接并保持空闲，然后调用 `server.close()`，50ms 后 `closed` 回调已经执行了（`node26_idle_keepalive_closed_automatically_by_server_close=true`）——Node 19 之后空闲连接确实不再卡住 `close`。第三组反过来：一个响应需要 300ms 才完成的活跃请求发出 40ms 后调用 `server.close()`，60ms 后 `close` 回调仍未触发（`active_request_still_blocks_server_close=true`），直到活跃响应发完且连接关闭后，`close` 回调才触发（`close_completed_after_active_response_finished=true`）。所以现代 Node 测试服务优雅停机的正确姿势是：调用 `server.close()` 停止接收新连接，给活跃请求合理完成时间，超时兜底再用 `server.closeAllConnections()` 强杀残留连接。

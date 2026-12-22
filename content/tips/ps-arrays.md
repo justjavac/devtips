@@ -7,6 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1 / 7.7.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['powershell']
 ---
 
@@ -75,3 +76,88 @@ Measure-ArrayAppend.ps1   # 分别测试 5000 / 20000 / 50000 次
 - **单元素或空结果失去「数组」外衣**：PowerShell 函数或管道输出如果只有 1 个对象，`$result = My-Func` 拿到的就是这个对象本身，`.Count` 在 PS 5.1 里对普通单对象甚至可能报错或行为不一致。稳妥写法是赋值时用 `@(...)` 强制包一层：`$result = @(My-Func)`，保证拿到的一定是数组。
 - **索引取范围**：`$arr[1..3]` 取第 2 到第 4 个元素（闭区间，索引从 0 开始），`$arr[0..($arr.Count-1)]` 常用于安全切片，但当数组为空时 `0..-1` 会生成 `(0, -1)` 两个整数导致报错，空数组先用 `if ($arr.Count -gt 0)` 判断。
 - **`$list.Add()` 与 `.AddRange()`**：`List[T].Add()` 返回 `void`，不会在控制台产生多余输出；但如果调用某些返回布尔值的自定义方法（例如 `HashSet.Add()` 返回 `$true`/`$false`），裸写在函数里会混进返回值流里，记得加 `| Out-Null` 或用 `$null = ...` 接住。
+
+## 常见报错与排查对照
+
+PowerShell 数组和 List 的坑大多不是「性能慢」，而是输出流被意外污染或引用语义和直觉不符：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 函数返回的数组里莫名多出 True、False 或整数索引，元素个数对不上 | 调用了带返回值的集合方法却没丢弃返回值：List[T].Remove 和 HashSet[T].Add 返回 bool，ArrayList.Add 返回 int 索引 | 对这些方法加 [void]$list.Remove(...) 或 $null = $set.Add(...)（List[T].Add 本身返回 void，可以裸调用） |
+| 用 $b = $a; $b[0] = 99 修改副本后，$a[0] 也跟着变成了 99 | PowerShell 变量赋值对数组是复制「引用」指向同一个底层数组对象，并没有克隆内容 | 需要独立副本时用 $b = $a.Clone() 或 $b = @($a)（仅复制数组容器）再改元素 |
+| 越界访问 $arr[10] 不报错而是拿到 $null，后面计算出一串诡异结果 | PowerShell 默认对越界索引宽松返回 $null，不会抛出 IndexOutOfRangeException | 在脚本或模块顶部加 Set-StrictMode -Version Latest 让越界和拼错的属性尽早暴露 |
+| 把数组拼进双引号字符串后变成 "a b c"，分隔符不受控制 | 双引号插值 "$arr" 按内置变量 $OFS 拼接数组元素，$OFS 默认是半角空格 | 显式使用 ($arr -join ",") 或 [string]::Join(",", $arr)，不要依赖默认 $OFS |
+| 嵌套数组 @(1,2),@(3,4) 赋值后变成扁平的 1,2,3,4 四个元素 | PowerShell 管道和返回值传递会默认展开（unroll）外层数组 | 用一元逗号包一层 @(,$pair) 或在函数里用 Write-Output -NoEnumerate $pair 保持二维结构 |
+
+## 进阶实战：返回值污染对照与保序去重流水线
+
+下面脚本把 `.Remove()` 返回值污染函数输出流的完整过程跑出来，并用 `HashSet[string]` 的 `Add()` 返回值特性写出「既去重又保留首次出现顺序」的惯用写法（如果直接用 `Select-Object -Unique` 排序或哈希集合无序性，顺序就不受控了）。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+function Get-DirtyRemove {
+    $list = [System.Collections.Generic.List[string]]::new()
+    $list.Add('alpha')
+    $list.Add('beta')
+    $list.Remove('alpha')
+    return $list
+}
+
+function Get-CleanRemove {
+    $list = [System.Collections.Generic.List[string]]::new()
+    $list.Add('alpha')
+    $list.Add('beta')
+    [void]$list.Remove('alpha')
+    return $list
+}
+
+$dirty = @(Get-DirtyRemove)
+$clean = @(Get-CleanRemove)
+Write-Output ("dirty_return_count={0} items=[{1}]" -f $dirty.Count, ($dirty -join ', '))
+Write-Output ("clean_return_count={0} items=[{1}]" -f $clean.Count, ($clean -join ', '))
+if ($dirty.Count -ne 2 -or $clean.Count -ne 1) { throw 'List.Remove pipeline pollution check failed' }
+
+$raw = @('node', 'git', 'node', 'curl', 'git', 'uv', 'node')
+$seen = [System.Collections.Generic.HashSet[string]]::new()
+$unique = [System.Collections.Generic.List[string]]::new()
+foreach ($x in $raw) {
+    if ($seen.Add($x)) { $unique.Add($x) }
+}
+Write-Output ("dedup_keep_order=[{0}]" -f ($unique -join ', '))
+if ($unique.Count -ne 4) { throw 'HashSet dedup count mismatch' }
+
+$nums = @(10, 20, 30)
+$single = $nums[0]
+$outOfRange = $nums[9]
+Write-Output ("index_0_type={0} value={1}" -f $single.GetType().Name, $single)
+Write-Output ("index_9_is_null={0}" -f ($null -eq $outOfRange))
+
+$wrapped = ,$single
+$plain = @($single)
+Write-Output ("comma_wrap_count={0} at_count={1}" -f $wrapped.Count, $plain.Count)
+
+$merged = $nums + 40
+$numsCopy = $nums.Clone()
+Write-Output ("plus_creates_new_array old_len={0} new_len={1}" -f $nums.Count, $merged.Count)
+$numsCopy[0] = 999
+Write-Output ("clone_is_independent original_0={0} copy_0={1}" -f $nums[0], $numsCopy[0])
+Write-Output 'ALL_ASSERTIONS_PASSED'
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1（示例语法兼容 Windows PowerShell 5.1）；本次执行退出码为 0）：
+
+```text
+dirty_return_count=2 items=[True, beta]
+clean_return_count=1 items=[beta]
+dedup_keep_order=[node, git, curl, uv]
+index_0_type=Int32 value=10
+index_9_is_null=True
+comma_wrap_count=1 at_count=1
+plus_creates_new_array old_len=3 new_len=4
+clone_is_independent original_0=10 copy_0=999
+ALL_ASSERTIONS_PASSED
+```
+
+第 1 组对比非常典型：`Get-DirtyRemove` 里 `$list.Remove("alpha")` 返回了布尔值 `$true` 并进入输出流，导致函数返回 `[True, beta]` 两个元素（`dirty_return_count=2`）；加上 `[void]` 后 `$clean` 才是干净的 `beta` 单元素（`clean_return_count=1`）。第 2 组 `if ($seen.Add($x)) { $unique.Add($x) }` 利用了 `HashSet.Add` 在元素已存在时返回 `$false`、新加入时返回 `$true` 的特性，一次遍历就完成了保序去重，结果 `[node, git, curl, uv]` 与首次出现顺序完全一致。最后提醒一点：`.Clone()` 对数组只是浅拷贝——`int[]` 这类值类型数组改副本不影响原数组（如输出所示），但如果元素是 `PSCustomObject` 或哈希表，副本里改对象属性依然会改到原对象。

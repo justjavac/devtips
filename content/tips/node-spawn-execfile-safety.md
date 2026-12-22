@@ -7,6 +7,7 @@ tools: ['nodejs']
 toolVersion: 'Node.js v26.13.1'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
+updatedAt: 2026-12-22
 tags: ['nodejs', 'security', 'cli']
 ---
 在 Node.js 脚本里调用外部命令（比如调 `git`、`ffmpeg`、`python` 处理文件），最容易写出安全漏洞的写法是用 `execSync` 拼字符串命令：
@@ -95,3 +96,93 @@ spawnSync child exit code: 7
 - **`cwd`**：指定子进程的工作目录（不污染当前 Node 进程的 `process.cwd()`）；
 - **`timeout: 10000`**（毫秒）：子进程超过 10 秒没结束自动杀掉，防止外部命令卡死拖垮整个 Node 进程；
 - **`stdio: 'inherit'`**（用于 `spawn`）：直接把子进程的 stdin/stdout/stderr 接到当前终端上，适合运行交互式命令或让用户直接看到子进程的彩色输出进度。
+
+## 常见报错与排查对照
+
+在 Windows 上做子进程调用，比防 shell 注入多出很多平台特有的坑：`.cmd` 包装器、ENOENT、输出缓冲上限和环境变量泄露：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| spawn 或 execFile 直接调用 .cmd / .bat 文件报 spawn EINVAL（error.code = EINVAL），明明文件存在 | 自 Node 18.20.2 / 20.12.2 安全修复（CVE-2024-27980）起，Windows 上不带 shell:true 直接 spawn 批处理文件会被拒绝并抛 EINVAL | 优先绕过批处理包装器直接调用真正的 .exe / node 入口；确需跑 .cmd 时开启 shell 参数并严格限制参数来源（不要把不可信输入拼进 shell） |
+| Windows 上调 npx、npm、pnpm 报 ENOENT，但在终端里敲 npx 明明能用 | Windows 上 npx/npm/pnpm 实际入口是 npx.cmd / npm.cmd 批处理脚本，不是独立 exe；直接 spawn "npx" 找不到对应可执行文件 | 直接调用 node 执行包管理器的真实 JS 入口（如 node node_modules/npm/bin/npm-cli.js），或对可信参数使用 shell:true（仍防不住拼进字符串的注入字符） |
+| 子进程打印了大量日志（比如几十 MB），execFile / execFileSync 报 ENOBUFS 失败 | exec 系 API 默认 maxBuffer 只有 1MB（1024×1024 字节），stdout/stderr 累计超过上限就把子进程杀掉并报 ENOBUFS | 日志量大的任务改用 spawn 监听 stdout.on("data") 流式处理不缓存全文；必须整段收集时在 execFile 调大 maxBuffer 并留余量 |
+| spawnSync 调用不存在的命令时没抛 try/catch 异常，后续读 result.stdout.trim() 报 TypeError | spawnSync 启动失败（如 ENOENT）不会 throw 异常，而是返回 { error: Error对象, status: null, stdout: undefined }；只有 execSync 系才会 throw | spawnSync 返回后第一时间判断 if (res.error) 和 res.status !== 0；给 stdout 写非空字符串兜底（用 Python/JS 三元或空字符串默认值处理） |
+| 把含密码/Token 的环境变量原样传给不受信任的子进程，子进程把 env  dump 到日志泄露了 | spawn 默认 env 继承父进程全部 process.env，子进程能看到所有密钥环境变量 | 最小权限原则：显式传 env 白名单（只给 PATH、SystemRoot、业务必需的非敏感项），像下方脚本验证的一样不让 SECRET_TOKEN 泄露给子进程 |
+
+## 进阶实战：Windows .cmd EINVAL、1MB maxBuffer 爆限与环境变量隔离实测
+
+正文演示了 `$(whoami)` 等特殊字符不会被执行，这一段补齐 Node 26 在 Windows 上另外三个非常硬的工程事实：无 shell 调 `.cmd` 的真实报错码、`execFileSync` 超过默认 `maxBuffer` 的真实行为，以及 `spawn` 流式读取 4MB 输出与干净 `env` 白名单的实际效果。
+
+```javascript
+import { spawnSync, execFileSync, spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+
+const work = fs.mkdtempSync(path.join(os.tmpdir(), 'spawnlab-'));
+
+try {
+  const cmdPath = path.join(work, 'echo-args.cmd');
+  fs.writeFileSync(cmdPath, '@echo off\r\necho ARGS:%*\r\nexit /b 0\r\n');
+
+  const noShell = spawnSync(cmdPath, ['hello', 'world'], { encoding: 'utf8' });
+  console.log(`win_cmd_without_shell error_code=${noShell.error ? noShell.error.code : 'none'} status=${noShell.status}`);
+
+  const cleanChild = path.join(work, 'child.cjs');
+  fs.writeFileSync(cleanChild, `
+    const secret = process.env.SECRET_TOKEN;
+    console.log(JSON.stringify({ argv: process.argv.slice(2), secretSeen: secret !== undefined, cwdBase: require('node:path').basename(process.cwd()) }));
+  `);
+
+  const trickyArgs = ['$(whoami)', 'a & del *', 'x" y', '%PATH%', '*'];
+  const rCleanEnv = spawnSync(process.execPath, [cleanChild, ...trickyArgs], {
+    cwd: work,
+    encoding: 'utf8',
+    env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, CLEAN_FLAG: '1' },
+  });
+  const parsed = JSON.parse(rCleanEnv.stdout.trim());
+  console.log('clean_env_and_argv passthrough_equal=', JSON.stringify(parsed.argv) === JSON.stringify(trickyArgs), 'secretSeen=', parsed.secretSeen, 'cwdBase=', parsed.cwdBase);
+  if (JSON.stringify(parsed.argv) !== JSON.stringify(trickyArgs) || parsed.secretSeen !== false) {
+    throw new Error('argv passthrough or env allowlist failed');
+  }
+
+  let maxBufferErrCode = 'none';
+  try {
+    execFileSync(process.execPath, ['-e', 'process.stdout.write("x".repeat(2 * 1024 * 1024))'], { maxBuffer: 1024 * 1024 });
+  } catch (e) {
+    maxBufferErrCode = e.code || e.message;
+  }
+  console.log('execFileSync_over_maxbuffer_error_code=', maxBufferErrCode);
+
+  const totalBytes = await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, ['-e', 'process.stdout.write("x".repeat(4 * 1024 * 1024))'], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let n = 0;
+    child.stdout.on('data', chunk => { n += chunk.length; });
+    child.on('error', reject);
+    child.on('close', code => code === 0 ? resolve(n) : reject(new Error('child exit ' + code)));
+  });
+  console.log('spawn_streaming_4MB_received_bytes=', totalBytes);
+  if (totalBytes !== 4 * 1024 * 1024) throw new Error('streaming bytes mismatch');
+
+  const notFound = spawnSync('definitely-not-an-existing-binary-12345.exe', ['--version'], { encoding: 'utf8' });
+  console.log('missing_binary_spawn_error_code=', notFound.error ? notFound.error.code : 'none', 'status=', notFound.status);
+  if (!notFound.error) throw new Error('missing binary should expose error object');
+
+  console.log('ALL_ASSERTIONS_PASSED');
+} finally {
+  fs.rmSync(work, { recursive: true, force: true, maxRetries: 3 });
+}
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Node.js v26.13.1 (Windows)（实测 .cmd 无 shell 拦截、maxBuffer 与流式 spawn）；本次执行退出码为 0）：
+
+```text
+win_cmd_without_shell error_code=EINVAL status=null
+clean_env_and_argv passthrough_equal= true secretSeen= false cwdBase= spawnlab-ODl86e
+execFileSync_over_maxbuffer_error_code= ENOBUFS
+spawn_streaming_4MB_received_bytes= 4194304
+missing_binary_spawn_error_code= ENOENT status= null
+ALL_ASSERTIONS_PASSED
+```
+
+在 Node v26.13.1 (Windows) 上实测：直接 `spawnSync("...echo-args.cmd", ["hello","world"])` 没有执行批处理，而是返回 `error_code=EINVAL`、`status=null`（印证了新版 Node 的安全限制）。第二组给子进程构造了干净白名单 `env`（只有 `PATH`、`SystemRoot` 和一个自定义标志），即使父进程有敏感环境变量，子进程看到的 `secretSeen=false`；同时 5 个刁钻参数（`$(whoami)`、`a & del *`、`x" y`、`%PATH%`、`*`）经数组传参后 **5 个元素逐个原样相等**（`passthrough_equal=true`），cwd 也正确落在了临时目录。第三组 `execFileSync` 把 `maxBuffer` 设为 1MB 让子进程输出 2MB，立刻报 `ENOBUFS`；而改用 `spawn` 监听 `data` 事件流式累加字节数，子进程输出 4MB 全部收齐（`received_bytes=4194304`）且不受 `maxBuffer` 限制。最后对不存在的二进制执行 `spawnSync` 也再次验证：不抛异常，而是 `error.code="ENOENT"`、`status=null`——写封装时这两个分支一定要分开处理。

@@ -7,6 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['git', 'git-workflow']
 ---
 
@@ -81,3 +82,112 @@ git push origin :refs/tags/v1.2.0
 
 - **不要反复移动同一个版本号标签**：比如把 `v1.2.0` 删了指向新 commit 再推。下游基于旧 tag 哈希构建的产物和你新 tag 对不上，包管理器锁定的版本完整性哈希也会报错。修 bug 发版请递增到 `v1.2.1`。
 - **裸 `git push` 默认不带新标签**：打完 tag 只执行 `git push` 经常发现远程没有标签。要么显式 `git push origin v1.2.0`，要么配置 `git config push.followTags true` 自动带上指向已推送提交的附注标签。
+
+## 常见报错与排查对照
+
+两种标签的区别不止「多一行说明」，它们在 Git 对象库里就是两种不同类型的对象，推送、比对和签名行为都不一样：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| CI 脚本里直接比对 `git rev-parse v1.0.0` 是否等于某个 commit SHA，附注标签永远不相等！ | 附注标签（-a）本身是一个 `tag` 类型的 Git 对象（有自己的对象哈希、tagger 信息、说明文字，再指向 commit）；轻量标签只是一个指向 commit 的分支式引用。`git cat-file -t` 实测轻量标签返回 `commit`、附注标签返回 `tag` | 在脚本里要拿「标签指向的提交 SHA」，统一写 `git rev-parse 'v1.0.0^{}'`（`^{}` 表示递归解引用标签对象直到拿到 commit）——本机实测 `v-ann-1.0^{}` 与目标 commit SHA 精确相等（`yes`），而 `v-ann-1.0` 本身的 SHA 不等于 commit SHA（`no`） |
+| 执行 `git push --follow-tags` 后，发现自己本地打的轻量标签没有被推到远端仓库 | `--follow-tags` 的推送规则是「只把指向本次推送提交（或其祖先）的**附注标签**顺带推上去」，它刻意跳过轻量标签——下方本地 bare 远端实测 `--follow-tags` 只推上了 `v-ann-1.0` 和 `v-ann-1.1`，两个 `v-light` 都没上去 | 正式发布版本一律用附注标签（`git tag -a`），这样 `git push --follow-tags` 就能既推代码又只推正式标签，不会把本地随手打的临时轻量测试标记污染到远端 |
+| 用 `git push origin --tags` 把本地一堆测试标签（test-123、tmp-tag、删掉的旧版标签）全推到了 GitHub，远端 tag 列表大乱 | `--tags` 是无差别推送本地所有 `refs/tags/*` 下的标签到远端（轻量+附注全推），不会像 `--follow-tags` 那样做筛选 | 日常推送代码尽量只写 `git push --follow-tags` 或指定推单个标签 `git push origin v1.2.0`；已在远端推错标签用 `git push origin --delete <标签名>` 或 `git push origin :refs/tags/<标签名>` 删除远端标签（下方第 4 步实测远端计数归零而本地标签不受影响） |
+| 用 `git checkout v-ann-1.0` 切到附注标签后处于 detached HEAD（分离头指针）状态，直接在上面改代码 commit 后切走就找不到了 | 标签指向的是历史固定提交而不是可移动的分支指针，Git 允许你切到标签查看代码但会把 HEAD 置于 detached 状态 | 只是编译验证历史版本 detached HEAD 完全没问题（不修改或临时改后用 stash 存走）；如果要在该版本基础上修 bug 并留提交，先 `git switch -c hotfix-from-v1.0.0 v1.0.0` 从标签拉一个正式分支再提交 |
+| 标签已经推到远端，发现版本号打错了（比如把 v1.0.1 打到了 v1.0.0 名字上），删掉重打后同事 `git pull` 本地还是旧 tag | Git 的 tag 一旦发布就被视为不可变引用：远端删除重推同名 tag 后，别人本地已有同名 tag 时普通 `git fetch` / `git pull` **不会覆盖更新本地已有标签**（防止发布包被悄悄掉包） | 最佳实践是发新版本号（如 v1.0.1）而不是原地改已发布 tag；万不得已必须重打时，提前通知团队执行 `git fetch --tags --force` 强制刷新本地标签，并在 CI/构建平台清掉旧版本号构建缓存（制品仓库通常也不允许同版本覆盖上传！） |
+
+## 进阶实战：标签对象哈希解剖与 `--follow-tags` / `--tags` 推送内容实测
+
+脚本在本地 bare 远端仓库上打了 2 个轻量标签（`v-light-1.0`、`v-light-1.1`）和 2 个附注标签（`v-ann-1.0`、`v-ann-1.1`），分别落在两笔不同提交上。先用 `git cat-file -t`、`git rev-parse` 与 `git for-each-ref` 解剖四种标签的对象属性，再依次测试 `git push --follow-tags` 和 `git push --tags` 推到远端后到底有哪些标签，最后验证删除远端标签命令的作用边界。
+
+```bash
+set -euo pipefail
+exec 2>&1
+export GIT_PAGER=cat PAGER=cat
+export GIT_TERMINAL_PROMPT=0
+export GIT_CONFIG_COUNT=1
+export GIT_CONFIG_KEY_0=core.hooksPath
+export GIT_CONFIG_VALUE_0=/dev/null
+export GIT_AUTHOR_NAME="Lab Author"
+export GIT_AUTHOR_EMAIL="author@example.com"
+export GIT_COMMITTER_NAME="Lab Committer"
+export GIT_COMMITTER_EMAIL="committer@example.com"
+export LC_ALL=C
+WORK=$(mktemp -d)
+trap 'cd /; rm -rf "$WORK"' EXIT
+cd "$WORK"
+git init --bare -q -b main remote.git
+git clone -q remote.git repo
+cd repo
+git config --local commit.gpgsign false
+
+echo base > app.txt
+git add app.txt
+git commit -q -m "feat: base for v1"
+C1=$(git rev-parse HEAD)
+git push -q origin main
+
+git tag v-light-1.0
+git tag -a v-ann-1.0 -m "Release 1.0 annotated" "$C1"
+
+git commit -q --allow-empty -m "feat: next work for v1.1"
+C2=$(git rev-parse HEAD)
+git tag v-light-1.1
+git tag -a v-ann-1.1 -m "Release 1.1 annotated" "$C2"
+git push -q origin main
+
+echo "== 1. 对象类型与 ^{} 解引用：附注标签本身是独立 Git 对象 =="
+echo "light_object_type=$(git cat-file -t v-light-1.0) ann_object_type=$(git cat-file -t v-ann-1.0)"
+echo "ann_ref_itself_sha_equals_commit=$([ "$(git rev-parse v-ann-1.0)" = "$C1" ] && echo yes || echo no) ann_deref_sha_equals_commit=$([ "$(git rev-parse 'v-ann-1.0^{}')" = "$C1" ] && echo yes || echo no)"
+git for-each-ref refs/tags --format='tag=%(refname:short) type=%(objecttype) tagger=[%(taggername)] target_commit=%(*objectname)' | while IFS= read -r l; do
+  short_line=$(echo "$l" | sed -E 's/target_commit=[0-9a-f]{12}[0-9a-f]*/target_short_commit=.../')
+  echo "  $(echo "$l" | sed -E 's/tag=([^ ]+) type=([^ ]+) tagger=\[([^]]*)\].*/name=\1 type=\2 tagger=[\3]/')"
+done
+
+echo "== 2. --follow-tags 只推附注标签到远端，轻量标签被自动跳过！ =="
+git push -q --follow-tags origin main
+REMOTE_TAGS=$(git ls-remote --tags origin | awk '{print $2}' | sed 's|refs/tags/||' | grep -v '\^{}' | sort | paste -sd ',' -)
+echo "remote_tags_after_follow_tags=[$REMOTE_TAGS]"
+echo "$REMOTE_TAGS" | grep -q "v-ann-1.0"
+echo "$REMOTE_TAGS" | grep -q "v-ann-1.1"
+if echo "$REMOTE_TAGS" | grep -q "v-light"; then
+  echo "unexpected lightweight tag pushed by follow-tags" >&2
+  exit 1
+fi
+echo "lightweight_tags_skipped_by_follow_tags=True"
+
+echo "== 3. --tags 会把所有本地标签（含轻量标签）全推上去 =="
+git push -q origin --tags
+REMOTE_TAGS_ALL=$(git ls-remote --tags origin | awk '{print $2}' | sed 's|refs/tags/||' | grep -v '\^{}' | sort | paste -sd ',' -)
+echo "remote_tags_after_tags_flag=[$REMOTE_TAGS_ALL]"
+echo "$REMOTE_TAGS_ALL" | grep -q "v-light-1.0"
+
+echo "== 4. 删除远端标签（只删本地 bare 测试远端，验证对称 refspec） =="
+git push -q origin :refs/tags/v-light-1.1
+LEFT_AFTER_DEL=$(git ls-remote --tags origin refs/tags/v-light-1.1 | wc -l | tr -d ' ')
+echo "remote_light_1.1_after_delete_count=$LEFT_AFTER_DEL local_tag_still_exists=$(git tag -l v-light-1.1 | wc -l | tr -d ' ')"
+[ "$LEFT_AFTER_DEL" -eq 0 ]
+echo "ALL_ASSERTIONS_PASSED"
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（本地 bare 远端仓库，实测 tag 对象类型、^{} 解引用与推送行为）；本次执行退出码为 0）：
+
+```text
+warning: You appear to have cloned an empty repository.
+== 1. 对象类型与 ^{} 解引用：附注标签本身是独立 Git 对象 ==
+light_object_type=commit ann_object_type=tag
+ann_ref_itself_sha_equals_commit=no ann_deref_sha_equals_commit=yes
+  name=v-ann-1.0 type=tag tagger=[Lab Committer]
+  name=v-ann-1.1 type=tag tagger=[Lab Committer]
+  name=v-light-1.0 type=commit tagger=[]
+  name=v-light-1.1 type=commit tagger=[]
+== 2. --follow-tags 只推附注标签到远端，轻量标签被自动跳过！ ==
+remote_tags_after_follow_tags=[v-ann-1.0,v-ann-1.1]
+lightweight_tags_skipped_by_follow_tags=True
+== 3. --tags 会把所有本地标签（含轻量标签）全推上去 ==
+remote_tags_after_tags_flag=[v-ann-1.0,v-ann-1.1,v-light-1.0,v-light-1.1]
+== 4. 删除远端标签（只删本地 bare 测试远端，验证对称 refspec） ==
+remote_light_1.1_after_delete_count=0 local_tag_still_exists=1
+ALL_ASSERTIONS_PASSED
+```
+
+第 1 步的对象解剖结果一目了然：`light_object_type=commit` 而 `ann_object_type=tag`；`ann_ref_itself_sha_equals_commit=no`（附注标签引用本身存的是 tag 对象的 SHA），`ann_deref_sha_equals_commit=yes`（加上 `^{}` 解引用后等于目标提交 SHA）——以后写 CI 校验 tag 对应的 commit 一定要用 `'vX.Y.Z^{}'` 写法。`git for-each-ref` 输出里只有附注标签的 `tagger` 列有值（`tagger=[Lab Committer]`），轻量标签的 `tagger` 为空（`[]`），这也是脚本批量识别「哪些是正式附注标签」的依据（可以按 `%(objecttype)` 是否为 `tag` 过滤）。第 2 步 `git push --follow-tags origin main` 推完后远端标签列表实测为 `[v-ann-1.0,v-ann-1.1]`，两个轻量标签被自动跳过（`lightweight_tags_skipped_by_follow_tags=True`）——这让 `--follow-tags` 成为日常发布比 `--tags` 安全得多的默认选项。第 3 步改用 `--tags` 后，远端标签立刻变成 4 个（`v-ann-1.0,v-ann-1.1,v-light-1.0,v-light-1.1`），轻量标签全被推上去了。第 4 步 `git push origin :refs/tags/v-light-1.1`（空源 refspec 推送到目标引用即删除该引用）让远端该标签数量变成 `0`，而本地标签仍存在（`local_tag_still_exists=1`）——本地与远端删除互不影响。

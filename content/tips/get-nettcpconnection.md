@@ -7,6 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1.26100 (Windows 11)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['powershell', 'network', 'security']
 ---
 
@@ -99,3 +100,100 @@ python -m http.server 8000 --bind 0.0.0.0
 - 只在确实需要给手机/局域网同事调试时临时绑 `0.0.0.0`；平时默许 `127.0.0.1` 最安心；
 - 连接公共 Wi-Fi 时，Windows「网络状态」里务必把网络配置文件设为**「公用网络」**（Windows 防火墙在公用 Profile 下默认拦截入站连接，等于多一层保护罩）；
 - 在输出中留意陌生外联：去掉 `-State Listen` 直接跑 `Get-NetTCPConnection | Where-Object State -eq 'Established'` 可以查看本机当前已建立的对外 TCP 连接（含对端 `RemoteAddress` 和 `RemotePort`），排查可疑后台外联进程时有用。
+
+## 常见报错与排查对照
+
+正文讲了 `0.0.0.0` 与 `127.0.0.1` 的监听范围区别，下面补充在写端口监控/安全巡检脚本时真正会遇到的输出细节与状态误读：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 看到 `Get-NetTCPConnection` 某行 `LocalAddress=0.0.0.0` 或 `::` 就以为这个端口只对某个特定网卡开放（或反过来把 `::` 当成 IPv4 监听漏掉） | `0.0.0.0` 表示绑定所有 IPv4 接口；`::` 表示绑定所有 IPv6 接口（在 Windows 双栈套接字下若未设置 IPV6_V6ONLY，绑定 `::` 的套接字**通常同时接收 IPv4 映射连接**——很多程序的 IPv4 监听因此只显示一行 `::` 而不单独显示 `0.0.0.0`！）；`0.0.0.0` 不代表「外网 0.0.0.0 这个 IP」而是本机所有网卡通配 | 判断「对外开放监听」看 `LocalAddress -in @('0.0.0.0', '::')`（两者都算全网卡监听，不能只查 `0.0.0.0` 漏掉 `::`！）；本机当前所有监听器按范围统计实测 `all-interfaces=20`、纯回环 `loopback-only=41`、指定地址 `3` |
+| 看到监听状态（Listen）那一行 `RemoteAddress` 是 `0.0.0.0`、`RemotePort` 是 `0`，以为端口正在连向 0.0.0.0 | Listen 状态意味着套接字在「等待别人连进来」，还没有建立对端！所以它的 RemoteAddress/RemotePort 没有真实远端，显示通配 `0.0.0.0:0`（或 `::` 配 `0`）是占位符，不是实际远端连接 | 只对 `State -eq 'Established'` 的连接分析 `RemoteAddress`/`RemotePort` 远端归属（`Listen` 状态只看 `LocalAddress`、`LocalPort` 和 `OwningProcess`）；下方实测包含监听行时原始端口元组里就有一条 `127.0.0.1:端口->0.0.0.0:0` |
+| 用 `Get-NetTCPConnection -LocalPort 8080` 查某个端口占用，结果查出来好几行 `State` 不一样的记录（Listen、TimeWait、Established 混在一起） | 端口既是服务端监听端口，也会出现在客户端已建立或正在关闭（`TimeWait`/`CloseWait`）的连接的本地/远端端口上——`Get-NetTCPConnection -LocalPort` 只按本地端口匹配，不过滤状态 | 查「谁在占用监听」务必加 `-State Listen`；查「谁正在主动连某个后端端口」加 `-State Established` 并用 `-RemotePort <目标端口>` 过滤远端端口（`-LocalPort` 与 `-RemotePort` 参数含义完全不同，别传错） |
+| 脚本里直接取 `$conn.OwningProcess` 去 Get-Process 报「找不到进程标识符为 xxx 的进程」（尤其连接数大或短连接服务） | 从内核抓到连接表到调用 `Get-Process` 之间有时间差（TOCTOU 竞态），短连接结束后进程可能已退出（或者 OwningProcess 为 `0`/`4` 系统空闲/内核进程，权限不足读取属性也会报错） | 给 `Get-Process -Id` 永远加 `-ErrorAction SilentlyContinue` 并对结果做空判断（`if ($p) { $p.ProcessName } else { 'exited' }`）；批量统计时先 `Group-Object OwningProcess` 再按组查一次进程名（像下方或正文排行榜那样），避免每条连接都 spawn 一次进程查询导致脚本慢且报错刷屏 |
+| 把开发服务改成监听 `0.0.0.0` 后局域网同事还是连不上，以为绑定改错了 | 绑定地址只是第一道门：Windows 防火墙入站规则（按配置文件 Public/Private 作用域）、路由器 AP 隔离（无线客户端隔离，Wi-Fi 下客户端互访被 AP 阻断）、或客户端填错目标 IP 都会让外部连不上 | 分三步定位：① 本机用 `Test-NetConnection -ComputerName 127.0.0.1 -Port 端口` 测本机回环通不通；② 本机用自己真实局域网 IP（如 `192.168.x.x`）测 `TcpTestSucceeded` 是否 True（True 说明服务已监听在局域网地址上）；③ 第②步 True 但同事机器 False → 查 Windows 防火墙对应配置文件入站规则或 Wi-Fi AP 客户端隔离 |
+
+## 进阶实战：自己起一个真实监听器验证 `OwningProcess`、四元组镜像与绑定范围分类
+
+与其从系统几百个监听端口中挑陌生的进程看，不如自己用 .NET `TcpListener` 在当前 PowerShell 进程里起一个绑定 `127.0.0.1` 的临时监听器（让系统分配空闲端口），再用 `TcpClient` 真实连上去建立一条连接，然后用 `Get-NetTCPConnection` 查这个端口和当前 PID，核对监听范围标签、客户端与服务端两条 `Established` 记录的四元组镜像关系，最后关闭套接字并验证端口确实从 `Listen` 消失。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+function Get-BindScopeLabel {
+    param([string]$LocalAddress)
+    if ($LocalAddress -eq '0.0.0.0' -or $LocalAddress -eq '::') { return 'all-interfaces' }
+    if ($LocalAddress.StartsWith('127.') -or $LocalAddress -eq '::1') { return 'loopback-only' }
+    return 'specific-address'
+}
+
+$listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0)
+$client = $null
+$acceptedServerSocket = $null
+
+try {
+    $listener.Start()
+    $port = $listener.LocalEndpoint.Port
+    $ownerPid = $PID
+
+    $listenRows = @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction Stop)
+    Write-Output ("our_tcp_listener_port={0} rows_in_Get-NetTCPConnection={1}" -f $port, $listenRows.Count)
+    $l0 = $listenRows[0]
+    $scope = Get-BindScopeLabel -LocalAddress $l0.LocalAddress
+    Write-Output ("listen_row local={0}:{1} state={2} owning_pid={3} is_current_process={4} scope={5}" -f $l0.LocalAddress, $l0.LocalPort, $l0.State, $l0.OwningProcess, ($l0.OwningProcess -eq $ownerPid), $scope)
+    if ($l0.OwningProcess -ne $ownerPid -or $scope -ne 'loopback-only') { throw 'loopback listener identity/scope mismatch' }
+
+    # 建立真实本地连接，让监听端口从单纯 Listen 同时出现两条 Established（客户端侧与服务端侧）
+    $client = New-Object System.Net.Sockets.TcpClient
+    $client.Connect([System.Net.IPAddress]::Loopback, $port)
+    $acceptedServerSocket = $listener.AcceptTcpClient()
+
+    $estByPid = @(Get-NetTCPConnection -OwningProcess $ownerPid -State Established -ErrorAction Stop | Where-Object { $_.LocalPort -eq $port -or $_.RemotePort -eq $port })
+    $allWithPort = @(Get-NetTCPConnection -LocalPort $port -ErrorAction SilentlyContinue) + @(Get-NetTCPConnection -RemotePort $port -ErrorAction SilentlyContinue)
+    $uniqueKeys = $allWithPort | ForEach-Object { "$($_.LocalAddress):$($_.LocalPort)->$($_.RemoteAddress):$($_.RemotePort)" } | Sort-Object -Unique
+
+    Write-Output ("established_rows_owned_by_current_pid_and_port={0}" -f $estByPid.Count)
+    foreach ($u in $uniqueKeys) { Write-Output ("  tcp_tuple {0}" -f $u) }
+
+    # 验证四元组两端互为镜像：客户端 LocalPort == 服务端 RemotePort
+    $clientRow = $estByPid | Where-Object { $_.RemotePort -eq $port } | Select-Object -First 1
+    $serverRow = $estByPid | Where-Object { $_.LocalPort -eq $port -and $_.RemotePort -eq $clientRow.LocalPort } | Select-Object -First 1
+    $pairMirrored = ($null -ne $clientRow) -and ($null -ne $serverRow) -and ($serverRow.RemoteAddress -eq '127.0.0.1')
+    Write-Output ("client_server_tuple_mirror_match={0}" -f $pairMirrored)
+    if (-not $pairMirrored) { throw 'expected mirrored client/server Established entries on loopback' }
+
+    # 系统现有监听器按绑定范围分类统计（观察 127.0.0.1 与 0.0.0.0/:: 的真实占比）
+    $allListen = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue)
+    $scopeGroups = $allListen | Group-Object { Get-BindScopeLabel -LocalAddress $_.LocalAddress } | Sort-Object Name
+    $scopeText = ($scopeGroups | ForEach-Object { "{0}={1}" -f $_.Name, $_.Count }) -join ', '
+    Write-Output ("system_listen_scope_counts {0}" -f $scopeText)
+} finally {
+    if ($acceptedServerSocket) { $acceptedServerSocket.Close() }
+    if ($client) { $client.Close() }
+    $listener.Stop()
+}
+
+Start-Sleep -Milliseconds 200
+$stillListening = @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
+Write-Output ("after_cleanup_listener_port_still_in_listen_state={0} (期望为 0)" -f $stillListening.Count)
+if ($stillListening.Count -ne 0) { throw 'listener not cleaned up' }
+Write-Output 'ALL_ASSERTIONS_PASSED'
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows PowerShell 5.1.26100（自建真实 TCP 监听器与客户端连接，用 Get-NetTCPConnection 实时核验后清理）；本次执行退出码为 0）：
+
+```text
+our_tcp_listener_port=11608 rows_in_Get-NetTCPConnection=1
+listen_row local=127.0.0.1:11608 state=Listen owning_pid=51560 is_current_process=True scope=loopback-only
+established_rows_owned_by_current_pid_and_port=2
+  tcp_tuple 127.0.0.1:11608->0.0.0.0:0
+  tcp_tuple 127.0.0.1:11608->127.0.0.1:11634
+  tcp_tuple 127.0.0.1:11634->127.0.0.1:11608
+client_server_tuple_mirror_match=True
+system_listen_scope_counts all-interfaces=20, loopback-only=41, specific-address=3
+after_cleanup_listener_port_still_in_listen_state=0 (期望为 0)
+ALL_ASSERTIONS_PASSED
+```
+
+用「自己的进程连自己」做实验的好处是归属 100% 确定、不受机器上其他软件干扰：监听器端口 `11608` 在 `Get-NetTCPConnection` 中返回 `1` 行，`OwningProcess` 精确等于当前 PowerShell 的 `$PID`（`is_current_process=True`），`scope` 被辅助函数判为 `loopback-only`。建立连接后，按当前 PID + 端口过滤出的 `Established` 记录恰好是 **2 条**（客户端侧 `127.0.0.1:11634 -> 127.0.0.1:11608` 和服务端侧 `127.0.0.1:11608 -> 127.0.0.1:11634`），脚本专门断言了这两条记录的四元组互为镜像（`client_server_tuple_mirror_match=True`）！而如果把所有包含该端口的记录（不加 State 过滤）汇总去重会多出第 3 行 `127.0.0.1:11608->0.0.0.0:0`——那行正是 `Listen` 状态的远端通配占位行。系统全局监听器按范围分类后数量为：`all-interfaces` 20 个（`0.0.0.0`/`::` 全网卡绑定，属于需要关注防火墙暴露面的端口）、`loopback-only` 41 个（只监听本机回环，安全边界好）、`specific-address` 3 个（只绑某块具体网卡 IP）。脚本 `finally` 关闭监听器后再次查询，该端口的 `Listen` 记录数为 `0`（彻底释放，不留测试垃圾）。

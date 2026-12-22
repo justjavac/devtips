@@ -7,6 +7,7 @@ tools: ['curl']
 toolVersion: 'curl 8.23.0 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['curl', 'http', 'performance']
 ---
 
@@ -90,3 +91,118 @@ curl -sS -o NUL -w "%{json}\n" https://devtips.cn
 ```
 
 把输出管道给 PowerShell 的 `ConvertFrom-Json` 或 Python 解析，就能写一个非常轻量的接口 SLA 监控小脚本——比专门部署监控服务轻量得多，几十行代码就能定时采集并记录接口状态码与 TTFB 延迟曲线。
+
+## 常见报错与排查对照
+
+`-w` 计时输出本身很准，误读主要发生在时间指标的包含关系、HTTPS 的 TLS 时间含义以及多 URL 输出粘连上：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 把 time_total - time_starttransfer 当作「纯服务器处理时间」，发现算出来比服务器日志里的处理耗时大很多 | time_starttransfer（TTFB）是客户端收到「第一个响应字节」的累计时刻，还包含网络往返、请求上传耗时；且传输剩余正文的时间也算在 total 里 | 按差值近似拆解：建连前准备 = time_connect；首字节等待 ≈ time_starttransfer - time_appconnect（HTTP）或 - time_pretransfer；正文传输 ≈ time_total - time_starttransfer |
+| HTTPS 请求里 time_connect 很小但 time_appconnect 很大，怀疑 DNS 慢或 TCP 慢 | time_appconnect 是从开始建连累计到 SSL/TLS 握手完成的时刻（不是纯 TLS 耗时），包含 TCP 连接 + TLS 握手时间 | 纯 TLS 握手耗时 ≈ time_appconnect - time_connect；TLS 慢常见于证书链过长、OCSP 检查或代理拦截 |
+| 一次 curl 命令行里写了两个 URL，发现第二个请求的 -w 行和第一个响应体粘在同一行 | -o NUL 只对第一个 URL 生效（curl 按顺序给 URL 配对输出文件），第二个 URL 的正文默认输出到了 stdout | 每个 URL 前/后各配一个 -o NUL（或给不同输出文件），或逐个循环调用并在 -w 模板末尾显式加 \n |
+| 重定向场景拿 time_starttransfer 当首屏接口首字节时间，发现数字偏大 | -L 模式下 time_starttransfer 是「最后一跳」响应首字节到达的总累计时刻，包含了前面所有 301/302 跳转耗时 | 跳转链本身耗时看 time_redirect；想看每一跳明细用 -L -w 每跳输出（或加 --next 分段调用） |
+| 脚本解析 -w 输出用空格 split 取字段，一旦某段是 0.000 或乱码列就对错位 | 手工对齐文本格式遇到新增字段或空格分隔就脆弱 | 直接用 curl 8.23 内置的 -w "%{json}"（实测输出 69 个结构化字段），Python/Node 直接 json.loads 按字段名取值，还有 exitcode 与 errormsg 字段 |
+
+## 进阶实战：解析 %{json} 做重定向耗时拆解与连接复用验证
+
+下面脚本不用肉眼看数字，而是直接让 Python `json.loads` 读取 `%{json}` 的完整字段并做断言：第一组测 120ms 延迟的 302 跳转 + 200ms 延迟的最终接口，第二组在一次 curl 调用里连发两个请求看 TCP 连接复用效果。
+
+```python
+import json
+import subprocess
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+
+class H(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def do_GET(self):
+        if self.path == "/redirect":
+            time.sleep(0.12)
+            self.send_response(302)
+            self.send_header("Location", "/slow-api")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if self.path == "/slow-api":
+            time.sleep(0.2)
+        body = json.dumps({"path": self.path, "ok": True}).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, fmt, *args):
+        pass
+
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), H)
+thread = threading.Thread(target=server.serve_forever, daemon=True)
+thread.start()
+base = f"http://127.0.0.1:{server.server_address[1]}"
+
+try:
+    r1 = subprocess.run(
+        ["curl", "-sS", "--noproxy", "*", "-L", "-o", "NUL", "-w", "%{json}\n", f"{base}/redirect"],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    d1 = json.loads(r1.stdout.strip())
+    print(
+        "redirect_metrics:",
+        json.dumps(
+            {
+                "http_code": d1["http_code"],
+                "num_redirects": d1["num_redirects"],
+                "time_redirect_s": d1["time_redirect"],
+                "time_starttransfer_s": d1["time_starttransfer"],
+                "time_total_s": d1["time_total"],
+            }
+        ),
+    )
+    assert r1.returncode == 0 and d1["http_code"] == 200 and d1["num_redirects"] == 1
+    assert d1["time_total"] >= d1["time_starttransfer"] and d1["time_redirect"] > 0
+
+    fmt = "req_id=%{url.path} code=%{http_code} new_connects=%{num_connects} conn_time=%{time_connect} ttfb=%{time_starttransfer} total=%{time_total}\\n"
+    r2 = subprocess.run(
+        ["curl", "-sS", "--noproxy", "*", "-w", fmt, "-o", "NUL", f"{base}/first", "-o", "NUL", f"{base}/second"],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    lines = [l for l in r2.stdout.splitlines() if l.strip()]
+    print("keepalive_two_urls:")
+    for l in lines:
+        print(" ", l)
+    assert r2.returncode == 0 and len(lines) == 2
+    assert "new_connects=1" in lines[0] and "new_connects=0" in lines[1]
+
+    r3 = subprocess.run(
+        ["curl", "-sS", "--noproxy", "*", "-o", "NUL", "-w", "%{json}", f"{base}/first"],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    d3 = json.loads(r3.stdout)
+    keys = sorted(d3.keys())
+    print(f"json_format_field_count={len(keys)} has_certs_field={'certs' in d3} exitcode_field={d3.get('exitcode')} errormsg_field={d3.get('errormsg')!r}")
+    assert d3["http_code"] == 200 and d3["exitcode"] == 0 and "time_total" in d3
+
+    print("ALL_ASSERTIONS_PASSED")
+finally:
+    server.shutdown()
+    server.server_close()
+    thread.join(timeout=5)
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：curl 8.23.0 (Windows) + 本地 120ms 重定向延迟 / 200ms 响应延迟回环服务；本次执行退出码为 0）：
+
+```text
+redirect_metrics: {"http_code": 200, "num_redirects": 1, "time_redirect_s": 0.122636, "time_starttransfer_s": 0.323295, "time_total_s": 0.323424}
+keepalive_two_urls:
+  req_id=/first code=200 new_connects=1 conn_time=0.000746 ttfb=0.001312 total=0.001351
+  req_id=/second code=200 new_connects=0 conn_time=0.000000 ttfb=0.000146 total=0.000205
+json_format_field_count=69 has_certs_field=True exitcode_field=0 errormsg_field=None
+ALL_ASSERTIONS_PASSED
+```
+
+第 1 组 `%{json}` 实测：跳转阶段耗时 `time_redirect=0.122636s`（和服务器设的 120ms 吻合），最终响应首字节累计时刻 `time_starttransfer=0.323295s`（120ms 跳转 + 200ms 接口处理 + 回环开销），总耗时 `time_total=0.323424s`——三者大小关系完全符合定义。第 2 组最能说明连接复用收益：第一个请求 `new_connects=1 conn_time=0.000746`，复用 keep-alive 的第二个请求 `new_connects=0`（没有新建 TCP 连接！），`conn_time=0.000000`，TTFB 从 1.3ms 降到 0.15ms。注意第 2 组给两个 URL 各写了一个 `-o NUL`，否则第二个响应体会直接打印出来和 `-w` 混在一起。最后 `%{json}` 共返回 `69` 个字段，成功请求里 `exitcode` 为 `0`、`errormsg` 为 `None`（JSON null），非常适合直接接入监控采集。

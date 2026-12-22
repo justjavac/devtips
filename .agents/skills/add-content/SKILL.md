@@ -47,6 +47,7 @@ printf '文章标题\nmy-slug\n1\n\nWindows 10 / 11\n2026-11-15\n2026-11-15\nwin
 | `toolVersion` | 是 | 验证时的版本，如 `"Windows 10 / 11"`、`"1.2.3"` |
 | `verifiedAt` | 是 | `YYYY-MM-DD`。**必须真实实机验证后填写** |
 | `publishedAt` | 是 | `YYYY-MM-DD`，决定排序与月刊归档 |
+| `updatedAt` | 否 | `YYYY-MM-DD`（须 ≥ `publishedAt`）。后续实质扩充/修订内容时填写真实更新日期，用于页尾「内容更新」、`dateModified` 与 sitemap `lastmod`，不要改动原 `publishedAt` 与 `verifiedAt` |
 | `tags` | 否 | 数组，优先用英文技术标签（如 `git`、`powershell`）；已发布文章数 ≥3 的标签才生成公开标签页 |
 | `draft` | 否 | 布尔值，`true` 表示**草稿只保留在仓库、不发布到线上**（不生成页面、不进 sitemap/搜索/列表/相关推荐） |
 | `deprecated` | 否 | 对象，必须含 `atVersion`，用于标记已失效技巧 |

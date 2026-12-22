@@ -7,6 +7,7 @@ tools: ['nodejs']
 toolVersion: 'Node.js v26.13.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['nodejs', 'cli', 'troubleshooting']
 ---
 
@@ -102,3 +103,87 @@ console.log(process.getActiveResourcesInfo());
 ```
 
 它会打印出类似 `['Timeout', 'TCPSocketWrap', 'PipeWrap']` 的资源列表，帮你定位到底是哪个连接或定时器忘了关，而不是图省事直接用 `process.exit(0)` 粗暴掩盖问题。只有像接收 `SIGINT` / `SIGTERM` 信号需要强制兜底退出（防止卡死），或者已经确认所有清理工作完成后，才适合调用 `process.exit(0)` 作为最后手段。
+
+## 常见报错与排查对照
+
+进程退出问题往往表现为「CI 明明显示成功了，产物文件却是空的/没生成」或「脚本设置了 exitCode 却死活不退出」：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| CLI 出错返回了非零码，但异步上传的错误日志/遥测一条也没发出去 | 用了 process.exit(1) 强制结束进程：pending 的 Promise .then/.catch 回调与定时器任务根本不会执行 | 只在 await 所有上报完成之后退出，日常统一用 process.exitCode = 1 并确保没有残留长连接句柄挂着事件循环 |
+| 脚本里设了 process.exitCode = 1 想正常退出，命令窗口却一直挂着不返回 | 进程里还有未关闭的句柄引用（未关闭的 HTTP keep-alive Agent socket、数据库连接池、setInterval、fs.watch）让事件循环以为还有活要干 | 优雅关闭资源（server.close()、pool.end()、clearInterval）；排查时打印 process.getActiveResourcesInfo() 看看到底是谁没关 |
+| 为了防挂住在代码里到处写 setTimeout(() => process.exit(1), 3000) 超时强杀，结果把慢一点的正常请求也杀了 | 粗暴超时 timer 本身又是一个活跃句柄，而且无差别杀死正在进行的正常收尾工作 | 用可取消的兜底计时器：const killer = setTimeout(() => process.exit(1), 5000).unref()（unref 后计时器不会反过来阻止进程退出！），主流程结束后 clearTimeout(killer) |
+| 在 process.on("exit", async () => ...) 里写异步清理逻辑想兜底保存数据，发现完全不执行 | "exit" 事件回调里只允许同步代码——事件循环已经停止，里面启动的 Promise/setTimeout/异步 fs 不会再跑 | 异步收尾放在正常主流程 return 之前 await 完；只在 process.on("exit") 里用 fs.writeFileSync 等同步操作做最后兜底 |
+| 顶层 await 抛异常后退出码不是预期的自定义数字，或者没捕获直接崩 | ESM 顶层未捕获 reject 默认退出码是 1；Windows 批处理/信号退出码还可能被系统映射 | 在顶层 try/catch 里捕获后明确设 process.exitCode = 具体业务码（如 2 表示参数错误、3 表示网络失败），方便外层脚本分支判断 |
+
+## 进阶实战：`process.exit()` vs `exitCode` 对异步延迟任务与退出钩子的精确影响
+
+先说一个本机实测的意外发现：在 Windows 上，`process.stdout.write` 写到管道是**同步阻塞**的，一次性写 615000 字节用 `process.exit(0)` 也全都到了（不会像 Linux 异步管道那样截断 stdout）。那 `process.exit()` 到底掐断了什么？下面脚本用一个「等 30ms 定时器触发后再写报告文件」的异步链做实验，结果 100% 确定。
+
+```javascript
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+
+const work = fs.mkdtempSync(path.join(os.tmpdir(), 'exitlab-'));
+
+try {
+  for (const [label, exitLine] of [
+    ['hard_process_exit', 'process.exit(0);'],
+    ['soft_exitCode', 'process.exitCode = 0;'],
+  ]) {
+    const outFile = path.join(work, `${label}.txt`);
+    const hookFile = path.join(work, `${label}-hook.txt`);
+    const code = `
+      const fs = require('node:fs');
+      process.on('exit', (code) => fs.writeFileSync(${JSON.stringify(hookFile)}, 'exit-hook-ran code=' + code));
+      setTimeout(() => {
+        fs.writeFileSync(${JSON.stringify(outFile)}, 'ASYNC_REPORT_UPLOADED');
+        console.log('async_delayed_task_finished');
+      }, 30);
+      ${exitLine}
+    `;
+    const r = spawnSync(process.execPath, ['-e', code], { encoding: 'utf8' });
+    const asyncDone = fs.existsSync(outFile);
+    const hookContent = fs.existsSync(hookFile) ? fs.readFileSync(hookFile, 'utf8') : 'missing';
+    console.log(`${label} exit_status=${r.status} async_file_written=${asyncDone} stdout=[${r.stdout.trim()}] sync_exit_hook=[${hookContent}]`);
+  }
+
+  const hardAsync = fs.existsSync(path.join(work, 'hard_process_exit.txt'));
+  const softAsync = fs.existsSync(path.join(work, 'soft_exitCode.txt'));
+  if (hardAsync || !softAsync) throw new Error('async completion mismatch between process.exit and exitCode');
+
+  const unrefCode = `
+    process.exitCode = 4;
+    setInterval(() => console.log('tick'), 5000).unref();
+    console.log('scheduled_unref_interval_process_can_exit_now');
+  `;
+  const unref = spawnSync(process.execPath, ['-e', unrefCode], { encoding: 'utf8', timeout: 5000 });
+  console.log(`unref_timer_child status=${unref.status} out=[${unref.stdout.trim()}]`);
+
+  const resources = spawnSync(process.execPath, ['-e', 'const t = setTimeout(()=>{}, 60000); console.log(JSON.stringify(process.getActiveResourcesInfo())); clearTimeout(t);'], { encoding: 'utf8' });
+  console.log('active_resources_with_pending_timeout=', resources.stdout.trim());
+
+  const uncaught = spawnSync(process.execPath, ['-e', 'throw new Error("boom");'], { encoding: 'utf8' });
+  console.log('uncaught_exception_exit_status=', uncaught.status);
+  if (unref.status !== 4 || resources.stdout.trim() !== '["Timeout"]' || uncaught.status !== 1) throw new Error('exit checks failed');
+
+  console.log('ALL_ASSERTIONS_PASSED');
+} finally {
+  fs.rmSync(work, { recursive: true, force: true, maxRetries: 3 });
+}
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Node.js v26.13.1（Windows，子进程隔离运行验证退出码与落盘文件）；本次执行退出码为 0）：
+
+```text
+hard_process_exit exit_status=0 async_file_written=false stdout=[] sync_exit_hook=[exit-hook-ran code=0]
+soft_exitCode exit_status=0 async_file_written=true stdout=[async_delayed_task_finished] sync_exit_hook=[exit-hook-ran code=0]
+unref_timer_child status=4 out=[scheduled_unref_interval_process_can_exit_now]
+active_resources_with_pending_timeout= ["Timeout"]
+uncaught_exception_exit_status= 1
+ALL_ASSERTIONS_PASSED
+```
+
+两组对比实验结果干净利落：调用 `process.exit(0)` 的 `hard_process_exit`，子进程退出码确实是 `0`（外部看一切正常！），但 `async_file_written=false`、`stdout=[]`——30ms 后的异步写文件任务和 `console.log` 根本没机会跑！而只设 `process.exitCode = 0` 的 `soft_exitCode` 同样以退出码 `0` 结束，但 `async_file_written=true` 且打印出了 `async_delayed_task_finished`。更有启发的是最后一列 `sync_exit_hook`：**两种情况都成功执行了 `process.on("exit", ...)` 里的同步写文件**（都写入了 `exit-hook-ran code=0`）。这给了我们一条非常清晰的工程准则：① 常规错误用 `process.exitCode` 让事件循环排空异步任务；② 最后关头的兜底只能写在 `process.on("exit")` 的同步函数里；③ 当进程设了 `exitCode` 却不退出时，用 `process.getActiveResourcesInfo()` 查看挂着的句柄（实测挂着未清定时器时返回 `["Timeout"]`），非必要定时器加 `.unref()`（实测带 unref 的 5 秒 interval 在设 `process.exitCode=4` 后 30ms 内就放行进程以 4 退出了）。

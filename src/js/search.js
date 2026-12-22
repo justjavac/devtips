@@ -69,7 +69,7 @@ export function initSearch() {
           <a href="/tips/${item.slug}/" class="search-item${i === active ? ' is-active' : ''}" data-index="${i}">
             <span class="search-item-title">${highlight(item.title, query)}</span>
             <span class="search-item-summary">${highlight(item.summary || '', query)}</span>
-            <span class="search-item-meta">${escapeHtml([item.categoryName, item.tools.join(' / ')].filter(Boolean).join(' · ') + ` · 更新于 ${item.publishedAt}`)}</span>
+            <span class="search-item-meta">${escapeHtml([item.categoryName, item.tools.join(' / ')].filter(Boolean).join(' · ') + ` · 更新于 ${item.updatedAt ?? item.publishedAt}`)}</span>
           </a>
         </li>`,
       )

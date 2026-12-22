@@ -7,6 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1.26100 / PowerShell 7.7.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['powershell', 'json', 'troubleshooting']
 ---
 
@@ -70,3 +71,71 @@ $payload | ConvertTo-Json -Depth 10 -Compress
   - 在 PowerShell 7 里也可以直接用 `$array | ConvertTo-Json -AsArray -Depth 10`，它能保证**即使只有 1 个元素也输出 `[...]` 数组格式**；PS 5.1 没有 `-AsArray` 参数，用 `ConvertTo-Json @($array)` 无效（位置参数被当输入对象解析），稳妥写法是 `[string]::Concat(...)` 或直接 `ConvertTo-Json -InputObject (, $array)`。
 - **日期格式差异**：PS 5.1 序列化 `[datetime]` 会输出 `\/Date(1700000000000)\/` 这种旧微软格式，PS 7 默认输出 ISO 8601（如 `2026-12-20T10:00:00+08:00`）。对接跨语言后端时如果需要标准时间字符串，先手动格式化为 `($_.ToString("o"))` 或转成字符串属性再转 JSON。
 - **性能提醒**：`-Depth` 并不是设得越大越无脑好，盲目给 `-Depth 100` 遇到带自引用循环引用的复杂 .NET 对象可能报错或生成超大 JSON。一般 `-Depth 5` 到 `-Depth 10` 足够业务配置使用。
+
+## 常见报错与排查对照
+
+PowerShell 5.1 与 7.x 的 JSON 序列化/反序列化默认行为差异很大，写跨版本脚本时尤其容易在类型与编码上翻车：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 接口收到单元素数组参数时报错，抓包发现 JSON 里写的是 "x" 而不是 ["x"] | 把单元素数组通过管道传给 ConvertTo-Json，管道把数组解包成单个元素后再序列化 | 管道输入加 -AsArray（PS 7+），跨 5.1 兼容写法用 ConvertTo-Json -InputObject (, $arr) |
+| 判断 (ConvertFrom-Json -AsHashtable $json) -is [hashtable] 在 PS 7.5+ 上变成 False | PS 7.5 起为保留 JSON 原始键顺序，-AsHashtable 返回 OrderedHashtable 而非传统无序 Hashtable | 函数参数类型标注写 [System.Collections.IDictionary]，不要死卡 [hashtable] |
+| 把 JSON 整数赋给要求 int 的 .NET 重载或强类型对象属性时报类型转换异常 | PS 7 的 ConvertFrom-Json 把所有不带小数点的整数统一反序列化为 Int64（实测 port 和 big 都是 Int64） | 接收变量声明 [long]，或让函数参数 [int] 自动窄化转换；超 int 范围字段务必保留 [long] |
+| 5.1 序列化中文写入 .json 文件后，Linux/Node 工具读取报 Unexpected token 或开头多出 BOM | PS 5.1 的 Out-File 默认写 UTF-16 LE，Set-Content -Encoding utf8 又会写入 EF BB BF 的 BOM 头 | 跨平台统一用 [IO.File]::WriteAllText($path, $json, [Text.UTF8Encoding]::new($false)) 写 UTF-8 无 BOM |
+| 给 API 提交 JSON 时，字符串里的 < > 被转义成 \u003c 导致签名校验失败 | 序列化时使用了 -EscapeHandling EscapeHtml，会把 HTML 敏感字符转成 \uXXXX 形式 | 确认对端要求后用默认 -EscapeHandling Default（保留原始字符），签名字符串务必对最终字节计算 |
+
+## 进阶实战：PS 7.7 的数组保形、Unicode 转义与反序列化真实类型
+
+这一段专门在 PowerShell 7.7 上验证几个官方文档一笔带过、但写接口脚本时天天碰到的细节：单元素数组如何不被拆成标量、`EscapeHandling` 对中文与尖括号分别做了什么、`-AsHashtable` 的真实返回类型，以及 JSON 整数落地后的 .NET 类型。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+$solo = @('only-one')
+$pipeDefault = $solo | ConvertTo-Json -Compress
+$pipeAsArray = $solo | ConvertTo-Json -Compress -AsArray
+$commaWrap = ,$solo | ConvertTo-Json -Compress
+Write-Output "pipeline_default=$pipeDefault"
+Write-Output "pipeline_as_array=$pipeAsArray"
+Write-Output "comma_wrap=$commaWrap"
+if ($pipeDefault -ne '"only-one"' -or $pipeAsArray -ne '["only-one"]') { throw '-AsArray check failed' }
+
+$cn = [ordered]@{ msg = '中文 <tag>'; items = @('甲') }
+$jsonDefault = ConvertTo-Json $cn -Compress
+$jsonHtml = ConvertTo-Json $cn -Compress -EscapeHandling EscapeHtml
+Write-Output "json_default=$jsonDefault"
+Write-Output "json_escape_html=$jsonHtml"
+$roundtrip = $jsonDefault | ConvertFrom-Json
+Write-Output "roundtrip_msg=$($roundtrip.msg)"
+if ($roundtrip.msg -ne '中文 <tag>') { throw 'unicode roundtrip failed' }
+
+$payload = '{"port": 0, "enabled": false, "big": 2147483648, "name": "api", "tags": ["a"]}'
+$obj = $payload | ConvertFrom-Json
+$ht = $payload | ConvertFrom-Json -AsHashtable
+Write-Output ("psc_type={0} port_type={1} big_type={2}" -f $obj.GetType().Name, $obj.port.GetType().Name, $obj.big.GetType().Name)
+Write-Output ("hashtable_type={0} enabled_is_false={1} port_is_zero={2}" -f $ht.GetType().Name, ($ht['enabled'] -eq $false), ($ht['port'] -eq 0))
+if ($obj.port.GetType().Name -ne 'Int64' -or $obj.big.GetType().Name -ne 'Int64' -or $ht.GetType().Name -ne 'OrderedHashtable') { throw 'ConvertFrom-Json type expectation failed' }
+
+$maxDepthObj = [ordered]@{ a = [ordered]@{ b = [ordered]@{ c = 'deep-value' } } }
+$depth3 = ConvertTo-Json $maxDepthObj -Depth 3 -Compress
+Write-Output "depth3=$depth3"
+Write-Output 'ALL_ASSERTIONS_PASSED'
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1；本次执行退出码为 0）：
+
+```text
+pipeline_default="only-one"
+pipeline_as_array=["only-one"]
+comma_wrap=["only-one"]
+json_default={"msg":"中文 <tag>","items":["甲"]}
+json_escape_html={"msg":"中文 \u003ctag\u003e","items":["甲"]}
+roundtrip_msg=中文 <tag>
+psc_type=PSCustomObject port_type=Int64 big_type=Int64
+hashtable_type=OrderedHashtable enabled_is_false=True port_is_zero=True
+depth3={"a":{"b":{"c":"deep-value"}}}
+ALL_ASSERTIONS_PASSED
+```
+
+有几个结果和很多人印象中的「PS 7 行为」不一样，全部来自上面 7.7.1 的真实输出：第一，`json_default` 原样保留了中文和 `<tag>`，只有显式加 `-EscapeHandling EscapeHtml` 才把 `<` 和 `>` 变成了 `\u003c` 和 `\u003e`，而两种写法经 `ConvertFrom-Json` 读回后都能还原出 `中文 <tag>`；第二，`port: 0` 这种小整数在 PS 7.7 里也是 `Int64`（`port_type=Int64`），不是 `Int32`；第三，`-AsHashtable` 返回的是 `OrderedHashtable`，但它实现了 `IDictionary` 接口，所以函数形参写 `[System.Collections.IDictionary]` 就能同时兼容 5.1 的普通 Hashtable 和 7.5+ 的 OrderedHashtable。注意 `-AsArray` 和 `-EscapeHandling` 都是 PowerShell 7 专属参数，5.1 的 `ConvertTo-Json` 不认识它们。

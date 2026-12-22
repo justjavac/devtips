@@ -7,6 +7,7 @@ tools: ['python']
 toolVersion: 'Python 3.13.10 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
+updatedAt: 2026-12-22
 tags: ['python', 'dev-env']
 ---
 
@@ -93,3 +94,106 @@ Windows 上激活虚拟环境最常遇到的问题不是命令错了，而是 Po
 ## 和 `uv venv` 的区别
 
 标准库 `venv` 是 Python 自带的，哪里都能用，首次创建大约需要 1–2 秒并联网下载 pip（或拷贝 ensurepip 轮子）；如果你电脑装了 `uv`，用 `uv venv` 创建通常只要零点零几秒（本机实测秒建），详细用法见本站的 [uv venv 创建虚拟环境与版本指定](/tips/uv-venv-create-activate/)。
+
+## 常见报错与排查对照
+
+`venv` 报错集中在 PowerShell 策略、Microsoft Store 假 `python`、移动目录后失效以及装错全局环境这几类：
+
+| 现象 / 报错信息 | 常见原因 | 处理方法 |
+|---|---|---|
+| 执行 .venv\Scripts\Activate.ps1 报 UnauthorizedAccess: running scripts is disabled on this system | Windows 默认执行策略（Restricted）禁止运行未签名的 .ps1 脚本，而 venv 的 PowerShell 激活脚本正好落在黑名单里 | 只对当前进程窗口临时放行：Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass，或者在 CMD 中用 activate.bat；也可以完全不激活，直接调用 .venv\Scripts\python.exe |
+| 终端里敲 python 弹出 Microsoft Store 窗口，或者 which/where python 指向 WindowsApps\python.exe | Windows 10/11 内置了应用执行别名（App execution aliases）重定向到商店的空壳 python.exe 占位符 | 在系统设置 → 应用 → 高级应用设置 → 应用执行别名里关闭 python.exe / python3.exe 别名，改用从 python.org 或 uv 安装的真实解释器完整路径创建 venv |
+| 把建好的 .venv 文件夹打包拷到另一台电脑或挪到别的盘，激活后 pip/python 报错找不到路径 | venv 不可移植：pyvenv.cfg 里的 home 字段写死了原机器基础解释器绝对路径，Scripts 里的启动脚本也硬编码了解释器路径 | 迁移项目只迁移代码与依赖清单（requirements.txt / pyproject.toml），在新位置重新执行 python -m venv .venv 重建环境 |
+| 明明激活了虚拟环境，pip install 后全局环境也被装了包或找不到包 | 在激活前用绝对路径启动的 pip 指向的是全局 Python；或者系统里 pip.exe 与当前 python.exe 不配套 | 最稳妥永远用当前解释器模块方式装包：.venv\Scripts\python.exe -m pip install ...，并用 python -c "import sys; print(sys.prefix)" 核对安装目标 |
+| 系统 Python 从 3.12 升级到 3.13 后，原来的 venv 运行报 Python 路径不存在或 pyvenv.cfg 错误 | pyvenv.cfg 的 home 指向旧版本安装目录（如 ...\Python312），旧解释器卸载后 venv 失去宿主 base 解释器 | 小版本（3.13.x → 3.13.y）通常无碍，跨小版本（3.12 → 3.13）建议删除旧 .venv 用新版本 Python 重建并重新安装依赖 |
+
+## 进阶实战：pyvenv.cfg 隔离开关与「激活脚本到底做了什么」拆解
+
+下面脚本在沙盒里分别创建了普通 venv 和加 `--system-site-packages` 的 venv（各耗时约 3 秒），读取它们 `pyvenv.cfg` 的真实字段，并在**不做任何激活**的情况下直接调用 `.venv-a\Scripts\python.exe` 验证 `sys.prefix`；随后用 CMD 批处理调用 `activate.bat` 打印激活前后的环境变量与解释器路径变化。
+
+```python
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+
+def run(args, cwd=None, timeout=90):
+    return subprocess.run(args, cwd=cwd, capture_output=True, text=True, encoding="utf-8", timeout=timeout)
+
+
+def read_cfg(venv_dir):
+    cfg = {}
+    for line in (Path(venv_dir) / "pyvenv.cfg").read_text(encoding="utf-8").splitlines():
+        if "=" in line:
+            k, v = line.split("=", 1)
+            cfg[k.strip()] = v.strip()
+    return cfg
+
+
+with tempfile.TemporaryDirectory() as td:
+    td = Path(td)
+    venv_a = td / ".venv-a"
+    venv_b = td / ".venv-b"
+
+    t0 = time.perf_counter()
+    r = run([sys.executable, "-m", "venv", str(venv_a)])
+    ms_a = round((time.perf_counter() - t0) * 1000)
+    assert r.returncode == 0, r.stderr[-500:]
+
+    t0 = time.perf_counter()
+    r2 = run([sys.executable, "-m", "venv", "--system-site-packages", str(venv_b)])
+    ms_b = round((time.perf_counter() - t0) * 1000)
+    assert r2.returncode == 0, r2.stderr[-500:]
+
+    print(f"created_venv_a_ms={ms_a} created_venv_b_system_site_ms={ms_b}")
+
+    ca, cb = read_cfg(venv_a), read_cfg(venv_b)
+    print(f"venv_a pyvenv.cfg include-system-site-packages={ca.get('include-system-site-packages')} home_present={'home' in ca}")
+    print(f"venv_b pyvenv.cfg include-system-site-packages={cb.get('include-system-site-packages')}")
+    assert ca["include-system-site-packages"] == "false" and cb["include-system-site-packages"] == "true"
+
+    py_exe = venv_a / "Scripts" / "python.exe"
+    probe = run([str(py_exe), "-c", "import json,sys; print(json.dumps({'prefix':sys.prefix,'base_prefix':sys.base_prefix,'exe_dir':__import__('pathlib').Path(sys.executable).parent.name,'isolated':sys.prefix!=sys.base_prefix}))"])
+    info = json.loads(probe.stdout.strip())
+    print("venv_python_no_activate:", json.dumps({k: (Path(v).name if k in ('prefix', 'base_prefix') else v) for k, v in info.items()}, ensure_ascii=False))
+    assert Path(info["prefix"]) == venv_a and Path(info["base_prefix"]) != venv_a and info["isolated"] is True
+
+    bat = td / "probe_activate.bat"
+    bat.write_text(
+        "@echo off\r\n"
+        f'call "{venv_a / "Scripts" / "activate.bat"}"\r\n'
+        "echo VIRTUAL_ENV_AFTER_ACTIVATE=%VIRTUAL_ENV%\r\n"
+        'python -c "import sys; print(\'PYTHON_RESOLVED_PREFIX=\' + sys.prefix)"\r\n',
+        encoding="ascii",
+    )
+    act = run(["cmd", "/c", str(bat)], cwd=td)
+    lines = [l.strip() for l in act.stdout.splitlines() if ("VIRTUAL_ENV_AFTER_ACTIVATE=" in l or "PYTHON_RESOLVED_PREFIX=" in l)]
+    print("cmd_activate_bat_probe:")
+    for l in lines:
+        print(" ", l)
+    assert act.returncode == 0 and any(str(venv_a) in l for l in lines)
+
+    assert (venv_a / "Scripts" / "Activate.ps1").exists() and (venv_a / "Scripts" / "activate.bat").exists()
+    print("activation_scripts_present Activate.ps1=True activate.bat=True")
+    print("ALL_ASSERTIONS_PASSED")
+```
+
+下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Python 3.13.10 (Windows)（标准库 venv，子进程分别验证未激活直调与 activate.bat 激活）；本次执行退出码为 0）：
+
+```text
+created_venv_a_ms=3065 created_venv_b_system_site_ms=2788
+venv_a pyvenv.cfg include-system-site-packages=false home_present=True
+venv_b pyvenv.cfg include-system-site-packages=true
+venv_python_no_activate: {"prefix": ".venv-a", "base_prefix": "Python313", "exe_dir": "Scripts", "isolated": true}
+cmd_activate_bat_probe:
+  VIRTUAL_ENV_AFTER_ACTIVATE=D:\Cache\temp\tmps3m1f3c1\.venv-a
+  PYTHON_RESOLVED_PREFIX=D:\Cache\temp\tmps3m1f3c1\.venv-a
+activation_scripts_present Activate.ps1=True activate.bat=True
+ALL_ASSERTIONS_PASSED
+```
+
+实测两个 venv 创建分别用了 `3065ms` 和 `2788ms`（标准库 venv 因为要拷贝 Python 启动文件和安装基础 pip 轮子，比 uv 的毫秒级慢得多）。`pyvenv.cfg` 里 `include-system-site-packages` 分别为 `false` 和 `true`，`home` 指向基础解释器目录。重点看「不激活直接跑 `.venv-a\Scripts\python.exe`」的输出：`prefix` 是 `.venv-a`，`base_prefix` 是全局 `Python313`，`isolated=True`——这证明**让虚拟环境生效的核心就是使用 venv 目录里那个 python.exe，激活脚本并不是必须的魔法**。后面用 `activate.bat` 激活后的打印证实这一点：`VIRTUAL_ENV` 被设为 `.venv-a` 全路径，而 `python` 命令解析到的 `sys.prefix` 也变成了 `.venv-a`（因为 `activate.bat` 把 `.venv-a\Scripts` 塞到了 PATH 最前面，并且清除了可能干扰隔离的 `PYTHONHOME`）。所以 CI 脚本里不用折腾激活，直接写 `.venv/Scripts/python.exe`（Linux 下 `.venv/bin/python`）最稳。

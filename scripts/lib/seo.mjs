@@ -54,6 +54,7 @@ export function buildSearchIndex(site) {
     categoryName: site.categoriesBySlug[tip.category].name,
     verifiedAt: tip.verifiedAt,
     publishedAt: tip.publishedAt,
+    updatedAt: tip.updatedAt ?? null,
   }));
 }
 

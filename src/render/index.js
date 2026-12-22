@@ -24,7 +24,12 @@ export function buildRoutes(site, assets) {
   push('/', homePage(site, assets, PAGE_SIZE), 'html', latestTipDate);
 
   for (const tip of site.tips) {
-    push(tipUrl(tip.slug), tipPage(site, assets, tip), 'html', tip.verifiedAt ?? tip.publishedAt);
+    push(
+      tipUrl(tip.slug),
+      tipPage(site, assets, tip),
+      'html',
+      tip.updatedAt ?? tip.verifiedAt ?? tip.publishedAt,
+    );
     push(`${tipUrl(tip.slug)}index.md`, tip.raw, 'md');
   }
 
