@@ -72,7 +72,7 @@ tags: [windows, 剪贴板]
 - `category` 与 `tools` 必须先在 `categories.json` / `tools.json` 中登记（`tools` 没有可写 `[]`）。
 - `verifiedAt` 必须实机验证后如实填写，不可写占位日期，且不晚于 `publishedAt`。
 - 可选 `updatedAt: YYYY-MM-DD`（须 ≥ `publishedAt`）：后续实质扩充/校订文章时填写真实更新日期，用于页尾「内容更新」、`dateModified`、sitemap `lastmod` 与搜索结果日期，不改动原 `publishedAt` 与 `verifiedAt`。
-- 正文至少包含一个 `## ` 二级标题；`summary` 会自动渲染成页首结论，正文无需重复抄写。
+- 正文至少包含一个 `## ` 二级标题；`summary` 会自动渲染成页首结论，正文无需重复抄写；`##` 小节数 ≥4 时文章页会自动生成可折叠「本文目录」锚点导航。
 - **`draft: true` 草稿不发布**：未精修或尚未本机验证完的文章先加 `draft: true`（只保留在仓库中，不生成页面、不进列表/sitemap/搜索索引）。达到精选实测标准后去掉 `draft` 再上线。
 - **聚合页最小篇数门槛**：栏目、工具、标签在已发布文章数 ≥3 篇时才生成公开页面（`src/render/policy.js`）；月刊需单期 ≥5 篇且公开期数 ≥2 期才公开。未达标聚合项不生成页面、不进索引，文章上的徽章自动渲染为纯文本以避免死链。
 
@@ -101,7 +101,7 @@ tags: [windows, 剪贴板]
 ├── plugins/rsbuild-plugin-content.mjs  # Rsbuild SSG 插件（dev middleware + build 写入）
 ├── scripts/
 │   ├── lib/                    # content.mjs（加载与校验、draft 过滤）、markdown.mjs、seo.mjs
-│   ├── audit-links.mjs         # 构建产物内部死链与 sitemap 一致性审计（pnpm run audit:links）
+│   ├── audit-links.mjs         # 构建产物内部死链（含 `#` 锚点）与 sitemap 一致性审计（pnpm run audit:links）
 │   └── new-tip.mjs             # pnpm new 脚手架
 └── src/
     ├── client/main.js          # 客户端入口（样式 + theme/search/copy）
@@ -136,6 +136,6 @@ tags: [windows, 剪贴板]
 ## 贡献与 CI
 
 1. 新增/修改内容遵循上面的规则（建议交给 `add-content` skill 执行）。
-2. 提交前本地运行 `pnpm build`（含内容校验）与 `pnpm run audit:links`（内部死链与 sitemap 一致性检查）。注意用 `pnpm run audit:links`，不要写 `pnpm audit`（后者是 pnpm 内置安全漏洞审计）。
+2. 提交前本地运行 `pnpm build`（含内容校验）与 `pnpm run audit:links`（内部链接、`#` 锚点与 sitemap 一致性检查）。注意用 `pnpm run audit:links`，不要写 `pnpm audit`（后者是 pnpm 内置安全漏洞审计）。
 3. 使用 `feat(content): …` 或 `fix(content): …` 等 Conventional Commits 格式提交 PR。
 4. GitHub Actions（`.github/workflows/ci.yml`）在 push 到 `main` 和 PR 时自动运行 `pnpm build` 与 `pnpm run audit:links`。

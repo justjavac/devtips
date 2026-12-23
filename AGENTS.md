@@ -8,7 +8,7 @@
 - `pnpm build` — 构建（**含内容校验**，内容不合法直接失败）
 - `pnpm preview` — 预览构建产物
 - `pnpm new` — 交互式新建技巧文章骨架（支持管道输入，见 skill）
-- `pnpm run audit:links` — 构建后审计：检查 `dist/` 全部 HTML 内部死链、sitemap 与实际页面一一对应、搜索索引条数一致（**注意用 `pnpm run audit:links`，不要写 `pnpm audit`——后者是 pnpm 内置安全审计命令**）
+- `pnpm run audit:links` — 构建后审计：检查 `dist/` 全部 HTML 内部死链（含页内与跨页 `#` 锚点存在性校验）、sitemap 与实际页面一一对应、搜索索引条数一致（**注意用 `pnpm run audit:links`，不要写 `pnpm audit`——后者是 pnpm 内置安全审计命令**）
 
 环境：Node.js ≥ 22，`packageManager` 锁定 `pnpm@12.21.0`。若 agent shell 找不到 `pnpm` 或 `node`，先补充 PATH（Windows 常见位置：`%APPDATA%\npm`、`C:\Program Files\nodejs`、`%LOCALAPPDATA%\pnpm`）。
 
@@ -31,6 +31,7 @@
 - 新增页面类型或分页时改 `src/render/index.js` 的 `buildRoutes`；站点常量（名称、域名、GitHub、作者与联系邮箱）改 `src/render/site.js`。
 - **列表页均为纯静态分页**：首页与公开栏目、工具、标签详情页每页 10 条（`PAGE_SIZE` 在 `src/render/index.js`），共用 `src/render/components/pagination.js`，带页码导航与 `rel="prev"/"next"`。`sitemap.xml` 直接从 `buildRoutes` 实际生成的 HTML 路由（排除 `404.html`）生成，与磁盘产物一一对应。
 - **图片与分享卡片**：正文 PNG 图片在 `scripts/lib/images.mjs` 构建时自动注入真实 `width`/`height`（读取 IHDR）与 `decoding="async"` 防 CLS；社交分享默认封面为 `public/images/og-cover.png`（1200×630），文章有首图时自动作为 `og:image`（`summary_large_image`）。文章标签仅链接 `site.byTag` 中已有公开页的标签（≥3 篇），不产生孤儿页或死链。
+- **文章页「本文目录」TOC**：`src/render/pages/tip.js` 在文章 `<h2>` 二级标题数 ≥4 时自动生成静态可折叠 `<details class="tip-toc" open>`（锚点取自 Markdown 渲染出的真实标题 `id`），插在结论 callout 与正文之间；锚点有效性由 `scripts/audit-links.mjs` 在构建后强制检查。
 
 ## 合规页面与广告配置
 

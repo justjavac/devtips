@@ -67,7 +67,24 @@ if (fs.existsSync(edgeoneConfigFile)) {
   }
 }
 
+const idsByFile = new Map();
 for (const file of htmlFiles) {
+  const html = fs.readFileSync(file, 'utf8');
+  const ids = new Set();
+  for (const m of html.matchAll(/\bid="([^"]+)"/g)) ids.add(m[1]);
+  idsByFile.set(path.relative(distDir, file).split(path.sep).join('/'), ids);
+}
+
+function safeDecodeFragment(raw) {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+for (const file of htmlFiles) {
+  const relFile = path.relative(distDir, file).split(path.sep).join('/');
   const html = fs.readFileSync(file, 'utf8');
   for (const m of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
     const href = m[1];
@@ -75,14 +92,28 @@ for (const file of htmlFiles) {
       href.startsWith('http://') ||
       href.startsWith('https://') ||
       href.startsWith('mailto:') ||
-      href.startsWith('#') ||
       href.startsWith('//')
     ) {
       continue;
     }
+    if (href.startsWith('#')) {
+      const frag = safeDecodeFragment(href.slice(1));
+      if (frag && !idsByFile.get(relFile)?.has(frag)) {
+        errors.push(`页内锚点死链: ${relFile} -> ${href}（页面内不存在 id="${frag}"）`);
+      }
+      continue;
+    }
     const target = urlToFile(href);
     if (!target || !fileSet.has(target)) {
-      errors.push(`内部死链: ${path.relative(distDir, file)} -> ${href}（期望文件 ${target}）`);
+      errors.push(`内部死链: ${relFile} -> ${href}（期望文件 ${target}）`);
+      continue;
+    }
+    const hashPos = href.indexOf('#');
+    if (hashPos >= 0) {
+      const frag = safeDecodeFragment(href.slice(hashPos + 1));
+      if (frag && idsByFile.has(target) && !idsByFile.get(target).has(frag)) {
+        errors.push(`跨页锚点死链: ${relFile} -> ${href}（${target} 内不存在 id="${frag}"）`);
+      }
     }
   }
   for (const m of html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"[^>]*>/g)) {

@@ -5,6 +5,36 @@ import { layout } from '../layout.js';
 import { tipCard } from '../components/tip-card.js';
 import { categoryBadge, toolBadge, verifiedBadge } from '../components/badges.js';
 
+function decodeEntities(text) {
+  return String(text ?? '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+function buildTocHtml(html) {
+  const items = [];
+  const re = /<h2\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const label = decodeEntities(m[2].replace(/<[^>]+>/g, '')).trim();
+    if (label) items.push({ id: decodeEntities(m[1]), label });
+  }
+  if (items.length < 4) return '';
+  const links = items
+    .map((item, i) => {
+      const n = String(i + 1).padStart(2, '0');
+      return `<li class="tip-toc-item"><a class="tip-toc-link" href="#${escapeAttr(item.id)}"><span class="tip-toc-num">${n}</span><span>${escapeHtml(item.label)}</span></a></li>`;
+    })
+    .join('');
+  return `<details class="tip-toc" open>
+    <summary class="tip-toc-summary"><span>本文目录</span><span class="tip-toc-count">${items.length} 个小节</span></summary>
+    <ol class="tip-toc-list">${links}</ol>
+  </details>`;
+}
+
 export function tipPage(site, assets, tip) {
   const category = site.categoriesBySlug[tip.category];
   const tools = tip.tools.map((slug) => site.toolsBySlug[slug]).filter(Boolean);
@@ -81,6 +111,7 @@ export function tipPage(site, assets, tip) {
     <strong>核心结论</strong>
     <p>${escapeHtml(tip.summary)}</p>
   </div>
+  ${buildTocHtml(tip.html)}
   <div class="prose">${tip.html}</div>
   <footer class="tip-meta mt-8">
     <span>本机实测整理 · ${dateLine}</span>
