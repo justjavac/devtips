@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'git-workflow']
 ---
 写代码时发现第 1 个提交里漏了一段校验逻辑，但你后面已经又提交了 4 笔新代码。用 `git commit --amend` 只能改最后一笔；想用 `git rebase -i` 手动编辑，又要在弹出的编辑器列表里把一行剪来剪去、改 `pick` 为 `fixup`，手一抖顺序排错就触发一堆冲突。
@@ -174,7 +174,7 @@ grep -q "primary-squashed" ui.py
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 本地仓库，GIT_EDITOR=: 与 sequence.editor=: 非交互实测）；本次执行退出码为 0）：
+沙盒实测结果如下：运行环境为 git 2.45.2.windows.1（Git Bash 本地仓库，GIT_EDITOR=: 与 sequence.editor=: 非交互实测），脚本完整执行后退出码为 0，输出文本未做内容改动：
 
 ```text
 == 边界验证：--fixup=amend: / reword: 搭配 -m 会被本地直接拒绝（退出码 128） ==
@@ -201,3 +201,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 先看边界验证结果：`--fixup=amend:<SHA>` 搭配 `-m` 立即返回 `exit=128`，错误原文就是 `fatal: options '-m' and '--fixup:amend' cannot be used together`，而且提交数没有增加——自动化脚本里千万别把这两个参数拼在一起。随后对包含根提交在内的历史使用 `git -c sequence.editor=: rebase -i --autosquash --root` 顺利完成，提交数从 `4` 收敛为 `2`（`final_count=2`），日志里没有任何残留的 `fixup!` 或 `squash!` 主题（`leftover_fix_or_squash_subjects=0`）。最核心的对比在最后几行：第一笔被 `fixup` 的 `user` 提交主题是 `feat: add user module`，**修补提交的说明完全没进来**（保留了原说明）；而第二笔被 `squash` 的 `ui` 提交主题是 `feat: add basic button`（取合并后说明的第一行），展开后的完整说明正文 `ui_commit_body_flattened` 里同时包含了原说明和补丁说明 `polish: make button primary`！同时两个文件的代码修改都完整落进了对应提交（`user.py` 是 `print('v2-fixed')`，`ui.py` 是 `button = 'primary-squashed'`）。所以记法很简单：**fixup 只要代码不要话，squash 代码和话都要**。
+
+## 落地使用建议：选对场景用对工具
+
+`fixup` 和 `autosquash` 最适合在推送给别人之前把自己的零散 wip/修补提交收拾整齐。
+
+- 代码评审前发现两三天前某笔提交漏了注释或小修正：用 `git commit --fixup=<那笔SHA>` 再 `--autosquash` rebase 合并，比记交互 rebase 行号轻松得多。
+- 只想合代码不想保留修补说明用 `--fixup`；修补原因值得写进提交正文留档（如补充边界说明）时用 `--squash -m "..."`，两者消息取舍不同。
+- 目标提交是仓库第一笔根提交：上游区间写 `<根SHA>~1` 会报 invalid upstream，直接用 `rebase -i --autosquash --root`。
+- 分支已经推给同事共用、或者 PR 已有人基于它开了子分支：避免大规模 rebase 改写历史，直接追加修正提交；`--fixup=amend:`/`reword:` 也不要配 `-m`（会被拒绝）。

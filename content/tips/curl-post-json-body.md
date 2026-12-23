@@ -7,7 +7,7 @@ tools: ['curl']
 toolVersion: 'curl 8.23.0 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['curl', 'json', 'http']
 ---
 
@@ -211,7 +211,7 @@ finally:
     thread.join(timeout=5)
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：curl 8.23.0 (Windows) + Python 3.13 本地回环接收端（精确到字节长度与原始文本比对）；本次执行退出码为 0）：
+在干净的临时沙盒环境（curl 8.23.0 (Windows) + Python 3.13 本地回环接收端（精确到字节长度与原始文本比对））中跑完这段脚本后返回码为 0，控制台输出逐行如下：
 
 ```text
 data_binary_file: exit=0 byteLen=48 has_newline=True name=中文测试
@@ -225,3 +225,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 每组数字都很说明问题：同一个带缩进换行的中文 JSON 文件（原始 48 字节），`--data-binary` 原样发出 48 字节且服务端完整解析出中文名 `"中文测试"`；换用 `--data` 后变成了 44 字节（恰好少了 4 个换行符），虽然这个 JSON 少了换行语法上仍合法，但如果换行在字符串值里或它是 NDJSON/YAML 就直接出事了——普通文本文件实测 `--data` 把 `line1\nline2\nline3` 拼成了 `line1line2line3`。第二，`--data "@不存在的文件"` 确实没发出任何请求（`server_got_request=False`）就以退出码 26 失败，而 `--data-raw "@literal-value-not-a-file"` 把 `@` 当普通字符完整送达。第三，`-G --data-urlencode` 的请求行实测是 `> GET /search?q=a+b%26c%3Dd HTTP/1.1`——注意 curl 把空格编码成了 `+`（表单编码惯例），而不是前端 `encodeURIComponent` 常用的 `%20`，同时 `&` 和 `=` 分别变成了 `%26` 和 `%3D`；如果后端严格按 `%20` 解码（少见但要留意），就要清楚这个差异。
+
+## 实战中的取舍与相邻方案
+
+发 JSON 请求最稳的原则是「让数据尽量来自文件或标准输入，少让 shell 插手字符串转义」。
+
+- 跨 Windows CMD、PowerShell、Git Bash 写脚本：把 JSON 用 UTF-8 无 BOM 写进临时文件再 `--data-binary @file`，彻底避开三套引号规则差异。
+- JSON 字符串值里包含换行、NDJSON 或 YAML 等格式：`--data-binary` 是底线，普通 `--data` 会把文件换行剥掉直接改变语义。
+- 只是几行简单英文 ASCII 数据在 Linux/Mac 终端调试：单引号 `--data '{"k":"v"}'` 加 `-H 'Content-Type: application/json'` 最直观。
+- 参数里含大量中文表单字段需要 URL 编码：用 `--data-urlencode` 处理字段值，但记住空格会编成 `+`，对接只认 `%20` 的接口需先确认编码要求。

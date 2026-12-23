@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'git-workflow']
 ---
 
@@ -180,7 +180,7 @@ git reflog -4 --format='%h | %gs'
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 本地仓库：HEAD reflog、分支 reflog、已删分支恢复、amend 轨迹实测）；本次执行退出码为 0）：
+脚本放进临时目录隔离运行（git 2.45.2.windows.1（Git Bash 本地仓库：HEAD reflog、分支 reflog、已删分支恢复、amend 轨迹实测）），执行结果为退出码 0，输出内容原样贴在下面：
 
 ```text
 == 1. HEAD@{1} 与 main@{1} 的区别（切换分支后 HEAD 动而 main 分支指针没动） ==
@@ -201,3 +201,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步的对比非常鲜明：切去 `other` 分支提交一笔再切回 `main` 后，`HEAD@{1}` 指向的正是刚才在 `other` 分支上的那笔提交（`equals_other_tip=yes`）；而 `main@{1}` 报了 `exit=128`（`fatal: log for 'main' only has 1 entries`）——因为 `main` 分支指针本身自创建以来一次都没动过，只有切来切去的 `HEAD` 在动！这就是 `HEAD@{n}`（HEAD 移动史）和 `<分支>@{n}`（分支指针移动史）的本质区别。第 2 步把有独立提交（`feat: add lost feature precious commit`）但尚未合进 main 的分支 `feature-lost` 用 `branch -D` 强删：之后检查分支引用 `git rev-parse --verify` 返回 `128`（已不存在），执行 `git reflog show feature-lost` 同样返回 `128`（分支专属 reflog 已被一并删除）！但我们接着遍历 `git reflog --format='%H %gs'`（这是 HEAD 的全局日志，里面保留着 `commit: feat: add lost feature precious commit` 这条提交记录！）按提交说明匹配反查，成功找回了完整的丢失提交 SHA（`expected_matches=yes`），再执行 `git branch feature-lost <SHA>` 就干净地恢复了分支引用（`git show feature-lost:lost-feature.txt` 内容完整读回 `important lost work`）。第 3 步 `git reflog` 里还能清楚看到 `commit (amend):` 动作标签与 `checkout: moving from ...` 标签的区别——reflog 不光记 SHA，还用 `%gs` 记录了每一步「因为什么动作移动到了这里」，按说明搜事故原因特别好用。
+
+## 落地使用建议：选对场景用对工具
+
+reflog 是本地误操作的后悔药，但有效期有限、只在本地记录，用恢复时优先用新建分支而不是硬重置。
+
+- `reset --hard` 或误改分支指针后想退回几分钟前的位置：先用 `git reflog` 找到原 SHA，优先 `git branch recover-xxx <SHA>` 或 `git switch -c` 安全恢复指针。
+- 刚 amend 或 rebase 完发现改坏了：在 `git reflog` 里找动作标签（`commit (amend):` 或 `rebase` 前那条 checkout/commit 记录）就能精确找到改写前的 HEAD。
+- 分支被 `git branch -D` 强删后找不回来：别用 `git reflog show 分支名`（已随分支删除），去查完整的 `git reflog`（HEAD 日志）按提交说明找回尖端 SHA 再 `git branch` 重建。
+-  reflog 里找不到很久以前的提交（超过默认 30/90 天过期清理或手动跑过 `git gc --prune`）：不要继续翻本地，去看远端服务器/PR 历史或 CI 记录是否还留有该提交对象。

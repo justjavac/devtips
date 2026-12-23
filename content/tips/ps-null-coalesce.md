@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1.26100 / PowerShell 7.7.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell']
 ---
 
@@ -38,7 +38,7 @@ $result = if ([string]::IsNullOrWhiteSpace($val)) { 'default-value' } else { $va
 
 分别在 PowerShell 7.7.1 和 Windows PowerShell 5.1 中给 `$null` 变量取默认值：7.x 用原生 `??` 运算符，5.1 用 `if ($null -ne ...)` 判断，查看两者的输出结果。
 
-```bash
+```powershell
 $val = $null; $val ?? "fallback-ps7"   # 仅 PowerShell 7+
 ```
 
@@ -46,7 +46,7 @@ $val = $null; $val ?? "fallback-ps7"   # 仅 PowerShell 7+
 fallback-ps7
 ```
 
-```bash
+```powershell
 if ($null -ne $val) { $val } else { "fallback-ps51-compatible" }   # 5.1 兼容
 ```
 
@@ -173,7 +173,7 @@ foreach ($c in $cases) { Write-Output ("{0}={1}" -f $c.Name, $c.Out) }
 }
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：外层脚本在 PowerShell 7.7.1 执行，内部同时调用本机 powershell.exe（5.1）与 pwsh（7.7.1）双版本验证；本次执行退出码为 0）：
+这段输出由脚本在 外层脚本在 PowerShell 7.7.1 执行，内部同时调用本机 powershell.exe（5.1）与 pwsh（7.7.1）双版本验证 环境中真实运行产生，执行退出码为 0，各段数字均可与脚本中的断言对应：
 
 ```text
 ps5_exit=0 ps7_exit=0
@@ -196,3 +196,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 两组子进程输出 6 行完全一致，退出码都是 0（`ps5_exit=0 ps7_exit=0`）。重点看中间四行：`zero_preserved=0` 和 `false_preserved=False` 说明基于 `$null` 判断的 `Resolve-Setting` 不会把 `0` 或 `$false` 误当成「没填」而覆盖成默认值（`False` 是 PowerShell 把布尔 `$false` 插入字符串时的标准显示形式，传给后续 `-eq $false` 判断依然是布尔假值）；而 `blank_kept_null_only=[   ]` 对比 `blank_skipped_trimblank=env` 说明，是否把纯空白字符串视为「未配置」应该用显式开关 `-TrimBlank`（内部走 `[string]::IsNullOrWhiteSpace`）控制，而不是混进 `$null` 判断里偷偷改变行为。末尾的 PS 7 `??=` 实测也再次印证：`a` 从 `$null` 变成了 `ps7-init`，而 `b=0`、`c=False` 原封不动。
+
+## 什么时候选它，什么时候换别的
+
+`??` 只管 `$null`，这一点既是它的纯粹之处也是误用来源；要不要把空字符串、0、false 当「空」必须显式决定。
+
+- 只写 PowerShell 7 及以上环境的脚本：放心用 `$val ?? $default` 与 `$val ??= $default`，简洁且不覆盖 `0`、`$false`。
+- 脚本必须同时兼容 Windows 自带 PowerShell 5.1：不要写 `??`（5.1 整文件解析就会失败，包在版本判断 if 里也救不了），用 `if ($null -ne $val) { $val } else { ... }` 封装函数。
+- 处理环境变量或配置文件里的字符串：用户经常把变量设成空字符串 `""` 而不是删掉它，连空字符串也想走默认值时显式用 `[string]::IsNullOrWhiteSpace` 判断，不要依赖 `??`。
+- 写 `$x = Get-Config ?? 'default'` 报参数绑定错误：PowerShell 把 `??` 当成了命令参数，给命令调用加括号写成 `$x = (Get-Config) ?? 'default'`。

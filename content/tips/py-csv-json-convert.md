@@ -7,7 +7,7 @@ tools: ['python']
 toolVersion: 'Python 3.13.10 (Windows)'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['python', 'json']
 ---
 同事发来一份 Excel 另存为「UTF-8 CSV」的表格让你转成 JSON 接口数据，写了个 10 行脚本用 `csv.DictReader` 读出来转成 `json.dumps`——结果后端报错：第一个字段名匹配不上！打印出来一看，明明 CSV 里叫 `姓名` 的列，字典里的键却变成了看不见的怪东西。
@@ -216,7 +216,7 @@ with tempfile.TemporaryDirectory() as td:
     print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Python 3.13.10 (Windows)（标准库 csv / json，UTF-8 输出已显式重配）；本次执行退出码为 0）：
+在 Python 3.13.10 (Windows)（标准库 csv / json，UTF-8 输出已显式重配） 下完整执行上面脚本并跑完全部检查项，退出码 0；实际屏幕输出如下所示：
 
 ```text
 file1 encoding=utf-8-sig headers=["工号", "部门", "备注"]
@@ -228,3 +228,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 看第 1 组和第 2 组输出：`007` 被完整保留成字符串 `'007'`，而第 2 行的 `'12'` 被正常识别为整数 `12`——这就是「前导零编码保护」规则的作用。备注字段里的换行符 `\n` 和引号 `「引号」` 经 `csv.reader` 读取后原样保留在字符串内，没有被拆成两行或列错位。第 2 个文件 `excel_ansi_gbk.csv` 的 UTF-8 解码失败后回退到了 `gb18030` 成功读出 2 行中文（`encoding=gb18030`）。最有冲击力的是倒数第二行对照：同一个 3 列 CSV（`项目,金额,金额`），`csv.DictReader` 解析后字典只剩 **2 个键**（`dict_keys=2`），`金额` 的值直接变成了后一列的 `20`，前一行 `10` 无声丢失！而经过去重表头函数处理后得到 `['项目', '金额', '金额_2']`，两列金额 `10` 和 `20` 都完整保留。最后转成 JSON 字符串再读回也断言了与 Python 列表完全相等。
+
+## 实战中的取舍与相邻方案
+
+Excel 导出的 CSV 转 JSON 有两大暗礁：一是字节编码（BOM/GBK），二是「字符串转类型」时把编号前导零吃掉。
+
+- 输入来源是中文版 Excel 另存的 CSV：读取时写 `utf-8-sig` 去 BOM 并保留 `newline=""`；遇到纯 ANSI/GBK 老导出文件再回退 `gb18030`，并在日志里说明用了哪种编码。
+- 表头里有空格或重复列名（如两列都叫「备注」）：先用 `csv.reader` 拿原始行做列名清洗和重名去重，不要直接用 `DictReader` 导致后面的重复键把前面数据静默覆盖。
+- 包含工号、订单号、手机号、邮政编码列：强制按字符串保留（哪怕全是数字，像 `007` 这种带前导零的更不能转 int），只对明确的数量、金额字段做数值转换。
+- 输出的 JSON 要给程序接口消费：统一 `ensure_ascii=False` 写 UTF-8（无 BOM）文件；若只是给 Excel 里再打开 JSON 片段看中文，另说。

@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'troubleshooting']
 ---
 
@@ -194,7 +194,7 @@ echo "outside_repo_without_noindex_flag_exit=$RC_NO_FLAG (outside work tree git 
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 沙盒目录，非仓库环境对比文件与目录）；本次执行退出码为 0）：
+实测运行记录（git 2.45.2.windows.1（Git Bash 沙盒目录，非仓库环境对比文件与目录），退出码 0）——下面这段输出来自真实执行结果，可直接对照脚本各步逻辑看：
 
 ```text
 == 1. 目录对比退出码与 --numstat 统计变更文件数 ==
@@ -221,3 +221,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步 `--numstat` 输出了 **3 行**（`numstat_changed_lines=3`），完全排除了内容相同的 `same.txt`：文本文件显示新增/删除行数 `1 1`（路径写成 `{dirA => dirB}/app.conf` 花括号形式表示目录前缀映射）；二进制文件显示 `- -`（不统计文本行数）；新增文件显示 `1 0` 且路径显示 `/dev/null => dirB/sub/new-only.txt`。`--quiet` 在目录有差异时退出码为 `1`。第 3 步完全相同的两个目录 `--quiet` 退出码为 `0`。第 4 步是重点提醒：对比两个**不存在**的文件路径 `does-not-exist-1.txt` 和 `does-not-exist-2.txt`，stderr 输出 `error: Could not access 'does-not-exist-1.txt'`，退出码居然也是 `1`（`missing_path exit=1`）——所以自动化比对脚本千万别只凭 `$? -eq 1` 就判定「业务配置有差异」，一定先确认文件存在！第 5 步验证了我们在仓库外直接执行不带 `--no-index` 的 `git diff --quiet` 也能正常工作并返回 `0`（仓库外 Git 自动回退到 `--no-index` 模式）。
+
+## 实战中的取舍与相邻方案
+
+`git diff --no-index` 适合拿 Git 的 diff 展示能力去比对非仓库文件；退出码 1 的含义务必结合文件存在性判断。
+
+- 对比两个配置文件目录或环境快照（不在 Git 仓库里）：`git diff --no-index dirA dirB` 的彩色/上下文输出比 `fc` 或 `diff` 默认格式更清晰易读。
+- 脚本只关心两份文件是否完全一致：两边路径先确认存在后加 `--quiet`（相同返回 0），避免解析整段补丁文本。
+- 写「有差异就发告警」的自动化脚本：因为路径不存在报错实测也可能返回 `1`，一定要先 `test -f` 检查路径存在，或检查 stderr 是否含 `error:`。
+- 需要图形化逐行合并编辑冲突或手工挑改差异：用 VS Code 的 `code --diff a b` 或系统对比工具更顺手，命令行 diff 适合审阅与补丁生成。

@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1 / 7.7.1 (Windows)'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['network', 'powershell']
 ---
 Windows 电脑上同时有 Wi-Fi、有线网线、WSL 虚拟网卡、VPN 或代理软件 TUN 虚拟网卡时，你经常会困惑：「我现在访问一个网站，流量到底是从 Wi-Fi 出去的，还是被某条虚拟网卡半路截胡了？」
@@ -163,7 +163,7 @@ if ($loSrc.IPAddress -ne '127.0.0.1' -or -not $extSrc.IPAddress) { throw 'route 
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows PowerShell 5.1.26100（Get-NetRoute 与 Find-NetRoute 只读查询，不发网络报文）；本次执行退出码为 0）：
+为了确认上面代码可直接复现，在 Windows PowerShell 5.1.26100（Get-NetRoute 与 Find-NetRoute 只读查询，不发网络报文） 沙盒里完整跑了一次，退出码为 0，得到的输出是：
 
 ```text
 default_route_count=2
@@ -178,3 +178,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 输出把「最长前缀匹配」证明得明明白白：查网关 `198.18.0.2` 命中的是 **`198.18.0.0/30`**（前缀长度 30，接口 `Mihomo`），查物理网关 `192.168.1.1` 命中的是 **`192.168.1.0/24`**（前缀长度 24，接口 `WLAN`），它们的 `is_default_route` 全为 `False`——即使这两条默认路由本身 Metric 已经是 `0`，同网段/直连路由照样靠更长前缀压过默认路由！而访问外部测试 IP `203.0.113.77` 时没有更具体的静态路由，就落回了 `chosen_prefix=0.0.0.0/0` 默认路由，选中接口是 `Mihomo`、源 IP 是 `198.18.0.1`。回环地址则精确命中 `127.0.0.1/32` 走 `Loopback Pseudo-Interface 1`。同时脚本里 `src_ip_obj_type=MSFT_NetIPAddress` 再次印证了 `Find-NetRoute` 返回对象数组里同时包含源地址 CIM 对象与路由 CIM 对象：用属性名过滤拿 `DestinationPrefix` 后每一步都非空有效。整个脚本不发送任何网络数据包（连 `203.0.113.77` 也只是本地查表，完全不会真的向公网发包）。
+
+## 什么时候选它，什么时候换别的
+
+路由优先级先看最长前缀匹配，再看 RouteMetric + InterfaceMetric 之和；`0.0.0.0/0` 只是最后兜底的那一层。
+
+- 怀疑流量走错网卡：用 `Find-NetRoute -RemoteIPAddress <目标IP>` 直接看选中的 `DestinationPrefix` 与 `InterfaceAlias`，比盯着整张路由表推算准得多。
+- 调整双网卡默认出口优先级（如有线优先于 Wi-Fi）：调 `InterfaceMetric` 比盲目加 `0.0.0.0/0` 静态路由更干净，改之前先记录原值以便回退。
+- 公司内网 VPN 只接管特定内网网段：去查非 `0.0.0.0/0` 的路由前缀（如 `10.0.0.0/8`），默认路由没走 VPN 不代表内网分流没生效。
+- 只想临时给某次请求指定出口测试：不改系统路由表，用 `ping -S 源IP` 或 curl `--interface` 绑定源地址做一次性验证，测完即走不留系统配置变更。

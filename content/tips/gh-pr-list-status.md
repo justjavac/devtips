@@ -7,7 +7,7 @@ tools: ['gh']
 toolVersion: 'gh 2.89.0'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['github', 'cli']
 ---
 想快速看看某个开源项目最近有哪些 PR 在评审、某个仓库的 PR 有没有合并，不用打开浏览器翻 GitHub 网页——用 GitHub CLI 的 `gh pr list` 在终端里一秒就能拉出来，还能直接输出 JSON 交给脚本统计。
@@ -175,7 +175,7 @@ assert formatted == ["[Draft] #101 feat: cache layer", "#102 fix: null check"]
 print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：gh 2.89.0（真实执行 --help 与本地参数校验；CI 状态汇总用离线同构样本验证，未伪造联网 PR 数据）；本次执行退出码为 0）：
+将脚本丢进全新临时目录执行（gh 2.89.0（真实执行 --help 与本地参数校验；CI 状态汇总用离线同构样本验证，未伪造联网 PR 数据）），返回码 0，实测控制台输出整理如下：
 
 ```text
 pr_list_fields=46 pr_checks_fields=['bucket', 'completedAt', 'description', 'event', 'link', 'name', 'startedAt', 'state', 'workflow']
@@ -190,3 +190,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 实测从官方帮助里拿到了 `pr list` 的 46 个 JSON 字段和 `pr checks` 的 **9 个字段**（`bucket, completedAt, description, event, link, name, startedAt, state, workflow`）。最关键的一个发现来自 `gh pr checks --help` 里印出的官方退出码说明：`Additional exit codes: 8: Checks pending`——**当 CI 检查还在 pending 进行中时，`gh pr checks` 的退出码是 `8`（不是 0 也不是 1）！** 很多脚本写 `if gh pr checks ...; then 通过 else 失败`，会把「还在跑」误判成「CI 失败」（或者反过来如果只看非 1 码就误以为过了）。另外 `--json` 写错字段在 `gh pr list` 和 `gh pr checks` 里都以退出码 `1` 报 `Unknown JSON field`，本地立即拦截。样本汇总演示了 `--required` 的实际意义：当所有检查里包含 1 个失败的非必需 `security` 检查（或配置上的非门禁项）和 1 个进行中的检查时，全量汇总是 `FAILING`；但只统计必需检查 `ci-build`、`lint`（若都 pass）时状态就是 `PASSING`——这正是 `gh pr checks --required` 和 PR 合并门禁里「required checks」概念的精髓。文末 `[Draft]` 行前缀格式化也演示了 `--jq` 中 `if .isDraft then ... else ... end` 等价产出的内容。
+
+## 适用场景延伸与替代选择
+
+PR 列表和 CI 检查状态是两个维度，合在一起做门禁判断时要分清「进行中」与「失败」。
+
+- 想快速筛出未完成的草稿 PR 或某作者 PR：用 `--draft`（或 `--json isDraft` 过滤）和 `--author` 参数，比 `--jq` 全文匹配标题前缀更准。
+- 脚本门禁判断 CI 是否通过：注意 `gh pr checks` 在 pending 时有专属退出码 `8`（本机 `gh pr checks --help` 实测确认），要和失败退出码分开处理。
+- 只想看必需门禁检查不看非必需实验检查：加 `--required` 过滤，再配合 `--watch` 与 `--fail-fast` 做阻塞等待且遇红即退。
+- 批量分析一批 PR 的 CI 详情：用 `--json number,statusCheckRollup` 一次性拉结构化字段再统计，避免对每个 PR 循环调用 `gh pr checks` 触发 API 限流。

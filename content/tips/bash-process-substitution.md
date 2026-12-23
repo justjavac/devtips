@@ -7,7 +7,7 @@ tools: ['wsl']
 toolVersion: 'GNU bash 5.2.21 (WSL2)'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['wsl', 'bash']
 ---
 在 Linux / WSL 里想比较两个排序后的文件列表、或者比较两台机器目录清单的差异，常见做法是先各自落地成临时文件再比较：`cmd1 > /tmp/a.txt`、`cmd2 > /tmp/b.txt`、`diff /tmp/a.txt /tmp/b.txt`，最后还得记得 `rm` 清理临时文件。
@@ -133,7 +133,7 @@ echo "after_procsub_while n_procsub=$n_procsub (当前 shell 变量保留)"
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：WSL2 Ubuntu（GNU bash 5.2.21 / GNU coreutils）；本次执行退出码为 0）：
+我们在 WSL2 Ubuntu（GNU bash 5.2.21 / GNU coreutils） 下运行了上面的完整脚本，所有断言均通过（退出码 0），关键输出如下：
 
 ```text
 == 1. 进程替换给 comm 提供已排序流：两台机器软件包集合对比 ==
@@ -153,3 +153,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步的 `comm` 选项数字记法很容易背反：数字 `1`、`2`、`3` 分别代表「抑制第几列」，所以 `-12` 是抑制第 1、2 列、只输出第 3 列（两边共有，输出 `curl,node`），`-23` 是只留第 1 列（仅 `node01` 有的 `git,python3`），`-13` 是只留第 2 列（仅 `node02` 有的 `jq,uv`）。第 2 步说明为什么比较配置或清单集合时要先 `sort`：原文件顺序不同导致普通 `diff` 判定不同，但排序后 `set_equal=true`。第 3 步 `n_pipe=0` 对 `n_procsub=4` 是最直观的教训——凡是要在循环外使用循环里累加的变量，都不要用管道接 `while`，改用 `< <(...)`。
+
+## 什么时候选它，什么时候换别的
+
+进程替换适合一次性的命令输出对比和给当前 shell 循环喂数据，但别把它当成可长期保存的文件。
+
+- 比较两个命令的即时输出（如两个环境的包列表差异）：`diff <(cmd1) <(cmd2)` 最干净，不用手工建删临时文件。
+- 循环里统计计数且要在循环外使用结果：一定用 `while read ... done < <(cmd)`，避免管道子 shell 把变量累加吞掉。
+- 结果要给另一个独立脚本稍后再读、或写入大型中间结果：老老实实用 `mktemp` 落盘并配 `trap` 清理，避免 `/dev/fd` 随进程退出失效。
+- 脚本可能被 `sh script.sh` 调用：确认执行入口是 bash 再用 `<(...)`，面向 POSIX 通用 sh 的脚本保持传统临时文件写法。

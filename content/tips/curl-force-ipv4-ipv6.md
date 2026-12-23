@@ -7,7 +7,7 @@ tools: ['curl']
 toolVersion: 'curl 8.23.0 (Windows, Schannel)'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['curl', 'network']
 ---
 家里的宽带/公司网络同时有 IPv4 和 IPv6（双栈网络），但某个网站或 API 有时打开飞快、有时卡十几秒才打开——这种「时快时慢、偶发超时」的问题，十有八九跟 **IPv6 解析到了地址但链路不通，客户端先尝试 IPv6 等超时后才回退到 IPv4** 有关。
@@ -193,7 +193,7 @@ finally:
     s6.server_close()
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：curl 8.23.0 (Windows, Schannel) + 本地同端口双栈监听（127.0.0.1 与 ::1 独立 IPv6 套接字）；本次执行退出码为 0）：
+这段输出由脚本在 curl 8.23.0 (Windows, Schannel) + 本地同端口双栈监听（127.0.0.1 与 ::1 独立 IPv6 套接字） 环境中真实运行产生，执行退出码为 0，各段数字均可与脚本中的断言对应：
 
 ```text
 force_-4: exit=0 server_family=ipv4 remote_ip_reported=127.0.0.1
@@ -205,3 +205,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 所有断言在 curl 8.23.0 上真实通过：使用单条逗号分隔解析池 `--resolve dual.test:<端口>:127.0.0.1,[::1]` 时，`-4` 返回 `exit=0 server_family=ipv4 remote_ip_reported=127.0.0.1`，`-6` 返回 `exit=0 server_family=ipv6 remote_ip_reported=::1`——证明 `-4` 和 `-6` 不仅连接了对应 IP，服务端套接字协议族也严格匹配。紧跟着的对比实验证实了覆盖陷阱：如果改成两条独立的 `--resolve`（先 `dual.test:<端口>:[::1]` 再 `dual.test:<端口>:127.0.0.1`），`curl -6` 直接失败并返回 `exit=6`（`Could not resolve host: dual.test`）——因为第二条把第一条对 `dual.test:端口` 的解析记录覆盖掉了！纯 IPv4 映射下强制 `-6` 同样返回退出码 `6` 且响应体完全为空（`body_empty=True`）。最后不加 `-4`/`-6` 默认请求时 curl 从候选池里选中了 `::1`（`picked_family=ipv6`）。写验收脚本时建议像这里一样同时检查 curl 报告的 `%{remote_ip}` 和服务端看到的 `family`/`client_address`，避免「客户端以为连了 IPv6，结果被透明代理转到了 IPv4」的假阳性。
+
+## 使用建议与替代方案
+
+`-4` 与 `-6` 是双栈故障隔离的第一把手术刀：先把变量收敛到一个地址族，再判断问题在 DNS 还是在路由。
+
+- 家里宽带 IPv6 时通时不通、网页偶发慢几秒：分别用 `curl -4` 和 `curl -6` 对比同 URL 的 `time_connect`，确认是否 IPv6 优先但链路黑洞。
+- 内网纯 IPv4 服务器只想快速部署脚本：脚本里统一加 `-4` 消除 AAAA 查询和 Happy Eyeballs 等待开销；面向公网用户产品不要强行写死 `-4`。
+- 已配了 `--resolve` 给域名指定候选 IP：多 IP 写在同一条 `--resolve` 的逗号列表里，别拆成多条同键 `--resolve` 互相覆盖。
+- 需要长期让 curl 默认走 IPv4：写进个人 `~/.curlrc` 的 `ipv4` 配置行，比改别名或在几十处脚本里手补参数更好维护。

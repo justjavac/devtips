@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'git-workflow']
 ---
 多人在同一个仓库里开分支开发时，只看 `git log --oneline` 的一条直线列表，根本分不清哪几笔提交属于哪个分支、谁和谁在哪合并的。加上 `--graph` 参数，Git 会用 ASCII 字符直接在终端里画出**分支分叉与汇合的拓扑图**，不需要打开任何图形客户端（GitKraken、Git GUI 或网页）就能看懂分支走向。
@@ -155,7 +155,7 @@ echo "side_commits_excluded_from_first_parent=True"
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 本地仓库：2 个特性分支 --no-ff 合入主干的拓扑图）；本次执行退出码为 0）：
+下面是在 git 2.45.2.windows.1（Git Bash 本地仓库：2 个特性分支 --no-ff 合入主干的拓扑图） 环境实测执行这段脚本后的真实输出（进程正常结束，退出码 0）：
 
 ```text
 == 1. 完整拓扑 ASCII 分支图 ==
@@ -188,3 +188,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步 ASCII 图非常标准：`v2.0` 合并 `dev` 在最上方形成一条 `|\` 分叉线，`dev` 的 `D2`、`D1` 两笔侧支提交挂在左侧 `| *` 下；往下嵌套着 `merge: hotfix-b into main` 的第二处分叉 `|\ \`（竖线交叉处 `|/ ` 表示侧支历史在此并入主干），底部交汇于带 `tag: v1.0` 的初始提交。第 2 步 `--first-parent` 数字对比很直观：完整祖先历史共 `7` 笔提交（含 D1、D2、H1），而 `--first-parent` 只有 `4` 笔，打印出的 4 条 `[mainline]` 全部是主干上的合并提交和主线提交（`merge: dev into main`、`merge: hotfix-b into main`、`feat(api): mainline work`、`chore: base commit`），侧支内部的 `commit D1`、`commit D2` 完全没出现——发布复盘、写 CHANGELOG 时给 `git log` 加 `--first-parent` 可以只看每个版本合入了哪些 PR 而不陷入 PR 内部的零碎 wip 提交。第 3 步 `--simplify-by-decoration` 保留了 4 个节点（`v2.0`/main、`dev` 分支头 D2、`hotfix-b` 分支头 H1、`v1.0`），注意它**保留了分支尖端提交 D2 和 H1**，因为它们身上带着 `dev` 和 `hotfix-b` 分支引用（decoration），只省略了没有任何分支/tag 指向的中间提交。
+
+## 实战取舍：什么时候用这个方法，什么时候换
+
+ASCII 分支图是给人快速建立拓扑直觉的，分支一多它也会变乱，按目的选对视图比死记参数重要。
+
+- 排查「我的分支从哪分叉、合进了哪几个分支」：用 `git log --graph --oneline --decorate` 聚焦当前分支拓扑（别急着加 `--all` 把远程跟踪分支全画进来）。
+- 写月度/版本发布总结，只想看合入了哪些特性而不想陷入特性内部 wip 提交：加 `--first-parent` 只看主干合并线，配合 `--merges` 只列合并提交更清爽。
+- 写脚本解析历史或统计提交数：去掉 `--graph`（图线条符会混进文本列），用 `git log --format` 或 `git rev-list` 输出纯数据字段再处理。
+- 图里远程分支引用杂乱（已删分支还显示）：先跑 `git fetch --prune` 清理失效的远端跟踪引用，再重新画图，比肉眼忽略乱线省心。

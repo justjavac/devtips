@@ -7,7 +7,7 @@ tools: ['wsl']
 toolVersion: 'WSL 2.5.9.0 (kernel 6.6.87.2) / Ubuntu'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['wsl', 'performance', 'troubleshooting']
 ---
 
@@ -166,7 +166,7 @@ done
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：WSL 2.5.9.0 / Ubuntu（ext4 原生 /tmp 对比 DrvFS /mnt/d，预热后各测 3 轮）；本次执行退出码为 0）：
+下面是在 WSL 2.5.9.0 / Ubuntu（ext4 原生 /tmp 对比 DrvFS /mnt/d，预热后各测 3 轮） 环境实测执行这段脚本后的真实输出（进程正常结束，退出码 0）：
 
 ```text
 == 预热 1 轮后连续实测 3 轮（单位 ms，格式：write / stat / tar打包解包） ==
@@ -180,3 +180,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 看实测 3 轮的中位数数字对比非常悬殊：创建 300 个小文件 ext4 中位数只要 `8ms`，而 `/mnt/d` 要 `2125ms`（约 265 倍）；单次 `stat` 查 300 个文件 ext4 中位数 `4ms`，`/mnt/d` 中位数 `816ms`（约 204 倍）；打包并解包 tar 也从 `10ms` 涨到 `1953ms`（约 195 倍；其中第 1 轮 `/mnt/d` 写入耗时达 `3455ms`、读取 stat 达 `2764ms`，跨盘冷缓存波动也更大）。最有启发的是最后一组「把已有 300 个文件用 `cat` 拼成单流读」——内容总量完全相同（12900 字节），ext4 最好成绩只花 `7ms`，`/mnt/d` 依然要 `944ms`（约 135 倍）！这说明跨 9P 的瓶颈主要不在「顺序读字节带宽」，而在**每打开一个文件都要跨边界做一次查找与打开协商**。所以哪怕只是 `grep -r` 遍历几千个小文件都会很慢；真要拷大量小文件，在 Linux 侧打成一个 tar 流式写到目标盘、再在目标侧解包，通常比逐文件 cp 划算得多。
+
+## 方案对比与使用时机
+
+WSL 跨文件系统慢的根源是 9P 协议的文件打开/元数据往返成本，而不是磁盘本身读写慢——按文件数量优化最有效。
+
+- 用 Linux 工具链（gcc、npm、pytest、git）做日常编译测试：代码放在 WSL 自己的 ext4 家目录（`~/projects`），Windows 侧编辑器通过 `\\wsl$\Ubuntu\...` 访问，两边都快。
+- 代码必须留在 Windows 盘（如 D:\）由 Windows IDE 管理：减少在 WSL 里对该项目做全目录 `find`/`grep -r`/`git status` 频繁扫描，构建输出目录（target/node_modules）也放 Linux 侧或配缓存目录。
+- 需要在 ext4 与 `/mnt/d` 之间搬运大量小文件：先在源侧打成单个 tar 包再写单流到目标盘解包（减少 9P 单文件 open 协商次数），比逐文件 `cp -r` 快得多。
+- 在 `/mnt/d` 下遇到权限位/chmod 不生效或 git dubious ownership 报错：统一 Linux 用户身份，或在充分理解后配置 DrvFS `metadata` 挂载选项；不要为图方便直接 `chmod 777 -R` 整个项目目录。

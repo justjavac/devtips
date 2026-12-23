@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1 / 7.7.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell']
 ---
 
@@ -196,7 +196,7 @@ Write-Output ("original_defaults_name={0}" -f $defaults.Name)
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows PowerShell 5.1.26100（脚本同样兼容 PowerShell 7.7.1）；本次执行退出码为 0）：
+沙盒实测结果如下：运行环境为 Windows PowerShell 5.1.26100（脚本同样兼容 PowerShell 7.7.1），脚本完整执行后退出码为 0，输出文本未做内容改动：
 
 ```text
 == 1. 包装函数透传 $PSBoundParameters 并剔除包装器私有开关 ==
@@ -215,3 +215,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步 `Invoke-OuterWrapper` 收到 `-TraceMode` 后把它从转发哈希表剔除，下游只收到 `[ErrorAction,Name,Timeout]`（自动补上了 `-ErrorAction Stop`），`Force` 没传所以 `has_force_key=False`。第 2 步是关键对比：显式传 `Force=$false` 时 `inner` 打印 `Force=False has_force_key=True`，并且脚本专门断言了 `confirmed_false_switch_still_binds_key=True`——如果底层函数写的是 `if ($PSBoundParameters.ContainsKey("Force"))` 来决定是否启用强刷逻辑，传 `$false` 反而会触发强刷！第 4 步演示了「先复制默认参数哈希表、再用调用点覆盖值合并出第三张表」的安全写法，原始 `$defaults` 的 `Name` 依然是 `default-svc` 没被改动。
+
+## 方案对比与使用时机
+
+Splatting 把「构造参数」和「执行命令」解耦，参数越多、条件分支越多越能体现它的价值。
+
+- 命令参数超过 4 个或带多行字符串/路径：用哈希表 `@{}` splatting 展开，告别反引号续行（行尾空格就会引发续行失效的暗坑）。
+- 给包装函数透传 `$PSBoundParameters` 给内部命令：复制到新哈希表后剔除包装器自己私有的开关键再转发；注意 `-Switch:$false` 仍会把该键放进 `$PSBoundParameters`。
+- 给原生 exe（curl、git 等）传参数：哈希表 splatting 不适用，改用参数**数组** `@('--flag', $value)` 用 `@args` 散开，Windows 下也能安全传递含空格参数。
+- 简单 2 个参数的一行交互命令：直接 `-Name value` 写明了更省事，没必要为了形式统一硬套 splatting。

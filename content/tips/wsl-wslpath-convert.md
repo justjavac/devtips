@@ -7,7 +7,7 @@ tools: ['wsl']
 toolVersion: 'WSL 2.5.9.0 (Ubuntu wslpath)'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['wsl', 'bash']
 ---
 在 WSL 和 Windows 混写的脚本里，路径格式互转几乎每天都要碰到：Windows 路径是 `D:\Code\devtips`（盘符加反斜杠），传到 WSL 里要变成 `/mnt/d/Code/devtips`；反过来把 Linux 路径交给 Windows 程序（比如用 `notepad.exe` 打开一个 Linux 文件）又得转回 `\\wsl$\...` 或盘符路径。
@@ -150,7 +150,7 @@ echo "notepad_ready_arg_len=${#win_abs} exists_linux=$(test -f "$abs_u" && echo 
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：WSL 2.5.9.0 / Ubuntu（wslpath 实机测试）；本次执行退出码为 0）：
+实测运行记录（WSL 2.5.9.0 / Ubuntu（wslpath 实机测试），退出码 0）——下面这段输出来自真实执行结果，可直接对照脚本各步逻辑看：
 
 ```text
 == 1. 相对路径直接转换 vs -a 先转绝对路径 ==
@@ -176,3 +176,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 有几个结果和很多人想的不一样：第一，在 Linux 路径下 `wslpath -w` 直接传**相对路径**也能成功（`exit=0`），返回的是 `\\wsl.localhost\Ubuntu\tmp\...` 形式的 UNC 路径，因为 Linux 原生路径（如 `/tmp`）不在 `/mnt/<盘符>` 下时，Windows 要访问它就必须走 `\\wsl.localhost\` 网络共享路径！第 5 步这个路径长度是 74 字符，直接传给 Windows 程序即可访问 Linux 文件。第二，UNC 反向解析时 `\\wsl$\Ubuntu\...` 和 `\\wsl.localhost\Ubuntu\...` 都能正确转成 `/home/user/a.txt`（`exit=0`），而别的发行版前缀 `\\wsl$\Docker\...` 返回 `exit=1`——证明 `wslpath` 确实会校验当前发行版命名空间。第三，中文加空格的 Windows 路径 `C:\Users\测试 用户\Desktop\demo.txt` 往返转换后与原字符串完全一致，批量逐行读清单时只要用 `IFS= read -r` 就不会被 `Program Files` 里的空格拆断。
+
+## 使用建议与替代方案
+
+`wslpath` 是路径字符串翻译器，不负责检查文件是否存在；不同后缀参数决定 Windows 端拿到哪种盘符/UNC 格式。
+
+- 在 WSL 里要把当前 Linux 文件（如 `/tmp` 下文件）交给 Windows 记事本/资源管理器打开：用 `wslpath -w` 转成 `\\wsl.localhost\...` UNC 路径传给 `notepad.exe`，Windows 程序就能直接打开 ext4 里的文件。
+- 转换 `/mnt/c` 或 `/mnt/d` 下的文件给只认正斜杠的 Windows 程序：用 `wslpath -m` 得到 `C:/...` 混合模式路径，避免反斜杠被下游语言当转义符吃掉。
+- 脚本里拿到的是相对路径要转绝对 Windows 路径：先 `wslpath -a`（或直接拼 `$(realpath ...)`）确保是绝对路径再转；传给 Windows 程序前一律加引号保护含空格路径。
+- 遇到别的发行版 UNC 前缀（如把 `\\wsl$\Docker\...` 传给 Ubuntu 里的 `wslpath -u`）报错退出码 1：`wslpath` 只认当前发行版的 UNC 映射，跨发行版路径请在 Windows 侧处理或走 `/mnt` 盘符中转。

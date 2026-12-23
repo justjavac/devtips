@@ -7,7 +7,7 @@ tools: ['nodejs']
 toolVersion: 'Node.js v26.13.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['nodejs', 'json', 'cli']
 ---
 
@@ -153,7 +153,7 @@ if (rFile.stdout.trim() !== 'argv-file-mode') throw new Error('argv[2] after -- 
 console.log('ALL_ASSERTIONS_PASSED');
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Node.js v26.13.1（通过 spawnSync 派生 node -e 子进程实测 argv 与 stdin）；本次执行退出码为 0）：
+下面是在 Node.js v26.13.1（通过 spawnSync 派生 node -e 子进程实测 argv 与 stdin） 环境实测执行这段脚本后的真实输出（进程正常结束，退出码 0）：
 
 ```text
 filter_and_pluck_from_stdin: 0 alice,carol
@@ -166,3 +166,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 3 行输出拍下了 `process.argv` 的真面目：`node -e "..." -- first-arg "a b" --weird-flag` 执行后 `process.argv` 是 `["C:\Program Files\nodejs\node.exe", "first-arg", "a b", "--weird-flag"]`——注意两点：`--` 被 Node 消费掉了不在数组里；第一个用户参数落在 **`process.argv[1]`**（索引 1）而不是文件模式的索引 2，所以用 `process.argv[1]` 读取临时 JSON 文件路径准确拿到了 `argv-file-mode`。第 5、6 行对比 NDJSON 处理：直接 `JSON.parse(全部 stdin)` 遇到中间夹一行残缺 JSON 时整个进程退出码 `1` 全盘皆输；而改用 `readline` `for await (const line of rl)` 逐行 try/catch 后，得到 `{"ok":3,"bad":1,"maxMs":240}`——3 条好数据全部保留、1 条坏行被计数隔离，还顺手算出了最大耗时 240ms。处理几 GB 的生产日志时，这种流式逐行处理也不会一次性吃满内存。
+
+## 实战选型与边界补充
+
+本机没装 jq 时用 `node -e` 很灵活；但一旦过滤条件超过两三行，存成 `.mjs` 小脚本比塞进单行命令强得多。
+
+- 在已有 Node 环境的服务器或 CI 容器里临时抠 JSON 字段：不用装 jq，`node -e` 跨 Windows/Linux 都能跑（注意 Windows CMD 与 PowerShell 引号差异）。
+- 处理多行 NDJSON 日志文件：不要 `JSON.parse(整个文件)`，用 `node:readline` 逐行读取并逐行 try/catch，坏行跳过不报废整批，还不吃内存。
+- 单行代码要读用户传入的文件路径或参数：`node -e` 的用户参数从 `process.argv[1]` 开始（不是文件模式的 `[2]`），且建议代码后加 `--` 防 `--xxx` 参数被 Node 自身吃掉。
+- 团队每天都在用的固定查询（如查 package.json 某字段或转换配置）：写成仓库 `scripts/` 下的小工具文件，可测试、有类型提示、不受终端引号折磨。

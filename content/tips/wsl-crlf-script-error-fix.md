@@ -7,7 +7,7 @@ tools: ['wsl']
 toolVersion: 'WSL 2.5.9.0 (Ubuntu bash 5.2)'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['wsl', 'bash', 'troubleshooting']
 ---
 在 Windows 上用 VS Code、记事本写好了一个 `.sh` 脚本，拿到 WSL（或 Linux 服务器）里 `chmod +x` 后直接运行 `./run.sh`，结果终端报「找不到文件 / 找不到解释器」并返回退出码 **127**——可你明明 `ls` 看到这个文件就在那里！这种现象九成九是 **Windows 换行符（CRLF，`\r\n`）混进了脚本文件**导致的。
@@ -171,7 +171,7 @@ echo "remaining_crlf_files=$cr_left"
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：WSL 2.5.9.0 / Ubuntu（GNU bash 5.2.21，WSL 内原生 ext4 /tmp）；本次执行退出码为 0）：
+下面是真实跑出来的结果而非手写的示意：在 WSL 2.5.9.0 / Ubuntu（GNU bash 5.2.21，WSL 内原生 ext4 /tmp） 临时沙盒中执行该脚本退出码为 0，输出为：
 
 ```text
 == 1. 修复前逐个尝试直接执行（复现 127 与 BOM 行1异常） ==
@@ -199,3 +199,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步展示了非常有意思的真实差异：CRLF 脚本直接报 `exit=127 ... required file not found`；而带 UTF-8 BOM 的脚本在 bash 里执行时退出码居然是 `0`（内核不认 BOM 开头的 shebang 后回退给 bash，bash 报了一行 `﻿#!/bin/bash: No such file or directory` 后继续执行了第 2 行 `echo BOM_OK`）——也就是说 BOM 不会让脚本完全跑不了，但会在日志里留下一行诡异报错并污染 `stderr`，一旦调用方对 stderr 敏感或解释器是 Python 等非 bash 程序，后果完全不同。第 3 步用 Python `b.replace(b"\r\n", b"\n")` 而不是粗暴删除所有 `\r`，所以 `mixed.sh` 原本正确的 LF 行原样保留（字节数 46 变 44 只少了两个 CR），4 个脚本修复后全部以退出码 0 干净运行，`remaining_crlf_files=0`。
+
+## 实战中的取舍与相邻方案
+
+遇到 WSL 报 `required file not found`（127）先怀疑换行符 `\r`，其次怀疑 UTF-8 BOM，两者表现不同但常一起出现。
+
+- 偶尔一次把 Windows 写的脚本拷进 Linux 临时跑：用 `sed -i 's/\r$//' 脚本.sh` 或 Python 二进制 `b.replace(b'\r\n', b'\n')` 修一次即可（同时注意 `chmod +x`）。
+- 团队仓库里 Windows 开发者和 Linux/WSL 开发者共同维护 `.sh` 脚本：在仓库 `.gitattributes` 里写 `*.sh text eol=lf` 根治，并提交一次 `git add --renormalize .` 规范化历史索引。
+- 脚本里还有中文乱码或首行提示 `#!/bin/bash: No such file` 但后续行照样跑了：检查是否有 UTF-8 BOM（文件头 `EF BB BF`）在 shebang 前，一并剥成 UTF-8 无 BOM。
+- 用编辑器改换行最省事：VS Code 右下角状态栏点 `CRLF` 切换成 `LF` 再保存（并把工作区编辑器默认 `files.eol` 设为 `\n`），避免每次靠命令行补救。

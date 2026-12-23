@@ -7,7 +7,7 @@ tools: []
 toolVersion: 'Windows 11 内置 arp.exe'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['network', 'security']
 ---
 
@@ -154,7 +154,7 @@ if ($entries.Count -gt 0) {
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows PowerShell 5.1.26100 + Windows 11 内置 arp.exe（全程只读查询，未执行任何 arp 写/删操作）；本次执行退出码为 0）：
+实测运行记录（Windows PowerShell 5.1.26100 + Windows 11 内置 arp.exe（全程只读查询，未执行任何 arp 写/删操作），退出码 0）——下面这段输出来自真实执行结果，可直接对照脚本各步逻辑看：
 
 ```text
 arp_parsed_interfaces=3 arp_total_entries=17
@@ -171,3 +171,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 在 Windows PowerShell 5.1 上实测解析结果揭示了这张机器 ARP 表的真实面貌：共识别出 `3` 个接口分块、`17` 条 ARP 记录，其中 `dynamic=3`、`static=14`——而这 **14 条 static 记录全部被识别为广播/组播映射**（`broadcast_or_multicast_entries=14`），也就是说整张表真正有意义的局域网单播邻居只有 **3 条** dynamic 条目（WLAN 下的网关 `192.168.1.1`、另一台局域网设备 `192.168.1.108`，以及 WSL 虚拟网段下的 `172.20.2.220`，其 MAC 前缀 `00-15-5d` 正是微软 Hyper-V 虚拟网卡标准 OUI 前缀！）。网关交叉核对也很有代表性：系统里有两个默认网关，`198.18.0.2`（代理软件的 TUN 虚拟网关）`arp_entry_count=0`（不在 ARP 表里，因为虚拟三层隧道不需要 ARP），而物理 WLAN 网关 `192.168.1.1` 有精确 1 条记录且 MAC 为 `8c-a6-df-bb-5e-68`。最后 `Get-NetNeighbor` 过滤掉 `Unreachable` 后返回了 `46` 行（比 `arp -a` 的 17 行多）——因为 `Get-NetNeighbor` 还会列出处于 `Reachable`（仍可达但未最近使用）、`Stale`（缓存陈旧待确认）及 `Permanent` 等多种邻居状态的条目，而 `arp.exe` 显示的是经典缓存视图；做程序化监控时更推荐 `Get-NetNeighbor` 按 `State` 筛选（如 `-eq 'Reachable'`），字段结构化还不用写正则解析。
+
+## 实战中的取舍与相邻方案
+
+ARP 表反映的是二层链路的邻居缓存，适合快速看本机直连网段情况；跨网段或安全取证场景别只盯着它。
+
+- 日常排查网关 MAC 是否漂移：优先用 `arp -a` 或 `Get-NetNeighbor`，几秒内就能看清单播条目的类型和 MAC 变化。
+- 怀疑 ARP 欺骗需要实时告警时：单看一次静态快照不够，改用持续轮询脚本记录网关 MAC 变化时间线，或用专业抓包工具观察 Gratuitous ARP 频率。
+- 排查跨网段通信失败时：目标 IP 不在本机直连子网，ARP 表里本来就不会有目标主机条目，应转去查 `Get-NetRoute` 路由与网关连通性。
+- 脚本里要结构化读取邻居状态时：优先选 `Get-NetNeighbor` 而不是正则解析 `arp.exe`，前者能按 `Reachable` / `Stale` 状态精确过滤。

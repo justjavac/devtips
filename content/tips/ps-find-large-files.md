@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 7.7.1'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell', 'troubleshooting']
 ---
 C 盘空间告急，想知道某个项目或下载目录里到底是哪几个大文件吃掉了空间，不想为此专门下载 WizTree / TreeSize 这类 GUI 软件——Windows 自带的 PowerShell 用 `Get-ChildItem` 加 `Sort-Object` 和 `Measure-Object` 就能快速拉一份「最大文件排行榜」和总占用统计。
@@ -172,7 +172,7 @@ try {
 }
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1；本次执行退出码为 0）：
+这段输出由脚本在 PowerShell 7.7.1 环境中真实运行产生，执行退出码为 0，各段数字均可与脚本中的断言对应：
 
 ```text
 total_files=7 size_candidates=5 skipped_by_size=2
@@ -184,3 +184,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 输出里 `total_files=7 size_candidates=5 skipped_by_size=2` 说明两个独有尺寸的文件连哈希都没碰过，最终 `hash_calls=5` 精确等于候选数。更有说服力的是 4096 字节那一组：`c/same-size-other.bin` 大小同样是 4096 字节但内容不同，经过 SHA256 二次分组后被正确排除，没有和 `a/dup1.bin`、`b/copy of dup1.dat` 混在一起；最终只找出两组真重复（8192B 一组、4096B 一组），可安全回收的字节数是每组保留 1 份后的总和 `8192 + 4096 = 12288`（`total_reclaim_bytes=12288`）。末尾顺带演示了按 `LastWriteTime` 筛选超过 7 天未修改的清理候选，真正删除前建议先输出完整路径人工确认或导出 CSV。
+
+## 方案对比与使用时机
+
+找大文件只是磁盘清理的第一步，安全清理还需要去重确认、年龄判断和权限/链接边界意识。
+
+- 快速看某个盘/目录里最占空间的 Top N 文件：`Get-ChildItem -File -Recurse` 加 `-Filter` 按后缀预筛（比 `-Include` 快），排序后取前 N 个导出表格最直观。
+- 给目录做重复文件清理候选分析：先按 `Length` 分组只留 `Count -gt 1` 的候选再算哈希确认，避免大小相同内容不同的文件被误合并误删。
+- 全盘扫描系统盘或用户目录：加 `-ErrorAction SilentlyContinue` 跳过无权限系统目录，并留意 Junction/符号链接是否会导致跨盘重复统计或递归环路。
+- 清理下载目录或临时日志文件：把「超过 N 天未修改（`LastWriteTime`）」和「大小阈值」一起过滤，并先把候选路径导出 CSV 人工抽查后再执行删除。

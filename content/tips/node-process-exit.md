@@ -7,7 +7,7 @@ tools: ['nodejs']
 toolVersion: 'Node.js v26.13.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['nodejs', 'cli', 'troubleshooting']
 ---
 
@@ -175,7 +175,7 @@ try {
 }
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Node.js v26.13.1（Windows，子进程隔离运行验证退出码与落盘文件）；本次执行退出码为 0）：
+在临时沙盒中按原样执行上述脚本（Node.js v26.13.1（Windows，子进程隔离运行验证退出码与落盘文件）），运行正常结束（退出码 0），终端打印结果如下：
 
 ```text
 hard_process_exit exit_status=0 async_file_written=false stdout=[] sync_exit_hook=[exit-hook-ran code=0]
@@ -187,3 +187,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 两组对比实验结果干净利落：调用 `process.exit(0)` 的 `hard_process_exit`，子进程退出码确实是 `0`（外部看一切正常！），但 `async_file_written=false`、`stdout=[]`——30ms 后的异步写文件任务和 `console.log` 根本没机会跑！而只设 `process.exitCode = 0` 的 `soft_exitCode` 同样以退出码 `0` 结束，但 `async_file_written=true` 且打印出了 `async_delayed_task_finished`。更有启发的是最后一列 `sync_exit_hook`：**两种情况都成功执行了 `process.on("exit", ...)` 里的同步写文件**（都写入了 `exit-hook-ran code=0`）。这给了我们一条非常清晰的工程准则：① 常规错误用 `process.exitCode` 让事件循环排空异步任务；② 最后关头的兜底只能写在 `process.on("exit")` 的同步函数里；③ 当进程设了 `exitCode` 却不退出时，用 `process.getActiveResourcesInfo()` 查看挂着的句柄（实测挂着未清定时器时返回 `["Timeout"]`），非必要定时器加 `.unref()`（实测带 unref 的 5 秒 interval 在设 `process.exitCode=4` 后 30ms 内就放行进程以 4 退出了）。
+
+## 实战取舍：什么时候用这个方法，什么时候换
+
+Node CLI 默认应该让事件循环自然排空退出（`process.exitCode`），`process.exit()` 只留给极端卡死兜底。
+
+- CLI 命令正常或业务失败退出：只设置 `process.exitCode = 1`（或具体业务错误码），确保待写的报告文件、错误日志上报 Promise 有机会 `await` 完成。
+- 进程设了 `exitCode` 却迟迟不退出：用 `process.getActiveResourcesInfo()` 查残留句柄（未关 HTTP server、数据库池、定时器），主动关闭资源，而不是粗暴补一句 `process.exit()` 掩盖泄漏。
+- 兜底防挂死必须加硬超时强杀：给超时定时器加 `.unref()`（如 `const k = setTimeout(() => process.exit(1), 5000); k.unref()`），主流程正常完成后 `clearTimeout(k)`，避免定时器反过来阻止进程退出。
+- 必须在退出瞬间写一点紧急状态：放在 `process.on('exit', ...)` 回调里用**同步** API（如 `fs.writeFileSync`）执行；`exit` 回调里写异步任务永远不会执行。

@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'git-workflow']
 ---
 
@@ -173,7 +173,7 @@ echo "second_sha_changed=$([ "$SECOND_SHA" != "$HEAD_NOW" ] && echo yes || echo 
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 沙盒 + 本地 bare 远端仓库，禁用全局 hooks 与真实远程访问）；本次执行退出码为 0）：
+沙盒实测结果如下：运行环境为 git 2.45.2.windows.1（Git Bash 沙盒 + 本地 bare 远端仓库，禁用全局 hooks 与真实远程访问），脚本完整执行后退出码为 0，输出文本未做内容改动：
 
 ```text
 warning: You appear to have cloned an empty repository.
@@ -192,3 +192,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 每一步都有硬数字验证：补漏加 `config.json` 并改作者后，提交 SHA 从 `ce92f3efaf` 变成了 `eda21e1123`（`sha_changed=yes`），但 `git rev-list --count HEAD` 依然是 `1`（提交总数没变，旧提交被替换掉了），最新提交作者变成了 `Fixed Author <fixed@example.com>`，HEAD 树里包含 `app.txt,config.json` 两个文件。接着直接 `git push origin main`（不加 force）到本地 bare 远端，退出码为 `1`，输出 `! [rejected] main -> main (non-fast-forward)`——因为本地分支指针不再是从远端提交顺下来的直线后代。随后执行 `git push --force-with-lease origin main` 成功（`exit=0`），远端 `main` 的 SHA 与本地新 SHA 完全一致（`remote_matches_local=yes`）。最后再加一笔普通第二提交并 amend 它，确认提交总数稳定为 `2`、第二笔提交 SHA 改变而第一笔根提交历史保持不变——证明 `amend` 永远只替换链顶那一颗提交，绝不会自动改动更早的祖先提交（想改更早提交得用交互式 rebase）。
+
+## 使用建议与替代方案
+
+amend 是替换链顶那一颗提交最快捷的方式，但它的前提始终是「改写这段历史不会坑到别人」。
+
+- 刚提交完发现漏加一个文件或注释拼错字（还没 push）：`git commit --amend --no-edit` 最顺手，提交数不变、历史干净。
+- 改的是已经推送到团队共享分支的提交：别 amend，改用追加一笔修复提交或 `git revert`；公共分支被强推改写会给同事制造大量冲突。
+- 想改的是好几笔提交之前的某一笔（不是 HEAD）：用 `git commit --fixup=<SHA>` 配交互 rebase `--autosquash`，比连续多次 amend + reset 安全。
+- amend 后发现把不该提交的文件也带进去了：先 `git restore --staged <不该提交的文件>` 撤出暂存区再确认 `git status` 干净，而不是直接 `--amend` 叠加错误。

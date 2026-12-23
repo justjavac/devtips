@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'git-workflow']
 ---
 
@@ -87,7 +87,7 @@ git restore --staged staged.txt
 
 | 现象 / 报错信息 | 常见原因 | 处理方法 |
 |---|---|---|
-| 想先预览 git restore 会改哪些文件写了 `git restore --dry-run` 报 error: unknown option `dry-run'（本机实测退出码 129） | git restore 没有 --dry-run / -n 选项（与 git clean 不同！在 git restore 里传 --dry-run 会在参数解析阶段直接报 unknown option） | 恢复工作区前想预览差异先跑 `git diff <文件>`（看工作区相对暂存区的改动）；想恢复单个代码块而不整文件覆盖用交互式 `git restore -p <文件>`（--patch 逐块确认 y/n） |
+| 想先预览 git restore 会改哪些文件写了 `git restore --dry-run` 报 `error: unknown option`（本机实测退出码 129） | git restore 没有 --dry-run / -n 选项（与 git clean 不同！在 git restore 里传 --dry-run 会在参数解析阶段直接报 unknown option） | 恢复工作区前想预览差异先跑 `git diff <文件>`（看工作区相对暂存区的改动）；想恢复单个代码块而不整文件覆盖用交互式 `git restore -p <文件>`（--patch 逐块确认 y/n） |
 | 执行 `git restore <文件>` 后工作区文件没变回上次 commit，而是变成了「暂存区的样子」 | git restore 不加 `--source` 时默认从「暂存区（Index）」恢复工作区！如果之前 git add 过旧版本，HEAD 又前进了一步，默认 restore 恢复的是暂存区内容而不是 HEAD | 明确指定来源提交：`git restore --source=HEAD <文件>` 才是把磁盘工作区恢复成当前 HEAD 提交的样子；同理要恢复暂存区到 HEAD 写 `git restore --staged <文件>`（--staged 默认 source 就是 HEAD） |
 | `git restore --source=旧提交 --staged --worktree 文件` 执行后 git status 显示大写 M 在第一列，以为还有未保存修改 | 读懂 git status --short 两列状态码 XY：第 1 列 X 是「暂存区 vs HEAD」的差异，第 2 列 Y 是「工作区 vs 暂存区」的差异。当你从旧提交同时恢复两层后，工作区==暂存区（第 2 列为空格），但这两层都与较新的 HEAD 不同（第 1 列是 M，表示一笔已暂存的相对 HEAD 修改） | 下方第 2 步实测完美演示了这个状态流转：只改工作区显示 ` M`，同时改两层显示 `M ` 且 `git diff`（工作区对暂存区）为空；想让状态全干净就再 `git restore --source=HEAD --staged --worktree <文件>` |
 | 对一个从未 add 过的新文件执行 `git restore 文件` 报错 pathspec did not match，或者以为 `git restore --staged` 会把文件删掉 | `git restore` 只认识 Git 索引/提交里存在的路径：对未跟踪文件执行工作区恢复直接报 `error: pathspec ... did not match any file(s) known to git`（实测退出码 1 且文件原样保留）；而 `--staged` 把「刚 add 的新文件」撤出暂存区后，它会变成 `??` 未跟踪文件，**磁盘文件不会被删除** | 取消暂存新建文件放心用 `git restore --staged <新文件>`（磁盘内容 100% 保留）；要删未跟踪垃圾文件请用资源管理器或先确认内容无用后手动删除，不要指望 restore 替你删文件 |
@@ -178,7 +178,7 @@ echo "other_restored=$(cat other.txt) brand_new_untouched=$(cat brand-new.txt)"
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 本地仓库，专门验证 restore 两层标志组合与报错边界）；本次执行退出码为 0）：
+下面是在 git 2.45.2.windows.1（Git Bash 本地仓库，专门验证 restore 两层标志组合与报错边界） 环境实测执行这段脚本后的真实输出（进程正常结束，退出码 0）：
 
 ```text
 == 1. 验证 git restore 没有 --dry-run 选项（本机实测） ==
@@ -198,3 +198,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步证实：`git restore --dry-run code.txt` 返回 `exit=129`，错误原文是 ``error: unknown option `dry-run'``，文件内容保持 `version-2` 未被触碰。第 2 步三组状态对照是理解 `git status --short` 的最佳教材：① 只执行 `git restore --source=v1 code.txt`（默认只动工作区，来源指定为旧版 v1），此时工作区是 `version-1`、暂存区还是 `HEAD(v2)`，所以状态是 `[ M code.txt]`（第 2 列 M：工作区比暂存区旧/不同）且 `staged_diff_empty=yes`；② 加 `--staged --worktree` 同时恢复两层后，工作区与暂存区内容完全一致（`worktree_vs_index_diff_lines=0`），但因为两者都是旧版 `v1` 而 `HEAD` 是 `v2`，`git status --short` 变成了 `M  code.txt`（第 1 列 M：暂存区相对 HEAD 有一笔「改回 v1」的已暂存修改！）——很多老手用 `git checkout HEAD~1 -- file` 其实就是触发了这个 `M ` 状态；③ 再执行 `--source=HEAD --staged --worktree` 让三层归位，`git status --porcelain` 彻底变空。第 3 步新建文件 `brand-new.txt` 经 `add` 后执行 `--staged` 撤出，状态变成 `??` 而磁盘内容完整保留；第 4 步对未跟踪 `untracked.txt` 执行普通 restore 报 `exit=1`（`did not match any file(s) known to git`）且文件仍在磁盘上——restore 不会删未跟踪文件。
+
+## 实战中的取舍与相邻方案
+
+`git restore` 把旧版 `checkout` 里「恢复工作区」和「恢复暂存区」两件事拆成了显式开关，关键是用前看清 `--source` 默认值。
+
+- 只是不想 `git add` 了想取消暂存但保留代码修改：`git restore --staged <文件>` 只动索引，工作区原样保留，最安全常用。
+- 想把工作区文件恢复成最近一次 commit 的样子（丢弃本地未保存修改）：必须显式加 `--source=HEAD`（或 `git checkout -- <文件>`），因为默认无 `--source` 时是从暂存区恢复。
+- 想把某个文件恢复到历史某个旧版本并同时放进暂存区：写 `git restore --source=<旧SHA> --staged --worktree <文件>`；恢复后相对新 HEAD 会显示为已暂存修改（`M `），符合预期。
+- 只想恢复文件里某几段代码而不整文件覆盖：用 `git restore -p`（patch 模式逐块选择 y/n）；想「先预览会改啥」别找 `--dry-run`（它不支持），先看 `git diff`。

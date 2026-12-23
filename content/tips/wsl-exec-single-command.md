@@ -7,7 +7,7 @@ tools: ['wsl']
 toolVersion: 'WSL 2.5.9.0'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['wsl']
 ---
 
@@ -184,7 +184,7 @@ try {
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1 调用本机 WSL 2.5.9.0（Ubuntu 发行版）；本次执行退出码为 0）：
+将脚本丢进全新临时目录执行（PowerShell 7.7.1 调用本机 WSL 2.5.9.0（Ubuntu 发行版）），返回码 0，实测控制台输出整理如下：
 
 ```text
 == 1. 显式 -d 指定发行版与 -e 不走登录 shell ==
@@ -202,3 +202,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 2 步是本机实测最打脸直觉的一行：`--cd ~`（不加引号）落到 `/mnt/c/Users/justj`，而 `--cd '~'`（加单引号）落到 `/home/ubuntu`——因为 `~` 是在 Windows 侧被 PowerShell 展开后才交给 `wsl.exe` 的。第 3 步 `WSLENV` 表现完美：Windows 侧把 `DEV_TIPS_WIN_DIR` 设为 `D:\Cache\temp\wslcd-...` 并打上 `/p` 标志后，Linux 里读到的已经是自动转换好的 `/mnt/d/...` 路径（`wslenv_path_translated=True`），普通字符串变量 `DEV_TIPS_FLAG` 也原样送达。第 4 步 `bash -c "exit 42"` 让 PowerShell 的 `$LASTEXITCODE` 精确变成 `42`，`exit 0` 则是 `0`，所以 Windows 侧完全可以靠 `$LASTEXITCODE` 判断 Linux 命令成败。第 5 步验证 WSL 双向互操作正常，在 Linux bash 里调用 `cmd.exe` 输出 `interop-ok` 并成功传回。
+
+## 落地使用建议：选对场景用对工具
+
+从 Windows 调 WSL 一行命令，把「PowerShell 先处理一遍参数」和「WSL 再处理一遍参数」想清楚就不会踩引号坑。
+
+- 在脚本里固定调用某个发行版执行 Linux 工具：写 `wsl -d Ubuntu -e <程序> <参数>` 用 `-e` 显式指定可执行文件（不经过登录 shell 初始化），参数逐个传数组元素最安全。
+- 需要在 Linux 特定目录执行一串 bash 命令：用 `wsl -d Ubuntu --cd 目录 -e bash -c '命令串'`（bash 命令串外层在 PowerShell 里用单引号包，防止 `$变量` 被 PowerShell 提前展开）。
+- 想把 Windows 路径参数自动转成 `/mnt/...` 传给 WSL 命令：利用 `WSLENV` 环境变量的 `/p` 路径转换标志，比自己手写正则替换盘符可靠得多（注意它依赖 wsl 进程继承环境变量）。
+- 在 PowerShell 里解析 `wsl -l -v` 等 wsl 内置查询输出乱码：这些内置命令输出 UTF-16LE，用指定 `StandardOutputEncoding = Unicode` 的 Process 捕获；而 `wsl -e <Linux命令>` 输出的是 Linux 原始字节流，处理方式不一样。

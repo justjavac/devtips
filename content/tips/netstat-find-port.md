@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'Windows 11 netstat / PowerShell 5.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['network', 'troubleshooting']
 ---
 
@@ -226,7 +226,7 @@ if ($stillListenTcp.Count -ne 0 -or $stillUdp.Count -ne 0) { throw 'closed socke
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows PowerShell 5.1.26100 + 系统 netstat.exe（同时自建 TCP 与 UDP 套接字验证解析器准确性）；本次执行退出码为 0）：
+将脚本丢进全新临时目录执行（Windows PowerShell 5.1.26100 + 系统 netstat.exe（同时自建 TCP 与 UDP 套接字验证解析器准确性）），返回码 0，实测控制台输出整理如下：
 
 ```text
 netstat_parsed_total=1710 tcp_listening_count=67 udp_datagram_rows_count=87
@@ -239,3 +239,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 这台机器当时 `netstat -ano` 解析出了 `1710` 行 TCP/UDP 记录（其中 `LISTENING` 只有 `67` 条，UDP 数据报行 `87` 条——剩下 1500 多行大多是浏览器和代理产生的 `TIME_WAIT`/`ESTABLISHED` 连接，所以直接肉眼翻 netstat 才会那么痛苦！用 `Where-Object State -eq LISTENING` 过滤后立刻清爽）。我们自建的 TCP 监听端口（`12320`）被解析器准确找到，PID 与当前 PowerShell `$PID` 完全一致（`pid_matches_current_powershell=True`），对应进程名查询结果是 `powershell`；自建的 UDP 端口（`65354`）也在 UDP 分组里按同一规则找到了且 PID 匹配（尽管 UDP 行没有 `LISTENING` 状态词，解析器给 UDP 单独标了协议状态 `UDP`）。进程已不存在的模拟场景（PID `999999`）在 `Get-Process -ErrorAction SilentlyContinue` 配合下安全返回了 `<exited-or-no-such-pid>` 占位符。最后关闭 TCP 与 UDP 套接字等待 250ms 后再跑一遍 `netstat -ano` 解析，两个端口剩余的 `LISTENING` 和 UDP 记录数都为 `0`——证明脚本闭环干净、测试端口完全释放。
+
+## 实战取舍：什么时候用这个方法，什么时候换
+
+端口被占用排查的第一要务是「查准是谁」而不是「赶紧杀掉」，杀错系统进程比端口冲突代价大得多。
+
+- 临时在终端里查 8080 被谁监听：一条 `netstat -ano` 过滤状态再查 PID 最通用，不依赖特定 PowerShell 模块版本；Win10/11 日常更推荐 `Get-NetTCPConnection` 直接出对象。
+- 批量列出本机监听端口并附上进程名表格：先 `Group-Object OwningProcess` 或预建 PID→进程名缓存字典再 `Get-Process -ErrorAction SilentlyContinue`，避免几百次重复进程查询。
+- 查到 PID 是 `4`（System）或 `svchost.exe`（系统服务宿主）：千万不要直接 `Stop-Process -Force` 杀宿主，先用 `tasklist /svc /FI "PID eq ..."` 或查 `Win32_Process` 命令行确认具体服务。
+- 查到占用的是自己的僵尸开发进程想结束：普通 `Stop-Process -Id` 优先温和终止，确认未响应后再加 `-Force`；结束后再复查一次该端口状态确认释放。

@@ -7,7 +7,7 @@ tools: []
 toolVersion: 'Windows 11 tracert.exe'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['network', 'troubleshooting']
 ---
 怀疑网络慢是「运营商中间链路绕路」或「某一跳路由器卡了」时，Windows 自带的 `tracert`（traceroute，路由跟踪）是最常用的工具——它能列出从你电脑到目标服务器之间经过的每一跳节点 IP 和延迟时间。
@@ -157,7 +157,7 @@ if gw:
 print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows 11 tracert.exe（Python 调用系统真实 tracert，解析本机中文输出 GBK 与「毫秒/请求超时」文本）；本次执行退出码为 0）：
+实测环境为 Windows 11 tracert.exe（Python 调用系统真实 tracert，解析本机中文输出 GBK 与「毫秒/请求超时」文本）。脚本在隔离沙盒中执行并以退出码 0 结束，运行结果原样记录如下：
 
 ```text
 loopback_tracert exit=0 hop_lines_count=1 max_hop_number=1 trace_completed=True max_hops_respected=True saw_127_0_0_1=True
@@ -172,3 +172,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 三组结果全部真实命中预期：① 回环跟踪 `tracert -d -h 4 -w 500 127.0.0.1` 退出码 `0`，只产生 **1 行**跳记录（`max_hop_number=1` ≤ 4），完成标志 `trace_completed=True`，原始行是 `1    <1 毫秒   <1 毫秒   <1 毫秒 127.0.0.1`——解析器正确把 `<1 毫秒` 提取成了数值（`rtts_ms=[1, 1, 1]`），IP 精确解析出 `127.0.0.1`。② 强制上限测试 `tracert -d -h 2 -w 300 192.0.2.254` 只输出了 **2 行**跳记录（`max_hop_number=2` 严格不超上限 `hops_within_cap=True`），两行原始文本都是 `*        *        *     请求超时。`（`has_timeout_star=True`），而 `tracert` 进程退出码依然是 **`0`**——又一次证明 Windows 网络命令行工具超时不能用退出码判断！③ 动态查出物理局域网网关为 `192.168.1.1`，跟踪它同样是 **1 跳直达**（`hop 1` 的 IP 就是 `192.168.1.1`，`reached_gateway=True`、`completed=True`、延迟 `<1 毫秒`）。把第③组与正文对比记忆就能秒分真假「一跳直达」：真实直连网关的 1 跳显示的地址是网关自己的私网地址（`192.168.1.1`），而代理 TUN 把公网目标压缩成假 1 跳时显示的地址直接就是远端的公网 IP 本身。
+
+## 使用建议与替代方案
+
+`tracert` 看的是「数据包路径上的三层节点」，中间节点不回 ICMP 超时星号并不等于断点就在这里。
+
+- 怀疑跨网段路径绕路或某段链路延迟突增：用 `tracert -d`（不反查域名省时间）看哪一跳开始延迟明显跳升并持续到后面各跳；若只有某一跳高后面又降回去通常是该路由器 ICMP 限速而非转发瓶颈。
+- 在中文 Windows 上写脚本解析延迟数值：正则要兼容 `<1 毫秒`（中文单位）与英文 `<1 ms`，且 `tracert` 全程超时或中途超时也返回退出码 0，需检查最后一跳 IP 与 `Trace complete`/`跟踪完成` 标志。
+- 控制排查耗时：用 `-h` 限制最大跳数、`-w` 调小每跳超时（注意 Windows `-w` 单位是毫秒，如 500~1000，别写成 1 或 2 导致全超时）。
+- 开着代理 TUN 看到公网 IP 只 1 跳且第 1 跳显示的就是目标公网 IP：这是本地虚拟网卡终结了 ICMP 探测，不是真实物理路由只有一跳；要看真实网关路径先暂停 TUN 再跑 tracert。

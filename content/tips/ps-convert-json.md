@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1.26100 / PowerShell 7.7.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell', 'json', 'troubleshooting']
 ---
 
@@ -23,11 +23,13 @@ pwsh -File test-json.ps1   # PowerShell 7.7.1
 
 ```text
 default:
-����: ���ɵ� JSON �ѽضϣ���Ϊ���л��ѳ������õ���� 2��
+警告: 生成的 JSON 已截断，因为序列化已超过设置的深度 2。
 {"l1":{"l2":{"l3":"System.Collections.Hashtable"}}}
 -Depth 5:
 {"l1":{"l2":{"l3":{"l4":"deep"}}}}
 ```
+
+补充一个编码细节：PowerShell 7 的这条中文警告走主机消息流输出，重定向到外部管道时若按系统 GBK 代码页编码/解码不匹配就会出现乱码方块；在脚本开头加 `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` 或按系统代码页正确解码后，就能看到上面这行干净的警告原文（本次已用 UTF-8 干净输出重新生成下方截图）。
 
 ```powershell
 powershell -File test-json.ps1   # Windows PowerShell 5.1
@@ -123,7 +125,7 @@ Write-Output "depth3=$depth3"
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1；本次执行退出码为 0）：
+这段输出由脚本在 PowerShell 7.7.1 环境中真实运行产生，执行退出码为 0，各段数字均可与脚本中的断言对应：
 
 ```text
 pipeline_default="only-one"
@@ -139,3 +141,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 有几个结果和很多人印象中的「PS 7 行为」不一样，全部来自上面 7.7.1 的真实输出：第一，`json_default` 原样保留了中文和 `<tag>`，只有显式加 `-EscapeHandling EscapeHtml` 才把 `<` 和 `>` 变成了 `\u003c` 和 `\u003e`，而两种写法经 `ConvertFrom-Json` 读回后都能还原出 `中文 <tag>`；第二，`port: 0` 这种小整数在 PS 7.7 里也是 `Int64`（`port_type=Int64`），不是 `Int32`；第三，`-AsHashtable` 返回的是 `OrderedHashtable`，但它实现了 `IDictionary` 接口，所以函数形参写 `[System.Collections.IDictionary]` 就能同时兼容 5.1 的普通 Hashtable 和 7.5+ 的 OrderedHashtable。注意 `-AsArray` 和 `-EscapeHandling` 都是 PowerShell 7 专属参数，5.1 的 `ConvertTo-Json` 不认识它们。
+
+## 实战取舍：什么时候用这个方法，什么时候换
+
+`ConvertTo-Json` 的问题几乎都出在「默认参数不够明确」上：显式给足深度、明确数组形态和文件编码就能避开 90% 的坑。
+
+- 序列化嵌套配置或 API payload 发接口：固定显式写 `-Depth 10 -Compress`，PS 7 下遇到单元素数组要保数组形态时再加 `-AsArray` 或用 `, $arr` 包裹输入。
+- 在 Windows PowerShell 5.1 上跑不想漏掉深层对象：5.1 的 `ConvertTo-Json` 连深度截断警告都不打印（7.x 会警告），静默把嵌套表变成类型名字符串更隐蔽，跨版本测试时一定要看最终 JSON 结构。
+- 反序列化外部 JSON 后按键名灵活读取：PS 7 用 `ConvertFrom-Json -AsHashtable`（返回实现 `IDictionary` 的 OrderedHashtable，参数标注用 `[System.Collections.IDictionary]`），PS 5.1 不支持 `-AsHashtable` 则按 PSCustomObject 属性访问。
+- 把 JSON 写文件给 Linux/Node/Python 程序读：写 UTF-8 无 BOM（PS 7 用 `Set-Content -Encoding utf8NoBom`，通用写法用 `[IO.File]::WriteAllText` 配 UTF8Encoding(false)），避开 5.1 默认 UTF-16 和 BOM 坑。

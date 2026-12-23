@@ -7,7 +7,7 @@ tools: ['python']
 toolVersion: 'Python 3.13.10 (Windows)'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['python', 'http']
 ---
 很多 Python 代码原本是用同步库（比如 `urllib.request` 或老的同步 SDK）写的，一次要请求好几个互不依赖的接口，顺序写 `for` 循环一个个请求时总耗时是「所有接口延迟相加」。改成异步并发最简单的办法不是重写第三方库，而是用标准库自带的 **`asyncio.to_thread`**：它能把一个普通的同步阻塞函数包装成可以 `await` 的协程任务交给后台线程池去跑。
@@ -182,7 +182,7 @@ async def main():
 asyncio.run(main())
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Python 3.13.10 (Windows)（asyncio.to_thread + Semaphore + gather）；本次执行退出码为 0）：
+实测环境为 Python 3.13.10 (Windows)（asyncio.to_thread + Semaphore + gather）。脚本在隔离沙盒中执行并以退出码 0 结束，运行结果原样记录如下：
 
 ```text
 limited_concurrency n=10 limit=4 elapsed_ms=501.1 peak_inflight=4 ok=8 err=2
@@ -194,3 +194,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 结果数字非常干净：10 个任务、每个耗时 150ms，在 `Semaphore(4)` 限制下 3 波跑完（4 + 4 + 2），总耗时 `501.1ms`（对比 10 个串行约 1500ms 提速约 3 倍），同时实测在途峰值 `peak_inflight=4`——分毫不差，一个都没超。注入失败的是编号 2 和 7 两个任务，`return_exceptions=True` 下它们没有打断其他 8 个任务，而是作为 `RuntimeError` 对象留在结果数组里被单独统计为 `err=2`、`ok=8`。最后两行对照默认 `gather`：不带 `return_exceptions=True` 时，50ms 处第 2 号任务一抛异常，整个 `await gather` 立刻抛出 `RuntimeError`（`elapsed_ms=51.0`）不再等其他分支。这组实测也再次强调：`to_thread` 适用于 `time.sleep` 代表的这类 I/O 等待型阻塞，如果是纯 Python 重 CPU 计算，请换 `ProcessPoolExecutor` 走多进程绕开 GIL。
+
+## 实战选型与边界补充
+
+`asyncio.to_thread` 是让同步阻塞库「不卡事件循环」的桥，不是把所有 Python 任务都变快的魔法棒。
+
+- 调用的同步库只做网络请求、文件读写或外部命令等待（I/O 阻塞）：用 `asyncio.to_thread` 包进 `gather` 能立刻拿到接近并发连接数的提速，不必为了 asyncio 重写第三方客户端。
+- 任务量很大（上千个并发）时：必须配 `asyncio.Semaphore(N)` 限制同时在飞的任务数，否则超出线程池容量的任务在队列堆积、外部服务也会被打爆。
+- 批量任务允许部分失败：用 `gather(..., return_exceptions=True)` 收集后把返回值与 `BaseException` 实例分开处理；强依赖所有任务成功的场景用默认 gather 让错误尽早暴露（或配 `asyncio.TaskGroup` 严格取消）。
+- 任务是纯 Python CPU 密集计算（如大矩阵运算、纯 Python 图像处理）：受 GIL 限制 `to_thread` 基本不提速，改用 `ProcessPoolExecutor` 通过 `loop.run_in_executor(pool, ...)` 跑多进程。

@@ -7,7 +7,7 @@ tools: ['curl']
 toolVersion: 'curl 8.23.0 (Windows, Schannel)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['curl', 'network', 'troubleshooting']
 ---
 
@@ -198,7 +198,7 @@ finally:
     server.server_close()
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：curl 8.23.0 (Windows, Schannel) + 本地 302→200 回环服务（分离捕获 stdout 与 stderr）；本次执行退出码为 0）：
+在临时沙盒中按原样执行上述脚本（curl 8.23.0 (Windows, Schannel) + 本地 302→200 回环服务（分离捕获 stdout 与 stderr）），运行正常结束（退出码 0），终端打印结果如下：
 
 ```text
 stream_split_proof stdout_when_-o_is_body_to_file stdout_lines=0 body_file_is_pure_json=True has_http_header_in_body=False
@@ -229,3 +229,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 实测输出给了几个非常硬核的事实：第一，加了 `-o body.json` 后，curl 的标准输出是空的（`stdout_lines=0`），`body.json` 文件内容是纯净的 `{"ok":true,"stage":"final"}` JSON（不含 `HTTP/` 头），而 stderr 里解析出了 `12` 行 `* ` 信息行、`14` 行 `> ` 发送行、`13` 行 `< ` 接收行（发送行多出的 12 行是两跳的请求头）。跳转链路上 `> GET` 精确为 `2` 行、`< HTTP/` 状态行精确为 `2` 行（第一跳 `< HTTP/1.0 302 Found`、第二跳 `200 OK`）。第二，凭证泄露检查三项全部为 `True`：原始 stderr 里完整包含了 `Bearer token-SUPER-SECRET-999`、`my-cookie-plain-abc123` 以及服务端 `Set-Cookie` 里的 `srv-secret-cookie-777`——原文一字未遮！文章代码块里展示的样例日志之所以显示 `<REDACTED-AUTH>`，是脚本在打印展示前主动替换了密钥（脚本注释和代码里写明了这一步是打印前主动脱敏），而不是 curl 自动脱敏。第三，`--trace-time` 时间戳格式是 6 位微秒（样例 `21:34:49.501000`），配合 `-s` 关闭进度条后 18 行非空输出全部带标准时间戳前缀，可以直接用行首时间做相邻事件差值算出精确的建连耗时和首包等待间隔。
+
+## 使用建议与替代方案
+
+`-v` 适合人眼读单次请求链路；要写自动化排障报告或分享日志时，先考虑脱敏与结构化输出。
+
+- 第一次定位「请求到底卡在哪一步」：直接 `-v -o NUL` 看 `*` 连接行与 `>` / `<` 头行，比盲猜 DNS、代理或证书问题快得多。
+- 要把排障日志发给同事或外部支持：把 `Authorization`、`Cookie`、`Set-Cookie` 值全部手动替换后再贴出去——本机实测 curl `-v` 对这些敏感值完全明文打印。
+- 想量化每阶段耗时并自动告警：用 `-s -o NUL -w '%{json}'` 让程序解析 JSON 字段，别把 `-v` 文本抓下来写脆弱正则。
+- 需要精确时间戳对齐服务端日志且不要进度条干扰：用 `curl -s -v --trace-time`（带 6 位微秒时间戳）比 `-v` 混进度条清爽得多。

@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1 / 7.7.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell']
 ---
 
@@ -154,7 +154,7 @@ try {
 }
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows PowerShell 5.1.26100；本次执行退出码为 0）：
+为了确认上面代码可直接复现，在 Windows PowerShell 5.1.26100 沙盒里完整跑了一次，退出码为 0，得到的输出是：
 
 ```text
 == 1. 通配符 Test-Path vs LiteralPath 与真实数量 ==
@@ -174,3 +174,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步确认了 `-LiteralPath` 的行为边界：对真实存在的 `a[1].csv`，加 `-LiteralPath` 能返回 True；但一旦传 `-LiteralPath` 且里面写了星号 `a*.csv`，星号不再展开而是按字面查找名为 `a*.csv` 的文件，结果自然是 False。第 3 步 `Resolve-Path -Relative` 返回了 `..\..\..\..\Cache\temp\...`，因为脚本运行时工作目录在临时沙盒里而目标文件在另一个临时根下，正好印证了「-Relative 相对的是当前工作目录」。第 4 步 `Resolve-SafeChildPath` 先把绝对路径直接拒绝，再把 `..\outside.txt` 规范化后用「根目录全路径 + 目录分隔符」做前缀比对（注意尾部加上分隔符，否则 `site2` 会被误判为在 `site` 下面），三种恶意路径全部被拦下并输出明确原因。
+
+## 实战中的取舍与相邻方案
+
+`Test-Path` 只回答布尔真假，「是不是文件、路径字面值、路径是否安全」需要把参数用全才不会误判。
+
+- 确认某路径是「文件」而不是同名文件夹：`Test-Path -LiteralPath $p -PathType Leaf`；确认是目录用 `-PathType Container`，默认不加 `-PathType` 两者都会返回 True。
+- 路径来自外部输入或文件名里带 `[` `]` 等字符：永远加 `-LiteralPath`，避免方括号被当作通配符字符集导致明明存在的文件判断为 False。
+- 路径还不存在（准备新建文件）想先规范化或拼接：`Join-Path` 或 `[IO.Path]::GetFullPath` 不访问磁盘就能算路径；`Resolve-Path` 遇到不存在的目标会直接报错。
+- 把用户传来的相对路径拼到安全根目录下做下载/解压：先用 `[IO.Path]::IsPathRooted` 拒绝绝对路径，再用 `GetFullPath` 规范化后校验是否以「根目录+分隔符」开头，防 `..\` 目录穿越。

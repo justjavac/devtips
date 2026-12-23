@@ -7,7 +7,7 @@ tools: ['nodejs']
 toolVersion: 'Node.js v26.13.1'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['nodejs', 'security', 'http']
 ---
 接 GitHub Webhook、支付回调或第三方开放平台回调时，官方文档都会要求你「验证请求的 `X-Hub-Signature-256`（或类似签名头）是否匹配」。很多人嫌麻烦直接用普通字符串相等 `===` 比较，或者用 MD5 哈希一把梭——既不安全也容易被绕过。
@@ -174,7 +174,7 @@ console.log(`encoding_lengths b64=${digestB64.length} hex=${digestHex.length} sa
 console.log('ALL_ASSERTIONS_PASSED');
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Node.js v26.13.1（node:crypto 原生实现）；本次执行退出码为 0）：
+下面是真实跑出来的结果而非手写的示意：在 Node.js v26.13.1（node:crypto 原生实现） 临时沙盒中执行该脚本退出码为 0，输出为：
 
 ```text
 fresh_valid_request= {"ok":true,"reason":"accepted"}
@@ -188,3 +188,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 几个关键结果都精确符合预期：刚签发的合法请求返回 `{"ok":true,"reason":"accepted"}`；而把原始请求体 `'{ "orderId": "A100", "amount": 199.00 }'` 先 `JSON.parse` 再 `JSON.stringify`（只是去掉了冒号和逗号后的空格），得到的紧凑字符串签名拿去验证原始请求体就报 `signature_mismatch`——字节差一个空格签名就全变。防重放方面，一个 20 分钟前（`ageSec:1200`）生成但 **HMAC 完全正确** 的旧签名请求，在 300 秒容差窗口下被明确拒绝（`reason:"timestamp_out_of_tolerance"`）。安全边界测试也很有价值：畸形 hex `abc123zz` 被正则直接拦在门外安全返回 `false`，而如果不做长度保护直接把 2 字节和 4 字节 Buffer 喂给 `timingSafeEqual`，会抛出 `ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH`。最后打印的编码长度 `base64=44`、`hex=64` 但解码回字节完全相等（`same_bytes=true`），说明两者只是同一组 32 字节的不同文本外壳。
+
+## 实战中的取舍与相邻方案
+
+Webhook 签名验证本质是「在字节级还原发送方签名输入 + 常数时间比较 + 防重放」三件事缺一不可。
+
+- 接入 GitHub/Stripe 或自家支付回调 Webhook：在 body-parser 解析 JSON 之前拿原始请求体字节算 HMAC，绝不能拿 `JSON.parse` 后再 `stringify` 的字符串去比对签名。
+- 调用 `timingSafeEqual` 前：先用正则校验十六进制签名格式长度，再判断两个 Buffer 字节长度相等，否则长度不等会直接抛 `ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH` 变成 500 错误。
+- 担心抓包重放旧回调：把时间戳纳入签名串（如 `timestamp.rawBody`）并在验证时限制 `Math.abs(now - ts)` 在几分钟容差窗口内。
+- 内部轻量接口只是简单校验双方共享密钥：HTTPS + 短期 token 鉴权通常已够用；跨公网、不可信网络传输的高价值回调才值得引入带时间窗的完整 HMAC 签名体系。

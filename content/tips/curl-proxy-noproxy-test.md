@@ -7,7 +7,7 @@ tools: ['curl']
 toolVersion: 'curl 8.23.0 (Windows)'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['curl', 'network', 'troubleshooting']
 ---
 在公司内网或本地调试环境里，经常遇到一种矛盾的网络配置要求：「访问外网接口必须走公司 HTTP 代理（否则出不去），但是访问公司内网域名或本机服务时又**绝不能走代理**（否则会被代理转发到外网绕远路或 502 报错）」。
@@ -252,7 +252,7 @@ finally:
     proxy.server_close()
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：curl 8.23.0 (Windows) + 本地自建 HTTP 代理服务（支持绝对 URI 转发与 CONNECT 隧道）与目标回显服务；本次执行退出码为 0）：
+为了确认上面代码可直接复现，在 curl 8.23.0 (Windows) + 本地自建 HTTP 代理服务（支持绝对 URI 转发与 CONNECT 隧道）与目标回显服务 沙盒里完整跑了一次，退出码为 0，得到的输出是：
 
 ```text
 via_proxy_absolute_uri: exit=0 via=proxy absolute_uri=True target_hits_so_far=0
@@ -271,3 +271,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 结果全部量化且精确：第 1 步强制走代理时 `via=proxy`、`absolute_uri=True`（代理收到的请求路径是完整的 `http://fake.remote.test:...` 绝对地址），且目标服务器命中数 `target_hits_so_far=0`——目标服务一个请求都没收到，证明流量确实只到了代理。第 2 步 `--noproxy ""` 依然 `via=proxy`（空豁免名单让代理无绕过）。8 组矩阵完整跑出了现代 libcurl 的域名后缀边界规则：写 `exact.test` 放行 `exact.test` 和 `sub.exact.test` 但不放行 `notexact.test`；写 `.suffix.test` 放行 `suffix.test`、`a.suffix.test` 和 `deep.a.suffix.test` 但不放行 `notsuffix.test`；写 `*` 则全部直连。隧道部分：加 `-p`（`--proxytunnel`）访问 HTTP 地址时，代理真实收到了一条 `CONNECT tunnel.test:<端口>` 记录（`proxy_connect_log=[('CONNECT', ...)]`），随后 curl 通过这条 TCP 隧道从目标服务器拿到了 `via=target` 的响应（`target_log=['/inside-tunnel']`）；接着加 `--noproxy tunnel.test` 后再次请求，代理新增 CONNECT 连接数精确为 `0`（`new_connects_added=0`），流量直连到了目标。若你的内网服务同时要走 HTTP 和 HTTPS 代理，`--noproxy` 域名白名单对两种协议一视同仁（HTTP 用绝对 URI、HTTPS 用 CONNECT 隧道），按这个矩阵核对白名单即可。
+
+## 方案对比与使用时机
+
+配代理最容易出现「以为绕过了其实没绕过」或反过来；判断依据永远看代理服务器日志和实际连接目标。
+
+- 公司代理环境下访问内网 Git/接口：把内网域名后缀写进 `--noproxy` 或 `NO_PROXY`（写裸域名如 `corp.internal` 就能覆盖全部子域），别靠改 hosts。
+- 强制测试流量是否真过代理：加 `--noproxy ""` 清空豁免名单，并用自建代理或代理日志确认命中，不要拿 `127.0.0.1` 默认直连行为去猜。
+- 需要临时完全绕开所有代理环境变量调试直连：用 `--noproxy "*"` 一次搞定，比在终端里逐个 unset 环境变量再恢复干净。
+- 团队多成员长期共用代理规则：优先配系统/环境级 `NO_PROXY` 并写进项目 README；只在单次排障差异测试时才用命令行 `-x` 临时覆盖。

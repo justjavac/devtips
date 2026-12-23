@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'troubleshooting']
 ---
 
@@ -197,7 +197,7 @@ echo "final_head_restored=$([ "$(git rev-parse HEAD)" = "$ORIG_HEAD" ] && echo y
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 本地临时仓库，测试脚本放在仓库目录之外）；本次执行退出码为 0）：
+在临时沙盒中按原样执行上述脚本（git 2.45.2.windows.1（Git Bash 本地临时仓库，测试脚本放在仓库目录之外）），运行正常结束（退出码 0），终端打印结果如下：
 
 ```text
 repro_script_on_unbuildable_commit exit_code=125 (125 = git bisect 约定的「无法测试，跳过」专用码)
@@ -214,3 +214,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 结果很清晰：跳过提交上运行测试脚本返回了 `exit_code=125`（git bisect 协议里 125 是唯一代表「不可测请跳过」的退出码，任何其他非零码都会视为 bad）。`git bisect run` 在包含坏构建提交的历史上最终准确输出了 `<c08 的 SHA> is the first bad commit`，脚本解析该行第一个字段得到的 `parsed_first_bad_sha` 与预先记录的 `BAD_SHA` 完全一致（`exact_match=yes`）。还有一个值得注意的真实细节：`bisect run` 结束时 `head_before_bisect_reset` 停在 `75cdd85...` 而**并不是原分支起点**，直到我们执行了 `git bisect reset` 后才恢复为 `final_head_restored=yes branch=main clean=yes`——所以在自动化脚本里跑完二分，一定在 `trap` 或收尾步骤里加一句 `git bisect reset`，否则后续命令会在 detached HEAD 上执行甚至改错地方。
+
+## 实战取舍：什么时候用这个方法，什么时候换
+
+二分定位能在一堆提交里快速找到罪魁祸首，但它依赖一个稳定、诚实、不会随 checkout 变形的复现脚本。
+
+- 几十上百个提交里找「从哪一笔开始测试挂了」：写自动化测试脚本走 `git bisect run`，人工逐步 checkout 猜提交太费时间。
+- 早期部分提交根本编译不过：测试脚本对编译失败显式 `exit 125` 请求跳过，让二分只比较能真正运行的提交，不要把构建失败混同为功能 bug。
+- 只有偶发/随机出现的 bug（如 20% 概率复现）：单次测试的 0/1 退出码不可靠，二分脚本里要跑多轮统计失败率或先想办法让复现变确定，否则二分结果会指错。
+- 仓库历史包含大量并行分支合并：考虑 `git bisect --first-parent` 沿主线二分减少噪声，定位到合并提交后再进子分支细查；结束别忘 `git bisect reset` 回原分支。

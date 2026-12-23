@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 7.7.1 (Windows 11)'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell', 'cli']
 ---
 排查性能问题、给客户写巡检脚本，或者想看看电脑开了多久没重启、内存剩多少、哪个盘快满了——不需要打开任务管理器一个个标签点，`Get-CimInstance` 在 PowerShell 里直接就能把硬件与操作系统信息以结构化对象读出来，方便筛选和脚本计算。
@@ -146,7 +146,7 @@ Write-Output ("timezone={0} bias_minutes={1}" -f $tz.Caption, $tz.Bias)
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1 (Windows 11，13th Gen Intel i7-13650HX 实机)；本次执行退出码为 0）：
+我们在 PowerShell 7.7.1 (Windows 11，13th Gen Intel i7-13650HX 实机) 下运行了上面的完整脚本，所有断言均通过（退出码 0），关键输出如下：
 
 ```text
 cpu_sockets=1 cores=14 logical=20
@@ -163,3 +163,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 这是本机 7.7.1 的真实硬件快照：1 路 i7-13650HX 共 `14` 个物理核、`20` 个逻辑处理器；插了 `2` 根 12GB（4800MHz）内存条合计 24GB，而系统可见内存是 `23.73GB`，差出的 `276MB` 正是硬件保留部分——以后在任务管理器看到内存「少了」几百 MB 就知道去哪查了。磁盘部分列出了 3 块本地固定盘并自动分级（C 盘剩余 16.6% 落入 `<20%` 的 `NOTICE`，D、G 盘为 `OK`）。注意最后 WQL 只 `SELECT Name, NumberOfCores`，输出属性却是 `Name,DeviceID,NumberOfCores`——WMI 会自动附上实例关键键属性 `DeviceID`，这属于正常行为，不影响减少其他字段传输的开销。
+
+## 适用场景延伸与替代选择
+
+`Get-CimInstance` 查的是静态配置和某一时刻快照，做性能监控和硬件资产管理要分清字段单位与采样频率。
+
+- 脚本里采集机器型号、CPU 核数、内存条容量频率、磁盘剩余空间：用 `Get-CimInstance` 比解析 `systeminfo` 文本快得多且字段类型已是数字/日期。
+- 查实时 CPU 占用率或磁盘 IO 速率：WMI 单点 `LoadPercentage` 抖动大，改用 `Get-Counter` 间隔采样 2~3 次计算平均值更接近任务管理器表现。
+- 只关心某几个字段减少远程查询开销：用 `-Query` 的 WQL `SELECT` 或 `-Filter` 服务端过滤（注意 WMI 会自动附带实例关键键属性如 DeviceID），过滤固定磁盘用 `DriveType=3`。
+- 内存条容量总和与系统显示可用内存差几百 MB：属于正常硬件保留（核显/固件映射），判断内存条是否被正确识别看 `Win32_PhysicalMemory` 的 Capacity 和根数。

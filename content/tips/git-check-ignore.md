@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'troubleshooting']
 ---
 
@@ -195,7 +195,7 @@ echo "outside_repo exit=$RC_OUT msg=[${OUT_OUT% at *}]"
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 本地仓库实测 .gitignore、子目录 .gitignore 与 .git/info/exclude）；本次执行退出码为 0）：
+实测运行记录（git 2.45.2.windows.1（Git Bash 本地仓库实测 .gitignore、子目录 .gitignore 与 .git/info/exclude），退出码 0）——下面这段输出来自真实执行结果，可直接对照脚本各步逻辑看：
 
 ```text
 == 1. 真实忽略状态：用不带 -v 的退出码逐个查询 ==
@@ -224,3 +224,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步真实忽略状态用 `-q` 测得非常准确：`keep.log`、`build/keep.txt`、`sub/special.tmp` 因为 `!` 反忽略规则存在而 `is_ignored=no`（退出码 1）；`ignored-dir/keep.txt` 尽管后面写了 `!ignored-dir/keep.txt`，因为父目录 `ignored-dir/` 被整体忽略，它仍然是 `is_ignored=yes`；而 `build/keep.txt` 能豁免是因为用的是 `build/*`（忽略目录内容而不忽略目录本身）；`secret.txt` 命中了 `.git/info/exclude` 也是 `yes`。第 2 步是全文最该记住的坑：`git check-ignore -v keep.log` 返回了 **`exit=0`** 并打印 `.gitignore:2:!keep.log keep.log`——尽管 `keep.log` 明明没有被忽略！第 3 步 `-v -n` 对完全没匹配规则的 `other-unlisted.txt` 输出了 `::` 分隔行，且因为批量列表里包含 `app.log` 这个真被忽略的文件，整体退出码为 `0`。第 4 步把 `-z` 改为 `-z --stdin` 后正常输出：每条记录严格由 4 个 NUL 分隔字段组成（`源文件`、`行号`、`规则`、`路径`），含空格路径 `my file.log` 完整无损解析，两条记录 `nul_record_count=2`。最后查询仓库外路径 `../outside.txt` 得到 `exit=128` 的 fatal 错误。
+
+## 使用建议与替代方案
+
+排查「文件为什么被忽略」时先分清「规则匹配」和「真实被忽略」——`-v` 看见规则不等于文件被忽略。
+
+- 想知道某文件被哪条规则忽略：交互查看用 `git check-ignore -v` 看来源文件与行号最直接（还能识别 `.git/info/exclude` 和子目录 `.gitignore`）。
+- 在脚本里批量判断文件是否被忽略：用不带 `-v` 的 `git check-ignore -q <单路径>` 退出码（0=忽略，1=未忽略），避免 `!` 反忽略规则导致 `-v` 误报退出码 0。
+- 规则加了 `git status` 还是不生效：先用 `git ls-files --error-unmatch <文件>` 确认是否已被跟踪；已跟踪文件要 `git rm --cached` 移出索引后才受 ignore 约束。
+- 改了大量 `.gitignore` 规则做批量自查：用 `git status --ignored --short` 总览全局变化，再对个别争议文件单独用 `check-ignore` 定位具体行号。

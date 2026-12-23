@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1.26100（Windows 11 内置 cmdlet）'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell', 'network']
 ---
 
@@ -170,7 +170,7 @@ try {
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows PowerShell 5.1.26100（真实 TcpListener 开关端口对照，Test-NetConnection 与 TcpClient 对比测试）；本次执行退出码为 0）：
+将脚本丢进全新临时目录执行（Windows PowerShell 5.1.26100（真实 TcpListener 开关端口对照，Test-NetConnection 与 TcpClient 对比测试）），返回码 0，实测控制台输出整理如下：
 
 ```text
 open_port detailed: RemoteAddress=127.0.0.1 RemotePort=14808 TcpTestSucceeded=True PingSucceeded=False
@@ -183,3 +183,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 本机 PowerShell 5.1 的真实测试输出给出了几个很有说服力的数据点：开放端口上 `Test-NetConnection -InformationLevel Detailed` 显示 `TcpTestSucceeded=True`（虽然 `PingSucceeded=False`），`-InformationLevel Quiet` 返回 `True` 且 `is_real_bool=True`（纯布尔值，可直接放 `if`）。关闭端口上 `TcpTestSucceeded=False`（这次 `PingSucceeded=True`），进一步说明 `PingSucceeded` 字段不可作为端口判据。耗时方面很有层次：第一次 Detailed 测关闭端口花了约 `7490ms`（7.5 秒，含首次模块初始化与完整诊断流程），热身后用 `Measure-Command` 测得开放端口 `Test-NetConnection` 只要 `28.8ms`、关闭端口是 `2069.6ms`；对照组的快速 `TcpClient` 函数在开放端口用了 `60ms`、关闭端口用了 `827.3ms`（约 0.83s，接近 800ms 超时上限——说明本机该临时端口对 SYN 采取了静默等待/超时而非立即回 RST，这也是为什么给任何探测设合理超时上限非常重要的原因）。最重要的结论是：**两种方法在开放端口和关闭端口上的结果完全一致**（`results_agree open_port tnc=True fast=True | closed_port tnc=False fast=False`）。最后对假域名的测试返回了 `True`（本机 Fake-IP TUN 代理在本地接管了 TCP 连接），提醒我们代理环境下端口探测结果要结合 `RemoteAddress` 看是否落入了假 IP 段。
+
+## 实战选型与边界补充
+
+`Test-NetConnection` 比 ping 更接近真实业务端口探测，但结果要看 `TcpTestSucceeded`，用代理时还要留个心眼。
+
+- 日常在终端快速测某台服务器端口通不通：用 `Test-NetConnection -ComputerName X -Port Y -InformationLevel Quiet` 直接拿布尔结果放进 `if`，简洁可靠。
+- 排查「ping 不通是不是端口也不通」：加 `-InformationLevel Detailed` 看 `PingSucceeded` 与 `TcpTestSucceeded` 两列对照——`TcpTestSucceeded=True` 就是通，不用管 ICMP 是否被禁。
+- 需要毫秒级超时控制或并发批量扫几十个内网端口（如检查一批机器 22/3389 端口）：Test-NetConnection 单次固定开销偏大，改用 `TcpClient.BeginConnect` + `WaitOne(超时)` 包装并发跑。
+- 本机开着 Fake-IP TUN 透明代理时结果异常（连假域名都 True）：此时本地 TCP 握手可能被 TUN/代理层提前接纳，改看后续 HTTP/TLS 应用层请求结果，或暂时绕过代理测真实链路。

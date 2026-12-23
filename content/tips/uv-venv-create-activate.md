@@ -7,7 +7,7 @@ tools: ['uv']
 toolVersion: 'uv 0.12.5'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['python', 'uv', 'dev-env']
 ---
 
@@ -169,7 +169,7 @@ with tempfile.TemporaryDirectory() as td:
     print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：uv 0.12.5（指定本机解释器路径创建，uv pip install --python 离线安装验证隔离）；本次执行退出码为 0）：
+实测运行记录（uv 0.12.5（指定本机解释器路径创建，uv pip install --python 离线安装验证隔离），退出码 0）——下面这段输出来自真实执行结果，可直接对照脚本各步逻辑看：
 
 ```text
 uv_venv_one_ms=34 uv_venv_two_custom_prompt_ms=33
@@ -183,3 +183,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 实测 `uv venv` 创建耗时分别为 `34ms` 和 `33ms`——对比前面标准库 `python -m venv` 的约 3000ms 快了约 **90 倍**（主要因为 uv 不捆绑执行 pip 引导、直接链接解释器并写精简 `pyvenv.cfg`）。看 `pyvenv.cfg` 键列表：`home, implementation, include-system-site-packages, uv, version_info`，注意版本键名是 `version_info`（不是标准库写的 `version`）且额外记录了 `uv = 0.12.5` 标识；加 `--prompt custom-dev-prompt` 的环境 `prompt` 字段精确等于 `'custom-dev-prompt'`，没加的那个 `prompt=None`。安装与隔离验证也非常清晰：`packaging` 只装进了第一个 venv（`uv pip list` 显示 `packaging==26.4`），它的 `python.exe` 能正常 `import`；而第二个兄弟 venv 里运行 `find_spec('packaging')` 返回 `None`（`sibling_venv_has_packaging=False`）——证明两个环境完全隔离，互不污染。`uv pip install --python ...` 这种显式指定目标解释器的写法在 CI 里特别推荐，完全不受当前 shell 激活状态影响。
+
+## 适用场景延伸与替代选择
+
+`uv venv` 只负责快速造隔离环境，后续怎么装包不串环境取决于你是否明确指定了目标 Python。
+
+- 单纯想快速建一个标准 `.venv` 给某项目用：在项目根目录跑 `uv venv --python 3.13`，之后用 `uv pip install --python .venv/Scripts/python.exe ...` 显式指定目标（CI 里特别稳）。
+- 项目本身已经用 `pyproject.toml` + `uv.lock` 管理依赖：日常用 `uv sync` / `uv run` / `uv add` 同步整个项目环境，不要混用 `uv pip install` 手装一堆包（下次 `uv sync` 会被当成多余包清掉）。
+- 需要自定义激活后终端提示符显示的名字（如目录叫 `.venv` 但想显示项目名）：创建时加 `--prompt 项目名`（会写入 `pyvenv.cfg` 的 prompt 字段）。
+- 在无网/离线环境建环境并装包：先确认解释器本机已装（`--python` 指定本机解释器绝对路径避免触发自动下载），包安装加 `--offline` 并确认所需 wheel 已在 uv 缓存里。

@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'git-workflow']
 ---
 
@@ -169,7 +169,7 @@ echo "remote_light_1.1_after_delete_count=$LEFT_AFTER_DEL local_tag_still_exists
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（本地 bare 远端仓库，实测 tag 对象类型、^{} 解引用与推送行为）；本次执行退出码为 0）：
+将脚本丢进全新临时目录执行（git 2.45.2.windows.1（本地 bare 远端仓库，实测 tag 对象类型、^{} 解引用与推送行为）），返回码 0，实测控制台输出整理如下：
 
 ```text
 warning: You appear to have cloned an empty repository.
@@ -191,3 +191,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步的对象解剖结果一目了然：`light_object_type=commit` 而 `ann_object_type=tag`；`ann_ref_itself_sha_equals_commit=no`（附注标签引用本身存的是 tag 对象的 SHA），`ann_deref_sha_equals_commit=yes`（加上 `^{}` 解引用后等于目标提交 SHA）——以后写 CI 校验 tag 对应的 commit 一定要用 `'vX.Y.Z^{}'` 写法。`git for-each-ref` 输出里只有附注标签的 `tagger` 列有值（`tagger=[Lab Committer]`），轻量标签的 `tagger` 为空（`[]`），这也是脚本批量识别「哪些是正式附注标签」的依据（可以按 `%(objecttype)` 是否为 `tag` 过滤）。第 2 步 `git push --follow-tags origin main` 推完后远端标签列表实测为 `[v-ann-1.0,v-ann-1.1]`，两个轻量标签被自动跳过（`lightweight_tags_skipped_by_follow_tags=True`）——这让 `--follow-tags` 成为日常发布比 `--tags` 安全得多的默认选项。第 3 步改用 `--tags` 后，远端标签立刻变成 4 个（`v-ann-1.0,v-ann-1.1,v-light-1.0,v-light-1.1`），轻量标签全被推上去了。第 4 步 `git push origin :refs/tags/v-light-1.1`（空源 refspec 推送到目标引用即删除该引用）让远端该标签数量变成 `0`，而本地标签仍存在（`local_tag_still_exists=1`）——本地与远端删除互不影响。
+
+## 实战取舍：什么时候用这个方法，什么时候换
+
+轻量标签只是「起个名字的提交指针」，附注标签才是完整可留档的发布对象；发布软件包请固定用附注标签。
+
+- 正式发布版本（要打 zip 包、触发 CI 发布流水线）：用 `git tag -a vX.Y.Z -m "说明"` 附注标签，包含打标人、日期与说明，支持签名，且能被 `--follow-tags` 自动推送。
+- 平时本地临时做个记号方便回跳（类似个人书签，从不 push）：轻量标签足够轻便，`git tag tmp-before-refactor` 一行就打好了。
+- 推送代码时只想把指向本次提交的正式附注标签带上：用 `git push --follow-tags`，避免 `--tags` 把本地临时测试标签一股脑推到远端仓库。
+- CI 或脚本里要拿 tag 对应的提交 SHA 做产物命名/比对：统一写 `git rev-parse 'v1.2.3^{}'` 解引用，避免附注标签 tag 对象哈希与 commit SHA 不相等导致判断失败。

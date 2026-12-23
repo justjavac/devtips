@@ -7,7 +7,7 @@ tools: ['wsl']
 toolVersion: 'WSL 2.5.9.0'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['wsl', 'troubleshooting']
 ---
 
@@ -176,7 +176,7 @@ localhostForwarding=true
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1（只读探测与临时目录生成配置，全程未执行 wsl --shutdown，未改动真实 ~/.wslconfig）；本次执行退出码为 0）：
+在临时沙盒中按原样执行上述脚本（PowerShell 7.7.1（只读探测与临时目录生成配置，全程未执行 wsl --shutdown，未改动真实 ~/.wslconfig）），运行正常结束（退出码 0），终端打印结果如下：
 
 ```text
 wsl_status_exit=0 snippet=默认分发: Ubuntu 默认版本: 2
@@ -193,3 +193,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 实测这台机器宿主机可见物理内存为 23GB，脚本按 50% 计算推荐值向下取整得到 `11GB`（`recMemGB` 取 `Floor(23*0.5)=11`），逻辑处理器 20 核取一半得到 `processors=10`。当前 WSL 虚拟机内 `MemTotal` 是 11821MB、`MemAvailable` 是 11329MB、swap 已是 3072MB，说明当前虚拟机还没触发内存紧张（`cgroup_memory_max=n/a` 是因为该 WSL 环境未启用对应的 cgroup 内存控制器文件，脚本做了非零退出兼容没有报错退出）。最后用 `/proc/uptime` 差值 `1.56s` 证明脚本运行期间虚拟机持续运行没重启。若你要把候选配置落到真实 `%UserProfile%\.wslconfig`，请先备份已有配置（别把已有的 `swap`、`localhostForwarding` 等自定义键覆盖丢了），挑没有编译/数据库任务在跑的时候手动执行一次 `wsl --shutdown` 再验证 `free -m`。
+
+## 实战中的取舍与相邻方案
+
+管 WSL 内存先看 WSL 里 `free -m` 的 `available` 列，而不是只看 Windows 任务管理器里 vmmem 的数字。
+
+- 偶尔内存吃紧、跑完大任务后 vmmem 占着几个 GB 不还给 Windows：在确认 WSL 内没有正在跑的重要任务时手动 `wsl --shutdown` 一次性释放虚拟机内存（或 Windows 11 新版配 `autoMemoryReclaim=gradual` 自动渐进回收）。
+- 只想重启出问题的某一个 Linux 发行版而不影响其他 WSL 实例和 Docker：用 `wsl --terminate Ubuntu`（只关指定发行版）而不是 `wsl --shutdown` 一刀切全关。
+- 长期防止 WSL 编译/缓存无限吃内存：在 `%UserProfile%\.wslconfig` 的 `[wsl2]` 节写 `memory`、`processors` 和适当 `swap`（如物理内存一半左右），保存后手动执行一次 `wsl --shutdown` 才会生效。
+- 限制内存后跑大型构建报进程被 Killed：看 `dmesg` 是否是内核 OOM killer 触发，适当调大 `swap`（如 `swap=8GB`）或限制编译并发度（如 `make -j4`），比盲目取消内存上限更稳。

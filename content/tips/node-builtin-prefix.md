@@ -7,7 +7,7 @@ tools: ['nodejs']
 toolVersion: 'Node.js v26.13.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['nodejs']
 ---
 
@@ -145,7 +145,7 @@ try {
 }
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Node.js v26.13.1（ESM .mjs 环境）；本次执行退出码为 0）：
+在临时沙盒中按原样执行上述脚本（Node.js v26.13.1（ESM .mjs 环境）），运行正常结束（退出码 0），终端打印结果如下：
 
 ```text
 bare_test_resolves_to= local-third-party-test-package
@@ -158,3 +158,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 结果一目了然：本地 `node_modules/test` 存在时，裸 `require("test")` 解析到的是我们埋的第三方桩（`bare_test_resolves_to=local-third-party-test-package`）；而 `import("node:test")` 拿到的仍然是官方内置测试框架（`typeof test === "function"`，`typeof describe === "function"`，且 `test === require("node:test").test` 为 `true`）。同样，内置模块子路径 `require("fs/promises")` 与 `require("node:fs/promises")` 返回完全相同的模块对象（`fs_promises_same_object=true`）。后半段用 `node:sqlite` 在内存库里建表、插入两行数据再聚合查询，返回 `count=2 sum=42`——这也解释了为什么必须带 `node:` 前缀：npm 上有很多叫 `sqlite` 的第三方包，而裸名 `sqlite` 并不是内置别名（`require.resolve("sqlite")` 报 `MODULE_NOT_FOUND`），只有 `node:sqlite` 永远指向 Node 自带 SQLite。`process.getBuiltinModule("node:fs")` 是 Node 22+ 提供的同步拿内置模块 API，同样不会走 `node_modules`。
+
+## 实战取舍：什么时候用这个方法，什么时候换
+
+`node:` 前缀写的是模块来源声明，核心收益是「一眼可读的边界」和「新内置模块不被第三方包抢名」。
+
+- 所有新项目（尤其 ESM 项目）写内置模块导入：统一带 `node:` 前缀（如 `node:fs/promises`、`node:test`、`node:sqlite`），团队规范一句话就能统一。
+- 导入 `node:test`、`node:sqlite` 这类裸名本身不是内置别名的模块：必须写完整 `node:` 前缀，裸写 `import "test"` 会去 `node_modules` 找第三方包。
+- 维护老 CommonJS 仓库且原有 `require('fs')` 大量存在：没有必要全仓机械替换折腾 diff，新增文件用 `node:` 前缀即可，`fs` 本身核心模块优先级不会被同名 npm 包覆盖。
+- 代码需要打包到浏览器运行（使用 webpack/esbuild 等前端打包器）：不管加不加 `node:` 前缀都不能直接引用 `node:fs` 等 Node 专属模块，应在构建期做平台隔离。

@@ -7,7 +7,7 @@ tools: []
 toolVersion: 'Windows 11 内置 nslookup.exe'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['network']
 ---
 
@@ -244,7 +244,7 @@ finally:
     dns_sock.close()
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows 11 内置 nslookup.exe（服务端为本机回环 127.0.0.1:53 的 Python 标准库 UDP DNS 应答器，全部真实收发查询，不访问外部 DNS）；本次执行退出码为 0）：
+这段输出由脚本在 Windows 11 内置 nslookup.exe（服务端为本机回环 127.0.0.1:53 的 Python 标准库 UDP DNS 应答器，全部真实收发查询，不访问外部 DNS） 环境中真实运行产生，执行退出码为 0，各段数字均可与脚本中的断言对应：
 
 ```text
 query_A app.test.local via server 127.0.0.1:53 -> has_192_0_2_10= True
@@ -260,3 +260,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 整个实验不发出任何一个外部 DNS 数据包（服务器绑定 `127.0.0.1:53`、查询目标指定 `127.0.0.1`），结果非常有说服力：五种正常记录全部拿到预期内容——A 记录 `192.0.2.10`、AAAA 记录 `2001:db8::10`、MX 两行原始输出 `MX preference = 20, mail exchanger = mx-b.test.local` 在前、`MX preference = 10, mail exchanger = mx-a.test.local` 在后（铁证了 nslookup 不排序 MX！）、TXT 包含 `v=spf1`、CNAME 包含目标名 `app.test.local`。两条关键陷阱也得到了直接证据：第一，带 `-port=9999` 参数的查询照样拿到了 `53` 端口服务上的正确答案（`got_192_0_2_10=True`），实锤 Windows nslookup 忽略命令行 `-port=`。第二，NXDOMAIN 和超时两个失败场景下，`nslookup_exit_code` **都打印为 `0`**（NXDOMAIN 行是 `*** UnKnown 找不到 nx.test.local: Non-existent domain`，超时报 `DNS request timed out.` 和 `timeout was 1 seconds.`）。如果脚本只检查退出码，这两个失败都会被判成成功！脚本最后实现的 `nslookup_ok` 文本感知判断函数把正常 A 查询判为 `True`、NXDOMAIN 和超时精确判为 `False`（`A_ok=True NX_ok=False TIMEOUT_ok=False`）——日常写 PowerShell 更推荐直接用 `Resolve-DnsName -DnsOnly -ErrorAction Stop` 避开这些控制台工具的历史包袱。
+
+## 实战取舍：什么时候用这个方法，什么时候换
+
+`nslookup` 胜在跨平台随手可敲，但在 Windows 上写自动化判断时它的退出码和 `-port` 参数都会「骗人」。
+
+- 人在终端里临时查一下 A/MX/NS/CNAME 记录：`nslookup` 简单直接，带 DNS 服务器 IP 做尾参即可对比不同递归服务器的解析差异。
+- 在 Windows PowerShell 脚本里做自动化 DNS 检查：优先用 `Resolve-DnsName -ErrorAction Stop` 配合 `try/catch` 和结构化 `.IPAddress`/`.NameExchange` 属性，避开 nslookup 失败退出码仍为 0 的坑。
+- 必须用 `nslookup` 跨平台脚本时：解析输出文本里是否存在 `can't find`/`找不到`/`Non-existent`/`No response from server`/`timed out` 等失败标记，绝不只看 `$LASTEXITCODE`。
+- 本机开着 Fake-IP 代理 TUN 想验证真实公网解析值：nslookup 默认服务器若指向本地 TUN DNS（如 `198.18.x.x`）返回的是假 IP，显式指定可信公共或内网 DNS IP 尾参（如 `nslookup 域名 223.5.5.5`）做对比。

@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1 / 7.7.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell']
 ---
 
@@ -124,7 +124,7 @@ if ($sb.Length -ne 500) { throw 'StringBuilder length mismatch' }
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1；本次执行退出码为 0）：
+这段输出由脚本在 PowerShell 7.7.1 环境中真实运行产生，执行退出码为 0，各段数字均可与脚本中的断言对应：
 
 ```text
 == 1. .Split() 按字符 vs -split 按正则（点号陷阱） ==
@@ -145,3 +145,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步 `'a.b.c' -split "."` 拆出了 6 个空元素（每个字符都被点号匹配切掉），而 `.Split(".")` 和 `[regex]::Escape(".")` 都是干净的 3 段。第 2 步 `.Trim("na")` 把 `banana` 尾部的 `n`、`a` 反复剥掉后只剩首字母 `b`（`trim_na_result=[b]`），不是按字符串 `na` 剥一次。第 3 步最直观：同样想把 `b` 换成 `[$&]`，`.Replace` 原样得到 `a[$&]c`，而 `-replace` 把 `$&` 展开成了匹配内容 `b` 得到 `a[b]c`；要输出字面量 `$&` 必须写 `$$&`（结果 `a$&c`）。第 5 步 `"$user.Name"` 直接打印成 `@{Name=devtips}.Name`，用 `$($user.Name)` 才是 `devtips`，而数组插值受 `$OFS` 控制（把 `$OFS` 改成 `|` 后数组打印成 `a|b|c`，用完记得恢复原值）。
+
+## 方案对比与使用时机
+
+PowerShell 字符串处理混着 .NET 方法和 PowerShell 运算符两套体系，看清「字面量语义」还是「正则/字符集语义」就不会踩坑。
+
+- 拼接数组元素成一行文本：明确用 `-join ","` 或 `[string]::Join`；双引号 `"$arr"` 依赖默认 `$OFS`（空格）只适合临时给人看一眼输出。
+- 按字面子串替换（不需要正则）：优先 `.Replace(old, new)`（纯字面量替换，不受 `-replace` 替换串里 `$&`/`$1`/`$$` 特殊含义干扰）；需要正则捕获组重排时才用 `-replace`。
+- 分割带英文句点 `.` 的字符串（版本号、文件名、IP）：用 `.Split('.')` 或转义后的 `-split '\.'`，直接 `-split '.'` 会把点当任意字符正则把整个字符串切碎。
+- 循环里高频拼接大量字符串（几十万行文本处理）：换 `[System.Text.StringBuilder]` 累积避免字符串不可变导致 O(n²) 内存复制，最后统一 `ToString()`。

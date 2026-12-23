@@ -7,7 +7,7 @@ tools: []
 toolVersion: 'OpenSSH_for_Windows 9.5p2 (ssh -G)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['ssh', 'security']
 ---
 
@@ -226,7 +226,7 @@ with tempfile.TemporaryDirectory() as td:
     print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：OpenSSH_for_Windows 9.5p2（Python 调用真实 ssh.exe -G 干跑，测试配置均在临时目录且 Include 文件已用 icacls 收紧 ACL）；本次执行退出码为 0）：
+把这段脚本放在全新的临时目录沙盒里完整运行（OpenSSH_for_Windows 9.5p2（Python 调用真实 ssh.exe -G 干跑，测试配置均在临时目录且 Include 文件已用 icacls 收紧 ACL）），退出码为 0，下面是实际打印的输出：
 
 ```text
 exactbox_first_value_wins: {'user': 'firstuser', 'port': '2222', 'hostname': '203.0.113.10', 'serveraliveinterval': '45'}
@@ -241,3 +241,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 所有结果都来自真实 `ssh.exe -G` 9.5p2（另外 `ssh -G` 在非交互管道运行时会往 stderr 打印一行 `Pseudo-terminal will not be allocated because stdin is not a terminal.`，这是无伪终端环境的无害提示，不影响 `-G` 正常输出配置）：第一组「先到先得」拿到 `user=firstuser`（第一块定义）、`port=2222`（来自 `Host *`，而后面第二块 `exactbox` 写的 `9999` 被忽略）、`serveraliveinterval=45`。第二组 `Include` 通配符在把被包含文件 ACL 收紧为仅当前用户后成功生效，`inc-work` 正确读出了 `includeuser / 198.51.100.77 / 22022`——对比修复前 Windows OpenSSH 报 `OWNER RIGHTS` 权限拒绝（exit 255），充分说明在 Windows 上拆分 SSH 配置到多个 Include 文件时 ACL 是必过的一关。第三组验证了 `ssh -G` 对 `IdentityFile` 的原样输出特性（`~` 和 `%h` 都保留在 `-G` 输出里）。第四组命令行 `-o User=cli-override -p 2200` 成功覆盖了配置文件的 `firstuser` 和 `2222`（命令行显式参数优先级高于所有配置文件匹配块）。最后 `Match localuser justj`（当前真实 Windows 用户）命中并应用了 `serveralivecountmax=99`，而 `-F` 指向不存在的配置文件时 `ssh` 以 OpenSSH 标准致命错误退出码 **`255`** 退出。
+
+## 实战中的取舍与相邻方案
+
+SSH config 的正确使用闭环是「精确别名在前、Include 在顶部、Host * 兜底在最后，写完用 `ssh -G` 验证」。
+
+- 日常管理多台服务器（生产、测试、跳板机）：给每台起短别名写在 config 里配 `IdentitiesOnly yes` 指定专用私钥，避免默认尝试一堆密钥把服务器 `MaxAuthTries` 打爆导致连接被拒。
+- Windows 上用 `Include` 引入 `conf.d/*.conf` 拆分配置：遇到 `Bad owner or permissions`（OWNER RIGHTS）时先用 `icacls` 去掉继承权限并只授权当前用户，且把 `Include` 放在宽泛 `Host *` 之前避免值被提前占坑。
+- 配置里担心某参数没按预期生效：别连服务器试错，跑 `ssh -G 别名`（或 `ssh -G -F 指定文件 别名`）离线查看最终解析值；注意 `-G` 输出里 `IdentityFile` 的 `~` 和 `%h` 仍是未展开字面量属正常现象。
+- 多跳堡垒机登录：用 `ProxyJump bastion` 指令配别名比手写 `ssh -J` 长命令清晰；本地改完权限问题多发生于私钥 ACL 过宽，同样可用 `icacls` 收紧私钥文件权限。

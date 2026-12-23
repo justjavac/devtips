@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 7.7.1'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell', 'cli']
 ---
 给自己的 `.ps1` 脚本加命令行参数，如果只是直接在脚本里读 `$args[0]`、`$args[1]`，既不清晰也不支持 `-Env prod` 这种按名字传参，传错了类型或参数名也没有任何校验提示。PowerShell 标准的做法是在脚本**第一行**写 `param(...)` 参数声明块。
@@ -173,7 +173,7 @@ if ($PSCmdlet.ShouldProcess("$Env/$Service", "Deploy binding port $Port region $
 }
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1；本次执行退出码为 0）：
+这段输出由脚本在 PowerShell 7.7.1 环境中真实运行产生，执行退出码为 0，各段数字均可与脚本中的断言对应：
 
 ```text
 == 1. 位置参数 + -WhatIf 预演（不执行动作） ==
@@ -189,3 +189,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步 `-WhatIf` 只打印了 PowerShell 原生格式的预演提示（`What if: 正在对目标“prod/api-gateway”执行操作...`），没有进入 `ShouldProcess` 块输出 `EXECUTED`；第 2 步通过 `$splat` 哈希表 splatting 正式调用才真正输出 `EXECUTED ...`。第 3 步四种非法输入全部被参数绑定器在进入脚本主体前拦截，而且每条错误信息都直接指出参数名和具体限制规则（范围上限 65535、`ValidateSet` 允许集合 `dev,staging,prod`、不能为空、正则模式 `^[a-z0-9-]+$`）。给团队写内部工具时把错误信息交给这套内建校验机制，比自己在函数体里手写一堆 `if (...) { Write-Host "参数错误"; return }` 可靠得多——手写 `return` 默认退出码还是 0，CI 根本发现不了失败，而参数绑定失败会返回非零退出码。
+
+## 实战选型与边界补充
+
+好的 PowerShell 脚本参数体验靠的是「声明式约束 + splatting 调用」，把校验交给参数绑定器而不是手写 if 报错。
+
+- 参数取值范围明确（枚举值、端口范围、非空、正则格式）：优先用 `[ValidateSet]`、`[ValidateRange]`、`[ValidatePattern]`、`[ValidateNotNullOrEmpty]`，参数错误在进入主体前就以非零码失败。
+- 脚本会执行删除、重启、部署等有副作用操作：加 `[CmdletBinding(SupportsShouldProcess)]` 并用 `if ($PSCmdlet.ShouldProcess(...))` 包裹动作，给使用者提供 `-WhatIf` 和 `-Confirm` 安全保障。
+- 调用别人写的带长参数脚本：在调用侧构造哈希表 `$params = @{...}` 后用 `& script.ps1 @params` 展开，比反引号续行和一长串引号清晰得多；条件参数按需加键而不是传 `Switch=$false` 进 `BoundParameters`。
+- 自动化/CI 里调用脚本：`[Parameter(Mandatory)]` 漏传会挂起等人工输入，务必在调用点传齐必填参数；另外 `param()` 必须放在脚本第一条可执行语句位置。

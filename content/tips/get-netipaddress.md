@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1.26100 (Windows 11)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell', 'network']
 ---
 
@@ -193,7 +193,7 @@ foreach ($b in $bestNicIp) {
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows PowerShell 5.1.26100 (Windows 11)（纯只读路由查询 Find-NetRoute 与 UdpClient 本地端点解析，不发网络包）；本次执行退出码为 0）：
+在 Windows PowerShell 5.1.26100 (Windows 11)（纯只读路由查询 Find-NetRoute 与 UdpClient 本地端点解析，不发网络包） 下完整执行上面脚本并跑完全部检查项，退出码 0；实际屏幕输出如下所示：
 
 ```text
 == 1. IPv4 地址 + 接口跃点 + 网卡状态 + SkipAsSource 综合表 ==
@@ -226,3 +226,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 这台机器的真实网络状态把「为什么选 IP 不能靠拍脑袋」演示得淋漓尽致：总共 8 个 IPv4 地址里 **4 个是 `169.254.x.x` 自分配地址**（比如 `蓝牙网络连接` 的 `169.254.200.147` 状态是 `Disconnected`、`以太网` 的 `169.254.202.191` 也是 `Disconnected`，它们的 `InterfaceMetric` 反而低至 25、65 等——如果只按 Metric 最小排序挑 IP，很可能选中蓝牙或断开的以太网自分配地址！）。有效默认路由只有两条：Mihomo 虚拟代理网卡的 `RouteMetric=0 + IfMetric=0 = 0`，物理 WLAN 的 `0 + 35 = 35`——Mihomo 的优先级高得多。于是 `Find-NetRoute -RemoteIPAddress 8.8.8.8` 查出的默认出口源 IP 是 **`198.18.0.1`（`via_interface=Mihomo`）**，而不是 WLAN 的 `192.168.1.104`；用 UdpClient 连接默认网关 `198.18.0.2` 解析出的本地源 IP 也是 `198.18.0.1`，两种方法结果一致（`agrees_with_Find_NetRoute=True`），且选出的 `198.18.0.1` 确实在 `Get-NetIPAddress` 列表内。由此给出一句非常实用的结论：**你本机程序去访问外网时系统选的源 IP 和「局域网同事连你机器该用的 IP」经常不是同一个**——这台机器上同事在 Wi-Fi 下访问你本地起的服务应该填 `192.168.1.104`（WLAN），填 `198.18.0.1` 只有你自己机器能通！
+
+## 实战中的取舍与相邻方案
+
+本机 IP 多的时候，先想清楚你要的是「系统默认出口源 IP」还是「局域网同事连你的 IP」，两者经常不同。
+
+- 要让 Wi-Fi 下其他电脑访问你本机服务：选物理 `WLAN` 或以太网网卡上状态正常、`192.168.*` 等私网段的 IP，排除 `vEthernet`、VPN/TUN 和 `169.254.*`。
+- 想知道本机访问某特定目标时会用哪个源 IP：直接 `Find-NetRoute -RemoteIPAddress <目标IP>` 或 UdpClient 路由查找，让内核路由表告诉你答案。
+- 写跨机器通用采集脚本：先过滤 `AddressFamily IPv4` + 非回环 + 非 `169.254` 前缀，再看网卡状态与 `SkipAsSource`，别硬编码 `InterfaceAlias` 叫 WLAN。
+- 物理网卡只拿到 `169.254.x.x`：这是 DHCP 失败信号，与其过滤掉它假装没事，不如去修网线、Wi-Fi 关联或路由器 DHCP 分配问题。

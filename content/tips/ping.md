@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'Windows 11 内置 ping.exe'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['network', 'troubleshooting']
 ---
 
@@ -160,7 +160,7 @@ assert rc_inv != 0
 print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows 11 内置 ping.exe（Python 调用真实 ping 进程并解码本机中文输出 GBK 字节，测试地址均为回环或文档保留测试段）；本次执行退出码为 0）：
+下面是真实跑出来的结果而非手写的示意：在 Windows 11 内置 ping.exe（Python 调用真实 ping 进程并解码本机中文输出 GBK 字节，测试地址均为回环或文档保留测试段） 临时沙盒中执行该脚本退出码为 0，输出为：
 
 ```text
 loopback_ping_-n_3: exit_code=0 sent=3 recv=3 lost=0 reply_lines=3
@@ -174,3 +174,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 真实输出对解析器每个字段都做了硬核对：回环 `ping -n 3 -w 1000 127.0.0.1` 退出码 `0`，解析得到 `sent=3 recv=3 lost=0`、共 `3` 行回复，前两条原文是 `来自 127.0.0.1 的回复: 字节=32 时间<1ms TTL=128`——可以看到这台机器的 `ping` 确实输出中文 `字节=` 和 `时间<1ms`（中间 `<1ms` 没有空格），TTL 是回环标准的 `128`！`-l 128` 组两条回复都包含 `字节=128`（`both_replies_show_bytes_128=True`）；`-f -l 1472`（DF 不分片 1472 字节）在回环上顺利通过（`recv=1 lost=0`，未出现要求分片提示——因为回环 MTU 远大于 1500，要测真实物理路径 MTU 得对网关/外网路径测）。不可达地址 `192.0.2.99` 发 2 个包等待 300ms 后解析出 `sent=2 recv=0 lost=2`，此时 Windows ping 退出码为 **`1`**（100% 全丢场景），文本也明确包含超时或不可达提示；非法参数 `-Z` 同样返回非零退出码 `1`。这验证了我们上面的规则：退出码能区分「全通/全丢/参数错」，但中间态「部分丢包」必须靠自己解析 `lost` 字段算丢包率才靠谱。
+
+## 实战选型与边界补充
+
+`ping` 测的是 ICMP 可达性，跟业务端口可用性之间隔着防火墙和代理两层——把它当第一层粗筛而不是终审法官。
+
+- 局域网测某台机器是否在线与物理链路延迟：直接 `ping -n 5 <内网IP>`，本机路由干净时结果直观可信。
+- 公网域名 ping 出 `<1ms` 且 TTL=128，或只有 1 跳就通：先想本机是否开着代理 Fake-IP/TUN，解析到 `198.18.x.x` 说明 ping 的是本地虚拟网关，不是远端真实延迟。
+- ping 不通时判断服务器是否挂了：立刻补一条 TCP 端口测试（如 `Test-NetConnection <域名> -Port 443` 或 `curl`），排除「服务器禁 ICMP 但 HTTPS 正常」的常见误报。
+- 在脚本里要求零丢包或低丢包率：解析摘要中的 `Lost`/`丢失` 数值算丢包率，不要只用退出码——Windows `ping` 只要收到哪怕 1 个回复退出码就是 0。

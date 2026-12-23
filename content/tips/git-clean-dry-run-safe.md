@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'troubleshooting']
 ---
 `git reset --hard` 只能把**已跟踪文件**恢复到某个提交状态，对工作区里散落的未跟踪文件（临时草稿、测试输出、新建的未 add 脚本、打包缓存目录）一点办法都没有。清理这些未跟踪文件要用 `git clean`——但它是 Git 里**误删重灾区**之一：`git clean` 删掉的文件**不进 Windows 回收站、不在任何 Git 提交里备份，删了就真没了**。
@@ -180,7 +180,7 @@ echo "path_scoped_clean sub_tmp_removed=$(test ! -f sub-clean/tmp-a.txt && echo 
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 沙盒仓库，全部断言均为独立命令实测）；本次执行退出码为 0）：
+下面是真实跑出来的结果而非手写的示意：在 git 2.45.2.windows.1（Git Bash 沙盒仓库，全部断言均为独立命令实测） 临时沙盒中执行该脚本退出码为 0，输出为：
 
 ```text
 == 1. 默认 clean.requireForce=true：不加 -n/-i/-f 直接拒绝执行（退出码 128） ==
@@ -212,3 +212,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 真实输出里每一步都有明确边界：第 1 步不加 force 的 `git clean -d` 返回 `exit=128`（`clean.requireForce is true and -f not given: refusing to clean`），未跟踪文件一个没动。第 2 步 `-ndX` 只列出 `Would remove build.log`（`.gitignore` 里的 `*.log` 匹配它），而 `-ndx` 额外列出 `build/`、`extra.keep`、`scratch-notes.txt`（这些条目本身没被忽略）。第 3 步单次 `-fd` 删掉未跟踪目录 `build/` 和未跟踪文件 `extra.keep`、`scratch-notes.txt`，但被 `.gitignore` 忽略的 `build.log` 留着（`build_log_exists=yes`），含 `.git` 的嵌套仓库也留着（`nested_git_repo_kept=yes`）。第 4 步是核心实测：先重建 `extra.keep`，执行默认模式 `git clean -fd -e extra.keep` 后 `extra.keep` **仍然存在**（`still_on_disk=yes`，干跑列表里根本没列它）——因为默认模式下 `-e` 把它当成「忽略项」豁免了！接着写 `draft2.txt`，对比两条干跑命令：`git clean -ndX` 只输出 `Would remove build.log`，加上 `-e draft2.txt` 后输出多出 `Would remove draft2.txt`；执行 `git clean -fdX -e draft2.txt` 后 `draft2_still_on_disk=no`——`draft2.txt` 被删了！这就是「-e 加入忽略规则集」在 `-X`（清理忽略项）模式下的必然结果。第 5 步用 `git clean -fd -- sub-clean` 只清理了子目录里的 `tmp-a.txt`（`sub_tmp_removed=yes`），根目录刚建的 `top-level-draft.txt` 完好无损（`top_level_draft_kept=yes`）——给清理命令加 `-- <子目录>` 比记复杂开关可靠得多。
+
+## 什么时候选它，什么时候换别的
+
+`git clean` 删的是未跟踪文件且不进回收站，所以它应该永远排在「先备份、再干跑」流程的最后一步。
+
+- 日常清理编辑器临时文件和未跟踪垃圾：先 `git clean -nd` 看清名单，确认没有重要新写的草稿后再跑 `git clean -fd`。
+- 只想删编译缓存等被忽略产物、保留自己的未跟踪草稿笔记：用 `git clean -ndX` 预览并执行 `git clean -fdX`（大写 X），别用小写 `-x` 误删 `.env`。
+- 清理前怕删到刚写还没 add 的重要代码：更安全的替代是先把新文件 `git add` 提交到临时 wip 分支（或 `git stash -u`），比赌干跑名单稳妥得多。
+- 只想清理某一个子目录（如 `build/` 外的某个临时目录）：用路径限定 `git clean -fd -- 子目录/` 限定作用范围，并记住 `-e` 不要和 `-X` 混用。

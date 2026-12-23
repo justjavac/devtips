@@ -7,7 +7,7 @@ tools: ['uv']
 toolVersion: 'uv 0.12.5'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['uv']
 ---
 
@@ -143,7 +143,7 @@ with tempfile.TemporaryDirectory() as td:
     print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：uv 0.12.5（在线元数据解析 + 离线缓存重复编译 + 无解冲突检测）；本次执行退出码为 0）：
+在干净的临时沙盒环境（uv 0.12.5（在线元数据解析 + 离线缓存重复编译 + 无解冲突检测））中跑完这段脚本后返回码为 0，控制台输出逐行如下：
 
 ```text
 compile_online exit=0 pinned_count=6
@@ -158,3 +158,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 在线编译锁定了 **6 个包**（`requests` 自身加上传递依赖 `certifi`、`charset-normalizer`、`idna`、`urllib3`，以及单独声明的 `packaging`），且锁文件里正确标出了传递关系注释 `# via requests`。随后用 `--offline` 完全断网重跑，`compile_offline_repeat exit=0 identical_pins=True`——同样的输入和缓存下离线重解析得到完全一致的钉死版本。无解约束测试也干脆：同时要求 `packaging>=23` 和 `packaging<20` 时 `uv` 以 `exit=1` 失败，原因明确写着 `Because you require packaging>=23 and packaging<20, we can conclude that your requirements are unsatisfiable.`，并且**不会生成半截的 `conflict.lock` 文件**（`lock_created=False`）——这一点很重要：失败的锁生成不会把一份残缺文件覆盖到你原来的锁文件路径上（如果你指定的是已存在的 `-o` 文件，建议先输出到新文件确认无误再替换，或确认 uv 原子写策略）。脚本最后还核实了当前 `uv 0.12.5` 支持 `--generate-hashes` 参数。
+
+## 适用场景延伸与替代选择
+
+`uv pip compile` 解决的是「宽约束输入 → 可复现精确依赖锁」，锁文件生成后如何跨平台与安全使用才是关键。
+
+- Python 应用项目（不是库）想固定每次部署装完全一致的包版本：维护精简的 `requirements.in` 宽约束，把 `uv pip compile` 生成的锁文件提交进仓库供部署安装。
+- 在 Mac/Windows 开发机给 Linux 服务器生成锁文件：编译时加 `--python-platform linux` 和 `--python-version` 指定目标环境，否则本机平台专属依赖标记会被裁掉导致线上缺包。
+- 安全要求高的团队想防包被掉包：加 `--generate-hashes` 生成哈希锁，并在 CI 安装时使用 `uv pip install --require-hashes` 强校验所有包哈希。
+- 定期升级依赖：用 `--upgrade`（全部）或 `--upgrade-package 包名`（单个）生成锁更新并跑测试验证；`requirements.txt` 已存在时默认 compile 会尽量保留已满足的旧锁定版本。

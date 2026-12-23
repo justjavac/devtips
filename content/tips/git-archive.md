@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'git-workflow']
 ---
 
@@ -172,7 +172,7 @@ PY
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1 + Python zipfile/tarfile（Git Bash 沙盒本地仓库实测）；本次执行退出码为 0）：
+实测环境为 git 2.45.2.windows.1 + Python zipfile/tarfile（Git Bash 沙盒本地仓库实测）。脚本在隔离沙盒中执行并以退出码 0 结束，运行结果原样记录如下：
 
 ```text
 zip_file_entries= ['app-v2.3.4/VERSION', 'app-v2.3.4/src/main.py']
@@ -183,3 +183,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 结果一目了然：尽管工作区里有未跟踪的草稿文件和未提交的 `src/main.py` 修改，导出的 `release.zip` 里只有**两个文件** `app-v2.3.4/VERSION` 和 `app-v2.3.4/src/main.py`——`tests/`、`docs/`、`.gitattributes` 被 `export-ignore` 干净剔除，`draft-untracked.txt` 也没进包（因为归档只认提交内容），所有条目统一带上了 `--prefix` 指定的 `app-v2.3.4/` 顶层目录。第 2、3 行是 `export-subst` 的经典妙用：工作区里的 `VERSION` 文件里存的还是字面占位符（`worktree_VERSION_still_literal=True`），但归档包里的 `VERSION` 已被替换成了真实的 40 位提交哈希、短哈希和引用装饰信息（`ref=759965... short=759965f tag=HEAD -> main, tag: v2.3.4`）——这意味着打包发布的代码包可以直接在运行时读取自己的构建版本号/commit，无需外部脚本后处理！注意只有写在 `$Format:...$` 美元定界符里面的格式占位符才会被 `export-subst` 展开，写在定界符外的 `%D` 不会被替换（这正是第一版测试脚本验证后修正的点）。最后单独按路径限定 `git archive HEAD src` 导出的 tar 包中条目为 `['src/main.py']`，精准验证了子目录归档范围。
+
+## 适用场景延伸与替代选择
+
+`git archive` 给你的是「某个提交的快照」，纯净无 `.git` 是它的优势；想包含未提交代码时它就不合适了。
+
+- 给客户或生产服务器发一份干净的版本源码包：用 `git archive --prefix=项目-版本/ v1.2.3 -o release.zip`，解压不散乱且不含未提交临时文件。
+- 包里想排除测试目录、CI 配置或内部文档：用 `.gitattributes` 的 `export-ignore` 规则并先提交，不要打包后手工删目录容易漏。
+- 需要在包里直接带上当前 commit hash 供程序读取：用 `export-subst` 配合 `$Format:%H$` 占位符（注意必须包在 `$Format:...$` 里才会展开）。
+- 想打包当前工作区还没 commit 的调试成果：先提交到临时 wip 分支再 archive，或用 `git ls-files` 列表压缩；直接 `git archive HEAD` 不会包含未提交修改。

@@ -7,7 +7,7 @@ tools: ['uv']
 toolVersion: 'uv 0.12.5'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['uv', 'cli']
 ---
 
@@ -155,7 +155,7 @@ with tempfile.TemporaryDirectory() as td:
     print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：uv 0.12.5（全部通过 --offline 走本地缓存运行 ruff 0.17.8）；本次执行退出码为 0）：
+在干净的临时沙盒环境（uv 0.12.5（全部通过 --offline 走本地缓存运行 ruff 0.17.8））中跑完这段脚本后返回码为 0，控制台输出逐行如下：
 
 ```text
 uvx_offline_version exit=0 out=ruff 0.17.8
@@ -168,3 +168,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 离线执行 `ruff --version` 返回 `ruff 0.17.8`。第一次检查退出码为 `1`，识别出两类规则码：`['F401', 'F821']`。加 `--fix` 后输出摘要 `Found 3 errors (2 fixed, 1 remaining).`——两个未使用导入（`import os` 和 `import sys`）被自动删掉修复了，而未定义变量 `F821` 没有被瞎猜替换成别的符号，依然留在剩余错误里（退出码仍为 `1`）——这说明 ruff 的自动修复很克制，只动语义安全的修复项。手动把未定义变量换成常量 `100` 后，`ruff format` 把原来挤成一行的函数签名 `def compute( a,b ):` 格式化漂亮，返回 `1 file reformatted`，最终 `ruff check` 输出 `All checks passed!` 且退出码 `0`。收尾确认 `permanent_tool_list_unchanged=True`（运行前后 `uv tool list` 输出完全一致，没有往常驻工具列表里安装任何东西）。
+
+## 实战中的取舍与相邻方案
+
+`uvx` 适合「高频偶尔用一次的 Python CLI 工具」，常驻天天敲的命令适合 `uv tool install`。
+
+- 临时跑 ruff 格式化检查、cookiescutter 生成模板或单次数据转换 CLI：用 `uvx` 或 CI 里加版本钉死（如 `uvx ruff==0.17.8 check .`），不往项目 `dependencies` 或全局 Python 塞工具依赖。
+- 包名和实际命令名不一样（或包内有多个可执行命令）：加 `--from 包名` 显式指定提供命令的包，再写具体命令名（如 `uvx --from pkg-name cli-cmd`）。
+- 脚本/CI 里把 `uvx` 当作质量门禁（lint/format check）：直接让它作为脚本最后一条命令或检查其返回码——lint 发现问题退出码为 1，别在末尾拼接 echo 把退出码覆盖成 0。
+- 每天都要敲好几次的工具（比如团队代码检查器）：用 `uv tool install` 常驻安装一次到用户 bin 目录，比每次敲 `uvx` 少一层启动解析开销，还能用 `uv tool upgrade` 统一管理。

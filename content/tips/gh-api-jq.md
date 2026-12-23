@@ -7,7 +7,7 @@ tools: ['gh']
 toolVersion: 'gh 2.89.0'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['github', 'http']
 ---
 
@@ -218,7 +218,7 @@ print("  gh api repos/justjavac/devtips/commits --paginate --slurp --jq 'map(len
 print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：gh 2.89.0（真实执行 --version、gh api --help 与 gh help exit-codes；--jq 数据变换用离线同构样本验证，未伪造联网响应）；本次执行退出码为 0）：
+将脚本丢进全新临时目录执行（gh 2.89.0（真实执行 --version、gh api --help 与 gh help exit-codes；--jq 数据变换用离线同构样本验证，未伪造联网响应）），返回码 0，实测控制台输出整理如下：
 
 ```text
 gh_version_line= gh version 2.89.0 (2026-03-26)
@@ -245,3 +245,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 脚本真实抓取的 `gh api --help` 原文写得很清楚：`The default HTTP request method is GET normally and POST if any parameters were added`，并且 `-f, --raw-field` 说明写明是 `Add a string parameter`（永远字符串），而 `-F, --field` 是 `Add a typed parameter`（支持 `@<path>` 文件与 `@-` stdin 读取值，并做类型转换）。`gh help exit-codes` 打印出的官方规则是 4 条：成功 `0`、任何原因失败 `1`、运行中被取消 `2`、需要认证 `4`（另外像 `gh pr checks` 这类子命令有子命令级附加退出码，见后文对应文章）。数据变换部分演示了两个最容易写错的地方：一是 `--paginate` 三页返回长度分别为 `[3, 2, 1]` 时，配合 `--slurp` 后用 `map(length) | add` 得到总数 `6`（不加 `--slurp` 的话 `--jq` 是对每一页各执行一次，会输出三行独立结果 `3`、`2`、`1`）；二是 `-f` 传 `active=true, count=3` 生成 JSON 是 `{"active": "true", "count": "3"}`（值全是字符串），而 `-F` 生成的是 `{"active": true, "count": 3}`（布尔和整数类型正确）——给 GitHub API 传数字型字段（如 `per_page=100`）用错 `-f` 有时会被接口拒收类型。恢复联网与重新 `gh auth login` 后，直接把文末列出的两条命令贴进终端即可执行真实 API 查询。
+
+## 实战取舍：什么时候用这个方法，什么时候换
+
+`gh api` 胜在免装 jq、自带鉴权与分页；但如果逻辑复杂到超过几层 jq 表达式，就该换成常规编程语言写了。
+
+- 终端里临时抽几个字段看值：`gh api ... --jq '.field'` 最轻量，不用给环境装 jq，也不用担心本机 jq 版本差异。
+- 需要分页汇总所有页数组：一定加 `--paginate --slurp`，再用 `add` 或 `.[][]` 把外层页数组合并，避免 `--jq` 对每页各执行一次输出多段 JSON。
+- 想传查询参数但用 GET 接口：显式加 `-X GET`，否则只要加了 `-f`/`-F` 字段 gh 就会把方法自动改成 POST（参数越传越容易踩）。
+- 在 CI 里编排复杂 JSON 合并、条件重试和错误上报：让 gh 只负责把原始 JSON 拉下来，交给 Python/Node 脚本处理业务逻辑与断言，比嵌套 jq 好维护。

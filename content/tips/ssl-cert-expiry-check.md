@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1 / 7.7.1（.NET SslStream）'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell', 'security']
 ---
 
@@ -218,7 +218,7 @@ try {
 }
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1（.NET SslStream 对本机回环临时 TLS 服务握手，测试自签名证书在 Cert:\CurrentUser\My 创建并已全部清理）；本次执行退出码为 0）：
+下面是在 PowerShell 7.7.1（.NET SslStream 对本机回环临时 TLS 服务握手，测试自签名证书在 Cert:\CurrentUser\My 创建并已全部清理） 环境实测执行这段脚本后的真实输出（进程正常结束，退出码 0）：
 
 ```text
 case1_cert_for_localhost_checked_against_IP name_mismatch=True chain_untrusted=True days_left=45 protocol=Tls13 server_ok=True
@@ -230,3 +230,12 @@ cleanup_remaining_test_certs_in_user_store=0 (期望 0：临时证书已全部�
 ```
 
 四组实测结果把证书校验的几层维度拆得干干净净：场景 1 给 `CN=localhost` 证书但拿 IP `127.0.0.1` 去握手校验，结果是 `name_mismatch=True` 且 `chain_untrusted=True`，而 TLS 协议协商成功（`protocol=Tls13`——Windows 11 Schannel 默认协商到了 TLS 1.3！服务端也确认握手成功 `server_ok=True`）。场景 2 只把校验目标名改成匹配的 `localhost`，`name_mismatch` 立刻变成 `False`，但 `chain_untrusted` 依然是 `True`——清楚证明「域名匹不匹配」与「签发根受不受信」是两个独立判定的标志位。场景 3 签发一张只剩 5 天寿命的短期证书，计算出 `days_left=5` 且 `<30` 续期告警触发为 `True`、`name_mismatch=False`。场景 4 验证 `New-SelfSignedCertificate` 可以直接造一张过去 2 天已经过期的证书（`notafter_is_in_past=True`、`days_left=-2`），以后你要测「已过期告警」分支完全可以本地自己造证书真跑握手而不用等过期。最关键的工程安全收尾：脚本退出前 `finally` 块把所有按指纹登记的临时证书从 `Cert:\CurrentUser\My` 删除，最终确认残留数为 `0`（`cleanup_remaining_test_certs_in_user_store=0`）——你自己的证书库里不会留下任何测试垃圾。
+
+## 实战选型与边界补充
+
+证书检查的核心是分清「到期时间」「域名匹配」「信任链」三层问题，不要只盯着剩余天数。
+
+- 给内部站点做定时巡检告警：用 `SslStream` 直接对真实域名和 443 端口握手读取证书 `NotAfter` 计算剩余天数（顺带核对 SslStream 协商出的 `SslProtocol` 是否已禁用老旧 TLS1.0/1.1）。
+- 内网自签名证书巡检担心不受信根导致脚本中断：在测试/巡检脚本里用自定义校验回调记录 `SslPolicyErrors` 位掩码并放行读取证书，再分别判断 NameMismatch 和 `NotAfter`，而不是只看握手抛没抛异常。
+- 测公网第三方站点证书：直接连真实 443 用默认校验回调看是否成功握手最准（自定义全放行回调会掩盖真实客户端的报错）；若公网直连不通注意本机代理影响。
+- 需要导出 PEM 格式或批量处理上百个证书文件：Windows 自带工具处理 PEM 链和 OpenSSL 格式转换不如直接装 `openssl` 或用 Python `cryptography` 库顺手，不必在 PowerShell 里手搓 ASN.1。

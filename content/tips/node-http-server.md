@@ -7,7 +7,7 @@ tools: ['nodejs']
 toolVersion: 'Node.js v26.13.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['nodejs', 'http']
 ---
 
@@ -243,7 +243,7 @@ await demoActiveRequestBlocksClose();
 console.log('ALL_ASSERTIONS_PASSED');
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Node.js v26.13.1（node:http 内置模块 + http.Agent keep-alive）；本次执行退出码为 0）：
+为了确认上面代码可直接复现，在 Node.js v26.13.1（node:http 内置模块 + http.Agent keep-alive） 沙盒里完整跑了一次，退出码为 0，得到的输出是：
 
 ```text
 normal_post status=200 req_header_matches=true bytes=18 body={"hello":"世界"}
@@ -255,3 +255,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 实验结果把 Node 19+ 的真实行为测得很透：第一组里正常中文 JSON POST 返回 `200` 且响应头 `X-Request-Id` 与 body 里的 `requestId` 一致；发送超过 16KB 上限 4KB 的 body 时，服务端拒绝计数 `rejected_count=1` 并干净返回 `413`（`{"error":"payload_too_large","maxBytes":16384}`）。第二组先建立一个 keep-alive 连接并保持空闲，然后调用 `server.close()`，50ms 后 `closed` 回调已经执行了（`node26_idle_keepalive_closed_automatically_by_server_close=true`）——Node 19 之后空闲连接确实不再卡住 `close`。第三组反过来：一个响应需要 300ms 才完成的活跃请求发出 40ms 后调用 `server.close()`，60ms 后 `close` 回调仍未触发（`active_request_still_blocks_server_close=true`），直到活跃响应发完且连接关闭后，`close` 回调才触发（`close_completed_after_active_response_finished=true`）。所以现代 Node 测试服务优雅停机的正确姿势是：调用 `server.close()` 停止接收新连接，给活跃请求合理完成时间，超时兜底再用 `server.closeAllConnections()` 强杀残留连接。
+
+## 使用建议与替代方案
+
+内置 `node:http` 最适合写测试桩、Webhook 接收器或几十行的内部小工具；做全功能生产 Web 服务时该上成熟框架。
+
+- 写单元测试 mock 外部接口、本地模拟 GitHub/支付回调：内置 `http.createServer` 零依赖、启动毫秒级，比拉一整套 Express/Nest 干净得多。
+- 把它当对外提供接口的服务端用：务必加上请求体大小上限（超限返回 413）、`try/catch` 错误兜底返回 500，以及优雅停机时 `server.close()` 配合超时后 `closeAllConnections()`。
+- 需要复杂路由、中间件生态、参数校验和 OpenAPI 文档生成：直接上 Fastify/Express/Hono 等框架，不要在原生 `if (req.url === ...)` 里手搓几百行路由解析器。
+- 测试中文接口响应乱码：明确写 `res.writeHead(200, {'Content-Type': 'application/json; charset=utf-8'})`，并检查是否对响应重复做了编码转换。

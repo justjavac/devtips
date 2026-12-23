@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'git-workflow']
 ---
 
@@ -172,7 +172,7 @@ echo "clean_remove_detached_removed_from_list=$(git worktree list --porcelain | 
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 本地仓库：多工作区共享对象库、分支锁与 prune 实测）；本次执行退出码为 0）：
+在干净的临时沙盒环境（git 2.45.2.windows.1（Git Bash 本地仓库：多工作区共享对象库、分支锁与 prune 实测））中跑完这段脚本后返回码为 0，控制台输出逐行如下：
 
 ```text
 == 1. 同一分支不允许同时被两个工作区检出（实测拒绝信息） ==
@@ -195,3 +195,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 结果非常整齐：第 1 步重复检出 `main` 立即报 `exit=128`（`fatal: 'main' is already used by worktree at '.../main-repo'`）。第 2 步证实子工作区的 `.git` 确实是一个文件（`wt_git_is_file=yes`），内容写着 `gitdir: D:/.../main-repo/.git/worktrees/wt-feat-a`；`git rev-parse --git-common-dir` 与主仓库的公共 `.git` 目录完全一致（`main_repo_common_equals_worktree_common=yes`）——这就是 worktree 不重复下载和存储 Git 对象的原因。在子工作区提交的 commit 回到主仓库立刻能用 `git cat-file -t` 读到（`commit` 类型存在），无需任何网络同步。第 3 步 `--detach` 挂出的工作区 `branch_name=[]`（空字符串）而 HEAD 精确等于指定提交哈希，非常适合给 CI 或本地开多个并行编译目录跑不同 commit 测试而不占用分支名。第 4 步生命周期对照最实用：`lock` 之后即使手动 `rm -rf` 删掉整个目录，`prune` 后条目依然保留（`still_listed_after_prune=1`）；执行 `unlock` 再 `prune` 后 Git 才打印 `Removing worktrees/wt-feat-a: gitdir file points to non-existent location` 并清除记录，之后 porcelain 列表只剩主仓库和 `wt-detached` 两条；最后 `git worktree remove` 把 `wt-detached` 干净移除（列表中匹配 `wt-detached` 的计数为 `0`）。
+
+## 实战取舍：什么时候用这个方法，什么时候换
+
+`worktree` 让你「一个仓库同时开几份不同分支的目录」，适合并行任务，但不是隔离一切配置的独立 clone。
+
+- 主分支正在跑开发服务不方便停，临时切去修 hotfix 或给同事看另一个分支效果：开 worktree 挂另一个分支目录，原目录进程和未提交改动完全不动。
+- CI 或本地需要并行编译多个 commit/分支（各自独立构建产物）：用 `git worktree add --detach` 挂分离头指针，跑完用 `git worktree remove` 清理，不占分支名也不互相锁分支。
+- 两个目录想 checkout 同一个分支：`worktree add` 默认拒绝重复检出同一分支；确实需要两份相同分支代码（如分别部署两套环境）时用独立 `git clone` 更合适。
+- 直接在资源管理器删了 worktree 目录留下残留记录：先 `git worktree prune` 清理（若加过 `lock` 先 `unlock`）；移动目录位置用 `git worktree move` / `repair` 而不是手动剪切。

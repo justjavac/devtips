@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1.26100 / 7.7.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell', 'troubleshooting']
 ---
 
@@ -137,7 +137,7 @@ Write-Output ("null_on_left_is_bool={0} value={1}" -f ($scalarCheck -is [bool]),
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows PowerShell 5.1.26100；本次执行退出码为 0）：
+把这段脚本放在全新的临时目录沙盒里完整运行（Windows PowerShell 5.1.26100），退出码为 0，下面是实际打印的输出：
 
 ```text
 empty_enumerated is_null=True count=0
@@ -152,3 +152,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 结果非常有说服力：普通 `Write-Output $items` 返回空数组时，赋值结果直接变成 `$null`（`is_null=True`）；返回单元素 `@("solo")` 时被解包成了 `String` 标量（`type=String`）。加上 `-NoEnumerate` 后，两种情况都原样保住了 `Object[]` 类型，且 `.Count` 分别为 0 和 1。最后两行是 `$arr = @($null, "x")` 做 `-eq $null` 的真实解剖结果：把数组写在 `-eq` 左边时它是「过滤器」，返回的是匹配到的元素组成的 `Object[]`（`left_type=Object[] left_count=1`，而且这个元素本身还是 `$null`！），所以 `left_eq_null_is_scalar_bool=False`；而把 `$null` 写在左边做 `$null -eq $arr` 才是纯粹的标量布尔判断（`null_on_left_is_bool=True`）。这就是写空值判断必须坚持 `$null -eq $var` 左置的肌肉记忆原因。
+
+## 什么时候选它，什么时候换别的
+
+PowerShell 管道会自动把「空数组变 $null、单元素数组变标量」，跟空值打交道最稳的办法是在边界上强制统一类型。
+
+- 接收查询命令返回列表结果（0 个、1 个或多个不确定）：永远写 `$items = @(Get-xxx)` 在调用处包一层数组，后续 `.Count` 和 `foreach` 行为就完全确定。
+- 自己写函数返回数组且不希望被解包或空数组变 $null：函数内用 `Write-Output -NoEnumerate $items` 输出数组本体，或者干脆调用侧约定 `@()` 包装。
+- 判断一个变量本身是不是空值：坚持 `$null -eq $item`（`$null` 写左边），不要写 `$arr -eq $null`（左边数组会让 `-eq` 变成返回匹配元素的过滤操作）。
+- 清理数组里的空元素（保留 0 和空字符串以外的有效值，或只剔 `$null`）：明确写 `Where-Object { $null -ne $_ }`，过滤后再 `@(...)` 包回数组防单元素解包。

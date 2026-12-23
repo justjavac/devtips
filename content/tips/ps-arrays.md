@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1 / 7.7.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell']
 ---
 
@@ -146,7 +146,7 @@ Write-Output ("clone_is_independent original_0={0} copy_0={1}" -f $nums[0], $num
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1（示例语法兼容 Windows PowerShell 5.1）；本次执行退出码为 0）：
+脚本放进临时目录隔离运行（PowerShell 7.7.1（示例语法兼容 Windows PowerShell 5.1）），执行结果为退出码 0，输出内容原样贴在下面：
 
 ```text
 dirty_return_count=2 items=[True, beta]
@@ -161,3 +161,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 组对比非常典型：`Get-DirtyRemove` 里 `$list.Remove("alpha")` 返回了布尔值 `$true` 并进入输出流，导致函数返回 `[True, beta]` 两个元素（`dirty_return_count=2`）；加上 `[void]` 后 `$clean` 才是干净的 `beta` 单元素（`clean_return_count=1`）。第 2 组 `if ($seen.Add($x)) { $unique.Add($x) }` 利用了 `HashSet.Add` 在元素已存在时返回 `$false`、新加入时返回 `$true` 的特性，一次遍历就完成了保序去重，结果 `[node, git, curl, uv]` 与首次出现顺序完全一致。最后提醒一点：`.Clone()` 对数组只是浅拷贝——`int[]` 这类值类型数组改副本不影响原数组（如输出所示），但如果元素是 `PSCustomObject` 或哈希表，副本里改对象属性依然会改到原对象。
+
+## 实战选型与边界补充
+
+PowerShell 数组和 .NET List 的选择，主要看「循环里追加多少次」和「返回值会不会污染管道」这两件事。
+
+- 循环处理几百条以内的小数据、或者管道直接 `foreach` 收集对象：用 `$result = foreach (...) { ... }` 让 PowerShell 自动收集输出，代码最短也最符合 PowerShell 习惯。
+- 循环要追加几千几万次元素：用 `[System.Collections.Generic.List[T]]`（`.Add()` 返回 void 不污染输出）或先收集再 `.ToArray()`，别用固定数组 `+=` 反复重建内存。
+- 需要在循环里 `.Remove()` 或 `HashSet.Add()` 做集合运算：记住这两个方法返回 `bool`，必须加 `[void]` 或放进 `if` 条件判断，否则 `True/False` 会混进函数返回数组里。
+- 数组元素是 PSCustomObject 等引用类型且要修改副本：`.Clone()` 只是浅拷贝容器，改元素属性仍会改到原对象，需要深拷贝时逐元素重建对象。

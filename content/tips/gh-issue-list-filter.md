@@ -7,7 +7,7 @@ tools: ['gh']
 toolVersion: 'gh 2.89.0'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['github']
 ---
 
@@ -162,7 +162,7 @@ print("real_help_search_examples=", search_examples[:2])
 print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：gh 2.89.0（真实执行 --help 与本地参数校验；列表筛选逻辑用离线同构样本验证，未伪造联网结果）；本次执行退出码为 0）：
+在 gh 2.89.0（真实执行 --help 与本地参数校验；列表筛选逻辑用离线同构样本验证，未伪造联网结果） 下完整执行上面脚本并跑完全部检查项，退出码 0；实际屏幕输出如下所示：
 
 ```text
 issue_list_json_fields_total=21 wanted_fields_supported=True
@@ -178,3 +178,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 脚本从 `gh issue list --help` 的 `JSON FIELDS` 区块真实提取出 `21` 个可用字段，`number, title, state, labels, author, assignees, url, createdAt` 全部在其中。两次真实调用 `gh` 的结果与退出码都是本机实测：拼错 JSON 字段名时返回退出码 `1` 和 `Unknown JSON field: "not_a_real_field_xyz"`；传错 `--state` 值时同样返回退出码 `1` 和 `invalid argument "weird_state_xyz" for "-s, --state" flag: valid values are {open|closed|all}`——这类错误都发生在**本地 flag 解析阶段**，根本还没连 GitHub，所以离线环境下也能 100% 复现。样本过滤部分演示了「`--label bug --state open`（同时满足两个条件）」从 4 条样本里筛出了 `#11` 和 `#14` 两条（`#13` 虽是 bug 但已 CLOSED 被排除），而不存在的标签返回空列表 `[]`（`len=0`）。再次提醒：不要把 `len == 0` 当成命令执行失败——`gh issue list` 查不到结果是正常的退出码 `0`，只有参数错误、认证失败（退出码 `4`）或网络/API 错误才是非零退出码。
+
+## 适用场景延伸与替代选择
+
+`gh issue list` 适合按明确维度列清单；复杂布尔组合搜索用 `--search`，而写脚本解析永远以 `--json` 为准。
+
+- 日常看开放 bug 或某负责人任务：直接 `--state open --label bug --assignee xxx` 参数组合最直观，空结果返回 `[]` 退出码 0 属于正常。
+- 要「A 标签或 B 标签任一匹配」：别重复写两个 `--label`（那是 AND），改用 `--search "label:A OR label:B"` 交给 GitHub 搜索语法处理。
+- 脚本里统计或批量处理 Issue：加 `--json number,title,labels,state` 并用内置 `--jq` 或 Python 解析；不要解析默认表格输出里的对齐空格。
+- 查私有仓库或跨组织仓库前：先确认 `-R OWNER/REPO` 指定正确且 `gh auth status` 中当前账号有该仓库权限，401/403 优先查认证而不是筛选条件。

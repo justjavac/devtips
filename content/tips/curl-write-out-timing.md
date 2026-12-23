@@ -7,7 +7,7 @@ tools: ['curl']
 toolVersion: 'curl 8.23.0 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['curl', 'http', 'performance']
 ---
 
@@ -194,7 +194,7 @@ finally:
     thread.join(timeout=5)
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：curl 8.23.0 (Windows) + 本地 120ms 重定向延迟 / 200ms 响应延迟回环服务；本次执行退出码为 0）：
+下面是真实跑出来的结果而非手写的示意：在 curl 8.23.0 (Windows) + 本地 120ms 重定向延迟 / 200ms 响应延迟回环服务 临时沙盒中执行该脚本退出码为 0，输出为：
 
 ```text
 redirect_metrics: {"http_code": 200, "num_redirects": 1, "time_redirect_s": 0.122636, "time_starttransfer_s": 0.323295, "time_total_s": 0.323424}
@@ -206,3 +206,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 组 `%{json}` 实测：跳转阶段耗时 `time_redirect=0.122636s`（和服务器设的 120ms 吻合），最终响应首字节累计时刻 `time_starttransfer=0.323295s`（120ms 跳转 + 200ms 接口处理 + 回环开销），总耗时 `time_total=0.323424s`——三者大小关系完全符合定义。第 2 组最能说明连接复用收益：第一个请求 `new_connects=1 conn_time=0.000746`，复用 keep-alive 的第二个请求 `new_connects=0`（没有新建 TCP 连接！），`conn_time=0.000000`，TTFB 从 1.3ms 降到 0.15ms。注意第 2 组给两个 URL 各写了一个 `-o NUL`，否则第二个响应体会直接打印出来和 `-w` 混在一起。最后 `%{json}` 共返回 `69` 个字段，成功请求里 `exitcode` 为 `0`、`errormsg` 为 `None`（JSON null），非常适合直接接入监控采集。
+
+## 实战选型与边界补充
+
+curl 计时最适合定位「慢在客户端到服务端链路哪一段」，但它不是服务端内部代码耗时剖析工具。
+
+- 日常快速看接口慢在 DNS、建连、TLS 还是首字节：用 `-w` 打印固定格式一行或 `%{json}` 交给脚本做减法，几十毫秒定位大方向。
+- 压测或监控多接口分位数（P50/P95/P99）：不要在 shell 里循环几十次 curl 逐行 grep，写个 Python/Node 并发采集器读 `%{json}` 统计分布更准。
+- 遇到 HTTPS 慢怀疑握手证书链问题：重点算 `time_appconnect - time_connect`（TLS 握手净耗时），并加 `-v` 确认是否触发了会话复用（Reused connection）。
+- 一次命令测多个 URL：给每个 URL 各配一个 `-o NUL`，避免后续响应体混进 `-w` 行破坏采集格式。

@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1 / 7.7.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell']
 ---
 
@@ -161,7 +161,7 @@ Write-Output ("first_loop_threw_on_ps7={0}" -f $threw)
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1（示例语法兼容 Windows PowerShell 5.1）；本次执行退出码为 0）：
+脚本放进临时目录隔离运行（PowerShell 7.7.1（示例语法兼容 Windows PowerShell 5.1）），执行结果为退出码 0，输出内容原样贴在下面：
 
 ```text
 merged_host=127.0.0.1 port=443 tls=True retry_max=3
@@ -174,3 +174,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 部分输出 `merged_host=127.0.0.1 port=443 tls=True retry_max=3`：覆盖层只给了 `server` 下的 `port` 和 `tls`，深合并保留了没写的 `host=127.0.0.1` 和整个 `retry` 子表；而 `base_not_mutated port=8080 tls=False` 证明原默认表完全没被污染（脚本里嵌套层递归时也新建了 `$result` 哈希表，所以是真正的深拷贝而非浅拷贝）。第 2 部分在 PowerShell 7.7 上同样抛出 `InvalidOperationException`（`remove_during_enum_threw=True`），说明这个问题在现代 .NET 上也没变；改用 `@($cleanH.Keys)` 先把键枚举成独立数组快照后，`nil` 键被干净移除而 `keep` 完好保留。另外注意 `empty_exists_containsKey=True` 与 `dot_value_is_null=True` 同时成立：哈希表里「键存在但值为 $null」和「键不存在」是两回事，删除逻辑若只判断 `$h[$k] -eq $null` 就会把这两种键一起删掉。
+
+## 适用场景延伸与替代选择
+
+哈希表在 PowerShell 里身兼「字典、参数包、轻量配置对象」三职，注意它的大小写键规则、枚举锁与引用传递特性。
+
+- 给命令传参数或合并配置覆盖项：用哈希表配合 splatting 最自然；合并时写递归深合并并返回新表，避免把默认配置里的嵌套哈希表也一并改掉。
+- 必须固定键顺序输出（如生成有顺序要求的 JSON 或报表）：用 `[ordered]@{}`（OrderedDictionary），普通 `@{}` 的键遍历顺序在 PS 5.1/7 中不要依赖插入序。
+- 遍历哈希表同时删除其中某些键（如清理值为空的项）：先 `@($h.Keys)` 快照一份键数组再遍历删除，直接在 `GetEnumerator()` 循环里改表会抛 `Collection was modified`。
+- 严格要求键大小写区分（如对接某些大小写敏感令牌表）：默认 `[hashtable]` 不区分大小写，改用 `[System.Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)`。

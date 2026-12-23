@@ -7,7 +7,7 @@ tools: []
 toolVersion: 'OpenSSH_for_Windows 9.5p2 (ssh-keygen)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['ssh', 'security']
 ---
 
@@ -196,7 +196,7 @@ with tempfile.TemporaryDirectory() as td:
     print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：OpenSSH_for_Windows 9.5p2（Python 调用真实 ssh-keygen.exe 在临时目录生成 Ed25519 密钥测试，用后自动删除）；本次执行退出码为 0）：
+沙盒实测结果如下：运行环境为 OpenSSH_for_Windows 9.5p2（Python 调用真实 ssh-keygen.exe 在临时目录生成 Ed25519 密钥测试，用后自动删除），脚本完整执行后退出码为 0，输出文本未做内容改动：
 
 ```text
 private_key_format_header= -----BEGIN OPENSSH PRIVATE KEY-----
@@ -213,3 +213,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 每个输出都经得起核对：生成的私钥首行是标准 OpenSSH 格式 `-----BEGIN OPENSSH PRIVATE KEY-----`（不再是旧版 RSA 的 `BEGIN RSA PRIVATE KEY`），`.pub` 文件里 Ed25519 公钥的 Base64 段长度正好是 `68` 个字符（51 字节二进制 key blob 的 Base64 编码 `ceil(51/3)*4 = 68`，分毫不差）。加密私钥用正确密码短语 `-y -P` 导出公钥的 Base64 段与原 `.pub` 文件完全相等；换错密码短语时进程退出码为 **`255`**，错误信息明确写着 `incorrect passphrase supplied to decrypt private key`（且没有卡在交互提示上）。`-lf -E sha256` 捆绑写法的陷阱实测报 `Too many arguments.`（退出码 `1`），换成拆开的 `-l -E sha256 -f` 后一路成功。修改公钥注释后指纹完全不变（`sha_before_matches_after=True`），SHA256 指纹字符串总长度实测为 `50` 字符，MD5 冒号分隔格式校验通过。最后 `authorized_keys` 审计输出干净地列出了 2 行指纹：`comment=alice@devtips` 和 `comment=bob@devtips` 各对应自己的 SHA256 前缀和 `(ED25519)` 类型——一台跳板机上有哪些人的公钥能登录，一条命令全部看清。
+
+## 方案对比与使用时机
+
+密钥管理的安全边界很简单：私钥永远不出本机、口令加密存放，指纹核对只认密钥材料本身。
+
+- 新申请服务器登录密钥：用 `ssh-keygen -t ed25519`（运算快、签名短、安全性高），给不同用途/客户服务器生成不同密钥文件隔离爆炸半径，正式私钥设置密码短语并用 ssh-agent 托管。
+- 核对两台机器上的公钥是不是同一把（哪怕注释被改过）：比较 `ssh-keygen -l -E sha256 -f` 输出的 `SHA256:...` 指纹即可，注释文字修改不影响指纹。
+- 写脚本批量查指纹：短参数拆开写 `-l -E sha256 -f 文件`，别用 `-lf -E ...`（`-f` 会把 `-E` 吞成文件名报 Too many arguments）；服务器上审计 `authorized_keys` 可直接传该文件一次列出所有公钥指纹。
+- 从旧系统只拿到 `MD5:...` 格式指纹做迁移核对：用 `-E md5` 单独输出 MD5 格式指纹对齐格式再比较；新系统对接统一用 SHA256 指纹。

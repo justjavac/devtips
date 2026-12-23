@@ -7,7 +7,7 @@ tools: ['nodejs']
 toolVersion: 'Node.js v26.13.1'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['nodejs', 'security', 'cli']
 ---
 在 Node.js 脚本里调用外部命令（比如调 `git`、`ffmpeg`、`python` 处理文件），最容易写出安全漏洞的写法是用 `execSync` 拼字符串命令：
@@ -174,7 +174,7 @@ try {
 }
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Node.js v26.13.1 (Windows)（实测 .cmd 无 shell 拦截、maxBuffer 与流式 spawn）；本次执行退出码为 0）：
+将脚本丢进全新临时目录执行（Node.js v26.13.1 (Windows)（实测 .cmd 无 shell 拦截、maxBuffer 与流式 spawn）），返回码 0，实测控制台输出整理如下：
 
 ```text
 win_cmd_without_shell error_code=EINVAL status=null
@@ -186,3 +186,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 在 Node v26.13.1 (Windows) 上实测：直接 `spawnSync("...echo-args.cmd", ["hello","world"])` 没有执行批处理，而是返回 `error_code=EINVAL`、`status=null`（印证了新版 Node 的安全限制）。第二组给子进程构造了干净白名单 `env`（只有 `PATH`、`SystemRoot` 和一个自定义标志），即使父进程有敏感环境变量，子进程看到的 `secretSeen=false`；同时 5 个刁钻参数（`$(whoami)`、`a & del *`、`x" y`、`%PATH%`、`*`）经数组传参后 **5 个元素逐个原样相等**（`passthrough_equal=true`），cwd 也正确落在了临时目录。第三组 `execFileSync` 把 `maxBuffer` 设为 1MB 让子进程输出 2MB，立刻报 `ENOBUFS`；而改用 `spawn` 监听 `data` 事件流式累加字节数，子进程输出 4MB 全部收齐（`received_bytes=4194304`）且不受 `maxBuffer` 限制。最后对不存在的二进制执行 `spawnSync` 也再次验证：不抛异常，而是 `error.code="ENOENT"`、`status=null`——写封装时这两个分支一定要分开处理。
+
+## 落地使用建议：选对场景用对工具
+
+Node 调外部命令的安全底线是「不把用户输入拼进 shell 字符串」；Windows 上还要额外小心 `.cmd` 与缓冲上限。
+
+- 参数含用户输入或外部文件名（可能带 `&`、空格、`$()`）：用 `execFile` 或 `spawn` 传**数组参数**且不启用 `shell: true`，特殊字符只会当普通字符串参数传给目标程序。
+- 在 Windows 上要调 `npm`/`npx`/`pnpm`（它们是 `.cmd` 包装脚本）：直接调 `.cmd` 不开 shell 会报 `EINVAL`，优先改为调用真实的 `.js` 入口（如 `node npm-cli.js`）而不是随手拼 shell 字符串。
+- 子进程会输出几十 MB 日志（测试报告、编译日志）：用 `spawn` 监听 `stdout.on('data')` 流式处理或重定向到文件，避免 `execFile` 默认 `maxBuffer` 1MB 爆限报 `ENOBUFS`。
+- 执行半可信的外部子进程：通过 `env` 参数显式传最小环境变量白名单，避免把父进程里的 `SECRET_TOKEN` 等敏感环境变量原样泄露给子进程。

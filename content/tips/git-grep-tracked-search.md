@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'troubleshooting']
 ---
 在大型代码仓库里全局搜一个函数名或常量名，如果直接用系统 `grep -r` 递归搜整个文件夹，很容易被 `node_modules/`、`dist/`、`vendor/` 下面成千上万条第三方依赖代码淹没，结果又慢又全是干扰项。
@@ -178,7 +178,7 @@ echo "invalid_pathspec_magic exit=$RC_MAGIC msg=[$ERR_MAGIC]"
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 本地仓库：工作区、暂存区、历史标签树与路径通配实测）；本次执行退出码为 0）：
+把这段脚本放在全新的临时目录沙盒里完整运行（git 2.45.2.windows.1（Git Bash 本地仓库：工作区、暂存区、历史标签树与路径通配实测）），退出码为 0，下面是实际打印的输出：
 
 ```text
 == 1. 不切分支搜索历史标签树（当前分支保持 main 不动） ==
@@ -197,3 +197,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步演示了查历史代码最干净的办法：当前分支在 `main` 上完全不动（`branch_now=main`），执行 `git grep -n "legacy-special" v1-legacy-tag` 直接命中了标签树里后来已被删除的 `v1-legacy-tag:legacy/only-in-v1.py:1:API = 'legacy-special'`——输出前缀带上了 `<树对象引用>:` 说明来自哪个提交/标签；而同一个关键字在当前工作区里搜退出码为 `1`（已经被后续 commit 删掉了）。第 2 步对比了 `--cached`：文件先以 `STAGED_MAGIC_TOKEN = 123` 提交进暂存区（`git add`），随后磁盘文件被改成 `STAGE_CHANGED_AFTER_ADD` 还没重新 add——结果 `git grep --cached` 能在暂存区里搜到 `staged_demo.py:1:STAGED_MAGIC_TOKEN = 123`，而普通 `git grep` 搜磁盘工作区返回退出码 `1` 搜不到！代码评审或 pre-commit 钩子检查「即将提交的代码」时必须用 `--cached`，否则改一半没 add 的代码会干扰判断。第 3 步 `API` 默认子串命中 2 行（含 `API_TIMEOUT`），加 `-w` 后只命中 1 行独立单词。第 4 步厘清了退出码：`--` 后给一个不存在的目录路径 `no-such-dir-xyz/`，`git grep` 退出码是 **`1`**（空匹配）而不是报错；只有给出非法 pathspec magic（如 `:(bogusmagic)src/`）才返回 `exit=128` 和 `fatal: Invalid pathspec magic`——排查 CI 脚本失败时这两个退出码指向完全不同的问题。
+
+## 实战选型与边界补充
+
+`git grep` 的最大优势是「尊重 Git 跟踪边界 + 可指定任意提交树」，不同排查目标对应不同搜索源。
+
+- 在大仓库源码里找一个函数或常量定义：默认 `git grep -n -w` 自动跳过 `node_modules` 和构建目录，比普通递归 grep 快且干净。
+- 查「准备提交的代码里有没有调试语句/密钥」：用 `git grep --cached` 搜暂存区（Index），而不是搜磁盘工作区（未 add 的改动不该混进检查结果）。
+- 怀疑某段代码在历史版本里存在过、但不想切分支折腾工作区：直接 `git grep 模式 分支名 标签名` 搜提交树，当前工作区完全不受影响。
+- 需要连未跟踪的新建文件一起搜（但排除 `.gitignore` 目录）：加 `--untracked`；若关键字包含正则特殊字符只搜字面量，加 `-F`（fixed strings）避免转义出错。

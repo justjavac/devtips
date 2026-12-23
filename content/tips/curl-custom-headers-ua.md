@@ -7,7 +7,7 @@ tools: ['curl']
 toolVersion: 'curl 8.23.0 (Windows)'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['curl', 'http']
 ---
 调接口联调时经常碰到服务端要求「必须带特定的 `User-Agent` 或 `X-Api-Key` 请求头才放行」，或者对方做了简单防盗链检查 `Referer` / `User-Agent`。用 curl 发请求时默认只带 `User-Agent: curl/8.x` 和一个 `Accept: */*`，被对方服务端拦下返回 403，还以为是接口地址写错了。
@@ -182,7 +182,7 @@ finally:
     thread.join(timeout=5)
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：curl 8.23.0 (Windows, Schannel) + 本地 127.0.0.1 回环回显服务器（随机端口）；本次执行退出码为 0）：
+沙盒实测结果如下：运行环境为 curl 8.23.0 (Windows, Schannel) + 本地 127.0.0.1 回环回显服务器（随机端口），脚本完整执行后退出码为 0，输出文本未做内容改动：
 
 ```text
 curl_bin_version=curl 8.23.0 (Windows) libcurl/8.23.0 Schannel zlib/1.3.2 WinIDN WinLDAP
@@ -195,3 +195,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 实测结果对几个流传很广的说法给出了精确答案：第一，`-H "Accept;"`（分号）发送的是「值为空字符串的 Accept 头」，服务端拿到的是空串 `''`；而 `-H "Accept:"`（冒号）才是彻底不发这个头，服务端拿到 `None`（null）——很多人想删头却写成 `Header=` 等号赋值，curl 会把它当成非法头格式忽略或报错，记住**冒号删除、分号发空值**。第二，连续两个 `-H "X-Tag: one"`、`-H "X-Tag: two"` 确实同时发出了两个同名头，服务端 `get_all` 返回 `["one", "two"]`。第三，`-H @headers.txt` 成功忽略了 `# comment line` 注释行和空行，并且文件里的 `User-Agent: FileUA/1.0` 成功覆盖了默认 UA。第四，`-K curl.cfg` 把 `url` 也写进配置文件后，命令行不用再传 URL 就能正常发起请求，非常适合把一长串固定调试参数沉淀成项目内的 `scripts/debug.curlrc`（注意别把真实密钥提交进仓库，把配置文件加进 `.gitignore`）。
+
+## 什么时候选它，什么时候换别的
+
+调接口时请求头写得对不对，以服务端实际收到的回显为准，而不是以你命令行里「看着写了」为准。
+
+- 调试自己写的后端接口：在本地回环起回显服务或用 `curl -v` 看 `> ` 行验证，比猜测代理/CDN 是否改写了头可靠。
+- 需要模拟浏览器指纹绕过反爬风控：换 UA 基本没用，现代风控看 TLS 与 HTTP2 指纹，合规做法是申请官方 API 或测试白名单。
+- 维护几十个固定请求头的联调场景：沉淀成 `.curlrc` 或配置文件用 `-K` 加载，比每次拼一长串 `-H` 更不易漏参数。
+- 跨语言写自动化请求脚本：一次性脚本用 curl 方便，长期项目代码建议用 Python `requests`/`httpx` 或 Node `fetch` 做类型化封装与超时重试管理。

@@ -7,7 +7,7 @@ tools: ['nodejs']
 toolVersion: 'Node.js v26.13.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['nodejs', 'cli']
 ---
 
@@ -174,7 +174,7 @@ try {
 }
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Node.js v26.13.1（通过 spawnSync 派生子进程验证退出码）；本次执行退出码为 0）：
+下面是真实跑出来的结果而非手写的示意：在 Node.js v26.13.1（通过 spawnSync 派生子进程验证退出码） 临时沙盒中执行该脚本退出码为 0，输出为：
 
 ```text
 esm_js_with_tla= 0
@@ -188,3 +188,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 结果非常干净：同一句顶层 `await` 代码，放在 `"type":"module"` 目录下的 `.js` 中 `--check` 退出码是 `0`，放在 `"type":"commonjs"` 目录下退出码为 `1`（`SyntaxError: await is only valid in async functions and the top level bodies of modules`），而不管放在哪个目录 `.mjs` 都是 `0`——证明解析模式确实由包类型和扩展名决定。第 4 组「纯解析证明」最有说服力：`node --check side.mjs` 返回 `0` 后磁盘上 `marker_after_check=False`（标记文件没有生成），真正 `node side.mjs` 执行后才变成 `True`！同时 `unresolved_import_and_call_check_exit=0` 说明 import 不存在的文件路径、调用不存在的函数名这类问题 `--check` 一律放行。最后 stdin 模式也很顺手：往 `node --check` 的标准输入喂合法代码退出码 0、喂语法残缺代码退出码 1，适合编辑器「检查未保存的缓冲区内容」场景。
+
+## 使用建议与替代方案
+
+`node --check` 是极速语法门卫，不是类型检查器或模块解析器；明白它查什么不查什么才能把它放对位置。
+
+- CI 快速拦截明显写坏的 JS（少括号、重复声明、CJS 里误写顶层 await）：跑 `node --check` 成本极低，文件生成/配置脚本提交前预检很合适。
+- 编辑器检查用户尚未保存的缓冲区文本：把文本通过标准输入传给 `node --check`，无需落盘生成临时文件就能拿到退出码和行列报错。
+- 想验证依赖路径是否存在、变量有没有定义或 TypeScript 类型错误：别指望 `--check`，跑真实的单元测试、构建器或 `tsc --noEmit`。
+- 批量检查带 JSX/TSX 或框架单文件组件源码：不要直接喂给 `node --check`（原生 V8 解析器不认 JSX），交给项目现有的 bundler 或编译器做检查。

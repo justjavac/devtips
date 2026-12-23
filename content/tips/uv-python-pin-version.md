@@ -7,7 +7,7 @@ tools: ['uv', 'python']
 toolVersion: 'uv 0.12.5'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['uv', 'python', 'dev-env']
 ---
 团队一起做 Python 项目时最头疼的事之一是「我电脑上跑得好好的」——小明装的是 Python 3.11、小红用的是 3.13，装依赖时有的包在 3.13 上还没有预编译轮子，行为细节也不一致。统一团队本机 Python 版本最简单的方法就是用 `uv python pin` 在项目目录里放一个 `.python-version` 文件。
@@ -138,7 +138,7 @@ with tempfile.TemporaryDirectory() as td:
     print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：uv 0.12.5（设置 UV_PYTHON_DOWNLOADS=never 禁止自动下载，纯本地解释器验证）；本次执行退出码为 0）：
+下面是真实跑出来的结果而非手写的示意：在 uv 0.12.5（设置 UV_PYTHON_DOWNLOADS=never 禁止自动下载，纯本地解释器验证） 临时沙盒中执行该脚本退出码为 0，输出为：
 
 ```text
 pin_3_13 exit=0 file_content='3.13'
@@ -151,3 +151,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 几个细节非常有意思：第一，`uv run --offline --no-project python --version` 输出的是 `Python 3.13.3`，而不是系统 PATH 上的 `3.13.10`——因为 uv 在自己的解释器发现顺序里优先选中了 uv 管理的本地 CPython 3.13.3 来满足 `3.13` pin（`uv python find` 返回的 `python.exe` 确实存在）。这正说明 pin 文件统一的是「uv 解析出的解释器」，不完全等价于「系统 PATH 第一个 python」。第二，尝试 pin `3.10` 时 `uv` 返回了**退出码 2**（注意不是普通业务失败常见的 1，而是 uv 参数/用法校验类错误码），并明确报错 `The requested Python version 3.10 is incompatible with the project requires-python value`——报错里把 `>=3.13,<3.14` 显示成了规范化的 `==3.13.*` 形式（等价区间写法）。更重要的是失败后 `.python-version` 文件内容仍然是 `'3.13'`（`pin_file_still='3.13'`），原 pin 没有被失败操作破坏。最后 `uv python pin --rm` 退出码 0 且文件确实被删除（`file_exists_after_rm=False`）。
+
+## 实战中的取舍与相邻方案
+
+`.python-version` 统一的是团队「用哪个 Python 版本」，但已存在的 `.venv` 不会因为你改了这个文件就自动换解释器。
+
+- 新项目初始化并拉团队对齐版本：在仓库根目录 `uv python pin 3.13` 把版本写进 `.python-version` 提交 Git，让队友 clone 后 uv 命令自动选用对应 Python。
+- pin 版本与 `pyproject.toml` 的 `requires-python` 冲突时报错退出码 2：这属于 uv 正常的保护检查，先修正 `requires-python` 范围或目标 pin 版本保持一致（临时绕过可加 `--no-project`）。
+- 修改了 `.python-version` 后 `uv run` 还是旧 Python：检查目录里是否已有旧版本创建的 `.venv` 或上级目录还有另一个 `.python-version` 覆盖查找；必要时删 `.venv` 重建。
+- 想精确锁到本机某个已装解释器路径而不只写版本号：了解 `--resolved` 选项（把解析出的解释器路径写进文件），跨机器共享仓库则优先写版本号更可移植。

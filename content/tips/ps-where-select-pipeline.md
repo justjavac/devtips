@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 7.7.1'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell', 'cli']
 ---
 PowerShell 之所以跟传统 CMD 不一样，核心在于它的管道里流动的是**带属性的对象**，而不是一行行纯文本。处理这些对象最常用的三个搭档就是：`Where-Object`（按条件筛选留下哪些对象）、`Select-Object`（挑要显示的字段或改名算新列）以及它的 `-ExpandProperty`（把某个属性里的值直接拆出来）。
@@ -137,7 +137,7 @@ Write-Output ("hashtable_rows={0} first_service={1}" -f $ht.Count, $ht[0].Servic
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1；本次执行退出码为 0）：
+我们在 PowerShell 7.7.1 下运行了上面的完整脚本，所有断言均通过（退出码 0），关键输出如下：
 
 ```text
 == 1. 计算属性投影（Select-Object 哈希表语法） ==
@@ -162,3 +162,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步投影表算出了 `api` 和 `worker` 的总内存都是 `8192MB`（2048×4 和 4096×2），证明计算属性的 `Expression` 里能用 `$_` 引用同一行的其他属性。第 2 步 `prod` 环境 3 个对象各自有 2 个标签，经 `-ExpandProperty Tags` 后管道里出来的是 `6` 个纯字符串（`expanded_tag_count=6`），不再是原来的服务对象——如果后面还想访问 `.MemoryMB` 就会拿到空值，这就是 `-ExpandProperty` 最重要的代价。第 4 步内存从大到小排完序后，第 2 页（Skip 1、First 2）是 `[worker, api]`；而 `$jobs.Where({...}, "First")` 只返回 1 个对象（`api`），外层 `@()` 包起来后 `.Count` 为 1。
+
+## 方案对比与使用时机
+
+`Where-Object` 管「留哪些行」，`Select-Object` 管「留哪些列/改成什么形状」，顺序放对能省一半计算量。
+
+- 大列表先做筛选再做投影：把 `Where-Object` 放在 `Select-Object` 前面，先过滤掉无关对象再计算格式化属性，管道传输的对象体积更小。
+- 按数组类型属性（如 Tags）包含某标签筛选：写 `$_.Tags -contains 'prod'` 而不是 `-eq`，确保返回明确布尔值；需要把标签展开成行才用 `-ExpandProperty`（注意展开后对象变多行、原对象属性不再随行）。
+- 对超大集合只找第一条匹配项：用 `.Where({ 条件 }, 'First')` 短路方法重载（或管道接 `Select-Object -First 1` 让上游提前终止），避免全量遍历浪费 CPU。
+- 只要一个数组属性的纯值列表给外部命令或 ConvertTo-Json：用 `Select-Object -ExpandProperty Name`（或 `-ExpandProperty` 后 `@(...)` 包数组防单元素解包）比保留一层包装对象干净。

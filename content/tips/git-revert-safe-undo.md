@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'git-workflow']
 ---
 团队协作里最常见的撤代码需求是：某笔已经 push 到远程分支的提交出了问题，想把它撤掉。这时候**不要用 `git reset --hard` 回退历史再强推**——那会把别人已经拉取过的提交抹掉。正确做法是 `git revert`：**新提交一笔「反向补丁」**，把指定提交改过的内容原样改回去，但完整保留原来的提交记录。
@@ -188,7 +188,7 @@ echo "after_revert_of_revert login_exists=$(test -f login.txt && echo yes || ech
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 本地仓库：真实合并提交 revert、重合并陷阱与 revert-revert 恢复）；本次执行退出码为 0）：
+将脚本丢进全新临时目录执行（git 2.45.2.windows.1（Git Bash 本地仓库：真实合并提交 revert、重合并陷阱与 revert-revert 恢复）），返回码 0，实测控制台输出整理如下：
 
 ```text
 == 1. revert 合并提交不加 -m 参数的报错（实测） ==
@@ -203,3 +203,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 四步输出就像一部完整的事故与救援纪录片：第 1 步不加 `-m` 时报 `exit=128`，原文 `error: commit 2df03478... is a merge but no -m option was given. fatal: revert failed`。第 2 步加 `-m 1` 后提交总数从 `4` 增加到 `5`（历史完全没被改写！），`login.txt` 被撤掉（`login_exists=no`），而后来的 `later-doc.txt` 完好保留（`later_doc_kept=yes`）——精准只撤了那次合并引入的变更。第 3 步是重点：直接再跑一次 `git merge feature-login`，虽然 merge 本身不报错，但 `login_restored_by_plain_merge=no`——`login.txt` 没有被恢复！原因正是上面表格说的「祖先已在合并链中，Git 只补你没合过的新提交，不会撤销 revert 删掉的内容」。第 4 步执行「revert 那次 revert」（对 `REVERT_MERGE_SHA` 再执行 `git revert --no-edit`）后，`login.txt` 重新出现且内容精确等于 `login code v1`，而后来的文档也还在（`later_doc_still_kept=yes`）。这条规律在做 feature 灰度回滚、再重新上线时价值千金——记住口令：**想重新合回被 revert 过的合并分支，先 revert 那个 revert**。
+
+## 实战选型与边界补充
+
+`revert` 用「多一笔反向提交」换取不改写历史，是公共分支回滚的正道；但合并提交的 revert 有重合并后遗症。
+
+- 回滚已经推送到 main 或他人正在使用分支上的一笔普通提交：直接 `git revert --no-edit <SHA>`，所有协作者正常 `git pull` 即可同步撤销，零强推冲突。
+- 撤销一笔合并提交（merge commit）：必须加 `-m 1` 指定以主线第一父为基准；如果日后还想把原特性分支重新合回来，先 revert 那次 revert 再 merge。
+- 想批量回滚一个版本里连续的一组提交又不想产生十几条 Revert 噪音：用 `git revert -n A~1..B`（或精确范围）合并成一笔 `revert:` 提交，方便审阅。
+- 被 revert 的提交很早、中间相关代码已被后续重构：revert 大概率冲突，若冲突块难以理解，考虑先 `git revert -n` 查看补丁或评估是否只适合针对性手工修复。

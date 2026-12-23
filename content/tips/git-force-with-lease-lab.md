@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'git-workflow', 'troubleshooting']
 ---
 改写历史后想强推（比如刚执行了 `git commit --amend` 或本地 rebase），很多人图省事直接敲 `git push --force`。但如果就在你改历史的这几分钟里，同事往同一个分支推了一笔新提交，`--force` 会**把同事刚推的提交无声覆盖掉**。
@@ -198,7 +198,7 @@ echo "explicit_lease_correct_expected exit=0 remote_matches_rebuilt=$([ "$REMOTE
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（本地 bare 远端 + bob/carol 两个独立克隆沙盒）；本次执行退出码为 0）：
+下面是在 git 2.45.2.windows.1（本地 bare 远端 + bob/carol 两个独立克隆沙盒） 环境实测执行这段脚本后的真实输出（进程正常结束，退出码 0）：
 
 ```text
 warning: You appear to have cloned an empty repository.
@@ -219,3 +219,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 这组实测结果每一个都应该刻进 Git 使用习惯里：第 1 步 Bob `git fetch` 后状态是 `bob_HEAD_contains_carol=no`（Bob 代码里没有 Carol 的提交），但 `bob_origin_main_is_carol=yes`（本地 `origin/main` 已经被 fetch 刷成了 Carol 的 SHA）。这时如果 Bob 执行 **纯 `--force-with-lease`**（第 2 步），结果 `exit=0 remote_overwrote_carol=yes`——**Carol 的远端提交被直接覆盖掉了**！因为 lease 检查的基准 `origin/main` 已经被 fetch 更新成了最新值，租约「不知道你还没把别人的代码合进来」。而第 1 步加 `--force-if-includes` 后，同样的推送被明确拒绝（`exit=1`，提示 `remote ref updated since checkout`），远端稳稳保住了 Carol 的提交（`remote_main_after_force_if_includes_still_carol=yes`）——强烈建议把 `git config --global push.useForceIfIncludes true` 了解并开启（或在命令里带上这个参数）。第 3 步显式期望 SHA 租约也验证得很准：填旧 `BASE_SHA` 拒绝（`exit=1` 远端不动），填远端此刻真实的 Bob 的 SHA 后推送成功（`exit=0`），且 Carol 的新提交是在远端最新代码之上重建的（`history_keeps_bob=yes`，既推上去了又没丢别人的工作）。
+
+## 什么时候选它，什么时候换别的
+
+`--force-with-lease` 只是把「盲推」升级成「有条件推」，有条件不代表条件永远站在你这边，先理解租约锚在哪。
+
+- 个人 feature 分支本地 rebase/amend 后更新远端：常规默认加 `--force-with-lease`（以及 `--force-if-includes`），比裸 `--force` 多一层防误覆盖保护。
+- 刚执行过 `git fetch`（或 IDE 后台自动 fetch）但没把远端新提交合进本地：别只信裸 lease，用显式期望 SHA 的 `--force-with-lease=refs/heads/分支:<确认过的SHA>` 最保险。
+- 团队协作的 main/release 分支：任何 force 都不该用，通过 GitHub/GitLab 分支保护规则在服务端禁止强推，历史修正一律走 revert。
+- 被 lease 拒绝（`stale info`）后：先去 `git fetch` 并 `git log HEAD..origin/分支` 看远端多了什么，把别人提交整合进本地再推，不要用升级 `--force` 来「解决」拒绝。

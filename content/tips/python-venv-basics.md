@@ -7,7 +7,7 @@ tools: ['python']
 toolVersion: 'Python 3.13.10 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['python', 'dev-env']
 ---
 
@@ -182,7 +182,7 @@ with tempfile.TemporaryDirectory() as td:
     print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Python 3.13.10 (Windows)（标准库 venv，子进程分别验证未激活直调与 activate.bat 激活）；本次执行退出码为 0）：
+在临时沙盒中按原样执行上述脚本（Python 3.13.10 (Windows)（标准库 venv，子进程分别验证未激活直调与 activate.bat 激活）），运行正常结束（退出码 0），终端打印结果如下：
 
 ```text
 created_venv_a_ms=3065 created_venv_b_system_site_ms=2788
@@ -197,3 +197,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 实测两个 venv 创建分别用了 `3065ms` 和 `2788ms`（标准库 venv 因为要拷贝 Python 启动文件和安装基础 pip 轮子，比 uv 的毫秒级慢得多）。`pyvenv.cfg` 里 `include-system-site-packages` 分别为 `false` 和 `true`，`home` 指向基础解释器目录。重点看「不激活直接跑 `.venv-a\Scripts\python.exe`」的输出：`prefix` 是 `.venv-a`，`base_prefix` 是全局 `Python313`，`isolated=True`——这证明**让虚拟环境生效的核心就是使用 venv 目录里那个 python.exe，激活脚本并不是必须的魔法**。后面用 `activate.bat` 激活后的打印证实这一点：`VIRTUAL_ENV` 被设为 `.venv-a` 全路径，而 `python` 命令解析到的 `sys.prefix` 也变成了 `.venv-a`（因为 `activate.bat` 把 `.venv-a\Scripts` 塞到了 PATH 最前面，并且清除了可能干扰隔离的 `PYTHONHOME`）。所以 CI 脚本里不用折腾激活，直接写 `.venv/Scripts/python.exe`（Linux 下 `.venv/bin/python`）最稳。
+
+## 实战取舍：什么时候用这个方法，什么时候换
+
+虚拟环境的核心价值是「不同项目的依赖版本互不污染」，用好它的关键是固定使用目标解释器而不是迷信激活脚本。
+
+- 脚本/CI 里跑项目代码或装依赖：不激活环境也可以，直接调用 `.venv/Scripts/python.exe -m pip install ...`（Linux 是 `.venv/bin/python`）和 `.venv/Scripts/python.exe main.py`，零执行策略干扰。
+- 交互式终端日常开发：激活 `.venv\Scripts\Activate.ps1` 方便直接敲 `python`；被 PowerShell 执行策略拦截时给当前窗口 `Set-ExecutionPolicy -Scope Process Bypass` 而不是全局放开权限。
+- 用标准库 `venv` 还是 `uv venv`：全新纯 Python 标准环境、没有 uv 时用标准库最通用；本机已装 uv 且追求毫秒级建环境，直接 `uv venv`（后续安装包也可配 `uv pip`）。
+- 把项目文件夹拷给别人或升级了系统 Python 小版本（3.12→3.13）：不要直接搬旧 `.venv` 文件夹（里面路径写死），删掉在新机器用目标解释器重新建环境装依赖。

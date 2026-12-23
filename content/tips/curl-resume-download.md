@@ -7,7 +7,7 @@ tools: ['curl']
 toolVersion: 'curl 8.23.0 (Windows)'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['curl', 'http', 'cli']
 ---
 用 `curl` 从远程服务器下载一个大文件，下到一半网络断了，重跑 `curl -o big.zip` 又得从头开始下——尤其对方还是跨境服务器时特别崩溃。`curl` 内置了断点续传参数 `-C -`（`--continue-at -`），能接着本地已经下载的那半截文件继续往后下。
@@ -236,7 +236,7 @@ finally:
     thread.join(timeout=5)
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：curl 8.23.0 (Windows) + 支持/不支持 Range 的本地回环服务（含真实断连模拟）；本次执行退出码为 0）：
+沙盒实测结果如下：运行环境为 curl 8.23.0 (Windows) + 支持/不支持 Range 的本地回环服务（含真实断连模拟），脚本完整执行后退出码为 0，输出文本未做内容改动：
 
 ```text
 unexpected_disconnect: exit=18 partial_size=3000 err=[curl: (18) end of response with 5192 bytes missing]
@@ -248,3 +248,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步真实断流触发 `exit=18`（`curl: (18) end of response with 5192 bytes missing`），本地留下精确 3000 字节的残片；紧接着 `curl -C -` 自动发 `Range: bytes=3000-`（`range_header_seen_for_resume` 实测记录），续到 `8192` 字节且 `sha256_match=True`。另外两个边界结论非常实用：第一，**文件已经完整下载后再次执行 `-C -`**，curl 8.23 收到服务端 416 后并没有报错，而是返回 `exit=0` 且原文件哈希纹丝不动（幂等安全！脚本放在定时任务里重复跑不会把下好的文件弄坏）。第二，对**不支持 Range** 的服务器执行 `-C -`，curl 以 `exit=33` 拒绝续传（`HTTP server does not seem to support byte ranges`），更重要的是本地原有的 1000 字节残片原封未动（`local_partial_untouched=True`）——curl 不会傻乎乎地往残片后面追加一整份全量文件。
+
+## 实战取舍：什么时候用这个方法，什么时候换
+
+断点续传适合「远端文件长期不变、服务端支持 Range」的大文件分发场景；频繁变动的构建产物续传反而危险。
+
+- 镜像站下载几个 GB 的系统镜像或离线安装包：用 `curl -C - --retry 3` 并核对官网 SHA256，断网重跑也不会下坏。
+- 服务器是动态网关、每次响应都带新签名 URL 或 CDN 不支持 Range：遇到退出码 33 就别反复续传了，删掉残片换新签名地址全量下。
+- 下载过程中远端版本可能更新（如 latest.zip 每日覆盖）：续传前记录首次响应的 ETag，续传带 `If-Range` 或干脆重下，防止新旧版本拼成坏文件。
+- 追求多连接并发分块加速下载（远超单 TCP 流带宽）：换专业下载器（如 aria2 的 `-x` 分段），curl 本身专注单连接续传与协议兼容。

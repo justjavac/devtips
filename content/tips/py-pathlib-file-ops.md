@@ -7,7 +7,7 @@ tools: ['python']
 toolVersion: 'Python 3.13.10 (Windows)'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['python', 'dev-env', 'troubleshooting']
 ---
 写 Python 脚本处理文件路径时，用 `os.path.join` 拼一长串字符串加斜杠既啰嗦又容易在 Windows 反斜杠上出问题；而直接 `open('config.json', 'w').write('中文')` 在中文 Windows 上还藏着一颗大雷——**不传 `encoding` 参数时，Python 默认用系统区域编码（简体中文 Windows 是 GBK / cp936）读写文件**，一旦写入或读取 UTF-8 字符就可能报 `UnicodeEncodeError` / `UnicodeDecodeError`。
@@ -167,7 +167,7 @@ with tempfile.TemporaryDirectory() as td:
     print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Python 3.13.10 (Windows)（显式 UTF-8 读写，另用子进程关闭 UTF-8 模式对照 cp936 默认编码）；本次执行退出码为 0）：
+下面是在 Python 3.13.10 (Windows)（显式 UTF-8 读写，另用子进程关闭 UTF-8 模式对照 cp936 默认编码） 环境实测执行这段脚本后的真实输出（进程正常结束，退出码 0）：
 
 ```text
 == 1. 复合后缀与重命名边界 ==
@@ -185,3 +185,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步再次验证 `release.tar.gz` 的 `stem` 是 `release.tar`，`with_suffix('.zip')` 只换掉了 `.gz` 得到 `release.tar.zip`，而用 `removesuffix` 思路完整去后缀得到的是干净的 `release.zip`。第 2 步先写 `{v:1}` 再覆盖写含中文、`🎉` emoji 和 `€` 的内容，`loaded_v=2` 且中文与 emoji 完整读出、没有任何 `.tmp` 文件残留——`os.replace` 在 Windows 上原子覆盖已有文件完全可行。第 3 步结果 `['.env', 'app.py', 'config.json']` 说明 **Python `pathlib.glob('*')` 会匹配 `.env` 这类点开头的隐藏文件**（这点和 bash 的 `*` 默认不匹配点开头的文件正好相反！所以批量遍历目录上传/打包时如果只想处理普通文件要记得显式排除或按需包含 `.env` 等敏感文件）。第 4 步 `is_relative_to` 正确区分了内部路径与外部路径，`walk_up=True` 算出了 `..\outside.txt`；最后一组把子进程 `PYTHONUTF8` 设为 `0` 后，`preferred` 立刻变回 `cp936`，写 `€` 到默认编码时立即报 `illegal multibyte sequence`——在函数里显式写 `encoding='utf-8'` 才是真解药。
+
+## 适用场景延伸与替代选择
+
+`pathlib` 管路径结构，`encoding='utf-8'` 管字符安全，`os.replace` 管写入原子性——三件配合才有可靠的文件读写。
+
+- 任何跨平台 Python 项目读写文本文件：永远显式写 `encoding='utf-8'`（读外部 Windows 文件可先用 `utf-8-sig`），不要依赖 Windows 默认 cp936 或 locale 推断。
+- 程序运行中要更新配置 JSON/状态文件，怕中途崩溃留下半截坏文件：写到同目录临时文件后 `os.replace(tmp, target)` 原子替换（Windows 上也能直接覆盖已有目标）。
+- 处理 `.tar.gz` 等复合后缀：`Path.stem` 只去掉最后一节（剩 `app.tar`），`with_suffix` 同理；剥复合后缀用 `name.removesuffix('.tar.gz')` 再拼新后缀。
+- 批量遍历目录处理用户上传文件名防越界：用 `p.resolve().is_relative_to(root.resolve())` 检查目标解析后的真实路径仍在根目录内（注意 `pathlib.glob('*')` 会匹配 `.env` 等隐藏文件）。

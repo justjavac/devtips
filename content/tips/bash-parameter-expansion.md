@@ -7,7 +7,7 @@ tools: ['wsl']
 toolVersion: 'GNU bash 5.2.21 (WSL2 Ubuntu)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['wsl', 'bash']
 ---
 
@@ -170,7 +170,7 @@ echo "replace_first=${s/aaa/XXX} replace_all=${s//aaa/XXX}"
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：WSL2 Ubuntu（GNU bash 5.2.21）；本次执行退出码为 0）：
+为了确认上面代码可直接复现，在 WSL2 Ubuntu（GNU bash 5.2.21） 沙盒里完整跑了一次，退出码为 0，得到的输出是：
 
 ```text
 == 1. 纯内置扩展名/日期/大小写/替换组合批量改名 ==
@@ -188,3 +188,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步输出可以看到 `.TXT` 被 `${rest,,}` 一并转成了小写 `.txt`，而复合后缀 `.tar.gz` 完整保留成了 `2026-11-05-api-notes.tar.gz`。第 2 步刻意用 `${file%.tar.gz}` 明确剥掉 `.tar.gz`，比 `${file%.*}` 只剥掉 `.gz` 得到 `app-1.0.tar` 更符合「去压缩包后缀」的直觉。第 3 步 `EMPTY=""` 时 `:-` 返回 `fallback` 而 `-` 返回空串，`:=` 则顺手把变量原值改写成了 `auto-filled`。真实生产目录里做批量 `mv` 前建议先只打印映射做 dry-run，并把 `mv` 换成 `mv -n`（不覆盖已存在的同名目标）或先写 `if [ -e "$newname" ]` 检查，防止两个原名规范化后撞名互相覆盖。
+
+## 使用建议与替代方案
+
+Bash 内置字符串处理胜在零子进程开销，适合循环里对成千上万次变量做轻量加工；复杂文本处理则不必硬撑。
+
+- 在循环里处理几万个路径/文件名：内置 `${var##*/}`、`${var%.*}`、`${var//a/b}` 比反复调用 `basename`、`sed` 快几个数量级。
+- 只是写几行一次性交互命令：直接用 `basename`、`realpath` 可读性更好，团队里不常写 Shell 的同事也能一眼看懂。
+- 需要按正则做复杂捕获分组（如从日志行抽出多个字段）：改用 bash 的 `[[ $line =~ regex ]]` 配合 `BASH_REMATCH`，或交给 Python/Node 处理。
+- 脚本需要兼容 macOS 默认 bash 3.2：避开 `${var,,}` 等 bash 4+ 语法，或在脚本开头用 `BASH_VERSINFO` 检查版本并给出明确提示。

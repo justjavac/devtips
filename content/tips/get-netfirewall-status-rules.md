@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1 / 7.7.1 (Windows 11)'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['network', 'security', 'powershell']
 ---
 同事连不上你电脑上的本地开发端口，排查到最后常常要确认：「Windows 防火墙现在到底开没开？当前网络被归成了公用还是专用？入站是不是默认被拦着？」用 PowerShell 的 `Get-NetFirewallProfile` 和 `Get-NetFirewallRule` 可以直接**只读查询**状态，不用进控制面板层层点窗口，也不会误改安全设置。
@@ -220,7 +220,7 @@ Write-Output ("port_filter_match_checks_hit_count={0} (跨规则累计匹配次�
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows PowerShell 5.1.26100 (Windows 11)（严格只读查询，未新增/修改/删除任何防火墙规则）；本次执行退出码为 0）：
+将脚本丢进全新临时目录执行（Windows PowerShell 5.1.26100 (Windows 11)（严格只读查询，未新增/修改/删除任何防火墙规则）），返回码 0，实测控制台输出整理如下：
 
 ```text
 port_spec_helper_self_tests=5/5 passed
@@ -253,3 +253,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 在本机 Windows 11 的 PowerShell 5.1 上跑出的真实数据很有参考价值：三个配置文件 `Domain / Private / Public` 的 `Enabled` 都是 `True`，而 `DefaultInboundAction` 和 `DefaultOutboundAction` 都是 `NotConfigured`，`LogBlocked` 均为 `False`（意味着防火墙丢弃的包默认没有写入丢包日志文件——排查「悄悄超时连不上」时看不到 pfirewall.log 记录是正常现象，因为丢弃日志默认没开）。当前网络连接里 `WLAN` 和 `Mihomo` 两个接口的 `NetworkCategory` 都是 `Public`，说明那些只在 `Private` 生效的内网共享规则在当前网络环境下是拦住的！规则统计出 `rules_total=1306`、`inbound_enabled_allow=857`、`inbound_enabled_block=0`、`outbound_enabled_allow=243`（系统默认出站全部放行、没有显式出站阻止规则）。关联查询实测 `Get-NetFirewallPortFilter` 支持 `-AssociatedNetFirewallRule` 参数（返回 `True`），打印出的 8 条真实样本展示了真实过滤器的多样性：有 `local_port=[Any]`（按程序放行不限端口）、`protocol=41` 配 `Any`（IPv6 封装协议）、UDP `7680`（传递优化）、ICMP 配 `RPC` 占位以及 DHCP 的 `UDP 68` 等。最后用自测通过的端口匹配函数匹配前 20 个本机监听 TCP 端口，累计命中了 `21` 次规则-端口关联（跨规则累计数而非唯一端口数，因为一个监听端口可能同时被多条允许规则覆盖），全程未对防火墙做任何写操作。
+
+## 落地使用建议：选对场景用对工具
+
+查防火墙要同时看「开关状态、当前网络类别、规则作用域与端口过滤器」四层，只搜一条 Allow 规则名容易漏判。
+
+- 排查「本机端口开着但外部连不上」：先查 `Get-NetConnectionProfile` 当前是 `Public` 还是 `Private`，再看放行规则 `Profile` 是否覆盖当前类别。
+- 只想确认服务绑在哪个地址监听：先用 `Get-NetTCPConnection -State Listen` 看 `LocalAddress`（本机 127.0.0.1 绑定本身就不对外，跟防火墙无关），再查防火墙。
+- 批量巡检或写报表脚本：全程用 `Get-*` 只读命令并把输出导出 CSV/JSON；不要轻易在脚本里加 `New-NetFirewallRule` 改生产机安全策略。
+- 怀疑 GPO 域策略下发导致本机规则「看得到却不生效」：检查 `-PolicyStore ActiveStore` 合并视图，并确认本机所在网络是否被识别成了 Public 而非 Domain。

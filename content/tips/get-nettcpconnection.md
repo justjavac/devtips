@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1.26100 (Windows 11)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell', 'network', 'security']
 ---
 
@@ -181,7 +181,7 @@ if ($stillListening.Count -ne 0) { throw 'listener not cleaned up' }
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Windows PowerShell 5.1.26100（自建真实 TCP 监听器与客户端连接，用 Get-NetTCPConnection 实时核验后清理）；本次执行退出码为 0）：
+这段输出由脚本在 Windows PowerShell 5.1.26100（自建真实 TCP 监听器与客户端连接，用 Get-NetTCPConnection 实时核验后清理） 环境中真实运行产生，执行退出码为 0，各段数字均可与脚本中的断言对应：
 
 ```text
 our_tcp_listener_port=11608 rows_in_Get-NetTCPConnection=1
@@ -197,3 +197,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 用「自己的进程连自己」做实验的好处是归属 100% 确定、不受机器上其他软件干扰：监听器端口 `11608` 在 `Get-NetTCPConnection` 中返回 `1` 行，`OwningProcess` 精确等于当前 PowerShell 的 `$PID`（`is_current_process=True`），`scope` 被辅助函数判为 `loopback-only`。建立连接后，按当前 PID + 端口过滤出的 `Established` 记录恰好是 **2 条**（客户端侧 `127.0.0.1:11634 -> 127.0.0.1:11608` 和服务端侧 `127.0.0.1:11608 -> 127.0.0.1:11634`），脚本专门断言了这两条记录的四元组互为镜像（`client_server_tuple_mirror_match=True`）！而如果把所有包含该端口的记录（不加 State 过滤）汇总去重会多出第 3 行 `127.0.0.1:11608->0.0.0.0:0`——那行正是 `Listen` 状态的远端通配占位行。系统全局监听器按范围分类后数量为：`all-interfaces` 20 个（`0.0.0.0`/`::` 全网卡绑定，属于需要关注防火墙暴露面的端口）、`loopback-only` 41 个（只监听本机回环，安全边界好）、`specific-address` 3 个（只绑某块具体网卡 IP）。脚本 `finally` 关闭监听器后再次查询，该端口的 `Listen` 记录数为 `0`（彻底释放，不留测试垃圾）。
+
+## 实战取舍：什么时候用这个方法，什么时候换
+
+判断端口是否对外开放先看绑定地址，判断端口通不通再做真实连接测试，两步别混为一谈。
+
+- 安全检查本机有哪些端口绑在 `0.0.0.0` 或 `::`（可能被局域网访问）：用 `Get-NetTCPConnection -State Listen` 过滤并排除 `127.0.0.1` 回环监听。
+- 想知道某进程 PID 打开了哪些连接：用 `Get-NetTCPConnection -OwningProcess <pid>` 参数直接过滤，或在脚本里先建 PID→进程名哈希表减少重复查询。
+- 要兼容 Win7/老 PowerShell 环境或跨机器远程跑命令：老机器没有 NetTCPIP cmdlet 时退回 `netstat -ano` 解析；Win10/11 新脚本优先 cmdlet 结构化对象。
+- 从外部视角验证服务可达性：`Get-NetTCPConnection` 只能证明本机套接字状态，防火墙拦截和客户端隔离它看不到，需配合外部机器 `Test-NetConnection` 实测。

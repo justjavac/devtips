@@ -7,7 +7,7 @@ tools: ['curl']
 toolVersion: 'curl 8.23.0 (Windows, Schannel)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['curl', 'http']
 ---
 
@@ -225,7 +225,7 @@ finally:
     thread.join(timeout=5)
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：curl 8.23.0 (Windows) + 本地 302→200 与 HEAD 回环测试服务；本次执行退出码为 0）：
+下面是真实跑出来的结果而非手写的示意：在 curl 8.23.0 (Windows) + 本地 302→200 与 HEAD 回环测试服务 临时沙盒中执行该脚本退出码为 0，输出为：
 
 ```text
 redirect_D_blocks=2 statuses=['HTTP/1.0 302 Found', 'HTTP/1.0 200 OK']
@@ -237,3 +237,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 段 `-D headers.txt` 解析出 `2` 个头块（`HTTP/1.0 302 Found` 和 `HTTP/1.0 200 OK`），第一块的 `Content-Type` 是 `text/html`，最后一跳才是 `application/json; charset=utf-8`——如果你的脚本 grep 第一个 `content-type` 就把下载文件当网页处理，就是这么踩坑的。第 2 段 `-w` 用 `%header{content-type}` 和 `%header{x-request-id}` 不用建任何临时文件就精确拿到了最终响应头的值（`reqid=req-abcdef-123456`），而且只对应**最后一跳响应**（`redirects=1`）。最后 `HEAD` 验证 `head_declared_content_length=32` 而 `head_actual_body_bytes=0`：HEAD 响应头里的 `Content-Length` 告诉客户端「如果发 GET 正文会是多少字节」，但服务器实际发送的正文确实是 0 字节。
+
+## 适用场景延伸与替代选择
+
+按下游用途选最轻量的取头方式：程序要单个值就别先落盘再 grep，排障留证据才需要完整头文件。
+
+- 脚本里只取某一个响应头（如 Content-Type 或 trace ID）：直接用 `-w '%header{content-type}'` 配合 `-o NUL`，不落临时文件也无需处理 `\r` 换行。
+- 排查带 302 跳转的完整响应链与 Set-Cookie：用 `-L -D headers.txt -o body.bin` 分开保存，分析时只取最后一个 2xx 头块。
+- 想确认服务端是否支持断点续传或内容长度：用 `-I`（HEAD）或更真实的 `GET` 配 `-r 0-0`；后端禁了 HEAD 时用 HEAD 探测结果不可信。
+- 写 PowerShell 解析脚本时：优先 `Invoke-WebRequest` 的 `.Headers` 字典属性（注意 PS 5.1/7 类型差异），或读文件后先去掉行尾 `\r` 再切分。

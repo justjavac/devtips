@@ -7,7 +7,7 @@ tools: ['curl']
 toolVersion: 'curl 8.23.0 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['curl', 'http', 'network']
 ---
 
@@ -183,7 +183,7 @@ finally:
     server.server_close()
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：curl 8.23.0 (Windows) + 本地虚拟主机路由 HTTP 服务（按 Host 头分发响应）；本次执行退出码为 0）：
+在 curl 8.23.0 (Windows) + 本地虚拟主机路由 HTTP 服务（按 Host 头分发响应） 下完整执行上面脚本并跑完全部检查项，退出码 0；实际屏幕输出如下所示：
 
 ```text
 virtual_host_routing host=api.example.test -> vhost=api-vhost host_header_matches_url=True
@@ -197,3 +197,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 结果把 `--resolve` 与 `--connect-to` 的本质差异演示得很透：两条不同域名 `api.example.test` 和 `admin.example.test` 虽然都解析到同一个 `127.0.0.1` 同一个端口，但服务器收到不同的 `Host` 头（分别是带各自域名的 `host:端口`）从而返回了不同的 `vhost`（`api-vhost` 和 `admin-vhost`），`host_header_matches_url=True`；而改用 `--connect-to` 把连接指向本地时，`Host` 头依然是原 URL 的域名（`host_header_is_original=True`）。多 IP 容灾测试里给 `multi.test` 传入 `127.0.0.2,127.0.0.1`：由于服务器只绑定在 `127.0.0.1` 而 `127.0.0.2` 该端口无人监听，curl 尝试失败后自动切到列表里的第二个 IP 并成功返回 JSON（`connected_remote_ip=127.0.0.1`）。通配符测试是本机 curl 8.23.0 的实测结论：写了 `--resolve "*.wild.test:..."` 后请求 `foo.wild.test`，curl 并没有连向 `127.0.0.1`（`wildcard_resolve_star_entry_applied_for_subdomain=False`）——所以**不要指望 `--resolve` 的 `*` 帮你通配子域**，老老实实给需要测的子域各写一条 `--resolve`（最后一组把两个不同子域各写一条并列传入，HTTP 状态码干净返回 `200`）。
+
+## 实战选型与边界补充
+
+`--resolve` 是「只影响本机这一条 curl 进程」的安全解析覆盖，改完无需清理 hosts，但也别指望它替代理或全网生效。
+
+- 上线前验证新服务器证书与虚拟主机配置：用 `--resolve 域名:443:新IP` 保持真实域名 URL，SNI 和证书 SAN 校验都能正常走，优于直接访问 IP。
+- 需要对比两个域名路由到同一 IP 的不同虚拟主机：两个域名各写一条 `--resolve`，在服务端看 `Host` 头路由结果最准。
+- 只改建连目标又想保留原始 Host 与 SNI：确认场景后 `--connect-to` 更贴合；若是想测不同域名各自的虚拟主机，老实用 `--resolve`。
+- 测试环境里开着系统代理或 TUN 透明代理：测 `--resolve` 时一定加 `--noproxy "*"` 并用 `-v` 看 `Trying <IP>` 那一行，防止请求被代理层截胡。

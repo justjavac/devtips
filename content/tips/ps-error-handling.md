@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1.26100 / PowerShell 7.7.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['powershell', 'troubleshooting']
 ---
 
@@ -183,7 +183,7 @@ process.stdout.write(JSON.stringify({ ok: true, attempt: n }) + '\n');
 }
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1（调用本机 node v26.13.1 作为外部原生命令）；本次执行退出码为 0）：
+在干净的临时沙盒环境（PowerShell 7.7.1（调用本机 node v26.13.1 作为外部原生命令））中跑完这段脚本后返回码为 0，控制台输出逐行如下：
 
 ```text
 attempt=1 exit=7 stderr=temporary timeout on attempt 1
@@ -195,3 +195,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 真实输出依次打印了 `attempt=1 exit=7` 和 `attempt=2 exit=7` 两次失败尝试，第 3 次拿到 `{"ok":true,"attempt":3}` 并成功返回单个 `PSCustomObject`（脚本专门断言了 `$r -is [array]` 为假，确认返回值没被日志行撑成数组）。后面两行对照了 PowerShell 原生错误的捕获结果：`Get-Content -ErrorAction Stop` 抛出的是 `ItemNotFoundException`（`FullyQualifiedErrorId` 为 `PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand`），而原生命令 `cmd /c "exit 5"` 结束后体现的失败信号是 `$LASTEXITCODE=5`。写跨平台脚本时把这两套信号分开处理，比盲目把所有 stderr 都当异常稳定得多。
+
+## 什么时候选它，什么时候换别的
+
+PowerShell 脚本可靠性的一条分水岭是：把「需要失败即停」的命令显式升级成终止错误，并把外部程序退出码纳入判断。
+
+- 文件/注册表等 cmdlet 操作必须成功才继续往下跑：加 `-ErrorAction Stop` 并配 `try/catch`，避免默认非终止错误导致后续步骤在错误前提下继续执行。
+- 调用 git、npm、编译器等外部 exe：以 `$LASTEXITCODE -ne 0` 为主要失败判据；stderr 里有输出不代表失败，PS 5.1 里 `2>&1` 叠加 `$ErrorActionPreference='Stop'` 反而容易触发假异常。
+- 给多人共用的模块或自动化脚本：在函数顶部设 `$ErrorActionPreference = 'Stop'` 收敛局部行为，捕获后无法恢复的异常用 `throw` 重抛让顶层以非零退出码结束。
+- 调用的外部接口偶发超时抖动需要重试：写带退避的重试包装时把进度日志用 `Write-Host` 输出，只用 `return` 返回业务结果对象，防止日志字符串污染返回值管道。

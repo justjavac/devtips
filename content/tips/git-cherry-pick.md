@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'git-workflow']
 ---
 
@@ -183,7 +183,7 @@ echo "after_continue last_subject=$(git log -1 --format='%s') value=$(cat settin
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 本地多分支仓库，非交互 GIT_EDITOR=:）；本次执行退出码为 0）：
+下面是真实跑出来的结果而非手写的示意：在 git 2.45.2.windows.1（Git Bash 本地多分支仓库，非交互 GIT_EDITOR=:） 临时沙盒中执行该脚本退出码为 0，输出为：
 
 ```text
 == 1. 非连续乱序挑两个无冲突提交并带 -x 来源记录 ==
@@ -200,3 +200,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步只摘了 `SHA_C` 和 `SHA_B` 后，目录里的文件是 `b-hotfix.txt,c-feature.txt`（`has_A=no`，未指定的 A 没有被带进来！）。`git log -2` 从新到旧依次显示 `fix: B hotfix`（后摘的 B 在最顶）和 `feat: add C`（先摘的 C 在它下面）——直观证明多个哈希同时传给 cherry-pick 时是**按你参数写的先后顺序逐个应用**，而不是按原分支时间顺序。最近 2 个提交的 message 里共找到 2 行 `cherry picked from commit ...`（`cherry_picked_from_lines=2`），这就是 `-x` 写下的溯源标记。第 2 步冲突时退出码 `1`，`.git/CHERRY_PICK_HEAD` 存在，未合并文件为 `setting.conf`；执行 `git cherry-pick --abort` 后 HEAD 精确回到摘前 SHA、`git status --porcelain` 为空、文件内容恢复成 `line1=from-main`。第 3 步重新挑同一冲突，把内容手动融合为 `line1=main-plus-feature-merged` 后 `git add` + `git cherry-pick --continue`，最后一笔提交说明自动沿用原提交标题 `fix: change setting from feature`，`CHERRY_PICK_HEAD` 消失、未合并索引计数为 `0`、工作区干净。
+
+## 实战中的取舍与相邻方案
+
+cherry-pick 适合精准搬运少量独立修复；长期分支间频繁互相搬提交，最后往往会累积重复冲突。
+
+- hotfix 分支上修了一个 bug 想单独搬回旧版本发布分支：cherry-pick 该修复提交并加 `-x` 留下原提交来源记录，方便以后追溯。
+- 要把一整个特性分支的所有提交都带过来：优先 `git merge` 或 `git rebase` 保留分支拓扑，别逐个 cherry-pick 十几笔丢失分支上下文。
+- 同一个修复 cherry-pick 到多个分支后又要合并这些分支：提前用 `git log --cherry-mark --right-only A...B` 检查补丁等价提交，减少重复应用冲突。
+- cherry-pick 区间 `A..B` 忘了左开右闭：想包含起点 A 一定写 `A~1..B`；一次给多个哈希时注意 Git 是按你给的参数顺序应用而非时间顺序。

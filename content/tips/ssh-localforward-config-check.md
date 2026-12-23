@@ -7,7 +7,7 @@ tools: []
 toolVersion: 'OpenSSH_for_Windows 9.5p2 (ssh -G)'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['ssh', 'network']
 ---
 后端开发几乎都会遇到这个场景：公司内网有一台 MySQL（3306）或 Redis（6379），安全组**不对外开放端口**，只允许通过一台跳板机（堡垒机 / 内网 Linux 主机）SSH 登录后内网访问。你想用本机的 Navicat、DBeaver 或代码连这个数据库，标准方案就是 **SSH 本地端口转发（Local Port Forwarding，`-L` 参数或配置 `LocalForward`）**。
@@ -184,7 +184,7 @@ with tempfile.TemporaryDirectory() as td:
     print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：OpenSSH_for_Windows 9.5p2（Python 调用 ssh.exe -G 干跑，不连接任何远端服务器）；本次执行退出码为 0）：
+在 OpenSSH_for_Windows 9.5p2（Python 调用 ssh.exe -G 干跑，不连接任何远端服务器） 下完整执行上面脚本并跑完全部检查项，退出码 0；实际屏幕输出如下所示：
 
 ```text
 ssh_-G exit= 0
@@ -202,3 +202,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 输出把 `-G` 对转发参数的规范化格式完整展示了出来：3 条本地转发分别变成了 `[127.0.0.1]:15432 [127.0.0.1]:5432`、`[localhost]:16379 [localhost]:6379` 和裸端口保留形式 `18080 [127.0.0.1]:8080`（可见只要配置写了监听 IP/主机名就会被包上方括号 `[...]`，只写裸端口时就是纯数字开头）；另外两种转发分别有独立的键名 `remoteforward`（`['19090 [127.0.0.1]:9090']`）和 `dynamicforward`（`['[127.0.0.1]:11080']`），互不混在 `localforward` 里，所以统计本地转发只数 `localforward` 行数就很准。第二组追加命令行 `-L 28080:...` 后 `localforward` 从 3 条变成 **4 条**，且命令行的 `28080` 排在**第 1 位**——证明 `-L` 与配置是叠加而非覆盖。第三组对两个相同监听端口 `15432` 的配置，`ssh -G` 依然 `exit=0` 并列出 2 条（干跑不检查端口占用，只有真实连接才会冲突！所以务必配 `ExitOnForwardFailure yes`）。最后端口写 `99999` 时 `ssh -G` 返回 OpenSSH 致命退出码 `255` 并明确指出文件第 2 行 `Bad forwarding specification.`（stderr 里那行 `Pseudo-terminal will not be allocated...` 同样只是非交互环境的无害提示）。
+
+## 落地使用建议：选对场景用对工具
+
+端口转发配置写对只是第一关，上线不踩空隧道还需要 `ExitOnForwardFailure` 和正确的「远端目标视角」。
+
+- 写隧道配置打算后台静默跑（`ssh -N` 无交互转发）：一定配 `ExitOnForwardFailure yes`——否则本地端口绑定失败时 ssh 进程照样活着但不转发任何流量，排障极其迷惑。
+- 调 `LocalForward` 规则语法或本地端口有没有重复：先跑 `ssh -G` 检查 `localforward` 行数和规范化结果，零连接秒级验证；但 `-G` 过了不代表本地端口没被占用，启动前仍需端口空闲。
+- 只临时转发一个端口调试（不想启动配置文件里的一堆转发）：别直接 `ssh -L ... 别名` 叠加（命令行 `-L` 是追加到配置转发列表前面的），改用精简配置或命令行临时写全需要的转发并跳过旧配置干扰。
+- 把本地端口暴露给局域网其他电脑用（默认只绑 127.0.0.1 本机回环）：确认安全必要后在 `LocalForward` 写 `0.0.0.0:端口` 并配 `GatewayPorts clientspecified`，同时考虑防火墙放行风险。

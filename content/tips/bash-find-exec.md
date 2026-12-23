@@ -7,7 +7,7 @@ tools: ['wsl']
 toolVersion: 'findutils 4.9.0 (GNU find) / GNU bash 5.2.21'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['wsl', 'bash']
 ---
 
@@ -121,7 +121,7 @@ echo "total_bytes=$total (expected=23)"
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：WSL2 Ubuntu（GNU bash 5.2.21 / GNU findutils 4.9.0 / GNU coreutils）；本次执行退出码为 0）：
+在干净的临时沙盒环境（WSL2 Ubuntu（GNU bash 5.2.21 / GNU findutils 4.9.0 / GNU coreutils））中跑完这段脚本后返回码为 0，控制台输出逐行如下：
 
 ```text
 == 1. NUL 分隔循环统计 .txt 文件（含换行符文件名） ==
@@ -142,3 +142,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 看输出里的第 2 步：文件名 `./line` 和下一行开头的 `break.txt]` 其实是同一个文件名里的换行符，但因为 `read -r -d ""` 按 NUL 分隔读取，第 1 步依然准确数出 `txt_count=4`。第 3 步的 `5` 是 `beta` 加一个换行符共 5 字节，4 个 `.txt` 合计正好是 23 字节（`total_bytes=23`）。需要注意 `sort -z` 和 `stat -c` 属于 GNU 扩展，在 macOS 默认 BSD 工具链上需改用 `coreutils` 的 `gsort -z` 或换成 `stat -f %z`；而 `-print0` 和 `xargs -0` 在 macOS 上可直接使用。
+
+## 使用建议与替代方案
+
+处理文件名这件事没有万能的单一写法，按文件数量、特殊字符复杂度和是否需要并行来决定管道组合。
+
+- 文件少且想逐行直观处理：`-print0` 配 `while IFS= read -r -d ''` 循环最易读，遇到特殊文件名也不会出错。
+- 几千到几十万个文件要跑外部命令：优先 `find ... -exec 命令 {} +` 让 find 自己按系统上限分批，省去 xargs 额外进程开销。
+- 需要并发加速（如批量压缩或转码）：`find ... -print0 | xargs -0 -P 4 -n 10 命令` 能控制并行度，但只适用于命令幂等、结果互不覆盖的场景。
+- 只是在仓库源码里按文件名或内容找文件：优先 `git ls-files` 或 `git grep`，天然避开 `node_modules` 等忽略目录，比递归 find 快得多。

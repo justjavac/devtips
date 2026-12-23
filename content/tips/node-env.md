@@ -7,7 +7,7 @@ tools: ['nodejs']
 toolVersion: 'Node.js v26.13.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['nodejs', 'dev-env']
 ---
 
@@ -188,7 +188,7 @@ console.log('loaded_via_api=' + process.env.ENV_LAB_PORT);
 }
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Node.js v26.13.1（子进程方式隔离环境变量测试）；本次执行退出码为 0）：
+在干净的临时沙盒环境（Node.js v26.13.1（子进程方式隔离环境变量测试））中跑完这段脚本后返回码为 0，控制台输出逐行如下：
 
 ```text
 single_env_file exit= 0 {"shared":"from_base_env","port":"3100","quoted":"hello world","single":"literal $HOME value","multi":"line1\nline2","empty":"","extra":null}
@@ -200,3 +200,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 输出里三组 JSON 对比非常清晰，建议按顺序看：第一组只传 `--env-file=.env` 时，`shared` 是 `from_base_env`；第二组追加 `--env-file=.env.local` 后，`shared` 变成 `from_local_override` 且多出 `extra` 字段，同时 `.env` 里独有的 `port=3100` 保持不变——证明**后写的文件覆盖先写的文件**（针对文件引入的键）。第三组我们在启动子进程前先在进程环境里设了 `ENV_LAB_SHARED=already_in_process_env` 和 `ENV_LAB_PORT=9999`，结果两个 `.env` 文件都没能动它们：`shared` 和 `port` 依然保持进程外部值！解析规则方面也有确认：双引号多行值原样带 `\n` 读出（`"line1\nline2"`），单引号里的 `$HOME` 没有被展开（`"literal $HOME value"`），空值 `ENV_LAB_EMPTY=` 读出来是空字符串 `""` 而不是 `undefined`。另外实测了缺失文件：普通 `--env-file` 遇到不存在的文件以**退出码 9** 失败，而 `--env-file-if-exists` 退出码为 `0`。
+
+## 适用场景延伸与替代选择
+
+Node 原生 `--env-file` 能省掉 dotenv 依赖，但「不覆盖已有环境变量」的默认语义跟有些人习惯的优先级正好相反或相同——要按团队约定统一。
+
+- 本地开发与 CI 都遵循「外部环境变量优先于文件」：直接用 `node --env-file=.env`，CI 平台注入的真实密钥和端口不会被仓库里的本地 `.env` 意外覆盖（更安全）。
+- 允许开发者本地没有 `.env` 文件也能跑起来：用 `--env-file-if-exists=.env`（避免文件缺失时 Node 直接以退出码 9 报错退出）。
+- 基础默认值 + 个人本地覆盖两层配置：按 `--env-file=.env --env-file=.env.local` 顺序传（后写文件覆盖先写文件引入的值），同时把 `.env.local` 加进 `.gitignore`。
+- 依赖复杂变量插值（如 `.env` 里写 `URL=${HOST}:${PORT}` 自动展开）或已有成熟 dotenv 工作流：Node 原生不展开其他键引用，保持现有 dotenv/框架配置方案即可，不必强行迁移。

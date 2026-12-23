@@ -7,7 +7,7 @@ tools: ['uv']
 toolVersion: 'uv 0.12.5'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['python', 'uv', 'cli']
 ---
 
@@ -185,7 +185,7 @@ with tempfile.TemporaryDirectory() as td:
     print("ALL_ASSERTIONS_PASSED")
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：uv 0.12.5（在带 pyproject.toml 的宿主目录内用 --no-project 隔离执行）；本次执行退出码为 0）：
+脚本放进临时目录隔离运行（uv 0.12.5（在带 pyproject.toml 的宿主目录内用 --no-project 隔离执行）），执行结果为退出码 0，输出内容原样贴在下面：
 
 ```text
 run_with_packaging exit=0 out='packaging_ver=26.4\nunrequested_rich_present=False'
@@ -198,3 +198,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 组在只声明了 `--with packaging` 的环境里，`packaging` 版本是 `26.4`，而未声明的 `rich` 包检测结果为 `unrequested_rich_present=False`（没有被顺手带进来）。第 2 组同时传两个 `--with`（`packaging` 和 `idna`）在线跑通后，立刻 `--offline` 断网重跑同样成功，输出 `two_with_ok packaging=26.4 idna=3.22`。第 3 组 PEP 723 脚本演示了一个非常经典的程序错误：用字符串比较版本号 `'1.10.0' > '1.9.0'` 得到 **`False`**（因为按字符比 `'1'` 等于 `'1'`，下一位 `'0'` 小于 `'9'`！），而换成 `packaging.version.Version` 比较后 `1.10.0 > 1.9.0` 正确得到 `True`（同时 `'2.0' > '2.0.0'` 用 `Version` 比较也是 `False`，因为 `Version` 会把 `2.0` 规范化为 `2.0.0` 相等而非字符串长度大小）——而这段 PEP 723 脚本是完全离线（`--offline`）跑通的。最后检查 `host_project_pyproject_unchanged=True`、`host_dot_venv_created=False`：宿主项目的 `pyproject.toml` 哈希没变，目录里也没有多出 `.venv`，隔离性得到实证。
+
+## 什么时候选它，什么时候换别的
+
+`uv run --with` 与 PEP 723 是「用完即弃」脚本的最佳拍档：不写 requirements 文件、不污染系统 Python。
+
+- 临时写一个需要第三方库的一次性小脚本发给同事跑：用 PEP 723 在脚本头部注释块声明 `dependencies` 并精确钉版本，对方只需一条 `uv run 脚本.py` 就能跑出一致结果。
+- 在项目目录里想跑与项目依赖无关的临时命令（不想触发项目 `.venv` 同步/建环境）：加 `--no-project` 避免 uv 把当前项目环境一起拉起来或改动 `pyproject.toml`/`uv.lock`。
+- 在完全隔离的内网/离线机器上跑 `--with` 或 PEP 723：需先在联网机器跑过一次把包 wheel 缓存下来，之后加 `--offline` 从本地 uv 缓存直接运行。
+- 脚本里涉及多个工具命令行入口（只想跑 CLI 不想在 Python 代码里 import）：这种场景用 `uvx`（`uv tool run`）更直接；`--with` 更适合给 `python 脚本.py` 临时注入 import 库。

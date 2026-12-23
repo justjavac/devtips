@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'git-workflow', 'troubleshooting']
 ---
 
@@ -200,7 +200,7 @@ echo "strategy_ours_ignored_file_exists=$(test -f unwanted.txt && echo yes || ec
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 仓库：diff3 冲突样式、rerere 重复冲突自动复用、-s ours 实测）；本次执行退出码为 0）：
+实测环境为 git 2.45.2.windows.1（Git Bash 仓库：diff3 冲突样式、rerere 重复冲突自动复用、-s ours 实测）。脚本在隔离沙盒中执行并以退出码 0 结束，运行结果原样记录如下：
 
 ```text
 == 1. 第一次合并冲突：diff3 样式显示共同祖先（|||||||）段与三阶段索引 ==
@@ -228,3 +228,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第 1 步输出完整展示了 `diff3` 冲突块：`<<<<<<< HEAD` 后是 `timeout = 20`，接着是特有的 `||||||| e305459` 行（下面是共同祖先 `timeout = 10`），再是 `=======` 和对方 `timeout = 30`——有了祖先段一眼就能看出两边各自从 `10` 改成了什么；索引里未合并阶段号是 `1,2,3`（祖先、我方、对方各一条）。第 2 步手动改为 `timeout = 25` 后 `git add` 使 `unmerged_after_add=0`，`git commit` 时 Git 自动打印了 **`Recorded resolution for 'config.txt'.`**，`.git/rr-cache` 下生成了 `1` 个冲突解法缓存目录。第 3 步用完全相同的冲突形态重新 merge：尽管 `git merge` 整体退出码仍是 `1` 且终端末尾仍提示 `Automatic merge failed`（因为索引还未标记解决），但**工作区文件已经被 rerere 自动填成了 `timeout = 25`、冲突标记数量为 `0`（`auto_resolved_markers_left=0`）**，而索引未合并条目数仍是 `3`（`index_still_unmerged_before_add=3`）——这完美展示了 Git 的设计哲学：rerere 帮你省去重复编辑的体力活，但最后 `git add` 确认这一步必须留给人来决定！执行 `git add` 并提交后合并干净完成。最后 `-s ours` 策略下对方分支新增的 `unwanted.txt` 没有被带入（文件不存在），但 `HEAD` 依然生成了一个包含 2 个父提交的合并提交（`git rev-list --parents -n 1 HEAD` 输出 3 个单词 = 1 个新合并提交 SHA + 2 个父提交 SHA）——这就是「strategy ours（策略层忽略对方全部内容）」的效果。
+
+## 适用场景延伸与替代选择
+
+冲突处理的目标不是「把标记删干净不报错就行」，而是明确想清楚每一方意图并留下正确的合并结果。
+
+- 只有少数几行冲突：手动改文件 → `git add` → `git merge --continue`（或 `git commit`），改完用 `git diff --check` 确认无残留冲突标记与空白错误。
+- 只想看清双方各自相对共同祖先改了什么：开 `merge.conflictStyle=diff3` 多出祖先段，或单独执行 `git show :1:文件`、`:2:文件`、`:3:文件` 三方对比。
+- 某个冲突文件整体逻辑已经废弃/确定全选一方：用 `git checkout --ours <文件>`（或 `--theirs`）再 `git add`，比手删标记快且不易删错行；注意区分 `-s ours`（整支忽略对方）与 `-X ours`（仅冲突行偏向我方）。
+- 多分支反复遇到一模一样的冲突（如向多个 release 分支同步同一修复）：开启 `rerere.enabled` 复用已记录的冲突解法，但每次自动填好仍要人工审查后再 `git add` 确认。

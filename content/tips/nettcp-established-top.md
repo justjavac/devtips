@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1 / 7.7.1 (Windows)'
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['network', 'powershell', 'security']
 ---
 怀疑电脑后台有软件在偷偷上传数据、耗电发热，或者某个代理/同步软件把网络占满了，想知道**现在到底是哪个程序维持着最多的对外网络连接**？Windows 自带的 PowerShell 就能按进程把当前已建立的 TCP 连接数拉一张排行榜出来，全程只读、不用装任何安全管家。
@@ -203,7 +203,7 @@ Start-Sleep -Seconds 12
 }
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1（自建本地 TCP 服务 + 3 个独立子进程分别发起 5/3/2 条真实连接实测排行榜逻辑）；本次执行退出码为 0）：
+为了确认上面代码可直接复现，在 PowerShell 7.7.1（自建本地 TCP 服务 + 3 个独立子进程分别发起 5/3/2 条真实连接实测排行榜逻辑） 沙盒里完整跑了一次，退出码为 0，得到的输出是：
 
 ```text
 accepted_server_sockets=10 expected_total=10 spawned_child_processes=3
@@ -215,3 +215,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 实验结果分毫不差：3 个子进程一共发出了 10 条连接，主进程监听器也准确接受了 `accepted_server_sockets=10`（`expected_total=10`）。随后从系统真实 TCP 连接表里查询并按 PID 分组排序后，排行榜从高到低打印出三行：`established_to_target=5 expected=5`（PID 50228）、`3 expected=3`（PID 12296）、`2 expected=2`（PID 58672），三个进程的 `ProcessName` 都正确解析为 `pwsh`（因为测试用的是 PowerShell 7 子进程），计数列严格是降序 `5, 3, 2`——证明「按 `OwningProcess` 分组计数 + `Sort-Object Count -Descending`」的算法逻辑在真实系统连接表上完全可靠。同时这 10 条连接的 `RemoteAddress` 都是 `127.0.0.1`，脚本用回环过滤函数 `Test-IsLoopbackAddress` 过滤后剩余连接数精确变成 `0`（验证了回环过滤写法正确：如果你想只看外网联网，就要加这一步把本地回环连接剔除）。测试结束 `finally` 块只关闭本脚本创建的套接字并结束本脚本启动记录的 3 个子进程 PID（不碰系统里任何其他进程），安全无残留。
+
+## 实战取舍：什么时候用这个方法，什么时候换
+
+Established 连接排行适合找「连接异常多或行为可疑的进程」，不是带宽排行榜，解读时一定要结合进程身份。
+
+- 电脑风扇狂转怀疑有程序在大量对外建连或端口扫描：按 `OwningProcess` 分组统计 Established 连接数抓榜首，再看远端 IP 是否集中在陌生地址段。
+- 本机开着代理软件（TUN 或系统代理）时查谁在联网：注意大多数外连会被归到代理进程名下（连接被代理转发），这时候去查代理客户端的连接日志面板更直接。
+- 只关心真正的外网连接不想被本地数据库/IDE 回环连接干扰：分组前过滤 `RemoteAddress` 排除 `127.*` 与 `::1`。
+- 想量化哪个程序「下载快/耗流量大」而不是「连接多」：Established 计数没有字节统计维度，改用资源监视器（resmon）网络活动面板或性能计数器观测速率。

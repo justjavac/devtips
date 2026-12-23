@@ -7,7 +7,7 @@ tools: ['nodejs']
 toolVersion: 'Node.js v26.13.1'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['nodejs', 'testing']
 ---
 
@@ -234,7 +234,7 @@ test('file B runs in separate process and sees no global leak', () => {
 }
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：Node.js v26.13.1（node --test 子进程隔离测试）；本次执行退出码为 0）：
+我们在 Node.js v26.13.1（node --test 子进程隔离测试） 下运行了上面的完整脚本，所有断言均通过（退出码 0），关键输出如下：
 
 ```text
 mock_and_timers_run exit= 0
@@ -251,3 +251,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 第一组 `node --test` 汇总输出 `tests 5 pass 5 fail 0`，总耗时只有 `69ms`！3 个顶层测试加上嵌套在 `t.test` 里的 2 个子测试一共 5 个全部通过，而且防抖测试里用 `t.mock.timers.tick(600)` 推进了两次 600ms 和一次 400ms 的假时间——代码瞬间执行完，没有真的去 sleep 1.6 秒；`mock.method` 替换 `fetchPrice` 后正确返回 mock 值且精确记录了两次调用的参数（`["vip"]` 在 `mock.calls[0].arguments`）。跨文件隔离实验里，文件 A 往 `globalThis.__LEAK_CHECK__` 写了字符串，文件 B 断言它严格等于 `undefined`——结果两个文件 `exit=0 pass=2 fail=0` 全过！这证实了 `node --test` 默认给**每个测试文件开独立子进程**运行，全局污染不会跨文件传播（注意：同一文件内部的测试仍共享进程全局状态）。末尾 `--test-reporter=tap` 输出的标准 TAP 行（`1..1`、`# pass 1`、`# fail 0`）也可以直接喂给 CI 的测试报告解析插件。
+
+## 适用场景延伸与替代选择
+
+Node 内置 `node:test` 已经能覆盖绝大多数中小项目的单元测试需求，是否迁移走要看团队对生态工具的依赖程度。
+
+- 新写零依赖工具库、CLI 脚本或小型 Node 服务：直接用 `node:test` + `node:assert/strict`，不用安装和维护 Jest/Vitest 几百个传递依赖，启动快且 CI 配置极简。
+- 需要防抖/节流定时器测试或 mock 对象方法：直接用测试上下文 `t.mock.timers` 和 `t.mock.method`，测试结束自动还原，不用手动 afterEach 清理。
+- 大型前端项目重度依赖组件 DOM 渲染、快照序列化插件、路径别名与复杂模块 mock：继续使用 Vitest/Jest 生态更省事，不必为了零依赖硬迁。
+- 排查测试全过了但 `node --test` 进程不退出：在 `t.after()` 里关闭被测代码的 server/连接池句柄；同时记住默认每个测试文件在独立子进程跑，全局污染不会跨文件传播。

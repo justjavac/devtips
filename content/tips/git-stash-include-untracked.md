@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'git-workflow']
 ---
 
@@ -194,7 +194,7 @@ echo "staged_files_with_apply_index=[$STAGED_AFTER_INDEX]"
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 本地仓库：-u 与 -a 对照、路径限定 stash、--index 暂存状态保留）；本次执行退出码为 0）：
+我们在 git 2.45.2.windows.1（Git Bash 本地仓库：-u 与 -a 对照、路径限定 stash、--index 暂存状态保留） 下运行了上面的完整脚本，所有断言均通过（退出码 0），关键输出如下：
 
 ```text
 == 1. -u 对比 -a：对 .gitignore 忽略的 local.env 的处理完全相反 ==
@@ -215,3 +215,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 三组实测结论非常清晰：第一组里 `git stash push -u` 后 `local.env` 仍在磁盘上（`ignored_local_env_still_on_disk=yes`），而 `git stash push -a` 后 `local.env` 从磁盘消失了（`no`——注释里也如实标明「被暂时收走了」），执行 `git stash pop` 后 `local.env` 又回来了（`local_env_back=yes`）且 `a.txt` 里的修改 `wip-a` 完整恢复——证明 `-a` 只是暂存收纳，不是删除，但 stash 期间工作区里确实看不到该文件。第二组路径限定 `git stash push -- a.txt` 执行后，`a.txt` 变回干净原版 `base-a`，而 `b.txt` 仍保持修改状态 `change-b`；pop 后 `a.txt` 和 `b.txt` 分别是 `change-a` 和 `change-b`，互不干扰。第三组状态对照最实用：先 `git add` 暂存 `a.txt`、不暂存 `b.txt`，普通 `git stash pop` 后两文件状态都变成 `[ M a.txt]` 和 `[ M b.txt]`（第 1 列空格、第 2 列 M），`staged_files_remaining_after_plain_pop=0`——暂存边界丢了！而另一轮用 `git stash apply -q --index` 恢复后，`git diff --cached --name-only` 精确列出了 `a.txt`（`staged_files_with_apply_index=[a.txt]`），原本已暂存的文件依然在暂存区。如果你习惯用 `pop` 又要保留索引状态，可以用 `git stash pop --index`（同样语法支持）。
+
+## 使用建议与替代方案
+
+`stash` 是短时切换上下文的临时抽屉，不是长期存储代码的保险柜，用完尽快 pop/apply 清空。
+
+- 手头改了一半不想 commit，急着切分支修线上紧急 bug：有新建未 add 文件时加 `git stash push -u -m "说明"`，并在 `.gitignore` 里的本地 `.env` 不会被动。
+- 只想 stash 某几个文件的改动、让其他文件继续在工作区改：用路径限定 `git stash push -m "..." -- 路径`，不必全工作区一刀切收起。
+- stash 前 `git add` 好的暂存状态恢复后想原样保留：恢复时加 `--index`（如 `git stash apply --index`）；普通 `pop` 会把暂存边界抹平成工作区改动。
+- stash 堆放了很多条分不清或放了好几周：定期 `git stash list` 清理，长期半成品方案应切到独立 `wip/` 分支 commit 保存，避免 stash 栈深了自己忘了里面有什么。

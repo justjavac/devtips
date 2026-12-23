@@ -7,7 +7,7 @@ tools: ['powershell']
 toolVersion: 'PowerShell 5.1 / 7.7.1 (Windows)'
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['network', 'powershell']
 ---
 要查本机 IP 地址、默认网关和 DNS 服务器地址，很多人的第一反应是 `ipconfig /all`。但 `ipconfig` 输出的一大段纯文本不仅长，而且**标签文字跟随系统语言变化**（中文系统是「IPv4 地址」「默认网关」「DNS 服务器」，英文系统是 `IPv4 Address`、`Default Gateway`），写 PowerShell 脚本提取字段时一换语言正则匹配就全失效。
@@ -172,7 +172,7 @@ if ($dnsRows.Count -lt 1) { throw 'expected at least one DNS-configured interfac
 Write-Output 'ALL_ASSERTIONS_PASSED'
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：PowerShell 7.7.1 (Windows 11)（全程只读查询 Get-NetIPConfiguration / Get-DnsClient* / Resolve-DnsName）；本次执行退出码为 0）：
+沙盒实测结果如下：运行环境为 PowerShell 7.7.1 (Windows 11)（全程只读查询 Get-NetIPConfiguration / Get-DnsClient* / Resolve-DnsName），脚本完整执行后退出码为 0，输出文本未做内容改动：
 
 ```text
 netipconfiguration_interfaces=5 dns_ipv4_configured_interfaces=3
@@ -188,3 +188,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 本机真实结果把几个抽象概念落到了具体数字上：`Get-NetIPConfiguration` 返回 `5` 个接口配置，其中配置了 IPv4 DNS 的有 `3` 个，但有默认网关的只有 `2` 个（`configs_with_default_gateway=2 configs_without_gateway=3`——所以遍历所有接口时直接裸取 `.NextHop` 会在没有网关的内网网卡上拿到空值！）。DNS 来源排序里排第一的是 `Mihomo`（`ifMetric=<空值按0计>`，`state=Connected`，DNS 服务器是 `198.18.0.2`），第二是物理 `WLAN`（`ifMetric=35`，DNS 是 `119.29.29.29, 182.254.116.116`），第三 `以太网` 虽然配了 `150.204.1.2` 但状态是 `Disconnected`（断开状态，排在后面不会被活动连接选用）。这解释了为什么本机默认解析常常拿到 `198.18.x.x` 假 IP：DNS 请求首先发给了优先级最高的代理 TUN 网关 `198.18.0.2`！最后用纯本地查询验证 `Resolve-DnsName localhost -Type A` 精确解析出 `[127.0.0.1]`，而 DNS 缓存计数当时为 `0`、后缀搜索列表 `UseSuffixSearchList=False`——证明「缓存为 0」与「解析功能正常」完全不冲突。
+
+## 实战取舍：什么时候用这个方法，什么时候换
+
+`Get-NetIPConfiguration` 适合看单接口综合概况，批量脚本处理时记得它的嵌套对象在空网关和多 IP 时的形状变化。
+
+- 交互式快速看一眼某块网卡的 IP、网关、DNS：`Get-NetIPConfiguration -InterfaceAlias WLAN` 一条就够，省去分别敲三条命令再脑内对齐。
+- 只要纯 DNS 服务器列表批量配置审计：直接用更轻量的 `Get-DnsClientServerAddress -AddressFamily IPv4` 并按 `ServerAddresses.Count` 过滤，返回结构更扁平。
+- 写监控脚本批量遍历所有接口：对 `.IPv4Address`、`.IPv4DefaultGateway`、`.DNSServer` 全部做空值判断并用 `@(...)` 包成数组再取属性，避免无网关接口报错。
+- 想测「当前实际生效的域名解析结果」而不只是看配置：用 `Resolve-DnsName` 实测一个域名；配了 DNS 服务器不代表它现在可达或被路由选用。

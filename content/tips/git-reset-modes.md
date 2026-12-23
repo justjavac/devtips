@@ -7,7 +7,7 @@ tools: ['git']
 toolVersion: 'git 2.45.2 (Windows)'
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
-updatedAt: 2026-12-22
+updatedAt: 2026-12-23
 tags: ['git', 'git-workflow']
 ---
 
@@ -145,7 +145,7 @@ echo "path_scoped_reset branch_HEAD_moved=$([ "$HEAD_BEFORE_PATH_RESET" != "$HEA
 echo "ALL_ASSERTIONS_PASSED"
 ```
 
-下面是在干净临时目录沙盒中完整执行这段脚本的真实输出（实测环境：git 2.45.2.windows.1（Git Bash 本地克隆出三份完全相同的脏状态仓库逐一对比）；本次执行退出码为 0）：
+在干净的临时沙盒环境（git 2.45.2.windows.1（Git Bash 本地克隆出三份完全相同的脏状态仓库逐一对比））中跑完这段脚本后返回码为 0，控制台输出逐行如下：
 
 ```text
 mode=--soft
@@ -170,3 +170,12 @@ ALL_ASSERTIONS_PASSED
 ```
 
 把同一文件 `f.txt` 的三层内容直接打印出来，三模式差异没有任何模糊空间：`--soft` 时 HEAD 是 `line-v1`，但索引仍是 `line-staged-edit`、工作区仍是 `line-worktree-edit`，而且 `status` 里 `added.txt` 是 `A `（已暂存新增）、`f.txt` 是 `MM`（暂存与工作区相对各自基准都有改动）；`--mixed` 时索引退回 `line-v1` 与 HEAD 一致，工作区保留 `line-worktree-edit`（状态变成 ` M f.txt`），最直观的是 `added.txt` 从已暂存新增变成了 `?? added.txt`（文件还在磁盘上但不在暂存区了）；`--hard` 时三层全部变成 `line-v1`，`added.txt` 直接从磁盘消失（`added.txt_kept=no`），唯独未跟踪的 `untracked-note.txt` 完整保留（`untracked_kept=yes`，状态只剩一行 `?? untracked-note.txt`）。最后路径限定 reset 的结果也验证了：`git reset HEAD~1 -- f.txt` 执行前后 `branch_HEAD_moved=no`（分支指针一步没动），但 `f.txt` 已进入暂存修改列表（`staged_files=[f.txt,]`），而磁盘工作区的 `f.txt` 内容仍然是原来的 `line-v2-committed` 未被改动。
+
+## 落地使用建议：选对场景用对工具
+
+三种 reset 模式的选择，核心就一句话：「你接下来是想直接 commit、重新挑选 add，还是彻底丢弃」？
+
+- 把连续 3 个本地 wip 提交合并成一个干净提交：`reset --soft HEAD~3` 让所有改动留在暂存区，接着一次 `commit` 就完成合并，最干净快捷。
+- 撤销最近一次 commit 但想重新整理暂存哪些文件：`reset --mixed`（或直接用 `git restore --staged`）保留工作区代码，只重置暂存区与 HEAD。
+- 只想把某一个文件的暂存改动撤出、不碰其他文件也不动分支指针：优先用 `git restore --staged <文件>`，语义比 `reset HEAD -- 文件` 直观明确。
+- 已推送的公共分支想撤销改动：不要用 `reset` 移动远端指针，改用 `git revert` 生成反向新提交；本地 `--hard` 前若犹豫先 `git stash -u` 或记一下原 SHA。
