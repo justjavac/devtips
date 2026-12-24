@@ -21,7 +21,7 @@ export const SITE = {
   url: 'https://devtips.cn',
   tagline: '写给开发者的实战技巧手册',
   description:
-    '聚焦 Git、终端命令、开发环境与网络诊断的实战技巧：提供可复制的操作步骤、真实运行输出与适用边界说明。',
+    '聚焦 Git、终端命令、开发环境、网络诊断与 AI 工程（Claude Code、MCP、LLM API、上下文工程）的实战技巧：附可复制的操作步骤、本机实测输出与适用边界说明。',
   github: 'https://github.com/justjavac/devtips',
   issuesUrl: 'https://github.com/justjavac/devtips/issues',
   authorName: '迷渡（justjavac）',
