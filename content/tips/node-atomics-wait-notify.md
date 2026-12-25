@@ -9,10 +9,10 @@ toolVersion: Node.js v26.13.1 (Windows)
 verifiedAt: '2026-10-29'
 publishedAt: '2026-10-29'
 tags:
-- Node.js
-- worker_threads
-- Atomics
-- SharedArrayBuffer
+- nodejs
+- worker-threads
+- atomics
+- sharedarraybuffer
 - 并发
 ---
 

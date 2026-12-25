@@ -13,7 +13,7 @@ tags:
 - git
 - git-config
 - 配置优先级
-- includeIf
+- includeif
 - 脚本解析
 ---
 

@@ -9,11 +9,11 @@ toolVersion: Python 3.13.10 (Windows)
 verifiedAt: '2026-10-29'
 publishedAt: '2026-10-29'
 tags:
-- Agent
-- DAG
+- agent
+- dag
 - 拓扑排序
 - 任务调度
-- Python
+- python
 ---
 
 用 Python 标准库 `graphlib.TopologicalSorter` 给 Agent 多工具调用或子任务编排做 DAG（有向无环图）依赖调度时，必须按「`get_ready()` 领走的全部节点都要记账并最终调用 `done()`」的规则维护一个 backlog 缓冲队列，不能对返回值直接切片丢弃。

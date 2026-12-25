@@ -14,7 +14,7 @@ tags:
 - events
 - eventemitter
 - abortsignal
-- captureRejections
+- capturerejections
 ---
 
 `EventEmitter` 基础 API（`on`、`once`、`emit`、`off`、默认 `MaxListeners` 告警）之外，Node.js 还内置了一组专门用来解决「诊断监控、监听器自省、异步异常兜底、可取消等待」问题的进阶能力：`events.getEventListeners()`、`EventEmitter.errorMonitor` 符号事件、`{ captureRejections: true }` 构造选项以及 `events.once(..., { signal })` 的取消支持。这些 API 看似不起眼，却正好补上了写健壮事件驱动组件时最容易出错的几块拼图。本篇在 Windows 上的 Node.js v26.13.1 中全部实机运行验证（基础同步顺序、once 次数、`setMaxListeners` 告警阈值等内容已在另一篇 `node-events` 详述，本篇专注这些进阶特性）。

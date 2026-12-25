@@ -9,11 +9,11 @@ toolVersion: Python 3.13.10 (Windows)
 verifiedAt: '2026-10-29'
 publishedAt: '2026-10-29'
 tags:
-- RAG
-- BM25
+- rag
+- bm25
 - 检索
-- LLM
-- Python
+- llm
+- python
 ---
 
 给本地文档库、工具列表或 Agent 记忆加关键词检索时，不装 Elasticsearch 也不用向量模型，纯 Python 标准库几十行就能实现一套行为完全可控的 BM25 排序打分器。
