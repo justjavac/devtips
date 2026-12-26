@@ -4,6 +4,7 @@ import { icons } from '../icons.js';
 import { layout } from '../layout.js';
 import { tipCard } from '../components/tip-card.js';
 import { categoryBadge, toolBadge, verifiedBadge } from '../components/badges.js';
+import { getShikiPaletteCss } from '../../../scripts/lib/markdown.mjs';
 
 function decodeEntities(text) {
   return String(text ?? '')
@@ -177,5 +178,6 @@ ${pager}`;
     ogType: 'article',
     ogImage: firstImg ? `${SITE.url}${firstImg[1]}` : undefined,
     site,
+    extraHead: tip.html.includes('class="shiki') ? `<style>${getShikiPaletteCss()}</style>` : '',
   });
 }

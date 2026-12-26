@@ -8,7 +8,7 @@
 - `pnpm build` — 构建（**含内容校验**，内容不合法直接失败）
 - `pnpm preview` — 预览构建产物
 - `pnpm new` — 交互式新建技巧文章骨架（支持管道输入，见 skill）
-- `pnpm run audit:links` — 构建后审计：检查 `dist/` 全部 HTML 内部死链（含页内与跨页 `#` 锚点存在性校验）、sitemap 与实际页面一一对应、搜索索引条数一致（**注意用 `pnpm run audit:links`，不要写 `pnpm audit`——后者是 pnpm 内置安全审计命令**）
+- `pnpm run audit:links` — 构建后审计：检查 `dist/` 全部 HTML 内部死链（含页内与跨页 `#` 锚点存在性校验）、sitemap 与实际页面一一对应、搜索索引条数一致、`dist/` 总体积不超过 150 MB（150,000,000 字节硬上限，超限直接失败）（**注意用 `pnpm run audit:links`，不要写 `pnpm audit`——后者是 pnpm 内置安全审计命令**）
 
 环境：Node.js ≥ 22，`packageManager` 锁定 `pnpm@12.21.0`。若 agent shell 找不到 `pnpm` 或 `node`，先补充 PATH（Windows 常见位置：`%APPDATA%\npm`、`C:\Program Files\nodejs`、`%LOCALAPPDATA%\pnpm`）。
 

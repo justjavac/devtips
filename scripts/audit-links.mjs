@@ -21,6 +21,8 @@ function walk(dir, out = []) {
 
 const allFiles = walk(distDir);
 const htmlFiles = allFiles.filter((f) => f.endsWith('.html'));
+const distTotalBytes = allFiles.reduce((sum, f) => sum + fs.statSync(f).size, 0);
+const MAX_DIST_BYTES = 150_000_000;
 const fileSet = new Set(allFiles.map((f) => path.relative(distDir, f).split(path.sep).join('/')));
 
 function urlToFile(url) {
@@ -36,6 +38,9 @@ function urlToFile(url) {
 }
 
 const errors = [];
+if (distTotalBytes > MAX_DIST_BYTES) {
+  errors.push(`dist 总体积 ${(distTotalBytes / 1e6).toFixed(2)} MB 超过 150 MB 上限`);
+}
 
 const file404 = path.join(distDir, '404.html');
 if (fs.existsSync(file404) && fs.readFileSync(file404, 'utf8').includes('adsbygoogle')) {
@@ -174,5 +179,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `[audit] 通过：${site.tips.length} 篇公开文章，全部内部链接有效，sitemap 与实际页面一一对应（${htmlFiles.length - 1} 个公开 HTML 页）。`,
+  `[audit] 通过：${site.tips.length} 篇公开文章，全部内部链接有效，sitemap 与实际页面一一对应（${htmlFiles.length - 1} 个公开 HTML 页），dist 体积 ${(distTotalBytes / 1e6).toFixed(2)} MB（上限 150 MB）。`,
 );

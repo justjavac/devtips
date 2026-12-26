@@ -77,7 +77,7 @@ function searchDialog() {
 </dialog>`;
 }
 
-export function layout({ title, description = SITE.description, path = '/', body, assets, jsonLd, ogType = 'website', ogImage, prevUrl, nextUrl, site, robots, allowAds = true }) {
+export function layout({ title, description = SITE.description, path = '/', body, assets, jsonLd, ogType = 'website', ogImage, prevUrl, nextUrl, site, robots, allowAds = true, extraHead = '' }) {
   const fullTitle = path === '/' ? `${SITE.name} — ${SITE.tagline}` : `${title} · ${SITE.name}`;
   const canonical = `${SITE.url}${path}`;
   const cssTags = (assets?.css ?? []).map((href) => `<link rel="stylesheet" href="${escapeAttr(href)}">`).join('\n  ');
@@ -119,6 +119,7 @@ export function layout({ title, description = SITE.description, path = '/', body
   ${adsenseTag}
   <script>${themeInitScript}</script>
   ${cssTags}
+  ${extraHead}
   ${jsonLdTag}
 </head>
 <body>
