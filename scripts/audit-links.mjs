@@ -157,7 +157,7 @@ if (!fs.existsSync(sitemapFile)) {
     .filter((p) => p.endsWith('/'));
 
   for (const p of non404Pages) {
-    if (!seen.has(p)) errors.push(`页面未写入 sitemap: ${p}`);
+    if (!seen.has(encodeURI(p))) errors.push(`页面未写入 sitemap: ${p}`);
   }
 }
 

@@ -128,7 +128,7 @@ export function normalizePath(pathname) {
 
 export function routeMap(routes) {
   const map = new Map();
-  for (const route of routes) map.set(normalizePath(route.path), route);
+  for (const route of routes) map.set(normalizePath(decodeURIComponent(route.path)), route);
   return map;
 }
 
@@ -136,7 +136,7 @@ export async function writeRoutes(routes, outDir) {
   const fs = await import('node:fs');
   const path = await import('node:path');
   for (const route of routes) {
-    const normalized = normalizePath(route.path);
+    const normalized = decodeURIComponent(normalizePath(route.path));
     const filePath = normalized.endsWith('/')
       ? path.join(outDir, normalized, 'index.html')
       : path.join(outDir, normalized);
