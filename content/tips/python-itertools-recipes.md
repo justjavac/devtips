@@ -2,7 +2,7 @@
 title: Python itertools 高频组合实测：groupby 连续分组、zip 截断、tee 分叉与 islice
 slug: python-itertools-recipes
 summary: 实测 groupby 未排序分组陷阱、zip 截断补齐、组合排列与惰性迭代器用法。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -337,4 +337,3 @@ Python 3.10~3.13 的现代迭代工具让代码短一大截：
 - 所有 itertools 函数大多返回惰性迭代器，测试断言时务必 `list(...)` 物化（像本文脚本一样），直接在 `==` 里比较两个迭代器对象比较的是内存地址而不是元素内容。
 - `itertools.product` 的笛卡尔积规模是各输入长度的乘积，`repeat=N` 时是 `len^N` 指数增长——`product(range(10), repeat=10)` 有 100 亿项，即使惰性迭代也会跑很久，传参前估算好组合总数。
 - `combinations`/`permutations` 若输入列表本身含重复值（如 `[1, 1, 2]`），输出里会出现值相等的不同位置组合；需要按「值」去重时先对输入去重或排序后结合 `groupby` 去重输出。
-

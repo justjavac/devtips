@@ -2,7 +2,7 @@
 title: numbers 数值 ABC 类型塔实测：Decimal 不在 Real 下、Fraction 非 Integral、虚拟注册与 34 抽象方法
 slug: python-numbers-abc-membership-tower
 summary: 实测 numbers 类型塔继承关系、Decimal/Fraction 归属与虚拟注册规则。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -394,4 +394,3 @@ normal_subclass_of_virtually_registered_class_inherits_abc_membership_bool=true
 - 通过 `numbers` ABC 判断类型只是静态类型归属判断，并不代表实例数值本身是有限合法的（例如 `float('nan')`、`float('inf')` 都是 `numbers.Real` 实例！需要做 NaN/Inf 业务校验请用 `math.isfinite` 单独检查）。
 - 混合不同数值类型做算术时要注意 Python 运算规则差异：`Decimal` 不能直接与 `float` 或 `Fraction` 做加减（会抛 `TypeError`），即使它们一起出现在 `isinstance` 允许的元组里——混收多种数值类型时函数内部应先显式转换成统一目标数值类型。
 - 第三方库（如 numpy 的标量类型）在 `numbers` ABC 中的注册情况由该库自身决定且可能随版本变化，涉及特定第三方数值类型时以目标环境实测 `isinstance` 结果为准。
-

@@ -2,7 +2,7 @@
 title: PowerShell Import-Csv 实测：字符串数字比较陷阱、编码误判连锁与 -Header 坑
 slug: ps-import-csv
 summary: 实测 Import-Csv 引号字段解析、字符串比大小错序、GBK/UTF8 编码差异与重复表头异常。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -291,4 +291,3 @@ PS 7 下默认编码对 UTF-8 无 BOM 中文同样友好：表头「姓名」和
 - 带 UTF-8 BOM 的 CSV 首列名会自动剥掉 BOM；但如果文件本身无 BOM 却被工具错误写成「UTF-8 BOM 声明 + 其它编码」，首列列名可能悄悄带上不可见字符——用 `.PSObject.Properties.Name` 检查列名时若匹配不到先检查属性名长度与码点
 - `Import-Csv` 默认把每行包装成 PSCustomObject，列值一律为字符串或空字符串；配合 `Export-Csv` 回写时日期、布尔值也会按当前区域格式字符串化（如日期格式随系统区域变化），跨系统交换数据建议统一格式为 ISO8601 字符串与明确数值格式
 - 超过 4MB 的大 CSV 一次性 `Import-Csv` 全读进内存再套 `Where-Object` 会很占内存；纯过滤场景用 `Get-Content` 流式逐行 `ConvertFrom-Csv` 或在管道中边导入边过滤控制峰值内存
-

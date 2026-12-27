@@ -2,7 +2,7 @@
 title: Python unicodedata 规范化实测：NFC/NFD 与 NFKC 区别、组合符重排、德语 ß 与标识符归一化
 slug: python-unicodedata-normalize
 summary: 实测 NFC/NFD 与 NFKC 差异、组合符重排、全半角折叠及字符名称查询。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -333,4 +333,3 @@ nfkc_does_not_convert_curly_quotes_or_em_dash_to_ascii_quote_or_hyphen_bool=true
 - 大小写不敏感比较请用 `casefold()` 而不是 `lower()`（`casefold` 专为无大小写折叠比较设计，覆盖德语 `ß`、希腊语词尾 sigma `ς` 等）；若在 `casefold()` 后还要求字符串已规范化，建议先 `NFC`/`NFKC` 再 `casefold`，必要时再补一次 `NFC` 以保持组合形式稳定。
 - `normalize` 的第一个参数只认大写 `'NFC'`, `'NFD'`, `'NFKC'`, `'NFKD'`，传小写或其他名字会抛 `ValueError`，传非 `str` 内容会抛 `TypeError`——对用户配置传入的形式名务必先做白名单校验。
 - 清洗中文标点（弯引号转直引号、破折号转连字符、中文逗号转英文逗号）不能只靠 `NFKC`（本机实测弯引号与破折号经 `NFKC` 保持不变），需要显式建立 `str.translate` 映射表处理这些标点码点。
-

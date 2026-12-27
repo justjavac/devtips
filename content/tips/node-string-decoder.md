@@ -2,7 +2,7 @@
 title: Node.js 流解码乱码与 BOM 坑实测：UTF-8 跨 chunk 截断、StringDecoder 与 TextDecoder
 slug: node-string-decoder
 summary: 实测 UTF-8 跨 chunk 乱码、StringDecoder 解法、BOM 与 hex 截断。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1（Windows）
@@ -378,4 +378,3 @@ BOM 这组测试把中文 Windows 上「配置文件突然 JSON.parse 失败」�
 - `setEncoding("utf8")` 加在 Node Readable 流上底层就是自动帮你用了 `StringDecoder` 处理跨 chunk 边界（`chunk` 回调收到的直接是完整字符串而非 Buffer）；如果你在监听 `data` 前给流设了 `setEncoding`，后续回调拿到的就是字符串不能再当 Buffer 处理字节长度。
 - `StringDecoder` 默认 `utf8` 编码不是严格容错模式：字节流中间本身含有真正非法的字节值（不是切分问题而是数据本身非法）时它同样会输出替换符而不会抛错；需要拒绝非法编码输入用 `new TextDecoder("utf-8", { fatal: true })`。
 - 本文 `readJsonSafe` 示例里的正则只去除字符串**开头第一个** BOM（`/^\uFEFF/` 语义，示例 code 块中直接写了 U+FEFF 字面字符）；文件内容中间如果本来就有合法 U+FEFF 字符不应全局替换，所以正则锚定开头的 `^` 必须保留。
-

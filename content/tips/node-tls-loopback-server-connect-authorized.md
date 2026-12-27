@@ -2,7 +2,7 @@
 title: Node.js tls 回环服务器与证书信任校验实测
 slug: node-tls-loopback-server-connect-authorized
 summary: tls.connect 中 encrypted 只代表信道加密，authorized 才代表对端身份验证通过。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -677,4 +677,3 @@ all_three_servers_closed_cleanly_ok=true
 - 关闭 `rejectUnauthorized` 后数据包依然经过 TLS 加密，但任意第三方都能拿自签证书冒充服务端完成握手；它只适合本地隔离测试，生产代码应始终检查 `authorized` 为真。
 - 自定义 `checkServerIdentity` 会替代 Node 默认的 SAN 与主机名校验；只有在内部实现了同等严格身份核对（如证书公钥固定）时才使用，返回空值即代表完全放行。
 - 以 IP 字面量作为连接主机时客户端不发送域名 SNI，身份核对依赖证书里的 IP SAN；如果服务端需要按 SNI 分发证书，客户端应使用域名连接或显式配置匹配的域名 servername。
-

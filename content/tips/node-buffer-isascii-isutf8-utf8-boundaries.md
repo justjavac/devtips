@@ -2,7 +2,7 @@
 title: Node.js isAscii 与 isUtf8 输入边界实测
 slug: node-buffer-isascii-isutf8-utf8-boundaries
 summary: isAscii 覆盖 0 到 127，isUtf8 严格验整段字节并拒绝字符串与 DataView
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -688,4 +688,3 @@ adv_error_fields_and_input_nonmutation=true
 - isUtf8 是无状态的严格整段校验，不会自动忽略末尾不完整多字节前缀；网络流任意 chunk 直接调它会误伤正常跨包字符，流式场景请配合 StringDecoder 或先按 UTF-8 字符边界对齐切片再校验。
 - 不要用解码字符串含 U+FFFD 判坏字节，也不要靠 toString 再重编码后的 isUtf8 追溯原始坏字节。
 - 传入切片后的 Uint8Array 或 Buffer 时请直接传视图本身，避免顺手写 `buf.buffer` 把检查扩大到整个底层 ArrayBuffer（尤其 Node 池化 Buffer 的底层内存远大于切片本身且可能含其他数据）。
-

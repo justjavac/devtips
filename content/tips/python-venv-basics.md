@@ -1,14 +1,17 @@
 ---
-title: 'Python venv：创建虚拟环境并确认没有装错解释器'
+title: Python venv：创建虚拟环境并确认没有装错解释器
 slug: python-venv-basics
-summary: 'python -m venv .venv 创建隔离环境，用 sys.prefix 对比确认装进了正确的环境。'
-category: dev-basics
-tools: ['python']
-toolVersion: 'Python 3.13.10 (Windows)'
+summary: python -m venv .venv 创建隔离环境，用 sys.prefix 对比确认装进了正确的环境。
+category: python-dev
+tools:
+- python
+toolVersion: Python 3.13.10 (Windows)
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['python', 'dev-env']
+tags:
+- python
+- dev-env
 ---
 
 Python 项目第一步都是建虚拟环境（venv），但用 Windows 自带 `python`、Microsoft Store 版 Python、`uv` 装的 Python 时，命令行里直接敲 `python` 到底指向哪个解释器经常让人搞混——最后把依赖装到了全局 Python 里，项目环境照样报错缺包。

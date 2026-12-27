@@ -2,7 +2,7 @@
 title: Python gzip、bz2 与 lzma 实测：mtime=0 确定性压缩、文件魔数、多成员拼接解压与截断异常类型差异
 slug: python-gzip-bz2-lzma-multistream
 summary: 实测三种压缩格式的确定性输出、魔数识别、多成员解压与异常差异。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -345,4 +345,3 @@ lzma_FORMAT_ALONE_non_xz_header_still_auto_detected_by_default_decompress_bool=t
 - 解压异常类型按格式背熟：gzip 截断是 `EOFError`、坏 CRC 是 `BadGzipFile`（OSError 子类）；bz2 截断是 `ValueError`、坏头是 `OSError`；lzma 错误与截断统一是 `LZMAError`——别只写单一 `except` 漏掉另外几种。
 - 流式 `BZ2Decompressor` / `LZMADecompressor` 解完第一个成员就停在 `.eof`，后续拼接成员的字节在 `.unused_data` 里；跨网络分块处理时必须继续循环喂新块并用全新实例接下一个成员，否则静默丢数据。
 - gzip 顶层 `decompress` 容忍尾部全零填充但不接受非零垃圾字节；边下边解写目标文件时，CRC 错误在流末尾才暴露，应先写临时文件、完整解压验证通过后再原子替换正式文件。
-

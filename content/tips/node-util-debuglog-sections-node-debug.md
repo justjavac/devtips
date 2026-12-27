@@ -2,7 +2,7 @@
 title: util.debuglog 的 NODE_DEBUG 规则与颜色实测
 slug: node-util-debuglog-sections-node-debug
 summary: 实测 util.debuglog 的 stderr 前缀、NODE_DEBUG 通配规则与颜色开关。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -822,4 +822,3 @@ console_vs_debuglog_stdio_routing=true
 - 利用逗号分隔多个 section 时不要在逗号前后添加空格。若 shell 环境变量写起来想提高可读性，可以用变量拼接而非带空格字符串，例如先定义两个名字再用英文逗号直接拼在一起。
 - 用通配星号开启自定义业务 section 时避免裸写单个星号 `*`：它会同时打开 Node 内部模块加载与定时器等大量调试日志（部分内部模块日志行本身多行展开），导致 stderr 量暴增且拖慢启动。
 - 颜色结论基于 Node v26.13.1 在 Windows 管道 stderr 下实测。交互式真 TTY 终端会按色彩深度自动着色；同时设置 FORCE_COLOR 与 NO_COLOR 会额外触发 Node 的忽略警告。
-

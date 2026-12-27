@@ -2,7 +2,7 @@
 title: Python contextlib 实战实测：suppress 继续位置、ExitStack LIFO 与清理异常、pop_all 所有权
 slug: python-contextlib-managers
 summary: 实测 contextlib suppress 跳转、ExitStack 清理顺序与 pop_all 所有权。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10（标准库 contextlib）
@@ -431,4 +431,3 @@ exitstack_enter_context_suppress_catches_body_exception_on_exit=exited_without_r
 - `ExitStack` 的 `pop_all()` 返回的新 `ExitStack` 不会自动注册原栈对象的析构清理，必须由接收方显式放进 `with` 或手动调用其 `.close()` 才会执行——调用者忘了用 `with` 包裹返回的栈同样会泄漏资源，函数签名/文档里应明确告知返回栈需要由调用者关闭（或用自定义包装对象 `__del__` 兜底，但优先显式 `with`）。
 - 在 `ExitStack` 回调中抛出新异常时，Python 会链式记录异常上下文（`__context__`），最后向外抛出的异常类型取决于栈内未处理异常与清理回调异常的合并结果——排查复杂资源释放报错时注意查看完整 traceback 里的 `During handling of the above exception...` 链式段落。
 - 跨协程/异步代码（`async def`）中不能直接用同步 `with` 或 `contextlib.ExitStack` 包装异步上下文管理器（需要 `async with` 和 `contextlib.AsyncExitStack`、`@contextlib.asynccontextmanager`）——混用会报类型或 `coroutine was never awaited` 警告。
-

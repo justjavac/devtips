@@ -2,7 +2,7 @@
 title: Python GNUTranslations 内存解析 .mo：复数表达式沙盒、NUL 分隔与异常边界
 slug: python-gettext-gnutranslations-mo-binary-plural
 summary: 实测 GNUTranslations 内存 mo 解析与复数边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -713,4 +713,3 @@ empty_msgid_absent_catalog_returns_empty_and_zero_count_header_parse=true
 - `ngettext` 的未命中回退写死为 n == 1 而非复数表达式分支是否为 0，在俄语等三复数语言里 n=21 命中第 0 分支译文但缺译时会回退到 `msgid2`；因此测试多语言复数时一定要同时断言「目录有译文」和「目录故意缺译文」两条路径的输出。
 - `Plural-Forms` 表达式由 `c2py` 白名单解析器处理而非直接 `eval` 原始字符串，函数名、属性、字符串和下标都在初始化阶段被拒绝，可放心用危险字符串测试拒绝行为；但不要据此认为 `.mo` 文件整体不可信——头部字符集声明错误仍会触发 `IndexError` 或 `LookupError` 导致构造失败。
 - 本文所有 `.mo` 结构偏移与错误消息均在 Python 3.13.10（CPython 标准库 `gettext.py` 纯 Python 实现）实测得出；跨小版本升级 Python 时建议重跑同样的内存构造断言，尤其是 `struct.error` 的具体消息文本、`VERSIONS` 支持范围以及 `c2py` 的长度和深度上限。
-

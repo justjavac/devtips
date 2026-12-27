@@ -2,7 +2,7 @@
 title: ThreadPool 与 AsyncResult 状态机及 with 退出陷阱
 slug: python-mp-pool-threadpool-apply-asyncresult
 summary: AsyncResult 类名是 ApplyResult，with 退出默认 terminate 会丢弃未跑任务。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -606,4 +606,3 @@ threadpool_executor_with_waits_for_tasks=true
 - `successful()` 只能在 `ready()` 为 True 后调用，未就绪直接抛 `ValueError`；请先用 `ready()` 判断或 `wait(timeout=...)` 等待。
 - `get(timeout=...)` 超时抛 `multiprocessing.TimeoutError`，不是内置 `TimeoutError` 的子类，必须用 `mp.TimeoutError` 捕获才不漏接。
 - 本文全部结论基于 Windows 上 Python 3.13.10 的 `ThreadPool` 线程池实测，勿与进程池 pickle 限制或 `Future` 的方法名混用。
-

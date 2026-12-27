@@ -2,7 +2,7 @@
 title: importlib.reload 与 sys.modules 实测：原地重跑残留、旧引用不更新、pyc 陈旧缓存与半更新现场
 slug: python-importlib-reload-sys-modules
 summary: 实测 reload 原地更新规则、旧引用残留、sys.modules 与 pyc 缓存陷阱。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -460,4 +460,3 @@ reloaded_module_retains_sourcefileloader_and_spec_name_fields_bool=true
 - 不要在生产服务的多线程请求处理中途随意 `reload` 业务模块：模块顶层重跑不是原子的，其他线程可能恰好读到只初始化了一半的新状态或触发顶层副作用重入。
 - 修改 `sys.path`、`sys.modules` 做实验时务必在 `finally` 中恢复现场并调用 `importlib.invalidate_caches()`，否则同一个测试进程里后续测试会误命中前一个实验残留的同名模块。
 - 手动构造 `ModuleSpec` 加载插件时，如果需要支持插件内部写相对导入（`from . import helper`），还必须正确设置 `submodule_search_locations`（包场景）和父包导入关系；单纯 `spec_from_file_location` 一个 `.py` 文件只适合无包内相对依赖的单文件模块。
-

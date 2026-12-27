@@ -2,7 +2,7 @@
 title: Bash mapfile/readarray 读行入数组实测：管道子 shell 丢数组陷阱、-t/-O/-d '' 与回调频次
 slug: bash-mapfile-readarray-array-input-tips
 summary: Git Bash 5.3 实测 mapfile/readarray 标志、管道子 shell 陷阱与 NUL 分隔。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: GNU bash 5.3.20(2)-release (Git Bash / MSYS2, x86_64-pc-cygwin)
@@ -399,4 +399,3 @@ skip_s_larger_than_input_produces_empty_array_bool=true
 - `-d ''` 表示以 NUL（ASCII 0）为分隔符——如果你想指定其他特殊控制字符作分隔符，Bash 5 对单字符多字节/Unicode 分隔符的处理以字符为单位，跨版本脚本尽量使用单字节 ASCII 分隔符（如 `:`、制表符或 NUL）最稳。
 - `mapfile` 读取的是原始字节内容，不会帮你去掉 `\r`（Windows CRLF 文本文件在 Git Bash 里读入时行尾会残留 `\r` 字符！）——读 Windows 风格 CRLF 文件时如有纯文本比较需求，可在 `-t` 后再统一去掉尾部 `\r` 或提前转 LF，避免比较莫名失败。
 - 在 `set -u`（nounset）严格模式下，脚本里自定义回调函数或读取尚未初始化数组的某个空洞下标（如 `-O 5` 稀疏数组的 `${arr[0]}`）可能触发 `unbound variable` 报错——测试或生产脚本先用 `declare -a arr=()` 初始化数组并用 `${arr[i]:-}` 默认空值展开来安全访问可能不存在的下标。
-

@@ -2,9 +2,10 @@
 title: Python 3.13 dbm 默认后端变为 SQLite 后：与 dbm.dumb 的类型强转、文件布局与异常差异实测
 slug: python-dbm-sqlite3-default-vs-dumb
 summary: 实测 Python 3.13 dbm 默认 sqlite3 后端与 dumb 类型、文件差异。
-category: dev-basics
+category: python-dev
 tools:
 - python
+- sqlite
 toolVersion: Python 3.13.10 (Windows)
 verifiedAt: '2026-10-02'
 publishedAt: '2026-10-02'
@@ -600,4 +601,3 @@ dumb_close_flushes_directory_index_and_reopen_reads_latest_overwritten_values=tr
 - 需要确定跨平台行为一致（尤其是键值类型强转和文件格式）时，显式 import 具体子模块（如 `import dbm.dumb` 或 `import dbm.sqlite3`）调用其 `open`，不要依赖顶层 `dbm.open` 的默认新建后端——后者随 Python 版本与操作系统可用 C 库变化。
 - `dbm.dumb` 的普通赋值在 `close()`（或触发 `_commit()` 的操作）之前不会同步更新 `.dir` 索引文件，异常崩溃可能留下 `.dat` 新数据与 `.dir` 旧索引不一致；重要或高频写入场景优先考虑 sqlite3 后端的原子事务或更稳健的数据库。
 - 使用 `'n'` 标志会无条件新建并清空已有同名数据库内容；只想「存在则打开、不存在则创建」应该用 `'c'`，只读查询用 `'r'`，修改已有库用 `'w'`。
-

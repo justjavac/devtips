@@ -2,7 +2,7 @@
 title: PowerShell LINQ to XML 实测：XElement/XDocument 的 .Count 陷阱、命名空间查找、编码 BOM 与 SaveOptions
 slug: ps-xml-linq-xdocument
 summary: 实测 XElement 计数陷阱、命名空间查询与保存编码细节。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -280,4 +280,3 @@ XDocument_Save_to_StringWriter_writes_utf_16_encoding_declaration_bool=true
 - `XElement.Save(path)` 默认带 UTF-8 BOM 和缩进换行，若下游系统要求无 BOM XML（部分 Java/PHP 老解析器或签名计算场景），改用 `New-Object System.Xml.XmlWriterSettings` 设置 `Encoding = New-Object System.Text.UTF8Encoding($false)` 后用 `Save($writer)` 写出。
 - `SetElementValue` / `SetAttributeValue` 只处理第一个匹配的子元素或该元素的属性（本机两个同名 `<book>` 时传 `$null` 只删第一个、还剩 `1` 个）——要删除全部同名子节点请遍历 `@($el.Elements($ns + 'name'))` 逐个调 `.Remove()`；传 `$null` 给 `SetAttributeValue` 则是删除属性，想设空字符串请显式传 `''`。
 - 修改 XML 签名（如已签名的 SAML/WS-Security 文档）时，任何空白、命名空间前缀或编码变动都会导致摘要对不上——验签场景不要对树做重排格式化保存。
-

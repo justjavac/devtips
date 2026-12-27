@@ -2,7 +2,7 @@
 title: PowerShell 5.1 TimeSpan 时间间隔：毫秒舍入、Ticks 换算与格式化转义陷阱实测
 slug: ps-timespan-parse-ticks-format-arithmetic
 summary: 实测 PowerShell TimeSpan 毫秒舍入、格式转义与解析陷阱。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -512,4 +512,3 @@ compare_compareto_totaldays_binary_exact_and_constant_ratios=true
 - 在 PowerShell 中给 `[timespan]` 变量赋值或传参时留意 `$null` 的特殊规则：直接把 `$null` 赋给显式声明为 `[timespan]` 的变量会抛类型转换异常（值类型不可为 null），但把 `$null` 作为第三个参数 `IFormatProvider` 传给三参数 `ParseExact` 却能绑定成功并使用当前区域文化；团队脚本建议一律显式传 `InvariantCulture`，不依赖 `$null` 的隐式文化回退。
 - 解析外部配置的时长字符串时，`Parse` 接受的格式非常多变（包括天小时冒号混排、空格、逗号小数点等），不适合做严格的配置 Schema 校验；要求固定格式时应使用 `ParseExact` 配合明确的自定义格式数组与 `InvariantCulture`，并检查解析结果的 `TotalHours` 是否落在业务允许范围。
 - 对 `TimeSpan` 做算术运算时注意方法返回的是新实例（`TimeSpan` 是不可变值类型），调用 `.Add` 方法若不用变量接住或显式丢弃返回值，原变量 `$a` 本身不会发生任何改变；同时乘法没有 `op_Multiply` 运算符重载，需要按比例缩放时请换算成 `TotalSeconds` 或 `Ticks` 计算后再用 `FromSeconds` 或 `FromTicks` 构造。
-

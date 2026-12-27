@@ -2,7 +2,7 @@
 title: Python statistics 模块实测：mean 返回 int 而 median 返回 float、样本与总体方差口径及分位数算法差异
 slug: python-statistics-mean-variance-types
 summary: 实测 statistics 均值类型保持、样本总体方差差异与分位数口径。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -311,4 +311,3 @@ harmonic_mean_identical_values_returns_float_2_0_bool=true
 - `variance`/`stdev` 是样本方差/标准差（分母 `n-1`，至少 2 个数据点），`pvariance`/`pstdev` 是总体口径（分母 `n`）；样本量小的时候别混用，会低估离散度。
 - `quantiles` 默认 `method = 'exclusive'`，与 NumPy/Excel 常见的 `inclusive` 口径不同；`multimode` 返回列表而 `mode` 返回单个标量，注意区分。
 - `harmonic_mean` 遇到 `0` 返回 `0` 而不报错，只有负数才抛 `StatisticsError`；含零指标数据要先确认 `0` 是真实值还是缺失值占位符。
-

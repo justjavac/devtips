@@ -2,7 +2,7 @@
 title: Python 字符串模板与格式化实测：Template 的 safe_substitute 宽容度、自定义分隔符与 format 陷阱
 slug: python-string-template-format
 summary: 实测 string.Template 残缺占位符行为、百分号分隔符、str.format 混用报错与动态宽度对齐规则。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -371,4 +371,3 @@ template_custom_idpattern_allows_hyphen_character_in_placeholder_identifier_exac
 - `safe_substitute` 对残缺占位符也不抛异常是把双刃剑：它能保证渲染流程不中断，但模板作者把 `$user` 误写成 `${user` 时你不会收到任何报错，只会在最终文案里看到裸露的 `${user`，需要配合上线前模板自检或正则扫描。
 - `str.format` 的 `{d[key]}` 中方括号内非纯数字内容一律按字面字符串键处理（数字如 `{lst[0]}` 才转成整数索引），不做变量求值；复杂的字典嵌套动态键查找请提前在 Python 里算好值再传入，避免在模板表达式里写复杂逻辑。
 - 自定义 `Template.idpattern` 允许连字符 `-` 后，`$my-var` 会被整体当成一个变量名（不能再靠 `-` 紧跟普通连字符文本），如果模板里还想写 `$price-5` 表示价格减 5，就必须改用 `${price}-5` 花括号写法消歧。
-

@@ -2,7 +2,7 @@
 title: PowerShell 动态模块 New-Module 导出白名单与前缀坑实测
 slug: ps-new-module-export-modulemember-prefix-customobject
 summary: New-Module 默认导出函数进会话，前缀位置与对象方法引号调用易踩坑。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -861,4 +861,3 @@ adv_export_variable_only_no_functions=true
 - 裸 `New-Module` 会把导出函数直接送进调用会话，单靠 `Remove-Module` 不一定能清掉；如果追求零全局命令污染，优先在 `New-Module` 直接加 `-AsCustomObject`。
 - 测试不带引号的连字符成员写法时，务必把代码放进普通字符串再交给 `ScriptBlock.Create`，并把构造和调用一起包进 `try`，绝不要在主脚本正文裸写点号连字符调用。
 - 通过 `ProcessStartInfo` 启子进程验证模块隔离时，要同时异步读取标准输出与标准错误并设置超时强杀兜底，避免子进程管道缓冲区写满后父进程 `WaitForExit` 死等。
-

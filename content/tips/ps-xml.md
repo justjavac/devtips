@@ -2,7 +2,7 @@
 title: PowerShell XML 读写实战：点访问字符串陷阱、默认命名空间 XPath 与编码声明冲突
 slug: ps-xml
 summary: 实测 PowerShell XML 点访问字符串坑、默认命名空间 XPath 查不到节点与编码声明冲突。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -263,4 +263,3 @@ prices_remaining_sum=50
 - `Select-Xml` 从 `-Path` 读文件时由 .NET XML 解析器按 BOM 与声明处理编码，通常比自己先 `Get-Content` 再转 `[xml]` 更不容易吃编码亏；同样直接 `$xml.Load($fullPath)` 也很稳
 - XPath 字符串字面量默认用单引号包裹；若匹配值本身含单引号（如人名 O'Brien），用双引号包该字面量 `"...'..."` 或拼接拆段，PowerShell 外层字符串对应换用另一种引号避免转义混乱
 - 在 PowerShell 里遍历 `.ChildNodes` 或 `$xml.Root.Book` 并边遍历边 `RemoveChild` 会改变原集合导致漏删后面的元素；先 `@(...)` 物化成静态数组快照再逐个删除最安全
-

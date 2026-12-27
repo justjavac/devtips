@@ -2,7 +2,7 @@
 title: Node net：TCP 半关闭、超时计时与停机排空实测
 slug: node-net-server-socket-halfopen-timeout-isip
 summary: allowHalfOpen 决定收到 FIN 后联动行为，setTimeout 只告警不断连
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -1135,4 +1135,3 @@ server_close_waits_staggered_last_client_drain=true
 - 裸 `net.Server` 没有 `closeAllConnections` 与 `closeIdleConnections`，停机要用 `Set` 跟踪连接并在收尾完成后及时 `clearTimeout` 兜底定时器。
 - `net.isIP` 不做 `.trim()` 且拒绝前导零段、内部会隐式 `toString` 转换：校验外部字符串先判 `typeof` 与按需 trim，`isIP` 返回 0/4/6 数字。
 - 连接 `'close'` 回调第一个参数是布尔 `hadError` 而非 Error 对象，且关闭后 `localPort` 为 `undefined`；端点日志请在连接建立时提前快照保存。
-

@@ -2,7 +2,7 @@
 title: Node assert 部分深匹配与 throws rejects 异常断言避坑
 slug: node-assert-rejects-partial-deep-strict
 summary: 部分深匹配数组按子序列判定；throws 不返回错误对象且校验函数必须返回严格 true。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -599,4 +599,3 @@ adv_forgot_await_rejects_child_ab=true
 - `rejects` 传同步 throw 普通函数会原样以原错误拒绝；传非 Promise 非函数值则返回带 `ERR_INVALID_ARG_TYPE` 拒绝的 Promise，两者都必须用 `await` 接住结果。
 - 使用 `node:assert` 故意测试断言失败分支要在本层 try/catch 立即捕获并核对 `code` 与 `operator`，不要让 AssertionError 逃逸导致主进程非零退出。
 - `assert.match` 第二个参数只接受 RegExp 实例，共享带 `g` 或 `y` 标志的正则对象会因 `lastIndex` 残留产生交替成败；请用无全局标志正则或每次新建实例。
-

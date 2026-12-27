@@ -2,7 +2,7 @@
 title: Node 全局 URLPattern 路由匹配实测：默认通配跨域陷阱、groups 键值规则、search 正则不拆参及字符串构造器 ? 歧义
 slug: node-urlpattern-pathname-matching
 summary: 实测 WHATWG URLPattern 的组件通配、groups 结构、正则组与可选段边界。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -327,4 +327,3 @@ literal_protocol_has_empty_groups_while_wildcard_search_has_group_zero_and_hash_
 - 做安全敏感的 URL 白名单校验时，必须显式约束 `protocol` 和 `hostname`（以及必要时的 `port`），只用 `pathname` 构造会把任意外域 URL 也判为合法。
 - `.exec()` 对同一路径中编码字符（如 `%2F`）不会自动帮你 `decodeURIComponent` 成业务字符串，`pathname.groups` 拿到的是匹配后的原始捕获文本，按需自行解码并处理畸形编码异常。
 - 路由参数命名组支持重名与否、字符类特殊写法受 WHATWG URLPattern 规范限制；复杂路径匹配推荐写在单元测试里用本文 `.test` 断言固化预期。
-

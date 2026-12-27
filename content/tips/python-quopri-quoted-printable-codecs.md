@@ -2,7 +2,7 @@
 title: Python quopri  quoted-printable 编解码：软换行边界、header 下划线与容错解码细节
 slug: python-quopri-quoted-printable-codecs
 summary: 实测 quopri 编码开关、76 列软换行、header 模式与容错解码。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -354,4 +354,3 @@ module_internal_public_constants_types_sane=true
 - 解码端对末尾孤立 `=` 静默丢弃（`decodestring(b"abc=")` 得 `b"abc"`），且对非法 hex 原样保留不报错；处理经过多层管道传输的 QP 数据时，不要用「解码没抛异常」当作数据完整无损的依据。
 - 流式 `quopri.encode(input, output, quotetabs, ...)` 的第 3 个参数 `quotetabs` 是必填位置参数（而 `encodestring` 的同名参数有默认值 False），跨两个接口迁移代码时容易漏传触发 TypeError。
 - `encodestring`/`decode`/`encode` 面向 bytes-like 对象（`encodestring` 收到 `str` 抛 TypeError），而 `decodestring` 却接受 ASCII `str` 并返回 `bytes`；团队代码规范里应统一先编解码为 bytes 再调 quopri，最后在出口统一 `.decode()`。
-

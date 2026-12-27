@@ -1,14 +1,16 @@
 ---
-title: 'PowerShell 字符串拼接与拆分的坑：-join 和双引号插值不一样'
+title: PowerShell 字符串拼接与拆分的坑：-join 和双引号插值不一样
 slug: ps-string-methods
-summary: 'PowerShell 拼接数组：-join 自定义分隔符，双引号插值默认用空格。'
-category: terminal-shell
-tools: ['powershell']
-toolVersion: 'PowerShell 5.1 / 7.7.1'
+summary: PowerShell 拼接数组：-join 自定义分隔符，双引号插值默认用空格。
+category: powershell-automation
+tools:
+- powershell
+toolVersion: PowerShell 5.1 / 7.7.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['powershell']
+tags:
+- powershell
 ---
 
 在 PowerShell 里把字符串数组拼成一行，经常看到 `$arr -join ','` 和 `"$arr"` 两种写法。以为双引号里放变量就能原样输出逗号分隔的列表，结果打印出来全是空格分隔——**因为把数组放进双引号插值时，PowerShell 默认用空格当分隔符**。

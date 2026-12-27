@@ -3,7 +3,7 @@ title: Web Streams API 实测：ReadableStream 读取器锁与 done 形态、tee
   flush
 slug: node-web-streams-tee-transform
 summary: 实测 Web ReadableStream 锁、tee 分叉、TransformStream 转换与 flush 规则。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -346,4 +346,3 @@ ReadableStream_default_highWaterMark_desiredSize_in_start_is_1_bool=true
 - `getReader` 和 `tee` 都会锁流：手动 reader 读完 `finally` 里 `releaseLock()`；tee 之后读分支不要读原流，且分支都要及时消费防缓存膨胀。
 - `reader.read()` 结束形态是 `{ value: undefined, done: true }`；TransformStream 写读要并发或直接用 `pipeThrough` 防背压互等。
 - 按行解析网络流不能假设 chunk 即行：用 TextDecoder stream 模式 + 跨块 buffer，末尾残余行靠 `flush` 钩子输出防丢失。
-

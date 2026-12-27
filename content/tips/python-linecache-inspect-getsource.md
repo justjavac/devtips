@@ -2,7 +2,7 @@
 title: linecache 与 inspect.getsource 实测：源码行缓存陈旧陷阱、checkcache 边界、装饰器起始行与异常类型
 slug: python-linecache-inspect-getsource
 summary: 实测 linecache 缓存命中规则、checkcache 刷新时机与 inspect 源码提取契约。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -462,4 +462,3 @@ linecache_works_on_plain_non_py_text_files_and_preserves_newlines_bool=true
 - 通过 `__loader__.get_source` 读取的模块条目 `mtime` 可能为 `None`（loader 提供的内容缓存）或非标准磁盘路径，`checkcache` 对 `mtime` 为 None 的条目直接跳过检查，行为与普通磁盘文件不同。
 - 当文件内容被改写但**字节大小和 `st_mtime` 都没变**（例如极快同秒写入、某些文件系统 mtime 精度低且手动 utime 恢复）时，`checkcache` 基于 size 和 mtime 的比较也无法察觉变化，这种极端场景需 `clearcache` 强制清缓存。
 - 大量读取不同大文件会不断扩充 `linecache.cache` 占用内存（不会自动按 LRU 淘汰全部条目，虽然触发 `MemoryError` 时内部会 `clearcache` 兜底）；短生命周期工具无碍，长驻内存敏感服务建议定期 `clearcache` 或避免用 linecache 缓存超大文本。
-

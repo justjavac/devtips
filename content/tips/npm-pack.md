@@ -5,6 +5,7 @@ summary: 实测 npm pack 文件白名单与强制包含、忽略文件优先级�
 category: dev-basics
 tools:
 - nodejs
+- npm
 toolVersion: npm 11.20.0（Node.js v26.13.1，Windows）
 verifiedAt: '2026-12-06'
 publishedAt: '2026-12-06'
@@ -402,4 +403,3 @@ files_whitelist_only_readme_plus_forced_main=README.md,dist/main.js,package.json
 - `files` 字段一旦填写就会忽略 `.gitignore`/`.npmignore` 中的大部分排除逻辑（但 `files` 数组内部仍允许用 `.npmignore` 或细粒度规则补充）；要在 `files` 指定的目录里再排除个别子文件，可用 `.npmignore`（其规则在 `files` 目录内依然会被应用）或直接精确列出子文件路径。
 - 本文所有 `npm pack` 测试均在本地文件夹离线完成，不涉及发布到 registry；正式发布用 `npm publish` 时还会触发 `prepublishOnly` / `publish` 等额外生命周期钩子（`npm pack` 不会触发 `prepublishOnly` 之外的 publish 钩子），发布前用 `npm publish --dry-run` 再完整演练一遍发布钩子链。
 - 如果用 `npm pack --dry-run --json` 输出给脚本解析，而包内 `prepack`/`postpack` 脚本里有 `console.log` 直接写 stdout，可能导致 JSON 前面混入普通文本行；CI 脚本建议给脚本输出重定向到 stderr 或稳妥提取 JSON 数组文本。
-

@@ -2,7 +2,7 @@
 title: PowerShell BitArray 位数组实测：原位修改返回自身 vs Set 返回空、构造重载位数差异与 PowerShell 相等性深坑
 slug: ps-bitarray-bitwise-operations
 summary: 实测 PowerShell/.NET BitArray 构造、位运算返回引用、比较与越界行为。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -330,4 +330,3 @@ or_and_xor_match_boolean_formulas_elementwise_and_do_not_mutate_argument_bool=tr
 - 把 `BitArray` 存进 hashtable 或数组里反复取出做运算时，注意它是引用类型——只要不 `.Clone()` 就始终改的是同一个实例，函数参数传递同样按引用生效。
 - PowerShell 管道会把 `BitArray` 自动枚举成多个布尔元素（如 `Measure-Object` 数的是位数而非一个对象）；想作为单个参数传递请写 `,$b` 逗号防枚举或用显式参数。
 - 所有与字节序相关的位索引约定以本文实测为准：索引 0 永远是每字节最低位（数值 1 的位），跨字节边界连续编号。
-

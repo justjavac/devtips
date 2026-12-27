@@ -2,7 +2,7 @@
 title: py_compile 与 .pyc 头部失效模式实测：枚举值≠头部 flags 位值、时间戳陈旧缓存复现与哈希校验回写
 slug: python-py-compile-pyc-invalidation-modes
 summary: 实测 py_compile 三种缓存失效模式、.pyc 头部位值与陈旧缓存复现。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -470,4 +470,3 @@ doraise_false_on_valid_source_returns_path_and_creates_file_bool=true
 - 手工直接删除 `__pycache__` 中的 `.pyc` 或改源码测试导入行为时，如果同一 Python 进程内已导入过同名模块，`sys.modules` 缓存也会让你拿到旧模块对象——测试或热重载脚本里除了 `importlib.invalidate_caches()`，还要注意模块重新加载与 `sys.modules` 清理的边界（本文测试用每次独立 `spec_from_file_location` 新模块对象避开旧模块引用干扰）。
 - 用 `marshal.loads(raw[16:])` 手工解 `.pyc` 并 `exec` 代码对象属于底层调试/测试技巧：marshal 格式不保证跨 Python 版本兼容，且 `exec` 模块代码同样执行模块顶层全部副作用——仅对自己信任的本地模块文件使用。
 - 在自定义 `cfile` 写出 `.pyc` 到非标准 `__pycache__` 位置时，标准导入系统并不会自动按那个自定义路径去找缓存；若希望导入器命中预编译缓存，应使用 `cache_from_source` 默认路径（或同步源码布局与 `SOURCE_DATE_EPOCH`/打包约定），自定义 `cfile` 主要面向打包器和独立字节码文件分发工具。
-

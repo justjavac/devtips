@@ -2,7 +2,7 @@
 title: PowerShell 深比较两个 JSON 配置差异：拍平路径法与大小写/数组坑实测
 slug: ps-json-compare-config
 summary: 把嵌套 JSON 递归拍平成属性路径再对比，准确区分新增、删除、修改，并实测大小写与数组顺序。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 与 7.7.1
@@ -243,4 +243,3 @@ ALL_ASSERTIONS_PASSED
 - 本文 `[string]$Obj` 把布尔值转为 `'True'`/`'False'`，两个值对比时只要统一走同一个转换函数两边口径一致就不影响相等性判断；若要把差异结果再序列化成 JSON 输出给别的程序，建议把叶子值保留原类型或用 JSON 标量编码
 - 浮点数值比较（如 `0.1` 与 `0.10`）如果按字符串比较可能被 `'0.1'`/`'0.1'` 归一（转字符串后相同），若业务要求严格区分数字字面量请在拍平时直接存原始数值类型比较 `-eq`
 - 大配置（几 MB、上万个叶子键）递归拍平时注意 PowerShell 函数返回哈希表若不用 `return ,$map` 或 `.Keys` 遍历模式——本文写法返回单个 `[ordered]` 字典对象（PowerShell 不会自动枚举字典本身到管道，只会枚举键值对集合时需注意，建议外层用 `,` 逗号或 `[hashtable]` 显式类型声明防管道展开）
-

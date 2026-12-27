@@ -2,7 +2,7 @@
 title: URL.canParse 与 URL.parse 解析差异实测避坑
 slug: node-url-canparse-parse-new-url-differences
 summary: 分清 URL.canParse、URL.parse 与 new URL 的返回、异常与 base 规则。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -717,4 +717,3 @@ single_parse_vs_try_new_vs_guard_results_agree_bool=true
 - `canParse` 为 `true` 只代表语法可解析，`javascript:` 等协议也返回 `true`；做跳转或拉取白名单必须检查解析后实例的 `.protocol` 与 `.hostname`。
 - 内嵌 TAB、LF、CR 和首尾空白会在解析时被静默剔除或裁掉；先对原始字符串做 `startsWith` 或正则检查再解析 URL 的过滤器可能被绕过。
 - 同特殊 scheme 且缺双斜杠的写法配同 scheme `base` 时会拼到 base 主机下；判断最终目标域请读规范化后实例的 `.host`，不要凭原字符串猜。
-

@@ -5,6 +5,7 @@ summary: 用 npm pkg 读写 package.json，自动保持格式合法，支持嵌�
 category: dev-basics
 tools:
 - nodejs
+- npm
 toolVersion: npm 11.20.0 (Node.js v26.13.1)
 verifiedAt: '2026-12-23'
 publishedAt: '2026-12-23'
@@ -172,4 +173,3 @@ ALL_ASSERTIONS_PASSED
 - 值为空字符串：传 `key=`（等号后为空）会写入空字符串 `""` 而不是删除字段，删除字段请用 `npm pkg delete key`。
 - 依赖版本范围符号：用 `npm pkg set dependencies.react='^18.3.1'` 时 bash 里 `^` 或 `~` 在单引号内最安全，避免某些 shell 扩展字符。
 - 替代选择：在 Node.js 脚本内部本来就要读写 JSON 时，直接 `JSON.parse(fs.readFileSync(...))` 改完 `JSON.stringify` 少起一次子进程；在 shell 脚本里 `npm pkg` 最省事。
-

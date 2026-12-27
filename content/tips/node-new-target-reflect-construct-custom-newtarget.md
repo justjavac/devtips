@@ -2,7 +2,7 @@
 title: new.target 与 Reflect.construct 第三参原型语义
 slug: node-new-target-reflect-construct-custom-newtarget
 summary: Reflect.construct 第三参只定原型与 new.target，不执行其函数体。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -570,4 +570,3 @@ adv_instanceof_guard_vs_newtarget_guard=true
 - Reflect.construct 返回实例的 instanceof 结果只由第三参 newTarget.prototype 的原型链决定，与 target 函数体执行过或 newTarget 构造体执行过没有必然对应关系。
 - 不要把构造器的 prototype 属性改成原始值：虽然实例原型会回退到 Object.prototype，但随后对该构造器做 instanceof 判断会直接抛出 non-object prototype 的 TypeError。
 - 箭头函数、async 函数与普通对象都不满足 IsConstructor，不能作 Reflect.construct 的 target 或 newTarget；第二参 argsList 也不能传 null 或原始数字。
-

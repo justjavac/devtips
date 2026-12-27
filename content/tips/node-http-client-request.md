@@ -2,7 +2,7 @@
 title: Node.js http 客户端请求实测：404 不抛错、302 不自动跳转、中文 Body 字节长度与超时销毁
 slug: node-http-client-request
 summary: 实测 Node 内置 http 客户端状态码语义、重定向、keepAlive 复用、超时销毁与 chunked 解码。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -487,4 +487,3 @@ res_data_events_yield_Buffer_by_default_and_string_after_setEncoding_utf8=true
 - 手动实现重定向跟随（尤其是 301/302/307 跨域跳转）时，要注意**不要把原站的 `Authorization` 或 Cookie 请求头盲目带到新域名**，防止凭据泄露给第三方主机；跨主机跳转应剥离敏感请求头。
 - POST/PUT 请求中途失败或重定向重发时，如果 body 是一次性流（如文件读取流）就无法直接重放；封装重试/重定向时建议传 `Buffer` 或字符串（本封装用 `payloadBuf` 天然可重发），传流则每次重新打开文件流。
 - 连接池 `maxSockets` 设得过大会在内网突发请求时把下游服务打满；同时高并发短脚本结束时记得 `agent.destroy()` 或用全局 `fetch` 的底层 dispatcher 关闭逻辑，避免进程挂在空闲 keepAlive 连接上。
-

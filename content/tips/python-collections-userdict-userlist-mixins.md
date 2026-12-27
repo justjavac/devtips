@@ -2,7 +2,7 @@
 title: UserDict 与 UserList 覆写钩子实测：dict 子类 update/竖线并集绕过 setitem、UserDict 亦非全覆盖
 slug: python-collections-userdict-userlist-mixins
 summary: 实测 dict 子类与 UserDict/UserList 在批量操作下钩子绕过规律。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -403,4 +403,3 @@ userdict_kwargs_and_pair_iterable_init_keys_bool=true
 - 多线程环境下无论是 `UserDict` 还是 `dict` 自定义覆写方法中的「先检查再写入」复合操作都不是原子事务，多个线程同时 `setdefault` 或 `update` 仍可能交错；需要并发安全请在外部加锁或使用专门同步容器。
 - 重写 `UserDict` 的 `__eq__`、`keys` 等比较/视图相关方法时要保持与 `MutableMapping` 约定一致，避免自己实现的 `.data` 操作与基类缓存/视图方法假设冲突；本文只验证了标准未覆写状态下的接口表现。
 - 自定义容器实现 `__hash__` 时默认不可哈希（可变容器基类约定不可哈希作为字典键/集合元素）——把自定义容器实例放进 `set` 或作为另一个字典的键会报 `TypeError: unhashable type`，这是正常设计。
-

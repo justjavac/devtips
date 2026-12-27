@@ -3,7 +3,7 @@ title: Node fs.cp / cpSync 参数矩阵实测：async filter 校验、目录级 
   组合
 slug: node-fspromises-cp-filter-force
 summary: 实测 fs.cp 与 cpSync 的过滤、覆盖、存在性与符号链接参数。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -561,4 +561,3 @@ single_file_copy_creates_missing_parent_dirs_and_writes_exact_content_bool=true
 - 本文 `coreCode` 故意避免使用符号链接以兼容未开启开发者模式的 Windows 环境；测试符号链接（`dereference` 相关）的脚本在需要管理员或开发者模式的机器上创建 symlink 可能抛 `EPERM`。
 - `errorOnExist: true` 在目录复制时检查目标目录路径本身的存在性，不要把它当成「合并时同名文件存在才报错」的文件级开关；需要文件级冲突控制请用 `filter` 的 `dest` 参数自行判断。
 - 使用 `fs.rmSync` 清理构建目录或测试临时目录时务必确认目标是明确的绝对路径且在预期父目录下（例如拼接 `path.join(明确的 baseDir, 固定子名)`），不要对未经校验的外部输入直接 `rmSync(..., { recursive: true, force: true })`。
-

@@ -2,7 +2,7 @@
 title: Node.js Array.fromAsync 实测：严格串行拉取执行（非并发！）、结果顺序保持、mapfn 与类数组回退规则
 slug: node-array-from-async
 summary: 实测 Array.fromAsync 串行执行语义、mapfn 与类数组回退。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -357,4 +357,3 @@ array_like_with_missing_indices_reads_undefined_for_missing_slots_and_length_boo
 - 用 `Array.fromAsync` 收集带副作用（发请求、写库）的异步迭代器时，如果外层调用方在 await 途中取消或超时放弃了这个 Promise，内部的串行迭代循环**不会自动停止**——它仍会继续跑完源迭代器！需要响应外部取消时在源生成器或 mapfn 里检查 `AbortSignal` 主动 `throw` 终止。
 - 传入类数组对象（array-like）分支不会触发异步迭代器协议——对类数组对象里的 Promise 值虽然结果也会被 resolve（Promise resolve 链），但消费顺序不依赖迭代器 `return()` 清理协议，实际工程请尽量传标准 AsyncIterable/Iterable。
 - 子类化 `Array` 在部分跨 realm（iframe/vm 沙箱）边界下做 `instanceof` 判断可能因原型链来自不同 realm 而失败——跨 realm 代码判断结果请用 `Array.isArray(val)`（跨 realm 可靠）或检查结构属性。
-

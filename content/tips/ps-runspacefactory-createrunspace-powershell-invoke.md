@@ -2,7 +2,7 @@
 title: Runspace 与 PowerShell 隔离、错误流及并发池实测
 slug: ps-runspacefactory-createrunspace-powershell-invoke
 summary: Runspace 默认 MTA 且会话隔离，判断报错须同时看 HadErrors 与 Streams.Error。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -916,4 +916,3 @@ adv_dispose_powershell_keeps_runspace_open=true
 - 默认 Runspace 为 MTA 单元状态；调用要求 STA 的桌面 COM 或 UI 组件需用专门 STA 配置线程的 Runspace，不能直接用默认池线程。
 - 绑定池任务只赋 RunspacePool 属性，与 Runspace 属性互斥；BeginInvoke 返回的句柄必须与发起它的同一 PowerShell 实例配对 EndInvoke。
 - 跨 Runspace 传引用共享可变集合时普通 @{} 哈希表并发多写不安全，请使用 ConcurrentQueue、并发字典或 Synchronized 线程安全包装。
-

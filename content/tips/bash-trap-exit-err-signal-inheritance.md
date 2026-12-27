@@ -2,7 +2,7 @@
 title: Bash trap 信号与伪信号实战：EXIT/ERR/RETURN 触发边界、继承规则与 PID 陷阱
 slug: bash-trap-exit-err-signal-inheritance
 summary: 实测 Bash trap 退出码保留、ERR 双触发与信号继承边界。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -448,4 +448,3 @@ trap_p_lists_registered_traps_and_reset_clears_them=true
 - 子 shell 中 `$$` 不等于当前子 shell PID（`$BASHPID` 才是），向 `$$` 发 TERM/KILL 会直接杀掉外层 shell 进程；编写信号测试脚本时只在完全独立的子进程里操作，并由外部用 `$!` 记录真实子进程 PID。
 - ERR trap 与 `set -e` 是两套独立机制：ERR trap 执行完不会中止脚本（本机实测 `false` 后脚本继续执行并自然退出码 0），需要遇错即停时必须显式开 `set -e`，或自己在 ERR trap 末尾加 `exit`（并注意子 shell 与父进程的退出传播）。
 - EXIT trap 中的 `rm -rf` 务必先判断变量非空且路径在预期目录（如先 `[[ -n "${tmp:-}" && -d "$tmp" ]] && rm -rf -- "$tmp"`），避免脚本中途 `cd` 或变量意外被清空时把不该删的目录删掉。
-

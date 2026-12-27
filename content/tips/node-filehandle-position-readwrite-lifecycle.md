@@ -2,7 +2,7 @@
 title: Node.js FileHandle 文件句柄进阶：position 游标规则、bytesRead 截取与关闭生命周期
 slug: node-filehandle-position-readwrite-lifecycle
 summary: 实测 FileHandle 游标推进、bytesRead 有效段与关闭生命周期。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -456,4 +456,3 @@ stat_size_matches_truncated_and_extended_content_via_fs_readFile_byteLength=true
 - 同一个句柄跨多个并发 Promise 共享时，只要其中有协程使用 `position=null` 做顺序读写，其他协程的游标位置就可能被意外推进；并发场景建议全部显式传数字 position，或者每个任务各自 open 独立 FileHandle。
 - `fh.truncate(size)` 把文件扩大到比当前更大时不是报错而是补零填充；想纯清空再重写要先 truncate(0) 并视需要重置游标（重新 open 或在末尾 append 前确认游标位置），不要假设 truncate 会重置文件游标。
 - 本文在 Windows 上实测 `'a'` 模式显式 position 被忽略；跨平台代码更应遵循「追加语义就是追加」的通用约定，需要定点写入一律用 `'r+'`，不要依赖任何平台上 `O_APPEND` 与 position 组合的边界细节。
-

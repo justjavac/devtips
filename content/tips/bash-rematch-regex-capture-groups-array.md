@@ -2,7 +2,7 @@
 title: Bash 双中括号正则匹配与 BASH_REMATCH 数组索引实测
 slug: bash-rematch-regex-capture-groups-array
 summary: BASH_REMATCH 下标零是整串，未匹配可选组仍占位空串，不匹配清空数组而正则编译失败保留旧值。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -471,4 +471,3 @@ status_zero_vs_one_convention=true
 - 普通不匹配退出码为一会清空数组，但正则编译失败退出码为二时数组保留上次旧值；只在双中括号条件为真分支里读数组，别用命令替换包住匹配再指望父 shell 数组更新。
 - 跨 5.2 与 5.3 脚本不要依赖 local BASH_REMATCH 隔离函数内匹配（实测 5.2 内层匹配仍会覆盖外层），用普通数组变量先备份再赋回最稳妥。
 - 含空格或尖括号的正则务必先存变量再不加引号展开，避免双中括号解析成语法错误；数字匹配优先用 POSIX 字符类，避开反斜杠字母简写的版本差异。
-

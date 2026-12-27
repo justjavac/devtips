@@ -2,7 +2,7 @@
 title: Python weakref 全家桶实测：弱引用与代理生命周期、Weak 字典自动剔除、finalize 手动/自动与 detach
 slug: python-weakref-dictionaries-finalize
 summary: 实测 weakref 代理、Weak 字典自动回收与 finalize 行为。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -368,4 +368,3 @@ multiple_finalize_objects_on_same_referent_all_run_once_at_gc_and_set_alive_fals
 - 弱引用回调（`ref` 的 callback 和 `finalize` 回调）执行期间尽量避免触发新的 GC 递归或重新向同一字典做复杂结构性修改（遍历时修改字典安全写法是先收集到临时列表再处理）。
 - `WeakValueDictionary` 迭代 `.items()` 时若外部强引用刚释放，迭代过程中条目可能消失（Python 内部实现已做容错但拿到的部分项值可能为 None 或跳过）——需要稳定批量处理时先 `alive_items = [v for v in wvd.values() if v is not None]` 先把当前还活着的对象提升为强引用列表再遍历。
 - `weakref.finalize` 只保证进程正常退出或对象正常回收场景执行——遇到 `os._exit`、进程被强杀或断电一样不会运行，关键持久化落盘仍应主动及时写入而非全部推给 finalize。
-

@@ -2,7 +2,7 @@
 title: Python hmac 实战：copy 分叉、块大小坑与摘要比较边界
 slug: python-hmac-compare-digest-copy-blocksize
 summary: 掌握 HMAC 流式与 copy 分叉、长密钥预哈希、块大小属性差异和摘要比较的安全边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -705,4 +705,3 @@ copy_shared_prefix_fanout_ok=true
 - `compare_digest` 防时序攻击的前提是输入类型正确且不会先抛异常；非 ASCII 字符串或 `bytes` 混 `str` 都会抛 `TypeError`，入口必须先做类型与 ASCII 校验。
 - 给短密钥尾部补零只有在总长度不超过 `block_size` 时才与原密钥等价；补到块长加 1 会触发预哈希改变结果，绝不要按固定长度盲目多补零。
 - 把 Python lambda 传给 `digestmod` 时务必写成可接收可选数据参数的形式，否则密钥长度一旦超过块大小就会在预哈希调用阶段报参数个数不匹配的 `TypeError`。
-

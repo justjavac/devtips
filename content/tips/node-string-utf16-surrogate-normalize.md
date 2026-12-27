@@ -2,7 +2,7 @@
 title: JavaScript 字符串 UTF-16 底层实测：emoji 长度 2、残缺代理项处理、NFC/NFD 归一化与正则 u 标志
 slug: node-string-utf16-surrogate-normalize
 summary: 实测 JS 字符串 UTF-16 码元计数、残缺代理修复与 Unicode 归一化规则。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -292,4 +292,3 @@ Intl_Collator_numeric_option_controls_natural_number_collation_bool=true
 - 正则里用 `.` 或 `{n}` 匹配用户文本时务必加 `u` 标志（`/.../u`），否则会把 emoji 的代理对劈成两个匹配段；需要 `ſ` 等 Unicode 特殊大小写折叠时 `i` 和 `u` 要一起加。
 - 孤立代理字符串写 UTF-8 会被不可逆替换成 `EF BF BD`（U+FFFD）；存储或编码前用 `str.isWellFormed()` 检查、`str.toWellFormed()` 清洗，原始二进制数据一律用 `Buffer`/`Uint8Array` 别塞进字符串。
 - 肉眼相同的字符可能因 NFC/NFD 表示不同而 `===` 为 false——做唯一键、搜索索引或 Map 键前先 `.normalize('NFC')`；`localeCompare`/`Intl.Collator` 返回值只比较正负号，不要断言等于 `-1` 或 `1`。
-

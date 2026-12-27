@@ -2,7 +2,7 @@
 title: PowerShell 函数定义与返回值实测：括号逗号传参坑、管道 process 块与默认参数求值
 slug: ps-functions
 summary: 实测 PS 函数括号逗号传参变单数组参数、返回值合并、process 块执行条件与默认参数重算。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -396,4 +396,3 @@ recursive_factorial_6_value=720
 - 递归函数在大深度（几千上万层）下会受 PowerShell 调用栈深度与性能限制而变慢或报栈溢出，处理深层目录树或长链建议改用显式 `Stack` 循环迭代。
 - 在 `process` 块里修改 `$script:` 或 `$global:` 作用域累加变量在单 runspace 串行执行时没问题，但不要把这种写法直接照搬到 `ForEach-Object -Parallel` 并行块里（不同 runspace 互相隔离）。
 - 本文示例代码块里的默认参数引用前一个参数写法仅适用于排在**后面**的参数引用**前面**的参数；反过来让 `$Base` 的默认值引用排在它后面的 `$Offset` 会拿不到有效值（按形参从左到右绑定求值顺序理解最稳）。
-

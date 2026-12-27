@@ -2,7 +2,7 @@
 title: PowerShell FileSystemWatcher.WaitForChanged 同步监听实测：超时、重命名 OldName、子目录相对路径与过滤器热切换
 slug: ps-filesystemwatcher-waitforchanged
 summary: 实测 FileSystemWatcher.WaitForChanged 同步阻塞监听、超时结果与过滤器切换。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -511,4 +511,3 @@ changing_filter_property_between_waits_takes_effect_without_recreating_watcher_b
 - 超时返回对象的 `Name`、`OldName` 为 `$null`、`ChangeType` 整数为 `0`，读取文件或拼接路径前务必先检查 `$result.TimedOut`。
 - 脚本结束或不再需要监听时必须调用 `$w.Dispose()`；只关 `EnableRaisingEvents` 不释放句柄会在循环创建 watcher 时累积非托管资源。
 - 跨进程写大文件时 `Created` 或首次 `Changed` 到达不代表文件写完，重要数据落地建议采用「临时文件写完再 Move 改名」的原子交付模式。
-

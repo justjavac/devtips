@@ -2,7 +2,7 @@
 title: Select-Object -ExpandProperty 与 -Property 区别实测：包装对象、数组展开与字符串插值坑
 slug: ps-select-expand
 summary: 实测 Select-Object 两个参数返回对象类型与数组展开行为，附双引号属性插值陷阱。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 (Windows)
@@ -192,4 +192,3 @@ ALL_ASSERTIONS_PASSED
 - 取单属性原始值最简洁的写法其实是现代 PowerShell 的成员访问枚举：`$names = $list.Name`（`$list` 为空或 null 时安全返回 null/空），比在性能敏感循环里管道调用 `Select-Object -ExpandProperty` 快很多；`Select-Object` 的真正价值在于对象投影、计算属性与 `-First/-Last/-Skip` 裁剪
 - `Select-Object -ExpandProperty` 在属性值为 `$null` 时会往管道输出 `$null` 值——如果你后续用 `.Count` 计数，`@($null)` 在某些上下文计数差异要注意（必要时先 `Where-Object { $null -ne $_.Prop }` 过滤）
 - 字符串插值 `$($...)` 里可以写完整表达式（如 `"总数=$($items.Count)`、`"全名=$($u.First) $($u.Last)"`），但要注意复杂嵌套引号时把表达式先算好存变量再插值可读性最好
-

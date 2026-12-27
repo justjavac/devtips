@@ -2,7 +2,7 @@
 title: Bash nameref 引用与 unset -n 删除目标陷阱实测
 slug: bash-nameref-declare-n-local-indirect
 summary: 实测 declare -n 动态作用域解析、unset 与 unset -n 差异及数组下标求值。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -646,4 +646,3 @@ nameref_scope_declare_and_swap=true
 - 循环引用与深度耗尽的 stderr 警告措辞和行数随版本不同（5.3 会出现 maximum nameref depth 提示，5.2 重复 circular 警告）。跨版本断言 rc、结果值与共有子串即可，不要比对带行号的整行文本。
 - Cygwin Bash 与 MSYS Git Bash 的 `/tmp` 挂载目录可能不同。跨这两种二进制传递临时文件时请用 `D:/` 盘符绝对路径并用 `trap` 清理，避免一侧写入另一侧读不到或残留垃圾。
 - 关联数组键名若包含引号、右方括号或复杂特殊字符，塞进 nameref 目标串后每次引用都会经历下标解析，规则比简单空格键更微妙。生产封装建议只支持明确测试过的键形式，对键做白名单校验，绝不拼接未经审查的外部原始字符串。
-

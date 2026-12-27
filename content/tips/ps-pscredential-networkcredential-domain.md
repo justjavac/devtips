@@ -2,7 +2,7 @@
 title: PowerShell PSCredential 避坑：Domain 拆分规则、缓存实例共享与 SecureString 持久化
 slug: ps-pscredential-networkcredential-domain
 summary: 实测 PSCredential 域拆分、缓存共享副作用与加密持久化差异。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -395,4 +395,3 @@ securepassword_in_networkcredential_independent_securestring_length_matches=true
 - 把 PSCredential 导出到 Clixml 或默认 `ConvertFrom-SecureString` 落盘都绑定本机当前用户 DPAPI 上下文：以服务账号（如 SYSTEM、IIS AppPool、服务运行账户）运行解密时，必须保证加密和解密是同一个用户上下文，否则解密失败。
 - 用 `GetNetworkCredential().Password` 或 BSTR 拿到的明文字符串在 .NET 托管堆里无法主动清零（string 不可变且驻留 GC 堆），用完尽量缩短生命周期、不要写进日志或异常消息，并优先把 SecureString / PSCredential 直接传给支持它的 API。
 - 修改 `GetNetworkCredential()` 返回对象的 `Password` 或 `UserName` 会污染该 PSCredential 后续所有缓存读取；如需基于原凭证派生临时用户名/密码组合，请新建独立的 `System.Net.NetworkCredential` 实例，不要就地改缓存对象。
-

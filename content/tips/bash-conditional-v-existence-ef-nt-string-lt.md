@@ -2,7 +2,7 @@
 title: Bash 条件测试辨析：-v 存在性、-ef 与字典序比较
 slug: bash-conditional-v-existence-ef-nt-string-lt
 summary: 分清 -v 与 -n 的定义边界、-ef/-nt 比较规则以及字符串小于号与数值比较差异。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -477,4 +477,3 @@ c_locale_prefix_and_ascii_lt_order=true
 - Windows 的 MSYS 或 Cygwin 文件系统行为与原生 Linux 有差异：本文已在本机 NTFS 实测硬链接创建成功且两版 Bash 一致，若换到网络共享盘应先确认硬链接命令退出码为 0 再断言 -ef。
 - 本机测试刻意不依赖 `-r`、`-w` 权限位或 `-L` 符号链接结果：Windows ACL 映射与开发者模式/管理员权限会影响这些测试的返回值，跨机器写可复现断言时优先用不依赖权限模型的 -e、-f、-d、-s 与内容/时间比较。
 - 在命令替换或子 shell 里测试带空格的字符串与含方括号的数组下标时，统一加双引号保护值、给 -v 的下标参数加单引号；并避免在 if 条件外直接裸跑预期会失败的测试命令后还开 `set -e`，否则脚本会在收集结果前提前退出。
-

@@ -2,7 +2,7 @@
 title: Node.js 事件循环顺序实测：ESM 顶层 nextTick 为何晚于 Promise、setInterval 重叠坑
 slug: node-event-loop-order
 summary: 实测 ESM 顶层 nextTick 顺序差异、定时器相位与 setInterval 重叠。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -313,4 +313,3 @@ sync_blocking_interval_never_parallel=true
 - `setTimeout(fn, 0)` 与 `setImmediate` 在主模块顶层同时排队的顺序受进程启动耗时影响，可能在不同机器或同一机器不同次运行间变化；只有在 I/O 回调内 `setImmediate` 先于 `setTimeout(0)` 才是稳定保证
 - 递归 `setTimeout` 串行模式虽然避免了重叠，但每轮实际间隔是「任务耗时 + 设定 sleep 间隔」（会向后漂移）；如果必须严格对齐固定墙钟时间点（如整点执行），需要根据目标时间计算下次 sleep 时长而不是固定 sleep
 - 链式 `process.nextTick` 每次只跑一两层与立即同步执行的区别在深层嵌套下会引发 Maximum call stack 之外的队列饥饿；拆分 CPU 密集循环请用分片 + `setImmediate` 或 Worker Threads
-

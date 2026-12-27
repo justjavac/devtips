@@ -2,7 +2,7 @@
 title: Python ntpath 与 posixpath 纯词法路径实测：commonprefix 截断坑、双斜杠规则、splitroot 与 join 盘符行为
 slug: python-ntpath-posixpath-lexical
 summary: 实测 ntpath 与 posixpath 纯词法规范化、前缀坑与盘符切分。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -364,4 +364,3 @@ lexical_normpath_on_deep_nonexistent_path_returns_string_without_filesystem_acce
 - `ntpath.normcase` 会把整个路径转小写用于比较，但**不要**把 `normcase` 的结果直接拿来当实际访问 Windows 文件的路径字符串存展示或传给大小写敏感场景（如某些 Windows 版本区分大小写目录 `fsutil behavior set disableCaseSensitivity` 或 WSL 跨系统挂载目录）——比较时用 `normcase`，传真实路径参数时用 `normpath` 保留原始大小写。
 - Windows 盘符相对路径（`C:foo` 无反斜杠、或 `splitdrive('C:foo')` 的 tail 不带根分隔符）语义依赖「该盘符进程当前目录」环境变量，极易产生路径解析歧义；构造确定性绝对路径时确保盘符后带根反斜杠（`C:\foo`）或用 `os.path.abspath` 明确锚定。
 - `commonpath` 在输入绝对路径与相对路径混合、或 Windows 不同盘符路径混合时抛 `ValueError`（空列表也抛 `ValueError`）；封装通用路径比较函数时务必捕获 `ValueError` 按「不在同一根下/不可比较」分支处理。
-

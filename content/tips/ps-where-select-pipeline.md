@@ -1,15 +1,19 @@
 ---
-title: 'PowerShell 管道筛选与投影：Where-Object、Select-Object 与属性展开'
+title: PowerShell 管道筛选与投影：Where-Object、Select-Object 与属性展开
 slug: ps-where-select-pipeline
-summary: 'Where-Object 按条件筛对象，Select-Object 挑列改名，-ExpandProperty 直接取值。'
-category: terminal-shell
-tools: ['powershell']
-toolVersion: 'PowerShell 7.7.1'
+summary: Where-Object 按条件筛对象，Select-Object 挑列改名，-ExpandProperty 直接取值。
+category: powershell-automation
+tools:
+- powershell
+toolVersion: PowerShell 7.7.1
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
 updatedAt: 2026-12-23
-tags: ['powershell', 'cli']
+tags:
+- powershell
+- cli
 ---
+
 PowerShell 之所以跟传统 CMD 不一样，核心在于它的管道里流动的是**带属性的对象**，而不是一行行纯文本。处理这些对象最常用的三个搭档就是：`Where-Object`（按条件筛选留下哪些对象）、`Select-Object`（挑要显示的字段或改名算新列）以及它的 `-ExpandProperty`（把某个属性里的值直接拆出来）。
 
 这三个命令组合在一起，能替代很多原本要写循环 `if` 和手动拼字符串的场景。

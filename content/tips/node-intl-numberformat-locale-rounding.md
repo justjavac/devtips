@@ -3,7 +3,7 @@ title: Node Intl.NumberFormat 实测：德/法千分位陷阱、默认 halfExpan
   formatToParts 拆解
 slug: node-intl-numberformat-locale-rounding
 summary: 实测 Intl.NumberFormat 多 locale 分隔符、舍入模式、货币默认值与部件拆解。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -292,4 +292,3 @@ significant_digits_rounding_and_invalid_style_range_error_and_supported_locales_
 - `Intl` 输出细节（如窄不换行空格、货币窄符号、紧凑后缀拼写）绑定内置 ICU 数据版本；跨 Node 版本做精确字符串快照断言前建议显式固定 locale 并优先用 `resolvedOptions` 与部件 `type` 校验。
 - `signDisplay: 'never'` 会隐藏负号，`currencyDisplay` 选择 `'symbol'` 时某些币种的货币符号在不同 locale 下形态不同（如 `$` 可能指代多种美元货币），严肃金融界面建议用 `currencyDisplay: 'code'` 明确 ISO 代码避免歧义。
 - 浮点数本身有精度边界（超过 `Number.MAX_SAFE_INTEGER` 的整数在传入 `Number` 时已失真）；大整数场景可先转 `BigInt`（`Intl.NumberFormat.format` 支持直接格式化 `BigInt` 值）再格式化，减少精度丢失。
-

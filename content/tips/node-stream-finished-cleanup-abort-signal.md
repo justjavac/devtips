@@ -2,7 +2,7 @@
 title: Node.js 流 finished 与 addAbortSignal：监听器残留、自动清理与中止信号实测
 slug: node-stream-finished-cleanup-abort-signal
 summary: 实测 Node finished 监听器清理、Promise 版差异与中断信号监听。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -935,4 +935,3 @@ add_abort_signal_on_already_finished_stream_disposes_and_invalid_args_codes=true
 - 手动调用 `finished` 返回的清理函数前，如果你同时用 `error: false` 选项关掉了它内部的 `error` 监听，务必确保流上另有你自己的 `error` 监听器存在——一旦 `error` 监听器为 0 且流被 `destroy(err)` 或写入触发错误，Node 会把错误当作未捕获异常抛出导致进程退出；清理函数调用顺序上建议先保留自己的业务监听，只调 `finished` 返回的函数移除它注册的那部分监听。
 - `getEventListeners` 来自 `node:events` 模块，统计 `EventEmitter` 监听器与 `EventTarget`（含 `AbortSignal`）监听器都可用，但要注意它只返回当前实际注册的函数列表快照；内部库用 `addAbortListener` 包装的监听器同样能被计数到，不过不要仅因为某时刻计数未归零就断定泄漏，像本文这样在 `close` 事件后再等一个 `setImmediate` 或短定时器观察稳定状态，结果更可靠。
 - 不要混淆 `AbortSignal.reason` 与流抛出的错误实例：在 Node v26.13.1 中无论 `addAbortSignal` 还是 `finished` 的 `signal` 选项，中止时回调/事件收到的 `err` 都是新建的 `AbortError`（`code` 为 `ABORT_ERR`，固定英文消息），原始 `abort(reason)` 传入的原因统一挂在 `err.cause` 上；如果你的错误处理逻辑按错误对象与自定义异常实例严格相等来比对业务错误，中止分支里应该改为读取并比对 `err.cause`。
-

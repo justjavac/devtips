@@ -2,7 +2,7 @@
 title: ctypes 结构体对齐 _pack_、指针与字符缓冲区实测
 slug: python-ctypes-structure-pack-pointer-buffer
 summary: 实测 ctypes 对齐填充、pointer 与 byref、字符缓冲截断及 kernel32 签名边界
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -621,4 +621,3 @@ adv_lstrlenw_strict_argtypes_matrix=true
 - `ctypes` 本身不检查指针指向的内存是否有效，不要把业务数据里的整数当内存地址传给 `string_at` 或未配 `argtypes` 的函数；只使用本进程内已确认有效的缓冲地址并限制长度。
 - 字符缓冲区分初始化和后续赋值：初始化容量大于数据长会补零，而 `.raw` 或 `.value` 赋较短内容不会清空 NUL 之后的旧字节，复用缓冲前注意先重置或按 `.value` 长度截取。
 - 本文只调用 `GetCurrentProcessId` 等只读查询接口；切勿为验证指针调用关闭句柄、释放内存或终止进程的 API，也不要在缺 `restype` 时信任 64 位返回值。
-

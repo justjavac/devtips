@@ -2,7 +2,7 @@
 title: Node.js EventEmitter 实测：同步触发顺序、once 与 removeListener 及 'error' 特殊规则
 slug: node-events
 summary: 实测 EventEmitter 的同步执行、返回值布尔含义、once、off 和 error 事件未监听时抛异常。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -233,4 +233,3 @@ ALL_ASSERTIONS_PASSED
 - `setMaxListeners(0)` 表示不限制并关闭告警，方便但会彻底关掉泄漏预警雷达，不建议全局乱设
 - `node:events` 模块还导出了两个非常实用的静态工具：`events.once(emitter, eventName)` 返回 Promise 等待事件触发（reject 于 `'error'` 事件），以及 `events.on(emitter, eventName)` 返回异步迭代器把事件流当 `for await...of` 消费——比手写 Promise 包装更安全
 - 跨模块需要广播事件也可以用 `EventTarget` / `Event`（Web 标准 API，Node 内置），它和 EventEmitter 的差别在于 `EventTarget` 监听器异常会被作为未捕获异常异步上报而不是同步打断后续监听器
-

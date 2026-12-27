@@ -2,7 +2,7 @@
 title: Bash case 分支穿透符、退出状态码与变量模式引号陷阱实测
 slug: bash-case-fallthrough-double-semicolon-ampersand
 summary: case 中 ;& 跳过模式判断直接执行下一分支体，;;& 继续测试后续模式，无匹配返回码是 0 不是 1。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -640,4 +640,3 @@ git_bash52_syntax_rc2_and_extglob_match=true
 - `;&` 跳过下一分支的模式测试直接执行其语句体，`;;&` 才会继续测试后续模式；混用时看的是“当前所在分支”末尾的终止符，不要把链上行为想反。
 - 变量模式只有未加双引号时 `*`、`?` 才当通配符，而变量值里的竖线或 `@(...)` 不会被当成模式分隔符或扩展组语法，只当普通字符参与匹配。
 - 含 `@(...)` 的 extglob 测试不要写进主脚本顶层；放进 `bash -c` 子进程测 rc=2 语法错，或用脚本换行 `shopt` 与 `bash -O extglob` 测开启效果。
-

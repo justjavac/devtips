@@ -2,7 +2,7 @@
 title: importlib.metadata 实测：dist-info 元数据读取、入口点按名索引、load 懒加载与多发行包映射
 slug: python-importlib-metadata-dist-info
 summary: 实测 dist-info 元数据读取、EntryPoint 索引与 load 行为及异常契约。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -467,4 +467,3 @@ module_level_entry_points_accepts_var_keyword_params_signature_bool=true
 - 不要假设 `entry_points()` 的返回对象一定是 `list` 或有 `.get`：它是 `EntryPoints` 集合类，支持迭代、`len()`、`.select(...)` 和按 name 字符串索引，位置索引请显式 `list(...)`。
 - `dist.files` 来自 `RECORD` 文件：纯源码手工解压、某些 editable 安装或部分打包后端可能让 `dist.files` 为 `None` 或缺项，使用前先用 `dist.files or []` 兜底。
 - 自造夹具测试或写自定义打包脚本时，`METADATA` 头部结束后要留空行再写正文，行尾保持一致的换行符；`Name` 字段才是发行包规范名的最终依据，不要靠 `.dist-info` 目录名硬拆版本号。
-

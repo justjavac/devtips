@@ -5,6 +5,7 @@ summary: 实测 npm ci 清空重装、锁文件强校验与生命周期脚本边
 category: dev-basics
 tools:
 - nodejs
+- npm
 toolVersion: npm 11.20.0（Node.js v26.13.1）
 verifiedAt: '2026-12-17'
 publishedAt: '2026-12-17'
@@ -323,4 +324,3 @@ lockfile_still_lists_dev_dep_after_omit=true
 - npm 11 默认仍会运行依赖生命周期脚本（本篇实测 postinstall 标记文件正常生成）；如果团队有脚本供应链安全要求，可在 `.npmrc` 设 `ignore-scripts=true` 并配合按需白名单审批
 - monorepo 工作区里 `npm ci` 应在锁文件所在的仓库根目录运行；在子包里单独跑 `npm ci` 找不到根锁文件会直接报 EUSAGE
 - `--omit=dev` 只控制安装哪些依赖到磁盘，不会改变 `npm run` 行为——生产环境跑构建（如 `vite build`、`tsc`）若把构建工具装在 devDependencies 又用了 `--omit=dev`，构建阶段会缺命令；应在镜像构建阶段完整装依赖，编译后再裁剪生产依赖
-

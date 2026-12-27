@@ -3,7 +3,7 @@ title: PowerShell/.NET ZipArchive 压缩与解压安全实测：中文名编码�
   预检防护
 slug: ps-ziparchive-encoding-slip
 summary: 实测 ZipArchive 编码标志、反斜杠条目名及预检 Zip-Slip 安全解压。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 + .NET ZipArchive
@@ -602,4 +602,3 @@ corrupted_non_zip_bytes_open_in_read_mode_throws_invalid_data_or_exception_bool=
 - 路径守卫示例显式拒绝了条目名中的冒号 `:`（同时防盘符和 NTFS ADS）与前导斜杠，并采用带末尾分隔符的 `GetFullPath` 前缀比较；如果业务确有合法文件名包含非常规符号，应针对合法集白名单放行而非放宽冒号等安全拦截。
 - 两阶段预检防住了「路径逃逸」和「中途失败留下半成品」，但不防 zip 炸弹（超高压缩比解压耗尽磁盘）：处理不可信 zip 时还应在第二阶段累计已写出字节总量并设最大解压总字节数上限、限制最大文件数与目录深度。
 - `Expand-ZipSafelyPreflight` 在覆盖写入已存在同名目标文件时使用 `FileMode.Create` 会覆盖目标文件；生产解压到可能已有业务文件的目录前，建议解压到全新空子目录或先检查目标文件是否允许被覆盖。
-

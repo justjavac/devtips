@@ -2,7 +2,7 @@
 title: PowerShell 调用 .NET Path 静态方法避坑：Combine 覆盖、$null 绑定强转、点文件扩展名与 CurrentDirectory
 slug: ps-dotnet-path-static-methods-edge-cases
 summary: 实测 .NET Path 无效字符、Combine 根替换与 $null 绑定强转。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -438,4 +438,3 @@ changeextension_replaces_only_last_extension_and_preserves_directory_dots=true
 - PowerShell 把 `$null` 传给 `[string]` 形参时静默转成 `''` 是语言级方法绑定行为：这不仅影响 `Path.Combine`/`ChangeExtension`，也影响你自己定义的 `[string]$x` 参数函数或 .NET 方法调用；对不允许空字符串的 API 请在调用前显式 `if ($null -eq $x) { throw ... }` 自查。
 - 判断文件是否已存在、路径是否可写或执行文件系统操作时，优先使用 PowerShell 原生命令（`Test-Path -LiteralPath`、`Join-Path`、`Resolve-Path`、`Get-Item`）而不是裸 .NET 路径字符串方法——.NET `Path` 类不懂 PowerShell 的 `-LiteralPath` 通配符豁免、PSDrive 映射和 `~` 展开语义。
 - 处理用户可控输入路径拼接（尤其是解压归档、下载文件落盘、插件目录加载）时，不能只用 `Combine` 拼完就算完：要防止 `..\` 路径穿越逃出目标根目录，应在 `GetFullPath` 规范化后检查完整路径是否以预期根目录的完全限定前缀（带结尾分隔符）开头，防止 `C:\safe2` 误判为 `C:\safe` 前缀下的目录。
-

@@ -2,7 +2,7 @@
 title: zipimport 压缩包导入实测：pyc 布局与缓存刷新
 slug: python-zipimport-archive-pyc-importer-api
 summary: 实测 zipimport 的 pyc 布局限制、importer 前缀差异与缓存句柄边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -920,4 +920,3 @@ import_state_and_files_fully_clean=true
 - 运行中覆盖同名 zip 后必须先调用 importlib.invalidate_caches 再查找新模块；已加载模块对象不会自动更新，必要时用 importlib.reload 或换独立文件名避免旧引用混用。
 - importlib.resources.files 在 zip 包上返回的 Path 对象会在读取后持有压缩包句柄，Windows 下删除、覆盖或重命名 zip 前务必先释放所有相关对象引用并做垃圾回收。
 - 注意 zipimporter 各方法异常差异：is_package 与 get_code 找不到目标抛 ZipImportError，find_spec 返回 None，get_data 缺失抛 OSError。
-

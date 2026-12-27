@@ -2,7 +2,7 @@
 title: Node querystring 模块安全与序列化实测：null 原型防原型污染、maxKeys 默认截断与编码细节差异
 slug: node-querystring-null-proto-maxkeys
 summary: 实测 querystring 的 null 原型防护、默认键数上限与序列化差异。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -271,4 +271,3 @@ escape_matches_encodeURIComponent_on_unreserved_punctuation_bool=true
 - `maxKeys` 默认 `1000`，批量传参场景超出的键会被静默截断丢弃；`0` 或负数表示不限数量，生产环境调大时建议设明确上限而不是完全放开。
 - `querystring.stringify` 会把嵌套普通对象、`null`、`undefined` 序列化成空值 `key=`；嵌套对象请先 `JSON.stringify` 或换专用序列化器，空值建议在序列化前显式过滤。
 - `querystring.unescape` 不会把 `+` 转成空格（`parse` 才会）；自定义 `decodeURIComponent` 选项同时作用于键和值且收到的是未解码原始文本，切勿在回调里再重复解码一次。
-

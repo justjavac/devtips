@@ -2,7 +2,7 @@
 title: partial 参数覆盖规则与 partialmethod 描述符绑定避坑
 slug: python-functools-partial-partialmethod-binding
 summary: 冻结关键字可被调用覆盖、位置参数追加不可重绑；partialmethod 持有静态函数引用且继承重写不自动生效。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -596,4 +596,3 @@ adv_partial_no_self_binding_on_call=true
 - partial 的 `==` 比较是引用身份比较而非参数内容比较，`hash` 也按身份计算；放进集合、当字典键或作为自定义缓存的键时，两次分别构造的相同配置会被视为不同对象。
 - 局部函数、闭包与 lambda 包装的 partial 无法直接 pickle；函数内 lambda 抛 `AttributeError`、模块级 lambda 抛 `PicklingError`，都应改用模块顶层命名函数。
 - partialmethod 静态绑定定义时的函数引用，子类重写底层方法名不会改变已继承的 partialmethod 行为；涉及继承定制的方法务必在子类同步重声明对应 partialmethod。
-

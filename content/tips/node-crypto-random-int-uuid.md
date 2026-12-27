@@ -2,7 +2,7 @@
 title: Node crypto 随机数与 UUID 实测：randomInt 左闭右开坑、回调首参 undefined 与 UUIDv7
 slug: node-crypto-random-int-uuid
 summary: 实测 randomInt 左闭右开范围、异步回调首参差异、randomUUID v4/v7 与 64KiB 配额。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1（node:crypto 与 Web Crypto）
@@ -361,4 +361,3 @@ crypto_module_exposes_no_seedable_prng_function_randomSeed_absent=true
 - `randomUUID` / `randomInt` 底层默认启用熵池缓存以提升批量生成速度；只有在对运行环境熵池阻塞或特殊合规要求极其敏感的场景才需要传 `{ disableEntropyCache: true }`（传该选项每次调用都直接向操作系统要熵，高并发性能开销更高）。
 - UUIDv7 的前 48 位是毫秒级 Unix 时间戳——把 UUIDv7 当公开 URL ID 或用户订单号时外部观察者可以推算出大致创建时间；如果业务需要隐藏生成时间或防枚举猜解顺序，公开侧 ID 继续用 `randomUUID()`（v4）或 `randomBytes` 编码令牌。
 - `crypto.randomInt` 在 14.x 早期版本中第三个参数曾是数值 `max` 的重载兼容阶段，现代 Node（18+ / 20+ / 22+ / 26）只支持 `randomInt(max[, callback])` 或 `randomInt(min, max[, callback])` 两种形式，跨版本老代码不要混用已废弃重载。
-

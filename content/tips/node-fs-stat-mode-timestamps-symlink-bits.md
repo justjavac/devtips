@@ -2,7 +2,7 @@
 title: fs.stat 与 lstat 差异、权限位塌缩及时间戳实测
 slug: node-fs-stat-mode-timestamps-symlink-bits
 summary: Windows 上 lstat 读链接本身而 stat 跟随目标，chmod 权限位只按写位塌缩成 444 或 666。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -517,4 +517,3 @@ adv_error_path_and_broken_option_semantics=true
 - BigIntStats 的数值字段是 bigint，不能直接和 number 做加减运算且不满足 instanceof fs.Stats；跨模块传递 Stats 时先约定模式并统一用 Number 或 BigInt 转换。
 - Windows chmod 权限位只反映 NTFS 只读属性导致的 444 或 666 塌缩值，且目录只读标志不阻止目录内新建文件；真实读写权限由 NTFS ACL 决定，不要用 mode 低位做安全判断。
 - readlinkSync 返回的是创建软链时传入的目标路径文本（相对目标需相对链接目录解析）；而默认报错对象 err.path 是查询入参路径而非断链指向的目标路径，排查断链两者别混淆。
-

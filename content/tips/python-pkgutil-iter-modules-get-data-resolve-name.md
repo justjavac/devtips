@@ -2,7 +2,7 @@
 title: Python pkgutil 进阶实测：resolve_name 双格式差异、get_data 导入副作用与 .. 路径风险
 slug: python-pkgutil-iter-modules-get-data-resolve-name
 summary: 实测 pkgutil resolve_name、get_data 副作用与路径校验。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -552,4 +552,3 @@ pkgutil_public_helper_functions_present_and_core_signatures=true
 - 如果你只需要知道某个模块/包是否存在而不想执行它的代码，用 `importlib.util.find_spec(name)`（对子模块仍可能 import 父包执行其 `__init__`，对顶层模块则不执行模块代码）配合隔离子进程检查，不要把 `pkgutil.get_data` 当作无副作用的只读探测工具——它内部会 `_load` 加载未导入的包并执行 `__init__.py`。
 - 插件入口字符串解析统一规范成 `package.module:attr.subattr` 冒号格式（必要时用正则提前校验只允许安全标识符字符，避免加载任意非预期模块路径），并显式处理三类错误：`ValueError`（格式错）、`ImportError`（模块缺失或导入失败）、`AttributeError`（目标属性不存在）——其中模块代码运行自身抛出的其他异常也要考虑是否需要兜底捕获记录堆栈。
 - `iter_modules` 和 `walk_packages` 只是文件系统/import 层枚举器，不会替你保证列出的模块一定能安全 import（里面可能有语法错误、平台不兼容扩展或重副作用代码）；也不要直接靠 `iter_modules` 跳过下划线模块——它对 `_priv.py` 照样列出，面向用户的插件发现请自行加白名单过滤和导入隔离（如子进程或受限执行环境）。
-

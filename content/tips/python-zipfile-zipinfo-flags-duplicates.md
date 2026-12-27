@@ -2,7 +2,7 @@
 title: Python zipfile 实测：ZipInfo 字段优先级、重复条目读取与注释时间戳陷阱
 slug: python-zipfile-zipinfo-flags-duplicates
 summary: 实测 zipfile 压缩优先级、同名条目对象读取、时间戳截断与注释上限。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10（zipfile 标准库，Windows）
@@ -643,4 +643,3 @@ writestr_str_encodes_utf8_and_bytes_written_raw_file_size_exact_bool=true
 - 同一压缩包内若存在多个同名条目，`namelist()` 与 `infolist()` 都会如实包含多条记录，而 `extractall()` 按名字落盘时后一个会覆盖前一个（或受顺序影响）——安全扫描若逐个 `read(name)` 扫描到的可能都是最后一份同名内容而漏掉第一份同名恶意内容；批量扫描包内成员时务必遍历 `infolist()` 并逐个用 `zf.open(info)` / `zf.read(info)` 按对象读取。
 - `ZipInfo.flag_bits` 除了 UTF-8 位 `0x800` 外还包含通用压缩加密等状态位（如 bit 0 表示传统加密），加密 zip 读取未提供正确 `pwd` 字节参数会抛运行时/解压密码错误；Python `zipfile` 只支持传统 ZipCrypto 解密不支持 AES 加密 zip 读取（AES zip 需第三方库），且不支持写入加密 zip。
 - `ZipFile` 构造器的 keyword-only 参数 `metadata_encoding` 只在读取模式对未置 UTF-8 标志位的文件名解码生效——遇到某些国产老软件打包没置 UTF-8 标志、中文文件名按默认解码变成乱码的 zip 时可指定正确代码页（如 `gbk`）尝试恢复文件名（该参数仅读取模式支持，写模式传它会报 ValueError；若老压缩包文件名实际使用其他 ANSI 代码页编码则按对应代码页指定）。
-

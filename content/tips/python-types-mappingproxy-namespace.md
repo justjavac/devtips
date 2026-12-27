@@ -2,7 +2,7 @@
 title: Python types 实用类型实测：MappingProxyType 动态只读视图、不可哈希/序列化陷阱与 SimpleNamespace
 slug: python-types-mappingproxy-namespace
 summary: 实测 MappingProxyType 只读动态视图与 SimpleNamespace 行为。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -344,4 +344,3 @@ SimpleNamespace_can_hold_class_refs_and_nested_MappingProxyType_readonly_views_w
 - `mp.copy()` 是浅拷贝：若代理里的值是列表、字典等可变对象，`cp` 和原 `d` 共享同一个值对象引用——需要完全隔离请用 `copy.deepcopy(dict(mp))`。
 - `SimpleNamespace` 拼错属性名不会报错（写入即新增属性），做函数参数结构校验不如 `dataclass` 或 TypedDict 严格，不建议长期替代业务数据模型。
 - `vars(ns)` 返回的是真实 `__dict__` 引用而非副本——调用方拿到后可以直接增删键绕过 `setattr`，只想暴露只读访问时可返回 `MappingProxyType(vars(ns))`。
-

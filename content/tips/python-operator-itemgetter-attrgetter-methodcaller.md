@@ -2,7 +2,7 @@
 title: operator 三大取值调用器与函数版运算符参数顺序避坑
 slug: python-operator-itemgetter-attrgetter-methodcaller
 summary: 单索引返回标量多索引返回元组；contains 容器在前，iadd 原地改列表，not_ 是逻辑非而非按位取反。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -557,4 +557,3 @@ adv_methodcaller_kwargs_and_reuse=true
 - methodcaller 假定目标属性是方法；若属性名拼错抛 `AttributeError`，若属性存在但值不可调用则抛 `TypeError`，排查时要区分是属性缺失还是调用失败。
 - 对列表、字典等可变入参使用 `iadd` 或 `imul` 会直接修改原对象并可能污染调用者数据；跨函数边界处理数据时优先使用非原地版本或先显式复制容器。
 - `contains` 与 `indexOf` 都是容器在前元素在后；字符串场景参数写反不仅可能不报错，还会返回误导性的 False，字符串包含逻辑直接写 `in` 通常更直观。
-

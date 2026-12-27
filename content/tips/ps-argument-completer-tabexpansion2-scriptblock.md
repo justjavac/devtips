@@ -2,7 +2,7 @@
 title: PowerShell 参数补全脚本块与 TabExpansion2 测试
 slug: ps-argument-completer-tabexpansion2-scriptblock
 summary: 用 TabExpansion2 在脚本里直接测试参数补全，掌握假绑定参数与三参数原生签名。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -460,4 +460,3 @@ wildcard_escaped_candidate_roundtrip_ok=true
 - 假绑定参数字典由引擎在内存中推演参数绑定得到，目标函数体并未真正执行；若补全逻辑依赖模块内部预先初始化的缓存或全局变量，测试脚本必须先显式初始化这些前置状态。
 - 补全脚本块抛错时调用方收不到异常，且 `$Error` 有固定容量上限；在排错与测试断言里优先清空 `$Error` 或检查最新一条错误记录，不要单独依赖 `Count` 差值判断错误是否发生。
 - 命令级回退补全的脚本块形参名称不要随手改成无意义的单字母名：本机探针中形参命名会影响内部参数绑定落位，使用 `$wordToComplete`、`$commandAst`、`$cursorPosition` 标准名称最稳妥。
-

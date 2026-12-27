@@ -2,7 +2,7 @@
 title: Python zlib 压缩与流解压实测：wbits 三种包装格式、unused_data 多流拼接、max_length 限量解压与截断检测
 slug: python-zlib-wbits-streams
 summary: 实测 zlib wbits 三种包装、拼接余料处理、限量解压与截断 eof 检测。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -379,4 +379,3 @@ compress_with_wbits_8_succeeds_and_roundtrips_with_auto_wbits_15_bool=true
 - `max_length` 只限制**单次 `decompress()` 调用**返回的字节数，不是「整个流最多解压多少」的总开关——如果外层不维护累计字节计数器并超限主动 `raise`，循环照样会把整个超大解压结果收集进内存（或者不把输出存列表而是边解压边写文件/哈希才能真做到 O(1) 内存占用）。
 - `Z_SYNC_FLUSH` 用于实时交互流时会在压缩流里插入额外的同步标记字节，略微降低压缩率（不适合追求极限压缩比的离线存档）；离线文件压缩直接用 `Z_FINISH` 一次收尾即可。
 - 解压不可信数据时除了防体积膨胀，还要防 `unused_data` 链式拼接里藏恶意尾部内容：如果协议规定只允许单个压缩成员，解完后应显式检查 `d.unused_data` 为空（为空说明压缩流后没有夹带私货）。
-

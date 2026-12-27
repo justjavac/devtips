@@ -2,7 +2,7 @@
 title: PowerShell Complex 复数运算与浮点容差陷阱实测
 slug: ps-complex-numbers-arithmetic-polar
 summary: 实测 PS Complex 四则运算、极坐标转换与 Pow 浮点容差陷阱。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -320,4 +320,3 @@ constructor_integer_args_produce_double_real_imag_props_bool=true
 - `Phase`（辐角）和 `FromPolarCoordinates` 的第二个参数全部使用弧度而非角度，取值范围在主值区间 `(-π, π]`；当点落在负实轴上（如 `-1+0i`）时辐角为 `π` 而非 `-π`，跨 `±π` 分支切割线做相位差计算时需先把相位差归一化到 `(-π, π]`。
 - 除法 `Divide` 的除数不能是 `[Complex]::Zero`（`0+0i`）——分母模平方为 0 会产生 `NaN` 或 `Infinity` 分量而不是抛出熟悉的除零异常（IEEE 754 浮点语义），在批量计算后建议用 `[Double]::IsNaN($z.Real)` 检查有效性。
 - 在 Windows PowerShell 5.1 脚本中若要稳定引用 `[System.Numerics.Complex]`，请在脚本开头显式执行 `Add-Type -AssemblyName System.Numerics`；比较或打印中间浮点结果时用 `ToString("F6")` 或 `[Math]::Round($v, 12)` 美化显示，不要把格式化后的字符串再当精确数值回算。
-

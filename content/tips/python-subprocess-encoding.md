@@ -2,7 +2,7 @@
 title: Python subprocess 编码与安全实测：text=True 默认 GBK 乱码、shell=True 注入与超时清理
 slug: python-subprocess-encoding
 summary: 实测 subprocess 默认编码乱码、shell 参数切分、stderr 捕获与 env 替换。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -264,4 +264,3 @@ default_env_inherits_parent_var=True
 - Windows 上把列表参数传给 `shell=False` 时 Python 最终仍会用 `list2cmdline` 把列表拼成一条命令行字符串传给 `CreateProcessW`（Windows API 本身只接收单个命令行字符串！），由子进程 C 运行时解析回 argv——含复杂嵌套引号参数时底层 C 运行时解析规则特殊，含大量引号的参数可用 `subprocess.list2cmdline` 先验证拼出的字符串
 - `errors='replace'` 虽然能防止 UnicodeDecodeError 崩掉日志收集，但会把解码失败的字节变成替换符 `U+FFFD`——只适合非关键展示日志兜底，不适合路径、密钥、校验哈希值等必须精确还原的字段
 - Windows 上 `timeout` 到期只终止直接子进程；需要确保整棵子进程树一起清理时，Windows 可借助 Job Object 或启动参数/第三方 psutil 递归结束子进程，并在处理不可信任务时放在独立隔离环境执行
-

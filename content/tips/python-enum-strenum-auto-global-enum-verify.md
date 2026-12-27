@@ -2,7 +2,7 @@
 title: Python enum 的 auto 与 StrEnum 格式化避坑实测
 slug: python-enum-strenum-auto-global-enum-verify
 summary: 吃透 auto 生成规则、StrEnum 格式化差异、verify 校验与 global_enum 导出边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -697,4 +697,3 @@ functional_auto_and_empty_base_inheritance_bool=true
 - `global_enum` 不更新模块 `__all__`：模块原本有 `__all__` 时星号导入列表不变，没有 `__all__` 时星号导入会按模块全局可见名规则导出这些成员。
 - `CONTINUOUS` 对字符串值与浮点值都会因内部算术或 `range` 运算抛 `TypeError`，它只适合检查整型成员值的区间连续性。
 - 不要依赖 `verify` 接收自定义校验函数：非内置哨兵参数会被静默忽略；需要自定义约束时请直接编写接收枚举类并返回它的装饰器函数。
-

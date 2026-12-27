@@ -2,7 +2,7 @@
 title: Node.js util.promisify 与 callbackify 实战：this 绑定丢失、多值截断与 exec 特殊返回
 slug: node-util-promisify
 summary: 实测 util.promisify 与 callbackify 的多值截断、this 丢失、自定义符号与异常逃逸边界。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -309,4 +309,3 @@ async_throw_stderr_mentions_error=true
 - `promisify` 要求原函数最后一个参数是 Node 风格回调；可选参数众多的函数如果调用时没把参数位置对齐，回调函数可能被当成普通业务参数传进去导致永不回调
 - 回调式 `callbackify` 只是语法糖转换，不会自动帮你把回调里后续多个 `resolve` 值合并成数组；调用方按单值回调签名编写即可
 - 给 promisify 后的方法加超时控制时，`Promise.race` 超时 reject 只代表「调用方不再等结果」，**底层原异步操作并不会被取消**；涉及网络请求应配合底层支持的 `AbortSignal` 真正取消任务，避免后台继续跑撑爆连接
-

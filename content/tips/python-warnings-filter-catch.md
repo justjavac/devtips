@@ -2,7 +2,7 @@
 title: Python warnings 模块实测：catch_warnings 过滤器恢复、default/once/always 去重粒度与命令行 -W 覆盖关系
 slug: python-warnings-filter-catch
 summary: 实测 warnings 过滤器动作去重粒度、上下文恢复及与命令行 -W 优先级。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -360,4 +360,3 @@ nested_catch_warnings_inner_ignore_does_not_leak_to_outer_after_exit_bool=true
 - `simplefilter` / `filterwarnings` 默认 `append=False` 插到 `filters` 列表**最前面**，会盖过前面的所有规则（包括命令行 `-W error`！）；想让外部配置优先可传 `append=True` 追加到尾部，库代码切勿擅自改全局 `simplefilter`。
 - 三种动作去重粒度记牢：`always` 不去重；`default` 按「文件 + 行号位置」去重（同位置循环只报 1 次、不同行各报一次）；`once` 按「消息文本」全局去重（不同文本各自报一次）。
 - `catch_warnings` 默认 `record=False` 时 `as` 变量是 `None` 不是列表；捕获后读警告文本用 `str(w.message)`，来源行号是 `int` 类型的 `w.lineno`；过滤规则 `category` 按子类继承关系匹配。
-

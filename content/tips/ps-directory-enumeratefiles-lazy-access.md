@@ -2,7 +2,7 @@
 title: EnumerateFiles 通配符怪癖、路径基准与句柄释放实测
 slug: ps-directory-enumeratefiles-lazy-access
 summary: EnumerateFiles 返回路径字符串且走 Win32 通配规则，相对路径看进程目录，提前终止要手动释放句柄。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -869,4 +869,3 @@ mid_enumeration_delete_files_observed=true
 - 手动 `GetEnumerator()` 或 `Select-Object -First` 提前终止时 PS 5.1 不会自动 `Dispose()`，请在 `finally` 里手动释放句柄。
 - 调用 .NET IO 方法请一律传绝对路径；`Push-Location` 与 `Set-Location` 只改 PowerShell 当前位置，进程 cwd 不变，传 `.` 或相对路径会去进程工作目录找文件。
 - 本文“未释放枚举器仍可删除或重命名目录且继续读出剩余名字”的结论基于本机 Windows 11 NTFS 实测，网络共享 SMB 或其他文件系统可能不同；枚举结果不具备目录快照隔离性，切勿边扫边依赖其一致性。
-

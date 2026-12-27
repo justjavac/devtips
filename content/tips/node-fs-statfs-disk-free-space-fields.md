@@ -2,7 +2,7 @@
 title: Node fs.statfs 磁盘空间统计：8 字段与错误分发差异
 slug: node-fs-statfs-disk-free-space-fields
 summary: fs.statfs 返回 8 个整数字段，可用字节按 bavail 乘 bsize 算，注意错误分发差异。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -747,4 +747,3 @@ callback_two_arg_and_options_three_arg_overloads_match=true
 - 回调版遇到参数类型错误会同步抛 `TypeError` 且不调用回调，而 `ENOENT` 是异步回调首参返回；回调写法必须在调用外层也加 `try/catch`。
 - `{ throwIfNoEntry: false }` 对 `statfs` 家族无效，路径不存在仍会报 `ENOENT`；测试脚本只断言字段不变量，不要断言跨次调用的空闲字节精确相等。
 - Windows 下 `type`、`files`、`ffree` 实测为 0，inode 逻辑不要跨平台硬套；`bigint: true` 模式下阈值比较要保持 `bigint` 与 `bigint` 同类型运算。
-

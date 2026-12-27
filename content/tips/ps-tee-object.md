@@ -2,7 +2,7 @@
 title: PowerShell Tee-Object 边流边看边存实测：对象透传、文件格式、变量覆盖与流式短路
 slug: ps-tee-object
 summary: 实测 Tee-Object 原对象透传、文件写格式化文本非 CSV、Variable 捕获覆盖与流式早停。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -226,4 +226,3 @@ tee_file_is_not_clean_csv_for_convertfromcsv=True
 - 在 `Tee-Object` 文件里看到的是格式化视图文本，如果对象有几十列宽字段，默认表格视图可能把后面列截掉或换行——调试宽对象时改用 `Format-List | Out-String` 后再写文件或直接输出到终端看
 - Linux/macOS 上 PowerShell 的 `tee` 别名指向 `Tee-Object`，行为与 Windows PowerShell 一致，但写入文本文件的换行符在 PS 7 下遵循当前平台/写入器默认（跨平台字节级比较日志时注意换行符差异）
 - 管道中若处理的是一次性读取的流式资源（如网络响应流），中间加 Tee 写入文件失败抛错会连带中断下游消费；非关键调试快照可考虑给 Tee 包一层容错或仅调试期启用
-

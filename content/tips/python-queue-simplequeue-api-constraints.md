@@ -2,7 +2,7 @@
 title: queue.SimpleQueue 接口约束与超时边界实测
 slug: python-queue-simplequeue-api-constraints
 summary: SimpleQueue 是独立无界 C 类型，无 join 方法，超时规则特殊。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -549,4 +549,3 @@ manual_counter_replaces_join=true
 - get 的负 timeout 在空队列和非空队列都会抛 ValueError，put 负 timeout 却因不阻塞而入队成功，写通用封装时统一参数前先自行做范围校验。
 - 多线程下 qsize() 与 empty() 只是瞬时快照，不能据此判断另一个线程是否已取走任务或做跨多次调用的原子判断；队列本身也不支持 pickle 序列化。
 - 停机哨兵必须放在全部业务数据之后且数量与消费线程数一致，主线程等待线程结束用的是 Thread.join 而不是不存在的队列 join。
-

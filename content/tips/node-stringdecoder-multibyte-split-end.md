@@ -2,7 +2,7 @@
 title: StringDecoder 多字节暂存、end 冲刷与 utf16le 代理陷阱
 slug: node-stringdecoder-multibyte-split-end
 summary: StringDecoder 暂存残缺 UTF-8 至 end 冲刷，utf16le 代理与 base64 分组易误判。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -753,4 +753,3 @@ empty_writes_and_reuse_state_machine=true
 - 不要把 `write` 字符串入参与 `write` Buffer 入参混用：源码对 string 直接原样返回且不冲刷已缓存字节尾，混用会让字符串插队、缓存尾字节延后吐出导致顺序错乱。
 - `utf16le` 在 `end()` 遇到仅剩 1 个奇数字节时会返回空串（与 Buffer 行为一致丢弃残字节）而不补 U+FFFD；请确保字节流总长为偶数或在协议层校验帧长。
 - `lastNeed`、`lastTotal` 在源码里标为 undocumented legacy 兼容只读属性，本文仅在 Node v26.13.1 实测；业务代码请优先依赖 `write`/`end` 返回值与拼接相等不变量。
-

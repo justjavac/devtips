@@ -2,7 +2,7 @@
 title: Python mimetypes 实测：guess_type 元组第二项是压缩编码、Windows 注册表映射、strict 与 data URL 解析
 slug: python-mimetypes-guess-type
 summary: 实测 mimetypes.guess_type 编码列、strict、URL 与注册表行为。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -262,4 +262,3 @@ add_type_existing_suffix_overrides_types_map_and_guess_extension_reverse_bool=tr
 - `mimetypes` 只看文件名字符串后缀，从不读取文件内容魔数——把 `evil.exe` 改名成 `photo.jpg` 一样返回 `('image/jpeg', None)`，安全上传校验必须配合文件头嗅探或内容解析。
 - `add_type` 修改的是当前进程全局映射，Web 服务多 worker 部署时每个 worker 进程都要各自执行初始化映射代码，不能只在一个 worker 里改。
 - 本文精确数值（如 `.mjs` 为 `text/plain`、`common_types` 差集项）基于本机 Windows Python 3.13.10 环境实测，在其他平台或其他注册表环境的机器上跑 `guess_type` 可能得到不同结果，写文章或写跨平台测试时应说明环境。
-

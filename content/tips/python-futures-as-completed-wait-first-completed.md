@@ -2,7 +2,7 @@
 title: as_completed 超时与 wait 三模式、Future 取消实测
 slug: python-futures-as-completed-wait-first-completed
 summary: as_completed 超时是总预算且抛 TimeoutError，wait 只返回完成快照不抛超时也不取消任务。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -612,4 +612,3 @@ thread_pool_lambda_closure_manual_future=true
 - 计时与并发阈值断言在 CI 高负载机器上应使用宽松区间，不要写死精确毫秒值；本机所有耗时断言均采用单调时钟测量并留出上下缓冲，业务里做预算判断同样推荐 time.monotonic 单调时钟。
 - Windows spawn 子进程要求任务函数可按模块全局名导入，交互式 REPL 或 python -c 中定义的 __main__ 函数无法正常传给进程池，调试跨进程序列化时请把测试代码写成真实 .py 文件运行。
 - 协作式 Event 停止标志只对主动检查它的任务有效，纯第三方阻塞调用若不支持超时参数或取消句柄，即使主线程置位了标志也可能继续挂起，选用底层网络库时需确认其自身超时机制。
-

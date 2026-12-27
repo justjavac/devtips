@@ -2,7 +2,7 @@
 title: Bash 函数 export -f 环境编码与 unset 双命名空间只读实测
 slug: bash-export-f-unset-f-readonly-f-namespace
 summary: 函数导出依赖特殊环境键，反导出只断继承，只读不防导出与调用。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -603,4 +603,3 @@ adv_multi_readonly_both_protected=true
 - 把敏感值拼进导出函数体再 `export -f` 会让它以明文进入子进程环境，同权限进程可通过环境接口枚举读取；秘密信息请改用受限权限文件描述符或专用密钥管理通道传递，并在用后及时反导出清理。
 - 在 `set -e` 主脚本里测试只读失败时，不仅要放进子 shell 隔离，还要避免把封装函数直接放在 `&&` 左侧或 `if` 条件中调用，否则条件上下文会抑制内部 `set -e` 造成假通过。
 - `readonly -f` 只在当前 shell 会话及其子 shell 内保护函数定义不被改删，不会阻止你显式关闭当前会话再开新 shell；跨脚本真正需要防篡改应靠文件权限和版本校验，而非只读锁。
-

@@ -3,7 +3,7 @@ title: PowerShell RSACryptoServiceProvider 实测：SHA256 签名验签参数顺
   加密边界
 slug: ps-rsa-sign-encrypt
 summary: 实测 PowerShell RSA 签名验签、密钥导出与加解密填充边界。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -343,4 +343,3 @@ SignData_and_VerifyData_Stream_input_overloads_produce_and_verify_signature_bool
 - 2048 位 RSA 目前仍是普遍可接受的最低安全基线；1024 位 RSA 已不推荐用于高安全场景（本机测试 1024 位只是为了展示签名长度随密钥字节长度变化的纯算术规律），新系统建议直接使用 2048 位或更高。
 - PKCS#1 v1.5 加密存在历史上的 Bleichenbacher 填充预言机攻击风险——新设计加密场景优先选 OAEP（本机布尔 `$true` 或现代 OAEP padding），并且解密失败对外返回统一模糊错误不要区分「填充错误」和「其他解密错误」细节。
 - PowerShell 5.1 的 `RSACryptoServiceProvider` 属于 .NET Framework CAPI 包装类；若在 PowerShell 7（跨平台 .NET 8）上跑，`RSACryptoServiceProvider` 在 Linux/macOS 支持受限——跨平台 PS 7 脚本可改用抽象基类 `[System.Security.Cryptography.RSA]::Create()` 获取对应平台的实现再调用通用方法。
-

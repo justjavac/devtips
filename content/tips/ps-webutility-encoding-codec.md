@@ -3,7 +3,7 @@ title: PowerShell WebUtility 与 Uri 编码解码实测：UrlEncode 加号与波
   实体规则
 slug: ps-webutility-encoding-codec
 summary: 实测 WebUtility 与 Uri 编码解码方法的字符集与实体差异。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -284,4 +284,3 @@ EscapeDataString_over_32766_chars_succeeds_on_modern_NET48_and_UrlDecode_lowerca
 - 表单 `UrlEncode` 把空格变 `+`，但有些极简后端或 Web 框架只按百分号解码不处理 `+` 为空格（少见但自研解析器会有）——对接第三方接口若文档写明遵循 RFC 3986，优先用 `Uri.EscapeDataString` 输出 `%20`（`%20` 两种解析器都能正确解为空格，兼容性反而最稳！）。
 - `HtmlEncode` 不转义反引号字符或斜杠 `/`——把编码结果放进不带引号的 HTML 属性值里仍有风险，HTML 属性值务必用双引号或单引号包住。
 - 处理超长字符串频繁拼接 URL 编码片段时用数组收集再 `-join` 拼接（PowerShell 字符串不可变，循环 `+=` 拼大字符串会产生大量临时字符串副本拖慢性能）。
-

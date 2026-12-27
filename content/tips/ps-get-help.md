@@ -2,7 +2,7 @@
 title: PowerShell Get-Help、Get-Command、Get-Member 实测：离线帮助、管道展开与 -All 遮蔽陷阱
 slug: ps-get-help
 summary: 实测注释帮助解析、离线 about 主题缺失、Get-Member 管道与 Get-Command -All 行为。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / PowerShell 7.7.1
@@ -390,4 +390,3 @@ PowerShell 7.7.1 上的进阶测试有好几条结论跟「想当然」直接相
 - `.EXAMPLE` 段落里如果写了多行命令或说明文字，`.code` 属性可能只包含代码部分而说明文字在 `.remarks` 或段落文本中，解析复杂示例块时先打印 `$h.examples.example[0] | Format-List * -Force` 看清实际字段结构再写代码。
 - 用 `-InputObject` 给 `Get-Member` 传 `$null`（空值）时 PowerShell 会报参数绑定错误或无法确定类型（空值没有类型成员可看），调用前先判 `$null -eq $obj` 或用 `[AllowNull()]` 处理空对象分支。
 - `Get-Member -InputObject ([string]) -Static` 在某些 PS 版本里类型字面量会被 `PSObject` 包装导致 `-Static` 列出的是 PSObject 适配视图成员；需要精确反射类型静态成员时写 `[string].GetProperties([Reflection.BindingFlags]"Public,Static")` 或直接对具体类如 `[math]` 查询。
-

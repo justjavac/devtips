@@ -2,13 +2,15 @@
 title: 'Node.js 内置模块加 node: 前缀的好处（node:fs vs fs）'
 slug: node-builtin-prefix
 summary: 'import/require 内置模块优先写 node:fs 等 node: 前缀，明确区分第三方包，永远可靠。'
-category: dev-basics
-tools: ['nodejs']
-toolVersion: 'Node.js v26.13.1'
+category: nodejs-dev
+tools:
+- nodejs
+toolVersion: Node.js v26.13.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['nodejs']
+tags:
+- nodejs
 ---
 
 在 Node.js 代码里导入内置模块，有两种写法：

@@ -3,7 +3,7 @@ title: PowerShell 5.1 泛型 Stack 与 Queue 实测：LIFO/FIFO、ToArray 顺序
   与构造反转坑
 slug: ps-generic-stack-queue-lifo-fifo
 summary: 实测 PS 5.1 泛型 Stack/Queue 顺序、异常与 TryPop 缺失边界。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -419,4 +419,3 @@ no_indexer_property_and_contains_reflects_membership_bool=true
 - 栈/队列的 `Peek`/`Pop`/`Dequeue` 在元素为空引用 `$null`（例如 `Stack[object]` 压入了 `$null`）和空集合抛异常是两种不同情况：不要靠返回值是否为 `$null` 判断容器是否空了，判断空容器永远用 `.Count`。
 - 普通 `@()` 数组与 `[System.Collections.ArrayList]` 是可变/定长索引列表结构，不支持 `Push`/`Pop` 语义方法（ArrayList 有 `Add`/`RemoveAt` 但没有栈语义 `Peek`/`Pop` 配对），需要 LIFO/FIFO 语义时请显式选用泛型 `Stack`/`Queue`。
 - 泛型 `Stack[T]`/`Queue[T]` 不是并发安全集合（不支持多线程无锁同时 Push/Pop）；如果多个 PowerShell Runspace 或并行后台任务要共享队列，应使用 `[System.Collections.Concurrent.ConcurrentQueue[T]]` 或 `BlockingCollection[T]` 而非普通泛型容器。
-

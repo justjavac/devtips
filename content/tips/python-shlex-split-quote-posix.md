@@ -2,7 +2,7 @@
 title: Python shlex 词法拆分与转义实测：POSIX 反斜杠吃掉 Windows 路径、shlex.quote 往返与 punctuation_chars
 slug: python-shlex-split-quote-posix
 summary: 实测 shlex 吃 Windows 反斜杠、posix=False 引号与 quote 往返转义。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -324,4 +324,3 @@ posix_false_windows_style_command_line_keeps_backslashes_and_quoted_arg_together
 - `shlex.quote` 的输出只保证在 POSIX 兼容 shell 中安全，直接拼进 Windows `cmd.exe`、PowerShell 或 SSH 经过多层 shell 转发的命令字符串仍可能被二次解析改义；跨进程调命令优先使用 `subprocess.run([...], shell=False)` 参数列表形式。
 - 开启 `comments=True` 处理配置文本时，把含 `#` 的参数（密码、URL fragment、CSS 颜色值等）一律用引号包起来再解析，避免被当成注释截断；稳妥起见生产配置格式仍建议用 TOML/JSON/YAML 原生数组存参数。
 - 对用户提供的一行命令字符串执行前，切记 `shlex.split` 只是帮你拆成列表，并不带来额外安全过滤——如果拆完后用 `shell=False` 执行白名单程序尚可控制参数注入面，但若把参数再拼回字符串交给 `shell=True` 执行，恶意参数依然能注入命令。
-

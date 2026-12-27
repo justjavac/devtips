@@ -2,7 +2,7 @@
 title: Node util.styleText 终端着色实测：流颜色深度判定、FORCE_COLOR 与 NO_COLOR 优先级及嵌套闭合序列重开
 slug: node-styletext-color-support
 summary: 实测 styleText 的 ANSI 输出、stream 颜色深度判定与环境变量优先级。
-category: terminal-shell
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -401,4 +401,3 @@ colored_output_strip_ansi_regex_roundtrip_recovers_exact_original_text_bool=true
 - 关闭前景色用 `39`、粗体关闭用 `22`，不是统一的全重置 `0`；自己手写序列闭合时若用 `0` 会意外清掉外层样式。
 - 对 `text` 中恰好位于最末尾的相同闭合码，`styleText` 会保留原闭合码并再追加一个闭合码，做精确字节快照比对时要把这个边界算进去。
 - 支持 hex 真彩色不代表当前终端显示为真彩色——`validateStream: true` 只看 `getColorDepth() > 2` 阈值，浅深度流可能由终端自行降级近似色。
-

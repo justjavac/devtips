@@ -2,7 +2,7 @@
 title: Python punycode 与 idna：前缀映射与单标签接口边界
 slug: python-punycode-idna-codec-label-encoding
 summary: 裸 punycode 不加前缀，IDNA 会小写映射并加 xn--，单标签与完整域名接口不可混用
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -586,4 +586,3 @@ stream_reader_sized_reads_and_puny_base_errors=true
 - `ToASCII` 喂带点域名会静默编错，`ToUnicode` 喂带点输入抛 `UnicodeDecodeError`；完整域名统一用 `.encode("idna")` 与 `.decode("idna")` 处理。
 - 标准 'idna' codec 不启用 STD3 ASCII 规则且只校验单标签编码后不超过 63 字节：含空格标签与总长超 253 字节的域名都可能编码通过，业务侧必须自行复核。
 - 排障优先读 `type(e).__name__` 与 `str(e)`；不支持的 `errors` 策略抛基类 `UnicodeError`，它没有 `.reason` 属性，直接访问会再抛 `AttributeError`。
-

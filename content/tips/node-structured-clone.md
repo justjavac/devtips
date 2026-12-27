@@ -2,7 +2,7 @@
 title: structuredClone 与 JSON 深拷贝实测：内建类型保留、原型丢失、别名拓扑与 transfer 转移
 slug: node-structured-clone
 summary: 实测 structuredClone 深拷贝的类型保留、循环引用、类原型丢失与 transfer 转移。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -268,4 +268,3 @@ cloned_getter_becomes_data_prop=true
 - 虽然现代 Node（17+ 全量提供）和主流现代浏览器均内置全局 `structuredClone`，极老的浏览器或旧版 Node 环境仍需 polyfill；跨 Worker 传递消息时本身底层走的就是同一套结构化克隆算法
 - `Map` 和 `Set` 内部如果是复杂对象键（例如 Map 的键本身是一个对象引用），拷贝后 Map 的键也会变成克隆后的新对象键，不能用「原对象引用」去 `clonedMap.get(原键对象)` 查找（会返回 undefined），应按业务键值查找或遍历比对
 - 循环引用和深层嵌套结构在 `structuredClone` 中递归处理，超深嵌套对象（数万层纯链式对象）仍可能因调用栈深度报错，扁平化或迭代式序列化更稳
-

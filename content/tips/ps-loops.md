@@ -2,7 +2,7 @@
 title: PowerShell 循环避坑实测：ForEach-Object 里 continue/break 真相、集合删除与并行作用域
 slug: ps-loops
 summary: 实测 PS 循环：ForEach-Object 中 continue/break 真相与并行作用域。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -341,4 +341,3 @@ outer_psitem_restored_after_inner_pipeline=1:110,120;2:110,120;3:110,120
 - `-Parallel` 每次迭代创建独立运行空间上下文有固定开销，元素很少或任务本身是毫秒级简单运算时并行可能比串行更慢；建议只对耗时 IO 或重 CPU 批处理开启。
 - `return` 在普通脚本顶层（非函数、非脚本块调用内部）和在 `ForEach-Object` 脚本块里的退出层级不同：本文验证的是 `ForEach-Object { ... return }` 场景下仅退出当次脚本块。
 - 集合遍历报错 `InvalidOperationException` 针对 `ArrayList` 等带版本号枚举器的可变集合；固定长度数组 `@(1,2,3)` 在 `foreach` 中重新赋值元素不抛该异常，但语义和集合删除不同。
-

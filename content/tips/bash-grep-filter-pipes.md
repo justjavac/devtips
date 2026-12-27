@@ -1,15 +1,20 @@
 ---
-title: 'grep 日志过滤四件套：-n 行号、-v 反选、-E 多模式与 -c 计数'
+title: grep 日志过滤四件套：-n 行号、-v 反选、-E 多模式与 -c 计数
 slug: bash-grep-filter-pipes
-summary: 'grep 常用参数 -n/-v/-E/-c 组合过滤日志，几行命令快速定位错误与统计次数。'
-category: terminal-shell
-tools: ['wsl']
-toolVersion: 'GNU grep (WSL2 Ubuntu bash 5.2)'
+summary: grep 常用参数 -n/-v/-E/-c 组合过滤日志，几行命令快速定位错误与统计次数。
+category: bash-shell
+tools:
+- wsl
+toolVersion: GNU grep (WSL2 Ubuntu bash 5.2)
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
 updatedAt: 2026-12-23
-tags: ['wsl', 'bash', 'cli']
+tags:
+- wsl
+- bash
+- cli
 ---
+
 在服务器或 WSL 里排查问题，九成时间都在翻日志。一个几百 MB 甚至几 GB 的日志文件直接 `cat` 或者拉到底部看既慢又找不到重点，而掌握 `grep` 最常用的四个参数组合，几秒钟就能把 ERROR 行连同时间行号精准捞出来。
 
 ## 本机实测：一段模拟应用日志的四种筛法

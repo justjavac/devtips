@@ -2,7 +2,7 @@
 title: Node.js perf_hooks 性能测量实测：mark/measure 边界、负 duration、detail 不继承与 PerformanceObserver
 slug: node-perf-hooks-measure
 summary: 实测 perf_hooks 打点计时、DOMException 错误与事件循环延迟统计。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -367,4 +367,3 @@ performance_eventLoopUtilization_returns_idle_active_nonnegative_and_utilization
 - `performance.mark`/`measure` 的同名条目会在时间线上累积多份（同名 mark 多次调用 `getEntriesByName` 会返回多条而不是覆盖成一条）；并发请求里如果用固定名字打 mark 再去查「最后一个」，容易串号——高并发追踪单个请求时建议用 `AsyncLocalStorage` 或在名称里加请求唯一后缀并在消费后及时清理。
 - `monitorEventLoopDelay` 的 `percentile`/`mean`/`min`/`max` 单位都是纳秒，写监控看板时若误当毫秒展示会放大一百万倍；同理分辨率 `resolution` 参数单位才是毫秒，两者单位不同不要混淆。
 - `PerformanceObserver` 回调是异步微任务/任务调度的，脚本同步末尾立刻检查数组可能还没收到刚打点的回调；结束时先等回调到达再 `observer.disconnect()`（本机脚本用 Promise 等齐目标条目后才结束，避免了漏收竞态）。
-

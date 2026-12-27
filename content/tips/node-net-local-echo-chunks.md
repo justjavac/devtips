@@ -2,7 +2,7 @@
 title: Node net 模块本地 TCP 实测：粘包半包分帧解析、多字节汉字跨片解码、isIP 返回值与 ECONNREFUSED 关闭时序
 slug: node-net-local-echo-chunks
 summary: 实测 net 模块 TCP 字节流分帧、UTF-8 跨写解码、isIP 字面检测与连接关闭事件顺序。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -401,4 +401,3 @@ net_server_and_client_sockets_closed_cleanly_no_active_handles_from_test_bool=tr
 - 自定义二进制协议必须防范伪造的超大长度头（恶意客户端发一个 4GB 长度头诱导服务端预分配 `Buffer.alloc(len)` 会直接 OOM 崩溃）——解析循环里在分配内存或等待凑齐前务必先校验长度字段不超过业务允许的最大帧大小（参考核心代码 `MAX_FRAME_BYTES` 检查，超限直接断开连接）。
 - 本机测试全部绑定在 `127.0.0.1` 回环地址上（只有本机进程能连，安全且无需防火墙放行）；若把服务监听改为 `'0.0.0.0'` 对外暴露到局域网/公网，必须评估网络可达性、身份认证与加密需求（原始 `net` TCP 是明文传输，敏感数据请使用 `node:tls` 加密）。
 - 在 Promise 化的 socket 交互中避免「一次操作结束就移除所有监听器（`removeAllListeners`）」把 `'error'` 监听也摘掉导致后续异步 socket 错误崩溃进程；保留常驻 `'error'` 兜底监听，完成一次请求只移除对应的 `'data'` 处理器或使用命名/包装状态机管理。
-

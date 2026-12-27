@@ -1,15 +1,20 @@
 ---
-title: 'Node.js node:crypto 校验 Webhook 签名：HMAC-SHA256 与防时序攻击比较'
+title: Node.js node:crypto 校验 Webhook 签名：HMAC-SHA256 与防时序攻击比较
 slug: node-crypto-hmac
-summary: '用 node:crypto 的 HMAC-SHA256 与 timingSafeEqual 校验 Webhook 签名。'
-category: dev-basics
-tools: ['nodejs']
-toolVersion: 'Node.js v26.13.1'
+summary: 用 node:crypto 的 HMAC-SHA256 与 timingSafeEqual 校验 Webhook 签名。
+category: nodejs-dev
+tools:
+- nodejs
+toolVersion: Node.js v26.13.1
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
 updatedAt: 2026-12-23
-tags: ['nodejs', 'security', 'http']
+tags:
+- nodejs
+- security
+- http
 ---
+
 接 GitHub Webhook、支付回调或第三方开放平台回调时，官方文档都会要求你「验证请求的 `X-Hub-Signature-256`（或类似签名头）是否匹配」。很多人嫌麻烦直接用普通字符串相等 `===` 比较，或者用 MD5 哈希一把梭——既不安全也容易被绕过。
 
 正确的做法是使用 Node 内置的 `node:crypto` 模块：**用 HMAC-SHA256 带密钥哈希消息认证码生成签名，再用 `crypto.timingSafeEqual()` 做恒定时间比对**。无需安装任何第三方包。

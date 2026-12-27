@@ -3,7 +3,7 @@ title: PowerShell .NET Encoding 编解码实测：GetPreamble 与 GetBytes 的 B
   问号替换与严格 UTF8
 slug: ps-dotnet-encoding-getbytes-codepage
 summary: 实测 .NET Encoding 字节编解码、BOM 前导码、GBK 字节与替换回退规则。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -285,4 +285,3 @@ GBK_4byte_sequence_GetCharCount_2_and_input_string_Length_2_bool=true
 - ASCII 的 `GetBytes`/`GetString` 默认把非 ASCII 字符/字节静默替换为 `'?'`（码/字节值 `63`）**不报错、不可逆**：含非 ASCII 文本绝不用 ASCII 编码，协议强校验 ASCII 请先主动检查码点 `<= 127`。
 - `Encoding.Default` 在 .NET Framework 是系统 ANSI 代码页（本机中文 Windows 实测为 936，英文 Windows 常为 1252）——不要用它做跨机器确定的字节编码；GBK 显式写 `GetEncoding(936)`（PS 5.1 .NET Framework 原生支持，PS 7 需另注册 CodePages 提供程序）。
 - 默认非严格 UTF-8 解码器遇到坏字节静默换 U+FFFD 不报错；验证 UTF-8 合法性用 `UTF8Encoding($false, $true)` 严格模式（截断序列也拒绝），但网络任意分片流请改用 `GetDecoder()` 有状态解码避免半包误抛。
-

@@ -2,7 +2,7 @@
 title: Path.walk 实测：路径对象遍历、原地 dirnames 剪枝、bottom-up 顺序与静默吞掉根目录错误的坑
 slug: python-pathlib-path-walk-pruning
 summary: 实测 Path.walk 产出结构、原地剪枝语义、bottom-up 顺序与 on_error 行为。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -423,4 +423,3 @@ partially_consumed_walk_generator_closed_then_fresh_walk_unaffected_bool=true
 - 遍历过程中如果其他进程正在删除或重命名目录，已取出的 `dirnames`/`filenames` 列表不会自动同步删除项；处理并发变动文件系统时，对具体文件的读写仍要捕获 `OSError`（如 `FileNotFoundError`）。
 - Windows 下目录联接（junction）与符号链接（symlink）行为依赖 `follow_symlinks` 参数和底层 `os.scandir` 判定；本文测试未创建符号链接，涉及跨目录链接成环风险的生产目录树请显式测试链接场景并设置合理的访问深度或已访问目录集合防环。
 - 不要在一个共享的生成器对象 `g = root.walk()` 上让多个线程同时调 `next(g)`（生成器本身非线程安全，并发 `next` 会抛 `ValueError: generator already executing`）；多线程消费请改成主线程产出任务投递到队列。
-

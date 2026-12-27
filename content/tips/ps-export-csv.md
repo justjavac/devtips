@@ -2,7 +2,7 @@
 title: PowerShell Export-Csv 导出中文不变成问号：BOM、#TYPE 与 5.1/7.x 差异实测
 slug: ps-export-csv
 summary: 导出 CSV 中文变问号与多余类型行：5.1 与 7.x 编码、BOM 差异与参数组合实测。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 与 7.7.1
@@ -205,4 +205,3 @@ ALL_ASSERTIONS_PASSED
 - 含敏感信息的查询结果（如完整进程路径、用户目录）导出分享前注意脱敏
 - `Export-Csv` 默认会覆盖同名文件且不加提示；写重要文件前先确认路径，必要时先导出到临时文件再原子替换
 - `-Delimiter` 默认是逗号；个别欧洲区域系统 Excel 期望分号，可显式传 `-Delimiter ';'` 而不要依赖 `-UseCulture` 猜区域设置
-

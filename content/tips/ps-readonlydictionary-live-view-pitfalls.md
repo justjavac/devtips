@@ -2,7 +2,7 @@
 title: PowerShell ReadOnlyDictionary 实测：实时视图特性、`MethodException` 陷阱与遍历差异
 slug: ps-readonlydictionary-live-view-pitfalls
 summary: 实测 ReadOnlyDictionary 实时视图、MethodException 与遍历差异。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -516,4 +516,3 @@ multiple_wrappers_over_same_backing_all_reflect_live_updates_bool=true
 - 在 Windows PowerShell 5.1 中该包装器的写方法抛 `MethodException` 是因为 PowerShell 方法适配器不绑定非公共显式接口实现；不同 PowerShell 大版本（如 PowerShell 7 基于新版 .NET）的方法适配行为可能不同，跨版本脚本做「写应失败」断言时不要写死单一异常类型名。
 - 泛型类型参数里的值类型如果是可变引用类型（例如 `Dictionary[string, ArrayList]` 或值是 `PSCustomObject`），只读包装器不会深拷贝也不会把值本身变只读——调用方依然可以通过 `$ro["k"].Add(...)` 修改值对象内部的内容。
 - 在 PowerShell 5.1 的 `try/catch` 中通过 `MethodInfo.Invoke` 调用抛错方法时，实测 `$_` 异常记录里的 `$_.Exception` 类型为 `MethodInvocationException`，真正的 `System.NotSupportedException` 位于它的 `.InnerException` 上（沿 `.InnerException` 链逐层读取类型最稳妥）；业务代码里一般没必要用反射去调写方法自找异常，本节仅用于理解 PS 报错与 .NET 契约的差异。
-

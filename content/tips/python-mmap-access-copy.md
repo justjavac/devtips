@@ -2,7 +2,7 @@
 title: Python mmap 内存映射实测：ACCESS_READ/WRITE/COPY 区别、切片写入、游标偏移、页对齐与 Windows 文件锁
 slug: python-mmap-access-copy
 summary: 实测内存映射读写模式、持久化刷新与文件锁规则。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -399,4 +399,3 @@ Windows 文件锁实测是最有平台价值的一行：`windows_unlink_file_whi
 - `offset` 参数必须是 `mmap.ALLOCATIONGRANULARITY` 的整数倍（Windows 上通常远大于普通页大小 4KB，常见为 64KB，具体以常量值为准，不要硬编码 4096）。
 - Windows 下只要 mmap 没关闭，源文件就被锁住无法删除或原子替换；跨平台脚本务必在删除/重命名前关闭所有 mmap 实例。
 - `find` 返回相对映射窗口起点的偏移且不改变 `tell()` 游标；若映射时用了非零 `offset` 或之前调用过 `read`/`seek`，要区分「窗口内下标」与「全文件绝对偏移」。
-

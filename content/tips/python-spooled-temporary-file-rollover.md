@@ -2,7 +2,7 @@
 title: Python SpooledTemporaryFile 滚动缓冲实测：小数据留内存超阈值自动落盘、max_size=0 陷阱与 fileno 副作用
 slug: python-spooled-temporary-file-rollover
 summary: 实测 SpooledTemporaryFile 内存/磁盘滚动阈值、关闭清理与 fileno 副作用。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -395,4 +395,3 @@ repeated_fileno_stable_descriptor_and_fstat_matches_flushed_size_bool=true
 - `_rolled` 属于 CPython 内部属性（本文测试用它精确观测状态），跨 Python 实现或未来版本不应依赖；业务代码用标准文件接口读写即可。
 - 调用 `fileno()` 会强制滚动落盘；如果下游库只要 Python 文件流接口就不要主动调用 `fileno()`，以免小文件白白触发磁盘 I/O。
 - 自动清理只在文件对象关闭（`close()` 或退出 `with`）时发生；不要用 `with` 包住创建过程后把已关闭对象返回给外层使用，跨函数传递时应传递「打开并管理生命周期的上下文」而非裸文件句柄。
-

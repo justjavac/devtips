@@ -2,7 +2,7 @@
 title: Node.js 内置 glob 实测：path.matchesGlob 大小写/点文件规则与 fs.globSync exclude、Dirent 属性真相
 slug: node-path-matchesglob-fs-glob
 summary: 实测 Node matchesGlob 匹配规则与 fs.glob 选项边界。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -376,4 +376,3 @@ globSync_without_cwd_relative_pattern_Dirent_parentPath_is_pattern_relative_dir_
 - 在脚本里对 `path.matchesGlob` 传入从外部用户输入的模式字符串时注意 ReDoS 或极端回溯开销（虽然内置匹配器已做过工程优化，但不可信超长复杂 extglob 模式仍需谨慎），尽量限制模式长度。
 - `fs.globSync` 在超大目录树下同步遍历会阻塞 Node 事件循环——服务器请求处理路径里请改用异步 `fs.promises.glob` 迭代并加合理 `exclude` 限制范围。
 - 本文所有结论基于 Windows 上的 Node.js v26.13.1 实测；Node 22 早期版本的 `fs.glob` 曾处于实验阶段、部分属性（如 `parentPath` 与 `path` 的命名）在演进中发生过调整，跨 Node 版本部署时建议做目标版本小探针验证。
-

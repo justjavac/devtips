@@ -1,14 +1,17 @@
 ---
-title: 'SSH config 别名配置与 ssh -G 干跑验证配置是否生效'
+title: SSH config 别名配置与 ssh -G 干跑验证配置是否生效
 slug: ssh-config
-summary: '写好 ~/.ssh/config 主机别名后，用 ssh -G 不连接服务器就能检查最终生效的 SSH 参数。'
+summary: 写好 ~/.ssh/config 主机别名后，用 ssh -G 不连接服务器就能检查最终生效的 SSH 参数。
 category: network-security
-tools: []
-toolVersion: 'OpenSSH_for_Windows 9.5p2 (ssh -G)'
+tools:
+- openssh
+toolVersion: OpenSSH_for_Windows 9.5p2 (ssh -G)
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['ssh', 'security']
+tags:
+- ssh
+- security
 ---
 
 服务器一多，SSH 登录命令就成了 `ssh -i ~/.ssh/keys/prod_key -p 2222 opsuser@203.0.113.45` 这么一长串，还经常记不住端口。写进 `~/.ssh/config` 文件给服务器起个短别名后，敲 `ssh myserver` 就能直接连。但配完怎么知道「这个别名到底读到了哪个端口、哪把私钥」，而不用真连上去试错？用 **`ssh -G`** 干跑（dry-run）模式，只打印最终解析出的配置，**完全不发起任何网络连接**。

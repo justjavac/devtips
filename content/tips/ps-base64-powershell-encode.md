@@ -3,7 +3,7 @@ title: PowerShell Base64 与 -EncodedCommand 实测：必须 UTF-16LE、MethodIn
   与编码识别
 slug: ps-base64-powershell-encode
 summary: 实测 -EncodedCommand 必须 UTF-16LE、Base64 空白容错与异常包装。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -329,4 +329,3 @@ PowerShell 7 下规则完全一致：`pwsh -EncodedCommand` 接收 UTF-16LE 字�
 - 标准 Base64 使用 `+` 和 `/` 及尾部 `=`：如果把标准 Base64 直接拼进 URL 查询参数而不做 URL 编码，加号可能被解析成空格导致 `FromBase64String` 失败——URL 传输场景要么 URL-encode，要么改用本文 adv 的 Base64URL 编码。
 - PowerShell 的 `[Text.Encoding]::Unicode` 指的是小端序 UTF-16LE（不是大端 UTF-16BE，BE 在 .NET 里叫 `BigEndianUnicode`）——跨语言（如 Python 对应 `'utf-16-le'`、Node 对应 `'utf16le'`）生成 PowerShell `-EncodedCommand` 参数时也必须选 LE 小端编码。
 - 不要把 Base64 当加密手段使用：Base64 是公开可逆的编码，任何人拿到字符串都能一键解出明文脚本内容，严禁把明文密码、API Key 写进 `-EncodedCommand` 脚本内容里防止泄露。
-

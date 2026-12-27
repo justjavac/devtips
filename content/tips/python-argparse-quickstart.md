@@ -2,7 +2,7 @@
 title: Python argparse 实战：子命令、互斥参数与自定义类型校验
 slug: python-argparse-quickstart
 summary: 用标准库 argparse 写带类型校验与互斥约束的 CLI，非法输入在进业务前以退出码 2 拦截。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -204,4 +204,3 @@ ALL_ASSERTIONS_PASSED
 - 正反布尔开关：Python 3.9+ 可用 `action=argparse.BooleanOptionalAction` 自动生成 `--feature` 与 `--no-feature` 两种写法，比手写两个互斥开关干净。
 - Help 文档美化：用 `formatter_class=argparse.RawDescriptionHelpFormatter` 可以让 help 文本里的多行示例格式不被合并成一行，方便写详细使用示例。
 - 何时换第三方库：项目参数层级极深、希望靠 Python 类型注解自动生成 CLI 时可选 Typer；不想装任何依赖的标准场景 argparse 功能已经足够强大。
-

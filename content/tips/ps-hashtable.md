@@ -1,14 +1,16 @@
 ---
-title: 'PowerShell 哈希表：点语法访问键与遍历顺序的坑'
+title: PowerShell 哈希表：点语法访问键与遍历顺序的坑
 slug: ps-hashtable
-summary: 'PowerShell 哈希表默认无序，取值用 .key 或 [key]，遍历想固定顺序先 Sort。'
-category: terminal-shell
-tools: ['powershell']
-toolVersion: 'PowerShell 5.1 / 7.7.1'
+summary: PowerShell 哈希表默认无序，取值用 .key 或 [key]，遍历想固定顺序先 Sort。
+category: powershell-automation
+tools:
+- powershell
+toolVersion: PowerShell 5.1 / 7.7.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['powershell']
+tags:
+- powershell
 ---
 
 哈希表（`@{ ... }`）是 PowerShell 里配置参数、组装 JSON、按名称查值的利器。但刚上手时有两个反直觉的地方：**它不是按键插入顺序输出的**，而且点语法和键索引在少数情况下表现不同。

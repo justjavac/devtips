@@ -2,7 +2,7 @@
 title: Node.js util.types 类型检测实测：跨 realm 内建对象识别、isProxy/isPromise 内部槽位检测与装箱原始值区分
 slug: node-util-types-realm-safe-checks
 summary: 实测 util.types 跨 realm 类型识别、Proxy/原生 Promise 检测与装箱值区分。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -313,4 +313,3 @@ isAnyArrayBuffer_true_for_Node_Buffer_underlying_ArrayBuffer_bool=true
 - `isPromise` 只认原生 Promise，不兼容第三方 Promise 库或手写 thenable；要兼容一切 awaitable 仍需检查 `typeof x.then === 'function'`（注意 getter 副作用）。
 - 被 `new Proxy` 包住的内建对象本身变成 JSProxy 外壳，`isProxy` 为 true 但 `isTypedArray`/`isDate` 等通常查不到内层槽位而返回 false；装箱原始值谓词只认 `new Number`/`Object(1n)` 等对象不认原始标量。
 - `isUint8Array` 不认 `Uint8ClampedArray`；`isTypedArray` 不认 `DataView`（用 `isArrayBufferView` 同时覆盖两者）；Node `Buffer` 是真正的 `Uint8Array` 子类，`isTypedArray` 与 `isUint8Array` 对 Buffer 均为 true。
-

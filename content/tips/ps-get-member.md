@@ -2,7 +2,7 @@
 title: Get-Member 与 PSObject 元编程实测：数组成员枚举差异、StrictMode 属性探测与脚本方法
 slug: ps-get-member
 summary: 实测 Get-Member 数组差异、成员类型筛选与 PSObject 安全属性探测。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -231,4 +231,3 @@ mixed_pipeline_unique_typename_count=3 types=System.Int32;System.Management.Auto
 - 通过 `Add-Member` 添加的 `ScriptProperty` / `ScriptMethod` 只存在于**当前这个对象实例**的 PSObject 包装层上（实例级扩展），不会影响该类型的其它实例；想让某类型所有实例都自动拥有某成员，可在 `Types.ps1xml` 类型扩展文件中声明或封装构造辅助函数
 - `ScriptProperty` 的脚本块默认只有 Getter（读取时执行）；如需支持 `$obj.Prop = value` 赋值，要在 `Add-Member -MemberType ScriptProperty -Value {getter}` 基础上额外用 `-SecondValue { param($v) ... }` 传 setter 脚本块
 - `Get-Member` 对大型列表管道输入若只想看单个成员信息会被海量重复行刷屏；生产代码里写 `Get-Member -InputObject $sampleObj`（只取单个代表对象）或使用 `$sampleObj.PSObject.Properties` 直接取属性集合效率更高、输出更干净
-

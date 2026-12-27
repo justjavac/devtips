@@ -2,7 +2,7 @@
 title: PowerShell Get-Date 与格式化解析实测：大小写占位符、d 标准格式与 Unix 时间戳差异
 slug: ps-get-date
 summary: 实测 Get-Date 格式符大小写、单字母 d 格式与 Unix 时间戳差异。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -226,4 +226,3 @@ PS 7.7 的 `Get-Date` 已经内置了 `-UnixTimeSeconds` 参数（`ps7_getdate_h
 - 用 `Get-Date` 不带 `-Date` 参数取当前时刻会在多次调用间跨过秒边界：如果你要计算一组文件「相对同一基准时间」的差值，先在脚本开头把基准存进 `$now = Get-Date` 复用同一个变量，不要在每个循环迭代里重新调 `Get-Date`
 - Windows 文件系统与 NTFS 时间戳精度高，但 `Get-ChildItem` 的 `LastWriteTime` 受文件系统与复制工具影响（`robocopy` 或解压工具可能保留原修改时间），做「最近修改文件」筛选先明确是按 `LastWriteTime` 还是创建时间 `CreationTime`
 - 夏令时（DST）地区（如欧美服务器）在春秋切换日存在不存在的当地小时或重复一小时；服务器部署若涉及跨时区定时调度，建议内部统一存 UTC（`[DateTimeOffset]::UtcNow`）只在展示层转本地时区
-

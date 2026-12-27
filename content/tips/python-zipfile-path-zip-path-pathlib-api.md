@@ -2,7 +2,7 @@
 title: Python zipfile.Path 内存压缩包路径接口：at 尾斜杠、root 属性异常与关闭后行为实测
 slug: python-zipfile-path-zip-path-pathlib-api
 summary: 实测 zipfile.Path 的 at 尾斜杠、is_dir 语义与关闭后行为。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -882,4 +882,3 @@ eq_hash_parent_and_remaining_method_signatures=true
 - 把 `ZipPath` 传给只接受 `pathlib.Path` 或 `os.PathLike` 的第三方函数时要格外小心：它没有实现 `__fspath__`，直接 `os.fspath(q)` 会抛 `TypeError`；需要落到真实临时文件处理时，请显式调用 `q.read_bytes()` 写入你自己用 `tempfile` 管理的磁盘路径，而不是试图把 `ZipPath` 转成字符串路径。
 - 用 `zipfile.Path` 遍历中文文件名或带非 ASCII 字符的文件名时，`.name`、`.at` 都是 Unicode 字符串可以正常匹配，但日志里若打印 `str(q)` 或 `.filename` 在内存包下会直接抛 `TypeError`；建议统一把 `(q.at, q.exists())` 作为日志与序列化结构，既干净又不依赖 `ZipFile.filename` 是否存在。
 - `pathlib` 版本差异要留意：Python 3.13 的 `pathlib` 新增了 `full_match` 等方法，但 `zipfile.Path` 只同步了自己内部的接口子集（`match` 仍是旧式右侧锚定语义，`.rglob` 仍是简单拼 `**/` 前缀），升级 Python 小版本后如果遇到 `glob` 或 `match` 边界行为变化，请像本文一样写针对性用例固定行为而不要照搬 `pathlib` 文档预期。
-

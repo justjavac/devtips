@@ -2,7 +2,7 @@
 title: PowerShell 断点 Action 实测：三类非交互探针与启停管理
 slug: ps-set-psbreakpoint-action-line-variable-command
 summary: 断点带 Action 才能非交互自动跑，行断点读旧值、写断点读新值，命令断点加 Script 按调用方过滤。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -574,4 +574,3 @@ relative_script_path_resolved_and_hits=true
 - 本篇行断点前值与变量写断点新值的读取结果基于 Windows PowerShell 5.1 实测；跨版本或跨主机使用时建议先在小样例上核对变量写入断点读到的是赋值前还是赋值后值。
 - 变量写断点按值类型变化还是按写操作触发取决于运行时调试器实现，本篇测试的都是普通整数局部变量；对复杂引用类型或属性 setter 赋值场景不要直接套用次数比例。
 - Action 脚本块里如果自己也抛未捕获异常，可能打断调试流程或把错误带回调试宿主；探针代码应尽量只做无副作用的字符串追加并对异常做保护，且日志容器放脚本级作用域避免作用域找不到。
-

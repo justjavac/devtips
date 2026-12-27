@@ -2,7 +2,7 @@
 title: Python struct 二进制打包解包实测：大小端、原生对齐填充、`4s` 截断补零、`p` 串与 buffer 偏移原地读写
 slug: python-struct-pack-unpack
 summary: 实测 struct 字节序、对齐填充规则、定长字符串截断补零及偏移读写不污染缓冲区。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -377,4 +377,3 @@ Pascal 字符串 `'p'` 的精确字节账本（两个 false 里的真相）：
 - 64 位整型与浮点格式符（`q`/`Q`/`f`/`d`）在 Python `struct` 标准尺寸下固定为 8、8、4、8 字节；而格式 `'l'`/`'L'`（C `long`）在 `'@'` 原生模式下随平台 C `long` 宽度变化（Windows LLP64 下 C long 是 4 字节，Linux LP64 下是 8 字节）——跨平台协议**不要用 `'l'`/`'L'` 原生格式**，统一用宽度明确的 `'i'`/`'I'`（固定 4 字节）或 `'q'`/`'Q'`（固定 8 字节）配合显式 `'<'`/`'>'` 前缀最稳。
 - 对齐与 `'x'` 混用细节：一旦在 `'@'` 原生格式串里手写了 `'x'`，显式 `'x'` 字节自身也会影响后续字段偏移的对齐位置（因为 `'x'` 也占偏移位置）——在原生 C struct 映射里用 `'x'` 手工模拟编译器隐式 padding 容易算重或算漏，更推荐直接 `ctypes.Structure` 映射 C 结构体处理复杂本机 C 内存布局，`struct` 专注显式 `<`/`>` 紧凑二进制协议。
 - `struct.pack` 每次调用都会分配返回一个新的不可变 `bytes` 对象；高频逐字段打包（如每秒几十万次小包）时尽量减少单字段多次 `pack` 再 `b1 + b2 + b3` 拼接（每次 `+` 都复制全部字节），改用预编译 `Struct.pack` 一次打包或预分配 `bytearray` 后多次 `pack_into` 最后一次性 `bytes(buf)` 发出更高效。
-

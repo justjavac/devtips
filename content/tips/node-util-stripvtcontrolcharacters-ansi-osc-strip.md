@@ -2,7 +2,7 @@
 title: Node util.stripVTControlCharacters 剥除 ANSI 与 OSC 序列：BEL/ST 终止与残余边界实测
 slug: node-util-stripvtcontrolcharacters-ansi-osc-strip
 summary: 实测 stripVTControlCharacters 剥除 ANSI 序列边界。
-category: terminal-shell
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -485,4 +485,3 @@ carriage_return_progress_lines_ansi_removed_but_terminal_redraw_not_emulated_and
 - 输入类型必须显式是原始字符串（typeof s === 'string'）：传 `String` 包装对象、Buffer、数字或 `null` 都会同步抛 `ERR_INVALID_ARG_TYPE` 的 `TypeError` 而不是自动转换。从子进程 stdout 或网络流收集到的是 Buffer 块时，先按正确编码拼成字符串再调用本函数。
 - 不要用先彩色 `util.inspect` 再剥色的方式去替代直接传 `colors: false` 做逐字符比对——普通选项下两者相等，但 `showHidden: true` 等选项会因颜色序列计入宽度预算而产生不同的换行缩进。需要纯文本时直接指定 `colors: false`。
 - 本函数只剥除控制序列而不模拟终端状态机，回车符 CR、换行符 LF 和已经被覆盖前的历史文本都会保留在结果里。本文所有行为结论与错误消息文本基于 Node.js v26.13.1（Windows）实测，升级到新的 Node 大版本后建议重跑畸形序列与错误消息断言以捕获内部正则调整。
-

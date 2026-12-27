@@ -2,7 +2,7 @@
 title: Node.js ES2025 Iterator Helpers 实测：map/filter/take 真惰性短路、无限流消费与 11 个原型方法
 slug: node-iterator-helpers-lazy
 summary: 实测 Node Iterator helpers 惰性求值、短路计数与转换方法。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -271,4 +271,3 @@ Iterator_from_wraps_iterable_with_full_helper_methods_bool=true
 - 链式 `map`/`filter` 回调里如果抛出未捕获异常，会中断当前 `.next()` 消费并向上传播——长驻流处理应在源头或单条处理函数内做好 try/catch。
 - `take(n)` 提前结束时会通过迭代器协议的 `return()` 关闭底层生成器（执行 `finally` 块）——所以涉及文件句柄/连接释放的资源清理逻辑放心写在生成器的 `try/finally` 里。
 - 如果项目还需要兼容 Node 20 或更老环境，使用前先用 `node -v` 确认运行时版本——本机结果基于 Node.js v26.13.1 实测。
-

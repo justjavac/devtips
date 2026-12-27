@@ -2,7 +2,7 @@
 title: Python dataclass 深坑实测：浅冻结 frozen、可变默认值、hash 生成规则与继承字段顺序
 slug: python-dataclass-gotchas
 summary: 实测 dataclass 可变默认值报错、frozen 浅冻结内部 list 可改。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10（标准库 dataclasses）
@@ -473,4 +473,3 @@ field_metadata_exposes_kw_only_attribute_true=true
 - `replace(obj, ...)` 等价于调用类构造器新建实例（会执行 `__init__` 和 `__post_init__` 校验），并不会逐字段绕过校验修改 frozen 实例；替换值若不符合 `__post_init__` 业务约束同样会抛异常——这是安全特性不是缺点。
 - `slots=True` 在 Python 3.10 才引入（Python 3.9 传 `slots=True` 会报装饰器函数 `TypeError: unexpected keyword argument 'slots'`）；且 slots dataclass 不支持类继承时动态定义未声明的基类 `__dict__` 属性，多重继承组合 slots 类时需留意布局冲突。
 - `asdict()` 深拷贝若字段里包含不可 `deepcopy` 的对象（如打开的文件句柄、锁、网络 socket、数据库连接）会直接抛异常；含这类运行时句柄资源的对象不要直接 `asdict`，改用自定义投影方法挑出可序列化的纯数据字段。
-

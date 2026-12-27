@@ -3,7 +3,7 @@ title: PowerShell Write-Progress 实测：进度条不污染 stdout、PercentCom
   与流重定向
 slug: ps-progress
 summary: 实测 Write-Progress 输出流隔离、百分比范围校验、Completed 必填参数与默认偏好。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / PowerShell 7.7.1
@@ -400,4 +400,3 @@ omitting_mandatory_Activity_parameter_error_type_name=ArgumentException
 - 在高频紧凑循环里（比如每秒处理上万个元素的循环）每次迭代都调用 `Write-Progress` 会有可感知的宿主调用开销（每次都要进 .NET 方法调用与宿主 UI 更新）：建议**节流更新**，比如只在 `$i % 50 -eq 0` 或距离上次更新超过 100~200 毫秒时才刷新一次进度条，循环结束再画一次 100% 并 `-Completed` 收尾，业务吞吐几乎无损且视觉体验一样流畅。
 - 多线程环境（RunspacePool、`ForEach-Object -Parallel`）里的各个工作 runspace 调用 `Write-Progress` 时进度显示由宿主合并/排队处理（不同 runspace 的进度流会经 Remoting 序列化或转发回主 Host）：并发任务下进度条可能闪烁或互相覆盖，跨线程显示进度更稳的做法是各任务只返回进度计数，由主线程汇总后用单一 `Write-Progress` 绘制。
 - 本文验证的 `-Completed` 必须携带 `-Activity`、PercentComplete 范围 `[-1,100]`、stdout 纯净性等行为基于 Windows PowerShell 5.1.26100 与 PowerShell 7.7.1；`$ProgressPreference` 作用于当前会话/作用域，在 PowerShell 7 中它同时会影响部分原生命令的进度输出抑制（如 `Invoke-WebRequest`/`Invoke-RestMethod` 下载进度条在 PS 7 中设 `$ProgressPreference = "SilentlyContinue"` 能显著加速大文件下载——这是 PS 中关闭进度条的一个著名提速副作用，顺带实用分享！）。
-

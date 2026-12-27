@@ -2,7 +2,7 @@
 title: PowerShell RunspacePool 并发池实测：BeginInvoke 批量并发、GetAvailableRunspaces 限流与状态残留坑
 slug: ps-runspace-pool-isolation
 summary: 实测 RunspacePool 并发提交与回收、可用槽位限流、状态跨任务残留及终止/非终止错误分流。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / PowerShell 7.7.1 (.NET Runspaces API)
@@ -479,4 +479,3 @@ Write_Error_continue_goes_into_Streams_Error_and_script_continues_bool=True
 - `AddScript` 传字符串脚本时若脚本字符串里用字符串拼接直接嵌入外部用户输入（如把文件名直接拼进命令字符串），存在**脚本代码注入**风险——应当用 `.AddScript('param($p) ... $p ...').AddParameter('p', $userInput)`（参数绑定传值）把用户数据作为数据参数传入，而不是拼进代码字符串里当代码执行！本文示例全部使用 `AddParameter`/`AddArgument` 参数化传参就是这个安全原则。
 - 线程安全与锁：池内任务并发修改共享 .NET 对象时，除了并发集合（`System.Collections.Concurrent.*`）外，对普通属性复合操作（如「读取计数 +1 再写回」）仍需 `[System.Threading.Monitor]::Enter($lockObj)` / `Exit($lockObj)`（`try/finally` 确保 Exit）或 `Interlocked` 原子方法保护——单条引用赋值线程安全不等于业务逻辑多步操作线程安全。
 - 清理正在运行的池时直接 `$pool.Close()` 会尝试关闭池并可能中断正在执行的任务；如果业务需要「优雅排空」：先停止投递新任务，对已发出的所有 `IAsyncResult` 调用 `$ps.EndInvoke($h)` 等待收尾（或先取消支持 CancellationToken 的任务），最后再 `$pool.Close(); $pool.Dispose()` 并按顺序 `$ps.Dispose()`——生产服务关闭钩子按这个顺序写可以避免关闭瞬间丢任务结果。
-

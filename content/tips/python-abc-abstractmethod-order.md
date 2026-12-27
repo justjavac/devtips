@@ -2,7 +2,7 @@
 title: Python abc 抽象基类实测：abstractmethod 装饰器叠放顺序、虚子类 register 规则与默认实现调用
 slug: python-abc-abstractmethod-order
 summary: 实测 ABC 抽象方法装饰顺序、虚子类注册与 abstractmethod 生效条件。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -446,4 +446,3 @@ virtual_subclass_does_not_add_abstractmethods_to_registered_class_bool=true
 - 强制抽象约束靠 `ABCMeta` 元类：普通类只加 `@abstractmethod` 装饰器而不用 `abc.ABC` 或 `metaclass=abc.ABCMeta` 完全不拦截实例化。
 - `ABC.register` 虚子类只改 `isinstance`/`issubclass` 判定（不进 `__subclasses__`、不查方法实现、不继承方法）；只对确认符合契约的类使用。
 - Python 3.13 实例化抽象类 `TypeError` 消息格式为 `without an implementation for abstract methods ...`；测试断言避免硬绑整句文案，优先断言异常类型与缺失方法名子串。
-

@@ -2,7 +2,7 @@
 title: perf_hooks.createHistogram 实测：记录值边界校验、样本标准差口径、percentile 范围与 add/subtract 语义
 slug: node-perf-hooks-createhistogram-stats
 summary: 实测 createHistogram 整数校验、分位数边界与加减合并语义。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -379,4 +379,3 @@ percentiles_fractional_and_integer_valid_queries_work_bool=true
 - `record` 只接收非负整数：处理浮点指标（毫秒耗时、比率、字节均值等）时务必在记录前统一缩放并 `Math.round` 成整数，读取均值/分位数时再换算回原单位；直接传浮点数会抛异常中断你的监控代码，建议在业务封装层把 `record` 包进不抛错的转换函数里。
 - 超出 `highest` 的样本不计入 `.count` 与 `.max`，低于 `lowest` 的样本归入低端桶使 `.min` 反映桶下界——解读极端值和样本总数时结合业务侧独立计数器更严谨，不要把直方图桶内统计量等同于全量精确极值。
 - 在极高频率的热路径（如每微秒上万次调用）中，`record` 本身虽快但仍是原生调用开销——如果每条记录都要做浮点缩放转换和异常保护，综合开销不可忽略；对极高频场景考虑按批聚合采样再记录。
-

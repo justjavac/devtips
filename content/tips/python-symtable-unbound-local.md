@@ -2,7 +2,7 @@
 title: Python 静态查出 UnboundLocalError 隐患：symtable 作用域符号 + AST 数据流分析，不执行代码交叉验证
 slug: python-symtable-unbound-local
 summary: 用 symtable 与 AST 数据流静态查出局部变量先用后赋，并与真实运行结果交叉验证。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -918,4 +918,3 @@ lambda_default_arg_outer_eval_flagged_but_lambda_body_skipped_bool=true
 - try/except 中「try 体中途抛异常时哪些语句已执行」属于不可静态精确预知的动态行为，本文对异常分支从进入 try 前的已赋集合保守出发，这是偏安全方向的近似（宁可提示风险也不承诺必安全）。
 - 数据流交集对循环采用「循环前与循环体出口交集」保守处理，无法推断循环至少执行一次的条件（例如明确已知非空列表字面量常量），极个别恒非空循环后读取可能被保守提示风险。
 - 静态分析只跟踪当前函数词法作用域内的直接变量绑定与读取，不追踪通过函数返回值、容器元素或对象属性传递的值是否已初始化（例如 `obj.attr` 的属性未定义属于 AttributeError 范畴而非局部变量 UnboundLocalError）。
-

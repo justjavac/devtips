@@ -2,7 +2,7 @@
 title: Node inspector Session 进程内求值异常与副作用开关实测
 slug: node-inspector-session-evaluate-exception-sideeffect
 summary: CDP 求值异常走 exceptionDetails，副作用拦截须核对状态。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -598,4 +598,3 @@ adv_evaluate_sync_vs_promise_and_url_stays_undefined=true
 - 调用 `session.disconnect()` 之后再调 `session.post` 会同步抛出会话未连接错误，实测消息为 `Session is not connected`；封装复用逻辑时必须先确认连接状态有效。
 - 开启 `throwOnSideEffect` 只能拦截求值过程中可检测的副作用，并不是完整的沙箱安全边界；不要把它当成执行恶意不可信代码的安全隔离机制，跨信任边界代码仍需进程隔离。
 - 本文结论在 Node.js v26.13.1 Windows 版实测；`Profiler` 采样节点数、`timeDeltas` 与 `samples` 精确长度以及堆统计字节数会随运行状态变化，自动化测试只应断言本文给出的结构不变量。
-

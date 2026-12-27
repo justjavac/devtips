@@ -2,7 +2,7 @@
 title: PowerShell Out-File 与 > 重定向实测：5.1 三种默认编码、UTF-16 BOM 与 -Width 截断
 slug: ps-out-file
 summary: 实测 PS 5.1 重定向与 Out-File 默认 UTF-16 编码差异、BOM 字节与表格输出宽度截断。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 与 7.7.1
@@ -209,4 +209,3 @@ PS 7 的编码行为与 5.1 形成鲜明对比：`PS7_OutFile_default_hex_head` 
 - `>` 每次执行都是覆盖写文件（追加写要用 `>>`，追加同样带默认编码规则且若目标已有 UTF-16 文件再 `>>` 写入相同编码兼容，混编码文件最危险）
 - 重定向文件已存在且被其他程序独占锁定时，`Out-File` 默认报错中止；生产写重要日志建议写临时文件再原子 `Move-Item -Force` 替换
 - 导出 CSV 给 Excel 打开时，BOM 反而从「累赘」变成「必需品」——PS 5.1 `-Encoding UTF8`（带 BOM）或 PS 7 `-Encoding utf8Bom` 才能让 Excel 双击识别中文 UTF-8 CSV，具体细节参考本站 `ps-export-csv` 专篇
-

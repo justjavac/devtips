@@ -2,7 +2,7 @@
 title: sys.addaudithook 审计钩子：自定义事件与异常否决
 slug: python-audit-hook-custom-events-veto
 summary: sys.audit 支持自定义事件与异常否决，钩子常驻不可移除。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -700,4 +700,3 @@ popen_args_and_no_cross_proc_hook=true
 - open 审计事件的 args 为三元组，模式字符串槽位实测是规范化后的 r 而非 rb，首参在传整数文件描述符时也可能是 int，匹配条件要同时限定类型与路径标记。
 - 钩子抛异常只是同步异常传播，被测代码若自行捕获 except Exception 就能吞掉否决继续执行，因此它是运行时策略护栏与审计留痕手段，不是操作系统级安全沙箱。
 - 钩子不会继承到 subprocess 新建的 Python 进程；测试临时文件应由无钩子的父进程负责创建和清理，避免子进程清理时打开同名文件被自己的钩子否决导致卡死。
-

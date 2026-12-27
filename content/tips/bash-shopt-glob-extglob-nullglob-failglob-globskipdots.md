@@ -2,7 +2,7 @@
 title: Bash glob 与 shopt 组合实测：failglob 非交互中止、extglob 解析时机与 globskipdots 边界
 slug: bash-shopt-glob-extglob-nullglob-failglob-globskipdots
 summary: 实测 Bash glob 与 shopt 展开边界组合。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -738,4 +738,3 @@ nullglob_drops_only_unmatched_patterns_failglob_all_or_nothing=true
 - 本机 Bash 5.3.20（cygwin 构建）与 Git Bash 5.2.26（msys 构建）在本次全部十组测试上结果一致，但两者路径表示形式不同（如临时目录路径与 stderr 前缀中的脚本全路径）；断言报错消息时应匹配 no match 加模式子串，不要匹配整行前缀。
 - 不要把 globskipdots 关闭与 dotglob 或 failglob 随意叠加用于通配删除或移动操作：一旦点星模式把点和点点纳入展开参数，后续命令可能操作当前目录或上级目录，这是不可逆的高风险操作。
 - extglob 开启是解析期选项，函数定义本身也是复合命令：如果在函数定义体里开启 extglob 并在同函数体内写字面扩展模式，函数定义时解析就会失败；动态模式字符串可配合带 -O 参数的子进程隔离执行，避免在 eval 上叠加未转义输入。
-

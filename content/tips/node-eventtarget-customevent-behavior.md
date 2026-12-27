@@ -2,7 +2,7 @@
 title: Node EventTarget 与 CustomEvent 实测：同步派发、cancelable、监听增删语义、capture 匹配与重入错误
 slug: node-eventtarget-customevent-behavior
 summary: 实测全局 EventTarget 同步派发、阻止默认、监听增删与 capture 匹配规则。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -475,4 +475,3 @@ later_listener_sees_defaultprevented_and_once_removed_callback_can_be_readded_bo
 - `EventTarget` 本身没有 DOM 树的父子节点概念，`bubbles: true` 或 `capture: true` 在这里不会引发跨多个 `EventTarget` 之间的冒泡/捕获路径；只有浏览器里挂在真实 DOM 节点上的 `EventTarget` 才有完整事件传播路径。
 - 监听器回调里如果同步抛出未捕获异常，Node 的 `EventTarget` 会按运行时未捕获异常机制处理（可能通过 `uncaughtException` 报出并影响后续执行），不要把它当成同步函数调用里能用普通 `try { dispatchEvent } catch` 简单吞掉的异常流——错误处理应在监听器内部自行 try/catch。
 - 用 `{ signal }` 注册监听器时，同一个 `AbortController` 的 signal 可以复用于多个不同事件类型和多个不同 EventTarget；一旦 `abort()` 它们会**全部**一起被移除，所以按生命周期粒度分组建 controller（例如按组件实例、按单次请求），不要全局共用一个 controller 然后又想单独保留某几个监听。
-

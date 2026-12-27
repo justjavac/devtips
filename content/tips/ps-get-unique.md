@@ -2,7 +2,7 @@
 title: PowerShell Get-Unique 去重实测：只去相邻重复、默认区分大小写与对象去重反直觉表现
 slug: ps-get-unique
 summary: 实测 Get-Unique 只去相邻重复、大小写规则与对象去重差异。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -198,4 +198,3 @@ mixed_5_AsString_count=2 item_types=String,Double
 - `Get-Unique` 只对「相邻」有语义：如果你确实要用它（比如省掉全排序开销流式处理已部分有序的数据），确保上游数据真的按目标键排好序了，否则结果里照样会漏掉分散的重复项
 - `Sort-Object -Unique` 需要先把输入数据收集排序（非流式、O(N log N) 内存与时间复杂度）；处理无限流或只能单遍扫描的流式数据且数据局部有序时才轮到 `Get-Unique` 发挥流式优势
 - 在 PS 5.1 里想实现「不区分大小写但保留原始大小写形式且保持原先后顺序」的去重，推荐 `HashSet[string]` 配 `StringComparer.OrdinalIgnoreCase` 的方式（`Where-Object { $set.Add($_) }`）：既区分/忽略大小写可控又能保留首次出现顺序
-

@@ -2,7 +2,7 @@
 title: module.enableCompileCache 实测：编译缓存启用状态码、版本子目录与单次启用不可切换目录特性
 slug: node-module-enablecompilecache-compile-cache
 summary: 实测 enableCompileCache 返回状态码、版本子目录与重复启用语义。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -349,4 +349,3 @@ enablecompilecache_result_directory_property_string_or_undefined_shape_bool=true
 - `enableCompileCache` 默认 `readOnly` 为 false 时会向缓存目录写入文件：如果运行环境文件系统只读且未指定 `readOnly: true`，原生层会返回非成功的 `status` 或消息（不会把普通业务执行卡死，但缓存加速会失效）——只读容器环境建议显式传 `readOnly: true` 并在构建期预热好缓存。
 - 启用编译缓存加速的是代码「编译解析」阶段的 CPU 开销，不会减少模块业务初始化代码本身的执行耗时（如果模块顶层本身有大量同步 I/O 或复杂计算，编译缓存救不了这部分启动耗时——优化前先剖析启动瓶颈在哪）。
 - 在持续频繁修改源码的开发模式（watch 热重载）下，每次源码变更都会使对应缓存项失效重编，缓存收益有限且可能产生多份缓存文件——编译缓存最适合代码固定、反复冷启动的生产 CLI/守护进程重启场景，而不是频繁改代码的 watch 开发循环。
-

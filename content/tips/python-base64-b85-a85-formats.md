@@ -3,7 +3,7 @@ title: Python Base85 与 Ascii85 实测：b85 无 z 零组缩写、a85 foldspace
   Adobe 帧规则
 slug: python-base64-b85-a85-formats
 summary: 实测 b85 与 a85 的字母表、零组/空格缩写、pad 补零与解码边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -368,4 +368,3 @@ a85_default_ignorechars_exact_set_and_extending_it_with_pipe_keeps_whitespace_ig
 - 不要把 Python 的 b85 与 Z85（ZeroMQ 的 85 编码）混用：Z85 有自己的 85 字符表且严格要求数据长度为 4 的倍数，与 Python `b85encode` 字母表不同。
 - 对含空格或换行的外部 b85 字符串，务必先清洗空白并处理 `ValueError`；不要假设它和 `b64decode` 一样默认忽略非字母表字符（`b64decode` 默认忽略非字母表字符，b85 不忽略！）。
 - 如果数据长度本身有业务含义（如固定 16 字节摘要），不要用 `pad=True` 后依赖解码结果长度，保持默认 `pad=False` 才能让尾组按实际字节数精确截断解码。
-

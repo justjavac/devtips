@@ -3,7 +3,7 @@ title: PowerShell BigInteger 大整数实测：十六进制补码负数陷阱、
   与可移植替代算法
 slug: ps-biginteger-hex-twos-complement
 summary: 实测 BigInteger 补码 hex 解析、字节序、PS5.1 缺失方法与大数运算替代。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -326,4 +326,3 @@ hexnumber_style_allows_leading_trailing_whitespace_and_iseven_parity_bool=true
 - `ConvertTo-UnsignedHex` 这类辅助函数只接受非负整数（负数没有「无前导零无符号大端」唯一编码），处理有符号大数请单独传输符号标志。
 - 虽然 `BigInteger` 任意精度不溢出，但极大指数的 `Pow` 或阶乘位数呈爆炸式增长（位数约正比于指数乘对数），计算超大幂或超大阶乘前先评估内存与时间开销。
 - 跨语言对接十六进制无符号大整数（如 Java `BigInteger(signum, bytes)`、Python `int.from_bytes(b, 'big')`）时，统一约定「无符号大端字节」编码能彻底避开两端补码符号解释不一致的问题。
-

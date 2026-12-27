@@ -2,7 +2,7 @@
 title: PowerShell CultureInfo 数字与日期格式化实测：德法千分位小数点差异、fr-FR 窄空格 U+202F 与 Invariant 百分号空格
 slug: ps-cultureinfo-number-date-format
 summary: 实测 CultureInfo 对数字、日期与百分号格式化解析的区域规则差异。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -261,4 +261,3 @@ CultureInfo_Name_property_values_and_Invariant_Name_length_0_bool=true
 - 法语 `fr-FR` 千分位是 `U+202F` 窄不换行空格（字符码 `8239`）不是普通空格 `32`：手工 `.Replace(' ', '')` 清不掉它——优先把对应 `CultureInfo` 交给 .NET 解析器处理，或显式清理字符码 160/8239。
 - `'P'` 百分比格式会把数值乘 100（`P0` 保留 0 位小数）；`en-US` 输出紧贴 `%`（如 `26%`），而 `InvariantCulture` 输出在数字与 `%` 间带空格（实测 `'12.5 %'`，字符码 32）——写正则解析百分比时留意可选空白。
 - 标准短日期格式 `'d'` 在不同文化下分隔符与补零规则都不同（en-US `'11/9/2026'` vs de-DE `'09.11.2026'`）；`InvariantCulture.Name` 是空字符串（长度为 0），别用 `.Name` 非空判断 CultureInfo 有效性。
-

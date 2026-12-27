@@ -1,14 +1,17 @@
 ---
-title: 'node --check：不运行代码也能提前查出语法错误'
+title: node --check：不运行代码也能提前查出语法错误
 slug: node-check-syntax
-summary: 'node --check 只解析不执行 JS 文件，语法错误返回非零退出码，CI 预检神器。'
-category: dev-basics
-tools: ['nodejs']
-toolVersion: 'Node.js v26.13.1'
+summary: node --check 只解析不执行 JS 文件，语法错误返回非零退出码，CI 预检神器。
+category: nodejs-dev
+tools:
+- nodejs
+toolVersion: Node.js v26.13.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['nodejs', 'cli']
+tags:
+- nodejs
+- cli
 ---
 
 有些脚本文件依赖特定环境变量、数据库连接或命令行参数，直接 `node script.js` 一跑就连数据库、改文件，一旦报错就留下一堆脏数据。但如果只是想在运行前确认「这个 JS 文件语法写得对不对、括号配没配对」，用 `node --check` 可以**只做语法解析，一行用户代码都不执行**。

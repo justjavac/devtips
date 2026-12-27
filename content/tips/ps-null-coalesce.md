@@ -1,14 +1,16 @@
 ---
-title: 'PowerShell 空值合并：?? 在 PS 7 好用，5.1 里怎么写兼容代码'
+title: PowerShell 空值合并：?? 在 PS 7 好用，5.1 里怎么写兼容代码
 slug: ps-null-coalesce
-summary: 'PS 7 用 ?? 做空值兜底，兼容 PowerShell 5.1 的写法用 if 判断。'
-category: terminal-shell
-tools: ['powershell']
-toolVersion: 'PowerShell 5.1.26100 / PowerShell 7.7.1'
+summary: PS 7 用 ?? 做空值兜底，兼容 PowerShell 5.1 的写法用 if 判断。
+category: powershell-automation
+tools:
+- powershell
+toolVersion: PowerShell 5.1.26100 / PowerShell 7.7.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['powershell']
+tags:
+- powershell
 ---
 
 从环境变量或配置里读一个值，取不到时给个默认值，是脚本里最常见的需求。PowerShell 7 原生支持空值合并运算符 `??`，但 Windows 10/11 自带的 **Windows PowerShell 5.1 不支持 `??`**（会直接报解析语法错误，因为 5.1 的词法分析器不认两个连续问号）。

@@ -1,15 +1,19 @@
 ---
-title: 'Python asyncio.to_thread 并发实测：4 个延迟请求从 1091ms 降到 259ms'
+title: Python asyncio.to_thread 并发实测：4 个延迟请求从 1091ms 降到 259ms
 slug: py-asyncio-to-thread-bench
-summary: '用标准库 asyncio.to_thread 包装同步阻塞请求并发执行，实测提速约 4 倍。'
-category: dev-basics
-tools: ['python']
-toolVersion: 'Python 3.13.10 (Windows)'
+summary: 用标准库 asyncio.to_thread 包装同步阻塞请求并发执行，实测提速约 4 倍。
+category: python-dev
+tools:
+- python
+toolVersion: Python 3.13.10 (Windows)
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
 updatedAt: 2026-12-23
-tags: ['python', 'http']
+tags:
+- python
+- http
 ---
+
 很多 Python 代码原本是用同步库（比如 `urllib.request` 或老的同步 SDK）写的，一次要请求好几个互不依赖的接口，顺序写 `for` 循环一个个请求时总耗时是「所有接口延迟相加」。改成异步并发最简单的办法不是重写第三方库，而是用标准库自带的 **`asyncio.to_thread`**：它能把一个普通的同步阻塞函数包装成可以 `await` 的协程任务交给后台线程池去跑。
 
 ## 实验设计：4 个每次耗时 250ms 的本地接口

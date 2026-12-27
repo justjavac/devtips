@@ -1,14 +1,18 @@
 ---
-title: 'node -e / -p 单行处理 JSON：Windows 不用装 jq 也能查配置'
+title: node -e / -p 单行处理 JSON：Windows 不用装 jq 也能查配置
 slug: node-json-one-liner
-summary: 'node -e / node -p 配合 node:fs 读取 JSON，几行内提取字段、统计数量，跨平台通用。'
-category: dev-basics
-tools: ['nodejs']
-toolVersion: 'Node.js v26.13.1'
+summary: node -e / node -p 配合 node:fs 读取 JSON，几行内提取字段、统计数量，跨平台通用。
+category: nodejs-dev
+tools:
+- nodejs
+toolVersion: Node.js v26.13.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['nodejs', 'json', 'cli']
+tags:
+- nodejs
+- json
+- cli
 ---
 
 处理本地 JSON 配置文件、统计 `package.json` 里有多少依赖、从导出的接口数据里捞某个字段，Linux 下大家习惯用 `jq`，但 Windows 同事的机器上往往没装 `jq`。只要装了 Node.js，用 `node -e` 或 `node -p` 就能写出跨平台完全通用的单行命令。

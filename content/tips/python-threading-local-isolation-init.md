@@ -2,7 +2,7 @@
 title: threading.local 线程本地存储实测：每线程独立 __dict__、__init__ 按线程调用与类属性共享陷阱
 slug: python-threading-local-isolation-init
 summary: 实测 threading.local 线程隔离、__init__ 次数与对象池残留风险。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -466,4 +466,3 @@ del_reassign_del_cycle_final_absence_bool=true
 - 在线程池/常驻工作线程环境中，线程不会频繁退出重建，绑定在 TLS 上的大对象、缓存列表或网络连接会被该池线程长期持有不放（直到池销毁或你手动覆盖/删除）——长时间跑大流量任务时要注意每线程缓冲无限增长导致的内存占用膨胀。
 - 子类 `__init__` 在每个线程第一次触碰实例时才执行，如果 `__init__` 里有耗时或抛异常的操作，异常会在「首次访问属性的那个业务代码位置」冒出来——保持子类 `__init__` 轻量且只做纯字段初始化最安全。
 - 进程 `fork()`（在支持 fork 的平台）只会复制调用 fork 的那个线程存在，其他线程的 TLS 状态在子进程中不可继承；跨平台或预加载 fork 模型服务（如 gunicorn 预加载模式）里不要把依赖特定子线程初始化的 TLS 状态指望在 fork 前预先种好传给所有 worker。
-

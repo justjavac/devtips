@@ -3,7 +3,7 @@ title: PowerShell 5.1 Get-Content 编码与 Raw 实测：无 BOM UTF-8 乱码、
   Byte 读取
 slug: ps-get-content-encoding-raw
 summary: 实测文件读取编码默认值、原样读取与分隔符细节。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -318,4 +318,3 @@ gc_adv_lab_cleanup_removed_test_dir_bool=true
 - PS 5.1 读原始字节用 `-Encoding Byte`（BOM 也会一起读出），不要用 PS 7 才有的 `-AsByteStream`；写文件注意 `Set-Content -Encoding UTF8` 在 PS 5.1 写出的是**带 BOM 的 UTF-8**。
 - `-Raw` 保留所有换行符包括文件末尾换行；默认模式去掉换行返回行数组（只有 1 行时返回标量字符串）；用 `-Delimiter` 时分隔符会保留在每段末尾。
 - PowerShell `-eq` 会忽略字符串里的 NUL（`0x00`）字符——长度不等的两个串也可能 `-eq` 为真；严格判等请用 `.Equals($other, [StringComparison]::Ordinal)` 并核对 `.Length`。
-

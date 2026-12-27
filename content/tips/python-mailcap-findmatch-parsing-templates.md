@@ -2,7 +2,7 @@
 title: Python mailcap 条目解析与 findmatch 匹配：Python 3.13 移除现状、模板替换与 test 分支陷阱
 slug: python-mailcap-findmatch-parsing-templates
 summary: 实测 mailcap 解析、模板替换与 findmatch 陷阱。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -757,4 +757,3 @@ getcaps_reads_mailcaps_files_without_running_test_and_pathsep_rules=true
 - mailcap 的 subst 不做 shell 参数转义，也不会给带空格或特殊字符的文件名加引号；_find_unsafe 白名单只是过滤危险字符的启发式防线，不能替代 subprocess 参数列表传参或系统的路径安全处理。
 - 源码第 186 行的参数错位属于 3.12 现行实现里的真实缺陷，不要写代码依赖 test 字段中 %s、%t 或参数占位符的当前错位行为；最安全的原则是不让生产代码进入 os.system(test) 分支。
 - Deprecated 模块行为随时可能随 3.12 小版本安全补丁微调，升级解释器或跨平台（Linux 与 Windows 的 os.pathsep、HOME 环境变量差异）迁移时，应重跑本机探针核对列表顺序与路径默认值。
-

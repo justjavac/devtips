@@ -2,7 +2,7 @@
 title: PowerShell param 参数校验与非交互退出码实测：Validate 系列、参数集与 switch 坑
 slug: ps-params
 summary: 实测 Validate 系列函数体前拦截、switch 空格传布尔坑、参数集冲突及非交互绑定失败退出码 0。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -467,4 +467,3 @@ named_first_then_positional_fills_first_unbound_slot_or_positional_rule=Num=9;La
 - `[ValidatePattern]` 使用的是 .NET 正则引擎；在 `ValidateScript` 脚本块里写复杂逻辑抛出自定义异常时，外层捕获到的错误消息会被 PowerShell 包装成参数验证失败错误，原始业务原因在 `.Exception.InnerException` 里。
 - `ValueFromRemainingArguments` 会捕获以 `-` 开头的未知选项，调用方本来想传给你包装函数的未知参数也会一起被转发；透传给底层命令前建议在函数内过滤或检查明确未知开关。
 - 参数集（ParameterSetName）设计时如果一个参数不设 `ParameterSetName` 属性，它默认属于所有参数集（AllParameterSets）；必填参数尽量都指定明确所属集合，避免跨参数集组合出现意料外的必传组合。
-

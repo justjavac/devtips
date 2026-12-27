@@ -2,7 +2,7 @@
 title: WHATWG URL 与 URLSearchParams 实测：+号空格编码、默认端口省略、重复参数与 live 修改
 slug: node-url-search-params
 summary: 实测 WHATWG URL 与查询参数的加号编码、端口与多值规则。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (WHATWG URL 标准实现)
@@ -237,4 +237,3 @@ url_canParse_valid_and_invalid=true
 - `url.password` 和 `url.username` 属性读出的是 URL 编码后的字符串；如果你修改它们赋值新密码时含特殊字符（如 `@`、`:`），直接赋值 `url.password = newPwd` 会由 setter 自动做必要编码，不要先手动 `encodeURIComponent` 一遍再赋导致双重编码
 - `Object.fromEntries(searchParams)` 虽然会丢重复键，但在确定参数全是单值的配置场景依然很方便；只是建议在代码评审里约定好「查询串里哪些字段可能是多值」，统一走聚合函数更稳
 - Node 的 `URL` / `URLSearchParams` 是遵循 WHATWG 标准的全局实现（与浏览器行为一致），但跟 Node 老旧的遗留 `require('url').parse`（已废弃不推荐新代码使用）解析结果在某些边界上不同——新代码统一用全局 WHATWG `URL`
-

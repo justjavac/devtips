@@ -2,7 +2,7 @@
 title: Python filecmp 与 fileinput 实测：shallow 假阳性、stat 缓存签名、dircmp 子目录与 inplace 备份去留规则
 slug: python-filecmp-fileinput-inplace
 summary: 实测 filecmp 浅比较缓存与 fileinput 原地改写备份规则。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -377,4 +377,3 @@ fileinput_default_universal_newlines_translates_crlf_to_lf_bool=true
 - 在 Windows 上如果原文件带有只读属性或被其他程序独占打开，`fileinput` 的 `os.rename` 到备份文件步骤会抛 `PermissionError`（`OSError`）——批量处理前先检查文件可写权限和占用。
 - `filecmp` 按文本/字节二进制块比对（内部 `_do_cmp` 用二进制模式读块），换行符 CRLF 与 LF 的差异会被当成不同内容；若只想比较忽略换行差异的文本行，请自行读取文本行列表比较。
 - 符号链接场景注意：`filecmp` 用 `os.stat`（跟随符号链接），若链接目标不是普通文件也会判 `False`；`fileinput inplace=True` 通过 `os.rename` 改名原路径，若传入的是符号链接可能直接替换链接本身而非目标文件，处理软链接前建议先用 `Path.resolve()` 解析真实路径。
-

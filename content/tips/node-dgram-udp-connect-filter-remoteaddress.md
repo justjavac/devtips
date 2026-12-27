@@ -2,7 +2,7 @@
 title: Node dgram 连接态过滤与 remoteAddress 错误码辨析
 slug: node-dgram-udp-connect-filter-remoteaddress
 summary: 实测 dgram connect 后的来源过滤、remoteAddress 对象返回与同步抛错错误码。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -632,4 +632,3 @@ rinfo_has_size_key_unlike_remote_address=true
 - 同步抛出的状态错误不会触发 error 事件，因此仅写 error 事件监听无法防止进程崩溃，必须用同步 try/catch 接住并断言错误码；不要把这些错误当成 promise 拒绝去 await catch。
 - connectSync 的地址参数若提供必须是数字 IP 字符串（传 localhost 会抛参数值错误，不做 DNS 解析），未显式绑定时内部默认绑定通配本机地址；要求纯回环测试时请先用对象参数把本端绑到 127.0.0.1 再连接。
 - 关闭所有 socket 时给 close 事件挂一次性回调并清理兜底定时器，重复 close 已关套接字要用 try/catch 兜住；脚本结束前 await 所有异步回调与短延时完成，让事件循环自然退出。
-

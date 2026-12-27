@@ -2,7 +2,7 @@
 title: pdb 非交互调试：StringIO 会话与 post_mortem 实测
 slug: python-pdb-noninteractive-stringio-session
 summary: 用 StringIO 驱动 pdb.Pdb 脚本化调试，区分真假 EOF 与 post_mortem 调用层级。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -737,4 +737,3 @@ temporary_break_auto_deleted=true
 - 构造 Pdb 传入自定义 stdout 后会从内存缓冲逐行读命令，请同时加上 nosigint 为 True 与 readrc 为 False：前者不改宿主进程中断信号，后者阻止本机 pdbrc 脚本注入额外命令。
 - 任何非受控或长循环的调试会话都建议在子进程里用 subprocess.run 加 timeout 参数执行，不要直接在主流程里裸调；StringIO 内若触发死循环命令（例如反复 list 或条件断点密集命中）也会不断消耗命令串并占用内存。
 - Pdb 实例结束会话后要及时调用 clear_all_breaks 清理断点，并注意该方法清理的是全局断点表而非仅当前实例缓存；最稳妥的工程隔离方式是每次自动化调试都在独立子进程中创建并使用一个 Pdb 实例，跑完随进程退出彻底释放。
-

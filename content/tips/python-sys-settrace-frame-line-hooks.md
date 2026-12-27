@@ -2,7 +2,7 @@
 title: sys.settrace 调用与行跟踪实测：四类事件、return 参数为 None 的时机、C 函数盲区与 setprofile 分工
 slug: python-sys-settrace-frame-line-hooks
 summary: 实测 sys.settrace 四类事件参数、多行帧局部钩子开关及 setprofile 差异。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -529,4 +529,3 @@ cleanup_restores_original_trace_hook_exact_reference_bool=true
 - 异常事件 `'exception'` 不代表异常最终未被处理：同帧 `try/except` 捕获和外层帧捕获前传播都会触发；只有结合栈帧最终是正常 `'return'` 还是伴随未捕获异常退出（`arg=None` 且前驱有未消除的异常传播）才能判断最终结果。
 - 多线程程序中 `sys.settrace` 只影响调用它的当前线程（之后新建线程会继承），已经在运行的其他线程不会被追踪；如需覆盖全部线程需配合 `threading.settrace`，并注意跟踪回调内的共享列表/计数器跨线程并发写入问题。
 - 跟踪回调内部如果抛出未捕获异常，CPython 会中止该跟踪器并把它传播的异常抛进当前业务执行流——自定义回调内部务必自带异常兜底处理，确保观测代码永远不会把业务代码搞挂。
-

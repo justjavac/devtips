@@ -2,7 +2,7 @@
 title: Python enum 全家桶实测：Enum 别名、IntEnum/StrEnum 字符串化、Flag 组合与边界陷阱
 slug: python-enum-flags
 summary: 实测 Enum 别名迭代、IntEnum/StrEnum 格式化与 Flag 位运算及查找钩子。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -417,4 +417,3 @@ enum_member_hashable_as_dict_key_and_pickle_loads_returns_identical_singleton=tr
 - `StrEnum` 与 `IntEnum` 虽然方便序列化，但牺牲了普通 Enum 的类型隔离（`Status.OK == "ok"`、`Priority.LOW == 1` 都为 True），如果业务代码里有「状态字符串」和「枚举成员」分支处理混写，可能因为类型边界模糊引入隐蔽 bug——纯内部强类型状态机优先用普通 `Enum`。
 - 自定义 `Enum` 的 `__init__` 参数（如 `def __init__(self, value, label): ...` 把元组当 value 拆成多属性）会让 `.value` 变成元组 tuple 而不是单个 int，序列化成 JSON 时会变成数组 `[200, "OK"]`——只想附加属性又想保持 `.value` 干净时，考虑把元组里真正值保留在 `.value` 中或重写 `__new__` 并在 `__new__` 里设 `_value_`。
 - `Flag` 的组合值检查要留意「部分包含」陷阱：`Perm.R in user_perms` 检查的是 `R` 是否完全在 `user_perms` 中（单比特时等价于布尔判断），但检查多比特组合 `RW in user_perms` 要求**两个位同时存在**才算 True（只含 R 的用户返回 False）——这与用 `&` 非零判断「是否至少命中其中之一」语义不同，按需求选 `(user_perms & RW) == RW`（全部具备）还是 `bool(user_perms & RW)`（至少具备一个）。
-

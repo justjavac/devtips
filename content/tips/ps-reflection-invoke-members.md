@@ -3,7 +3,7 @@ title: PowerShell .NET 反射调用实测：字段与属性区别、MethodInfo/C
   精确值
 slug: ps-reflection-invoke-members
 summary: 实测 PowerShell .NET 反射字段属性区分、方法构造器调用与标志位。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -253,4 +253,3 @@ GetMethods_enumeration_contains_declared_DoubleIt_method_bool=true
 - `FieldInfo.IsLiteral` 为 `True` 的常量字段不要尝试 `SetValue` 修改——运行期修改 `const` 字面量字段会失败或行为未定义，只读使用。
 - `GetMethod` 默认只找公共方法且不含静态继承细节差异——遇到找不到的方法时先检查是否需要显式传 `BindingFlags`（例如基类静态成员或内部方法）。
 - 反射调用性能比直接方法调用慢一到两个数量级——适合插件初始化、配置绑定、低频管理任务，不要放在每秒百万次的 tight loop 里逐次 `GetMethod` + `Invoke`（可在初始化时缓存 `MethodInfo` 对象复用）。
-

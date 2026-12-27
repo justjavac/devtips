@@ -2,7 +2,7 @@
 title: singledispatch 联合类型与描述符分派机制实测
 slug: python-singledispatch-singledispatchmethod-mro-union
 summary: 联合类型注册会拆进类型表，但 dispatch 传联合类型会因弱引用抛 TypeError
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -880,4 +880,3 @@ adv_concurrent_shared_dispatcher_reads=true
 - 通过子类属性调用继承来的 `.register` 会修改基类共享的同一个 dispatcher，测试中给派生类临时加重载会污染其它测试对基类的断言，需要隔离时应在测试收尾恢复原注册表或在子类重建独立描述符。
 - classmethod 或 staticmethod 外置时类体外 register 看似可写，但调用会报不可调用，必须分别实测类与实例调用验证绑定行为。
 - singledispatch 依据第一个位置实参的 `__class__` 分派而非 `type()`，写类方法辅助函数或处理动态代理对象时不要把待分派对象放到第二参，也不要把期望按实例分派的类对象本身直接传进泛型入口。
-

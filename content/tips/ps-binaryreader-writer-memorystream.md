@@ -3,7 +3,7 @@ title: PowerShell BinaryWriter/BinaryReader 与 MemoryStream 实测：小端序�
   与缓冲区暴露
 slug: ps-binaryreader-writer-memorystream
 summary: 实测 BinaryWriter/Reader 编码格式、leaveOpen 与流缓冲区规则。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -382,4 +382,3 @@ binarywriter_and_memorystream_dispose_are_idempotent_double_dispose_no_throw_boo
 - `MemoryStream` 默认扩容策略在频繁追加写入时会按倍数重新分配内部数组（旧数组变垃圾回收对象）——预计要写入很大体积数据（如几十 MB）时建议构造器直接传预估 `capacity` 初始容量（`[MemoryStream]::new($estimatedSize)`）减少扩容拷贝。
 - 把 `MemoryStream` 数据写入文件时用 `System.IO.File]::WriteAllBytes($path, $ms.ToArray())` 即可（小中等体积最方便），大文件可直接 `$ms.WriteTo($fileStream)` 避免额外 `ToArray` 复制，但注意调用前不必手动改 Position（`WriteTo` 自动从 0 写全长）。
 - 若读的是跨平台/跨语言二进制格式，务必显式确认字节序（.NET BinaryReader/Writer 固定小端；大端网络字节序 Big-Endian 需自行用 `IPAddress.HostToNetworkOrder` 或字节反转数组处理），本篇所有小端序字节断言均以本机实测为准。
-

@@ -2,7 +2,7 @@
 title: Python codecs 增量解码与错误处理实测：跨块汉字拼合、getstate/setstate、惰性错误处理器查找与转义输出
 slug: python-codecs-incremental-errors
 summary: 实测增量解码器状态恢复、BOM 剥离与惰性错误处理异常。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -378,4 +378,3 @@ codecs_encode_decode_case_and_separator_insensitive_encoding_names_bool=true
 - 增量解码器实例是**有状态且非线程安全**的（内部保存未完成的字节缓冲）：多线程并发处理同一份流时请串行调用同一个解码器，或者每个线程各自持有独立的解码器实例，不要多线程交错调用同一个 `decode()`。
 - `utf-16` / `utf-32` 编码解码器会自动处理 BOM 并默认假定本机字节序（Python 在带 BOM 时按 BOM 字节序、无 BOM 时按平台原生字节序处理），跨平台交换 UTF-16 文本建议显式使用带 BOM 的 `'utf-16'` 或明确指定 `'utf-16le'`/`'utf-16be'`。
 - 自定义 `errors` 错误处理函数通过 `codecs.register_error(name, handler)` 注册（全局注册表）——命名用带项目前缀的唯一名字避免与第三方库冲突，handler 返回值必须是 `(替换字符串, 新处理字节位置int)` 二元组且新位置严格大于出错起始位置否则会死循环。
-

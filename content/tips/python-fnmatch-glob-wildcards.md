@@ -3,7 +3,7 @@ title: Python fnmatch 与 glob 通配符实测：Windows 大小写归一化、�
   输入差异
 slug: python-fnmatch-glob-wildcards
 summary: 实测 fnmatch 字符串通配与 glob 文件通配的大小写、隐藏文件与参数边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -365,4 +365,3 @@ glob_escape_roundtrip_legal_bracket_filename_and_star_question_string_escape_boo
 - `glob` 遍历的是文件系统真实条目；Windows 上点开头不等于资源管理器「隐藏属性」文件——`include_hidden=False` 在 `glob` 里主要过滤以 `.` 开头的名字，Windows 特殊隐藏属性文件不受 Unix 点规则约束。
 - `glob` 匹配符号链接目录时结合 `**` 递归需留意链接循环目录可能产生深层重复路径，重要脚本注意路径去重与深度控制。
 - 结果列表顺序来自目录枚举，做快照比对或签名前先排序（或使用 `sorted(...)`）并统一路径分隔符表示，避免不同文件系统枚举顺序差异。
-

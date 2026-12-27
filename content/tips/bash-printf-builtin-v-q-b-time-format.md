@@ -2,7 +2,7 @@
 title: Bash 内建 printf 高阶用法：-v 变量赋值、%q 安全转义、%b 字节规则与 %(格式)T 时间格式化
 slug: bash-printf-builtin-v-q-b-time-format
 summary: 实测 Bash printf 的 -v、%q、%b、八进制舍入与 %()T 时间格式。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -379,4 +379,3 @@ printf_v_combines_time_paren_format_into_named_var=true
 - `printf -v` 在格式串循环复用时是反复「覆盖赋值」而不是「追加」：多余参数触发第二次循环时，变量里最终只留下最后一轮格式化结果；如果目的是拼接累积多个值，请用数组或普通循环 `out+=$(...)` / `printf -v out '%s%s' "$out" "$piece"` 显式拼接。
 - `%q` 的输出格式取决于具体 Bash 版本对控制字符、不可打印字节和 locale 的判定（简单空格用反斜杠转义，含控制字符时用 `$'...'` 形式），不要对 `%q` 输出写死正则去解析「原始字符串」，只在需要 shell 复用（eval / bash -c / 写入脚本）时使用它。
 - 本篇测试统一 `export LC_ALL=C TZ=UTC` 固定小数点与时区；在未固定时区的生产脚本里 `%()T` 按本地时区格式化 epoch（不同地区机器输出字符串会不同），生成跨系统交换的 ISO 时间戳时显式指定 UTC 时区或保留 epoch 秒数值更稳妥。
-

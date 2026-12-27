@@ -3,7 +3,7 @@ title: Python cmd.Cmd 交互式命令行框架实测：parseline 分词、precmd
   死循环坑
 slug: python-cmd-interactive-shell
 summary: 实测 cmd.Cmd 分词派发、生命周期钩子与 EOF 处理。
-category: terminal-shell
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -447,4 +447,3 @@ do_EOF_command_dispatched_like_regular_do_method_with_parsed_arg_bool=true
 - `cmd` 模块在标准库中多年稳定但功能极简（无内置颜色、语法高亮、子命令级 `--flag` 解析器、异步输入）——复杂现代 CLI 可优先评估 `click`/`typer`/`argparse` 子命令（交互模式可用 `prompt_toolkit` 封装）。
 - 用 `StringIO` 做自动化测试时记得显式设 `self.use_rawinput = False`：若保持默认 `use_rawinput=True`，`cmdloop` 会走内置 `input()` 读取 `sys.stdin` 而不是读你传入的 `self.stdin`（只有 rawinput=False 分支才读 `self.stdin`）！
 - 重写 `parseline` 或 `identchars` 自定义特殊命令名时，不要破坏空行返回 `(None, None, '')` 的约定——`onecmd` 依赖该约定触发 `emptyline` 分支。
-

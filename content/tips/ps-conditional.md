@@ -2,7 +2,7 @@
 title: PowerShell 条件与短路求值实测：'false' 为真陷阱、-band 不短路与 5.1/7 运算符鸿沟
 slug: ps-conditional
 summary: 实测 PowerShell 短路求值、字符串真假转换与跨版本运算符。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -226,4 +226,3 @@ PowerShell 7 三元运算符实测第一行证明它既是语法糖又是真惰�
 - 把 `if` 语句直接赋值给变量（`$x = if (...) {...}`）时，分支内所有未被消费/未赋值的命令输出都会汇入 `$x`：若分支里调用了某工具打印了多行输出又写了返回值，`$x` 会变成数组而不是单个预期值——分支内先接收工具输出或重定向到变量，只让想返回的表达式输出
 - 检查数组或集合是否「包含满足条件元素」不要用 `if ($arr -and ...)`（非空数组整体为真），用 `if ($arr.Count -gt 0)` 或 `if (@($arr).Count -gt 0)`；对空字符串做非空判断用 `[string]::IsNullOrWhiteSpace` 比裸 `if ($s)` 更明确（裸 `if ($s)` 对 `' '` 纯空格字符串也是 True）
 - 本文布尔字符串解析推荐显式白名单（如 `-in @('true', '1', 'yes')` 配合 `-ieq` 忽略大小写）：不同外部系统（JSON bool、配置 ini、环境变量、CLI 参数）表示真假格式千差万别，在边界处一次性解析成 `$true`/`$false` 原生布尔后，内部业务逻辑里就只用原生布尔判断最干净
-

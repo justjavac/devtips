@@ -3,7 +3,7 @@ title: Python typing 运行时行为实测：get_origin 对两种 Union 返回�
   边界
 slug: python-typing-runtime-behavior
 summary: 实测 typing 类型标注在运行时的 isinstance、get_origin 与元数据规则。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -352,4 +352,3 @@ Literal_get_origin_and_get_args_preserve_literal_values_not_types_bool=true
 - `get_origin` 对 `int | str` 返回 `types.UnionType`、对 `typing.Union[int, str]` 返回 `typing.Union`——两者不相等；判断联合类型务必同时兼容两者（或判 `types.UnionType` 分支）。
 - `Callable` 的 `get_args` 是 `(参数列表list, 返回类型)` 两项（参数列表是 list 不是 tuple）；`tuple[int, ...]` 的省略号参数在 `get_args` 里是 `Ellipsis` 单例对象；`Literal` 的 `get_args` 是具体字面量值不是类型。
 - `NewType` 运行时只是恒等包装函数不创建类型实例；`Protocol` 不加 `@runtime_checkable` 不能用于 `isinstance`，加了也只浅查方法/属性存在性（不深度校验值类型）；`get_type_hints` 才会把字符串前向引用解析成类型对象。
-

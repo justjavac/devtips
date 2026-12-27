@@ -2,7 +2,7 @@
 title: Node.js crypto.pbkdf2Sync 与异步 pbkdf2：跨 Python PBKDF2 测试向量与 keylen=0 边界实测
 slug: node-crypto-pbkdf2sync-cross-python-kdf-vectors
 summary: 实测 PBKDF2 跨语言向量与异步错误通道。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -491,4 +491,3 @@ all_25_hardcoded_python_hmac_vectors_cross_implementation_equal=true
 - pbkdf2Sync 是同步 CPU 密集型运算，迭代次数高时会阻塞 Node.js 事件循环导致整个进程无法处理其他请求；网络服务派生密钥优先用异步 crypto.pbkdf2（占用 libuv 线程池）并限制并发数，避免高并发请求耗尽线程池拖垮所有异步 IO。
 - 如果在 OpenSSL FIPS 模式或特殊密码学提供商策略下运行，可用摘要算法列表会受到运行时策略限制（例如 sha1 可能被限制用于签名或派生），跨环境部署时应读取目标进程实际的 crypto.getHashes() 结果确认算法可用性。
 - 补充比对摘要时不要把两个不同长度的 Buffer 直接传给 crypto.timingSafeEqual——实测长度不一致会抛 ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH，长度一致时它才返回布尔值；普通等号比较 Buffer 永远只比较对象引用，不能用于密钥或哈希内容相等性判断。
-

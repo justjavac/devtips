@@ -2,7 +2,7 @@
 title: Node AsyncLocalStorage 上下文存储与快照捕获实测
 slug: node-async-hooks-asynclocalstorage-store-snapshot
 summary: 实测 AsyncLocalStorage 传播、enterWith、exit 与快照行为边界。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -532,4 +532,3 @@ adv_snapshot_reusable_independent_calls=true
 - enterWith 没有离开回调自动恢复语义，会顺着当前执行上下文持续生效到后续无关代码；在模块顶层或公共同步函数里使用后若忘记清理，后续任务与监听器都会读到残留 store。
 - EventEmitter 普通 .on 监听器看到的是 emit 触发时所在上下文而不是注册时上下文；若需要固定绑定注册时上下文，请在注册时用静态 snapshot 包装回调函数。
 - 本机结论基于 Node.js v26.13.1 的 AsyncLocalStorage 公开 API；不同 Node 大版本之间异步钩子与上下文传播的内部实现可能演进，升级运行时后应在 CI 重跑边界断言。
-

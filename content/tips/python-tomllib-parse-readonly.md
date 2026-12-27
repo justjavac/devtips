@@ -2,7 +2,7 @@
 title: Python tomllib 解析 TOML 实测：日期自动转对象、单引号原样保留反斜杠、只解析不导出与 64 位整数边界
 slug: python-tomllib-parse-readonly
 summary: 实测 tomllib 日期对象、字符串与整数规则、二进制流读取及 TOMLDecodeError。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -360,4 +360,3 @@ tomllib_parses_beyond_64bit_integers_into_exact_arbitrary_precision_python_ints_
 - `tomllib` 解析出的日期、时间和时间戳是 `datetime.date`、`datetime.time`、`datetime.datetime` 实例，做 JSON 导出、哈希计算或字符串拼接前请确认调用方期望的是字符串还是日期对象，避免 `.isoformat()` 漏调导致的运行时类型错误。
 - 虽然 TOML 规范约定整数为 64 位有符号范围，但 Python 3.13.10 实测 `tomllib` 允许任意大小整数（超出 64 位不报错）；对接要求严格 64 位整数的下游系统时，请在业务校验层显式检查数值上下界。
 - `tomllib.loads` 接收的是已经解码好的 `str`（默认按文本理解），从网络收到字节流时请用 `bytes.decode("utf-8")` 明确按 UTF-8 解码或直接交给二进制文件流 `tomllib.load`，不要用本地默认编码隐式转换，避免跨机器编码不一致。
-

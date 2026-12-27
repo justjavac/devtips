@@ -2,7 +2,7 @@
 title: Node process 异常与拒绝事件实测：Monitor 旁路与退出顺序
 slug: node-process-uncaught-monitor-rejectionhandled
 summary: 接管监听阻止默认致命退出，Monitor 只旁路观察；迟到 catch 配对触发 rejectionHandled。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -385,4 +385,3 @@ two_unhandled_rejections_delivered_order_and_count=true
 - 生产代码处理拒绝配对时推荐用 WeakMap 或 WeakSet 以 Promise 对象为键存关联信息，而不要像测试脚本那样直接给 Promise 赋自定义属性名；弱引用集合不会为了关联标记而额外阻止已完成 Promise 被垃圾回收。
 - 给 beforeExit 重挂异步工作必须带一次性计数守卫或明确的任务完成条件，本机脚本用计数限制只重排一次并在外层 spawnSync 配超时保险；若在 beforeExit 里无条件每次再挂定时器，事件循环永远不会自然排空。
 - 本文实测基于 Node.js v26.13.1 默认拒绝策略（子进程带 --no-warnings 避免警告混入 stderr）；若环境改过未处理拒绝启动配置，默认退出码与 stderr 需按实际配置重核。
-

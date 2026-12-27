@@ -2,9 +2,10 @@
 title: Node 内置 SQLite（node:sqlite DatabaseSync）深度实测：命名参数双开关、null 原型行、事务回滚与会话变更集同步
 slug: node-sqlite-database-sync
 summary: 实测 node:sqlite DatabaseSync 参数绑定、事务、BigInt 开关与会话同步。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
+- sqlite
 toolVersion: Node.js v26.13.1 (Windows)
 verifiedAt: '2026-10-25'
 publishedAt: '2026-10-25'
@@ -509,4 +510,3 @@ serialize_and_deserialize_copy_database_snapshot_to_new_instance_bool=true
 - 返回行对象为 null 原型对象，不支持 `row.hasOwnProperty` / `row.toString()` 等原型方法（列名本身也可能叫这些名字）；JSON 序列化、展开拷贝或 `Object.hasOwn` 均正常。
 - `createSession` 会话变更集依赖表的主键来识别行变更，同步双方必须具备兼容的表结构（列顺序与类型一致）；复杂双向冲突合并场景需要设计冲突解决策略，不是无脑双向 apply 就能解决所有并发覆盖问题。
 - `DatabaseSync` 是同步阻塞式 API：在 Node 主事件循环里执行超重型复杂查询或大批量事务会短暂阻塞事件循环；高并发 Web 服务重查询场景建议放到 Worker Thread 中运行或评估异步方案。
-

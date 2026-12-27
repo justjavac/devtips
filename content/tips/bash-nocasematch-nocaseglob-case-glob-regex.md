@@ -2,7 +2,7 @@
 title: Bash nocasematch 与 nocaseglob 作用域边界实测
 slug: bash-nocasematch-nocaseglob-case-glob-regex
 summary: nocasematch 也影响正则匹配，nocaseglob 只管路径展开且两者对字符类规则不同。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -392,4 +392,3 @@ qmark_and_bracket_trigger_folded_glob_ok=true
 - 方括号范围与 POSIX 字符类在大小写开关下表现不同：范围括号会折叠大小写，而 glob 上下文的 `[[:lower:]]` 保持字符分类；需要跨脚本版本稳定时可显式列出大小写区间。
 - 开启 `nocasematch` 后 =~ 正则匹配也会忽略大小写，涉及令牌、哈希或大小写敏感编码格式校验时务必在关闭该开关的子 shell 中执行，避免顺带放宽安全校验。
 - 隐藏文件匹配与无匹配回退由独立的选项控制：`nocaseglob` 不会自动包含点开头的文件，也不会改变无匹配时是否保留字面模式字符串，写循环前应同时确认这几个选项状态。
-

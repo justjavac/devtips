@@ -2,7 +2,7 @@
 title: Group-Object 分组统计实测：NoElement 真身、AsHashTable 大小写与数字键陷阱
 slug: ps-group-object
 summary: 实测 Group-Object 的 NoElement 轻量对象、AsHashTable 大小写冲突与多属性分组规则。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -254,4 +254,3 @@ big_group_buffer_ms=421
 - `-AsHashTable` 返回的值是 `GroupInfo` 对象不是原始数组；想直接拿组内对象列表写 `$ht[$k].Group`，想拿组内条数写 `$ht[$k].Group.Count`（或先分组投影成纯数值映射表）
 - 用属性名分组时若对象里混有哈希表（Hashtable），`Group-Object -Property` 读哈希表键名的行为跟读 PSCustomObject 属性不完全一样（PS 5.1 对哈希表点键访问支持差异），建议统一先转成 `[pscustomobject]` 再分组
 - 大小写混合分组键需要转哈希表时，与其依赖 `-AsHashTable -CaseSensitive`（键冲突），不如先给分组键统一 `.ToUpperInvariant()` 规范化后再分组，或者干脆用带 `[StringComparer]::OrdinalIgnoreCase` / `Ordinal` 比较器的 .NET `Dictionary[string, ...]` 手动构建精确控制大小写语义
-

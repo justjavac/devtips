@@ -2,9 +2,10 @@
 title: Python sqlite3：set_authorizer 细粒度权限拦截与 set_progress_handler 查询熔断实测
 slug: python-sqlite3-authorizer-progress-handler
 summary: 实测 sqlite3 授权回调 IGNORE/DENY 差异、语句缓存与进度中断。
-category: dev-basics
+category: python-dev
 tools:
 - python
+- sqlite
 toolVersion: Python 3.13.10（SQLite 3.50.4，Windows）
 verifiedAt: '2026-10-07'
 publishedAt: '2026-10-07'
@@ -655,4 +656,3 @@ statement_cache_skips_repeated_authorization_until_sql_changes_or_authorizer_res
 - `SQLITE_IGNORE` 对 `SQLITE_READ` 列是把值替换为 `NULL` 而非抛错，这会影响依赖该列非空语义的 `WHERE`、`JOIN`、`COUNT(col)` 或 `NOT NULL` 约束判断；如果你的目的是严格防泄露审计并告警而非静默脱敏，应使用 `SQLITE_DENY` 并自行记录拒绝事件。
 - 授权回调与进度回调都在 SQLite 执行路径上同步运行：回调内严禁执行耗时网络请求、长时间睡眠或对同一个 `sqlite3.Connection` 重入执行 SQL，也不要在回调里修改正在迭代的共享连接状态；审计信息先收集到线程安全的内存队列再异步落盘。
 - `progress_handler` 只能中止当前正在执行的 SQL 语句，不能中止 Python 自定义函数（UDF）内部已经跑起来的死循环代码——如果查询里调用了用户注册的慢 Python 函数，在 Python 函数进入慢循环前就要检查自己的截止时间标志，并配合连接级只读打开（`mode=ro`）等多层防护。
-

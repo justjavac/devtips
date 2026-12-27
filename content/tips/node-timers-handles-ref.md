@@ -2,7 +2,7 @@
 title: Node.js 定时器句柄实测：ref/unref 事件循环控制权、dispose 取消、refresh 复活与溢出夹紧
 slug: node-timers-handles-ref
 summary: 实测 Node Timeout 句柄 ref/unref、dispose/close 取消与 refresh 重排。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -470,4 +470,3 @@ performance_now_is_monotonically_nondecreasing_across_timer_wait=true
 - 普通 `setTimeout` 默认是 ref 的会撑住事件循环：封装通用库里的缓存定期清理、心跳检查等后台周期任务时，**推荐默认把内部清理定时器 `.unref()` 并在库实例 `.close()`/`dispose()` 时 `clearInterval`/`clearTimeout`**——这样用户脚本用完了你的库忘记调 `.close()` 时，进程也能正常退出不被后台定时器无限挂住（`node-redis`、很多 SDK 连接池就这么设计的）。
 - `unref()` 只影响当前进程是否继续等待定时器，**不影响定时器回调执行时的优先级或取消传播**；在集群多进程（`cluster`）或 worker_threads 里，主线程/worker 的定时器句柄各自独立，`worker.unref()` 与 `timer.unref()` 是不同层面的 API，不要混用。
 - Node 版本兼容说明：`Timeout.prototype[Symbol.dispose]` 支持从 Node **18.18+ / 20.x+** 随显式资源管理支持逐步提供（本文在 v26.13.1 实测存在且可取消定时器），在不支持 `using` 语法的运行环境里直接手动调用 `clearTimeout` 或 `.close()` 始终可用；`Timeout.prototype.refresh` 自 Node **10.2+** 起就已提供，老项目也可放心用。
-

@@ -2,7 +2,7 @@
 title: Python zipapp 打包 .pyz 可执行归档：ZipAppError、入口模板与 shebang 边界实测
 slug: python-zipapp-create-archive-pyz-interpreter
 summary: 实测 zipapp 打包校验、入口模板返回值忽略与 filter 边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -609,4 +609,3 @@ get_interpreter_accepts_PathLike_and_ZipAppError_is_ValueError_subclass=true
 - filter 收到的是相对 `arcname` 路径对象而非绝对路径：不要拿它跟文件系统绝对路径做字符串包含比较来判断要不要排除（路径分隔符在 Windows 下 `str(p)` 是反斜杠而 zip 内名称是正斜杠），推荐用 `p.parts`、`p.name`、`p.suffix` 等 Path 分段属性做可移植判断。
 - zipapp 不会替你安装第三方依赖到 `.pyz` 里：如果你把包含依赖包目录的整个目录打包，纯 Python 依赖能随包一起跑，但包含 C 扩展 `.pyd`/`.so` 的包依赖特定 Python 版本与操作系统平台；跨平台分发带二进制依赖的工具请优先考虑 pipx 或 PyInstaller 等方案。
 - `get_interpreter` 只是读取开头两字节和首行，不验证后面是不是合法 zip 包：任意以 `#!` 开头的普通文本文件传给它也会返回首行字符串；而且传入打开的文件对象后它不会把游标 `seek(0)` 复位，后续还要读同一流时请重新定位或改用路径参数调用。
-

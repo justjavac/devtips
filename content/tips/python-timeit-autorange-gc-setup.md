@@ -2,7 +2,7 @@
 title: Python timeit 实测：循环次数精确执行、setup 频次、自动 GC 关闭恢复与 autorange 1-2-5 步进
 slug: python-timeit-autorange-gc-setup
 summary: 实测 timeit 调用次数、setup 频次、GC 关闭与 autorange。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -296,4 +296,3 @@ timer_stmt_accepts_callable_directly_and_invokes_exact_number_times_bool=true
 - `autorange` 目标耗时 `>= 0.2` 秒是按单次调用 `timeit(number)` 计，跑完整个 `autorange` 累计要尝试多个倍增档位，比只调一次 `timeit` 多花约零点几秒到一秒多的时间，不要在超紧超时预算里反复调用很多次 `autorange`。
 - 字符串 stmt 会被编译成字节码执行，而直接传 callable stmt 包了一层函数调用开销（Python 3.13 实测支持 callable，但比较两种写法微小时差时应保持同一种传参形式）。
 - 不要用 `timeit` 测量涉及磁盘随机读写、网络请求、数据库连接池冷启动等外部 IO 的微秒级差异——这些外部变量远大于 GC 和循环开销，`min` 也救不了环境噪声，应做更大规模场景级压测。
-

@@ -2,7 +2,7 @@
 title: Python ContextVar 上下文实测：token 生命周期、create_task 快照时机与 to_thread 传播边界
 slug: python-contextvars-async-isolation
 summary: 实测 ContextVar token 规则、协程快照隔离、跨上下文 reset 与线程传播边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -374,4 +374,3 @@ mutable_default_list_append_mutates_shared_object_across_contexts_bool=true
 - token 不是严格的栈帧结构，交叉乱序 `reset` 不会报错而是直接恢复各 token 记录的 `old_value`，务必在创建它的同一层级 `try/finally` 中配对复位。
 - `asyncio.to_thread` 会自动复制上下文，但原生 `threading.Thread` 与 `loop.run_in_executor` 不会自动复制，跨线程提交任务前请显式 `copy_context().run` 包装。
 - 同步阻塞代码如果长时间在单个线程里连续处理多个不相关任务且复用同一个 `Context` 对象反复 `run`，上一次留在该 `Context` 里的值会带进来，建议每次任务使用新的 `copy_context()`。
-

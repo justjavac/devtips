@@ -2,7 +2,7 @@
 title: Bash 参数展开变换操作符 ${var@Q}、${var@A}、@U/@L/@u/@E/@P 实测：防注入引用与声明还原
 slug: bash-parameter-expansion-transformations
 summary: Git Bash 5.3 实测参数展开 @Q/@A/@U/@L/@u/@E/@P 变换细节。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: GNU bash 5.3.20(2)-release (Git Bash / MSYS2, x86_64-pc-cygwin)
@@ -438,4 +438,3 @@ prompt_at_P_w_escape_expands_to_nonempty_working_dir_string_bool=true
 - `eval` 始终是把双刃剑：本文证明了 `${var@Q}` 包裹后的数据值经 `eval` 解析不会把字符串值里的 `$()`/反引号当命令执行，但如果你把整个含控制结构的字符串交给 `eval` 且模板本身未做审计，仍有执行任意代码风险——能不用 `eval` 的场景（比如直接调函数数组传参 `cmd "${args[@]}"`）优先直接数组传参。
 - 关联数组（`declare -A`）元素遍历和声明展开的顺序依赖哈希表内部布局，不要假定跨 bash 版本、跨机器或不同插入顺序下关联数组展开字符串的字面顺序一致——测试请断言键值映射还原结果而非整串文本逐字相等。
 - Windows Git Bash（MSYS2）与 Linux GNU Bash 在绝大多数参数展开行为上一致，但若你的脚本要生成在 Windows 原生路径下使用的文本，注意 `@P` 展开的 `\w` 工作目录路径可能是 MSYS 风格（`/d/...`）而非盘符风格——路径交付给 Windows 原生 exe 前可用 `cygpath -w` 转换。
-

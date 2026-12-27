@@ -2,7 +2,7 @@
 title: Python unittest.mock 与 patch 实战：打在使用处命名空间、side_effect 与 autospec 边界
 slug: python-unittest-mock-patch
 summary: 实测 patch 命名空间规则、side_effect 耗尽与 autospec 签名检查。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10（标准库 unittest.mock）
@@ -508,4 +508,3 @@ stacked_patch_second_arg_is_top_decorator_target=true
 - `patch.dict(os.environ, ..., clear=True)` 会临时清空进程所有环境变量（含 PATH、SystemRoot 等），块内若调用子进程或系统 API 可能因找不到 PATH 而异常失败——非必要只 patch 具体环境变量键，不要对 `os.environ` 用 `clear=True`。
 - 对被装饰函数使用 `functools.wraps` 的第三方装饰器与 `patch` 嵌套组合时，签名内省（`autospec` 基于 `inspect.signature`）可能看到包装后签名；遇到签名解析问题可显式传 `spec=` 或单独包最内层函数。
 - `MagicMock` 默认 `bool()` 为 `True`、`len()` 为 `0` 这类「看起来合理但不一定符合业务」的默认值有时会让 `if mock_obj:` 分支悄悄走错——对返回对象含义明确的 mock，建议显式设置 `spec=` 或明确配置 `return_value`。
-

@@ -2,7 +2,7 @@
 title: Python 粘连 JSON 流解析实测：json.JSONDecoder.raw_decode 按偏移逐个取值、Extra data 根因与截断恢复
 slug: python-json-raw-decode-stream
 summary: 用 raw_decode 按偏移解析无分隔粘连 JSON，处理尾部截断与垃圾字节。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -438,4 +438,3 @@ thirty_compact_dumps_concatenated_roundtrip_exact_equality_bool=true
 - 宽限前缀模式遇到坏片段会停在原地——如果坏片段出现在流中间而不是末尾，后续合法值也不会被自动跳过提取；需要「跳过坏行继续找下一条」的日志场景应结合逐行或显式重同步标记处理。
 - 默认 `JSONDecoder` 允许重复键取后值和 `NaN`/`Infinity` 常量，若用于安全敏感反序列化，请显式配置 `parse_constant` 拒绝非标准数值并考虑用 `object_pairs_hook` 检测重复键。
 - 超深嵌套的恶意 JSON 仍可能触发递归深度相关异常（如 `RecursionError`）或占用较多内存，对外部不可信超长输入应在解析前限制最大字符长度与最大嵌套深度。
-

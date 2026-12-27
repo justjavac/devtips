@@ -2,7 +2,7 @@
 title: csv.Sniffer 自动嗅探边界：分隔符乱猜、表头投票与转义引号陷阱
 slug: python-csv-sniffer-delimiter-header-pitfalls
 summary: Sniffer 猜不出常见分隔符时常乱猜字母而不报错，delimiters 白名单配合列数校验才可靠。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -667,4 +667,3 @@ closed_loop_sniff_whitelist_and_shape_gate_blocks_bad=true
 - `preferred` 只用于多个一致候选平局时排序，不能用来限制候选池；`delimiters` 传空列表或空字符串会一律抛 `csv.Error`。
 - `has_header` 内部会自行调用无白名单限制的 `sniff` 并可能抛 `csv.Error`，同时只统计前 21 个数据行且按字符串长度投票。
 - 从无引号样本嗅出的方言 `doublequote` 常为 False，跨数据块复用到含双引号转义的文本会产生错列，需逐块确认或显式指定 True。
-

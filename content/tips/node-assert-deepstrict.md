@@ -2,7 +2,7 @@
 title: Node assert 断言实测：deepEqual 与 deepStrictEqual 差异、-0/NaN 规则与异步 rejects 陷阱
 slug: node-assert-deepstrict
 summary: 实测 deepEqual 与 deepStrictEqual 差异、-0 规则与异步 rejects 陷阱。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1（node:assert）
@@ -395,4 +395,3 @@ assert_fail_fields_code_name_message_exact=ERR_ASSERTION|AssertionError|intentio
 - `partialDeepStrictEqual` 是 Node 22.0.0 才引入的 API，在 Node 18/20 环境调用会报 `TypeError: assert.partialDeepStrictEqual is not a function`；跨低版本 Node 项目使用前检查运行版本或自行实现子集提取。
 - 对象深度相等比较的是**当前可枚举自有属性**结构：`deepStrictEqual` 默认不比非枚举属性（如原型方法或 `defineProperty` 的非 enumerable 字段），比类实例业务相等性时先在类上实现显式比较方法。
 - 在 `node:test` 测试框架里抛出的 AssertionError 会被测试运行器捕获记录为测试失败并继续跑同文件其他测试，不会崩掉整个测试进程；本文子进程崩溃演示是因为裸脚本直接让 Promise 未处理拒绝逃逸到了顶层事件循环。
-

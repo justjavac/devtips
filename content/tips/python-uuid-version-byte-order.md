@@ -3,7 +3,7 @@ title: Python uuid 模块实测：version/variant 位段映射、bytes 与 bytes
   与 RFC 向量
 slug: python-uuid-version-byte-order
 summary: 实测 uuid 版本与变体位、bytes_le 字节序、解析兼容与 RFC 向量。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -299,4 +299,3 @@ UUID_bytes_length_fixed_16_for_all_versions_including_3_and_5_bool=true
 - Python 3.13 没有 `uuid.NIL`、`uuid.MAX` 或 `uuid.uuid7`（它们是 Python 3.14 新增，本机 `hasattr` 全 False）；全零 UUID 用跨版本通用的 `uuid.UUID(int=0)`。
 - 变体判断用 `u.variant == uuid.RFC_4122` 等模块常量（`u.variant` 是描述字符串不是字符）；variant 第 4 段首字符 `'c'/'d'` 是微软保留、`'e'/'f'` 才是 Future 保留。
 - `uuid3`（MD5）与 `uuid5`（SHA-1）同输入产出不同结果；测试随机 UUID 时不要断言固定随机值，只断言 version/variant 位段和长度格式，或用确定性的 `uuid5` 固定向量。
-

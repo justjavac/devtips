@@ -2,9 +2,10 @@
 title: Python sqlite3 事务与游标实测：with 提交回滚不关闭连接、rowcount 为 -1、外键默认关闭与参数绑定陷阱
 slug: python-sqlite3-transaction-rowcount
 summary: 实测 sqlite3 事务提交回滚、with 不关闭连接、rowcount 差异与外键默认值。
-category: dev-basics
+category: python-dev
 tools:
 - python
+- sqlite
 toolVersion: Python 3.13.10 (SQLite 3.50.4, Windows)
 verifiedAt: '2026-11-13'
 publishedAt: '2026-11-13'
@@ -394,4 +395,3 @@ two_in_memory_connections_have_isolated_databases_bool=true
 - `executescript` 会先提交当前挂起事务再执行脚本——事务回滚保护不到它前面执行过的 DML，DDL 与批量 DML 分开执行。
 - SQLite 外键约束默认关闭且按连接生效，每次新建连接都要在事务外执行一次 `PRAGMA foreign_keys = ON`；`rowcount` 查 `SELECT` 永远是 `-1`。
 - 默认 `check_same_thread=True` 下连接不能跨线程使用；`:memory:` 内存库按连接隔离，多连接共享需用 `file:...?mode=memory&cache=shared` 的 `uri=True` 方式。
-

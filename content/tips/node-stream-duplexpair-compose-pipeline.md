@@ -3,7 +3,7 @@ title: Node stream.duplexPair 与 compose 实测：双工管道互通与 EOF、�
   形态与错误传播
 slug: node-stream-duplexpair-compose-pipeline
 summary: 实测 duplexPair 双向互通、EOF/对象模式与 compose 形态、链序、错误传播。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -529,4 +529,3 @@ duplexpair_full_duplex_simultaneous_bidirectional_ack_roundtrip_bool=true
 - 通过 `.pipe` 把 `Readable` 推进 `duplexPair` 时，`pipe` 默认在源结束时自动调用目标 `.end()` 把 EOF 传给对端；若使用 `{ end: false }` 选项则不会自动 end，对端异步迭代会一直等待后续输入——不用自动 end 时记得手动关闭。
 - 在内存 Duplex pair 上高速互写大量数据时如果不挂消费者或消费太慢，会触发流内部缓冲堆积（背压生效后无节流写入方内存增长）；测试大吞吐场景同样要挂消费端或监听 `'drain'` 尊重 `.write()` 返回的布尔背压信号。
 - 不要对同一个 `duplexPair` 的某一侧同时启动多个独立的 `for await` 消费者——流式数据会被多个迭代器分摊消费导致各自拿不全数据；多消费者扇出请显式做转发分发或 tee。
-

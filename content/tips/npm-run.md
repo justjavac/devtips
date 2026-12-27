@@ -5,6 +5,7 @@ summary: 离线实测 npm run 的参数透传、pre/post 执行顺序、pre 失�
 category: dev-basics
 tools:
 - nodejs
+- npm
 toolVersion: npm 11.20.0 (Node.js v26.13.1)
 verifiedAt: '2026-12-25'
 publishedAt: '2026-12-25'
@@ -243,4 +244,3 @@ ALL_ASSERTIONS_PASSED
 - Windows 上 npm 默认用 `cmd.exe` 执行 scripts 里的字符串，POSIX 专属语法（如 `export VAR=1`、`VAR=1 cmd` 前缀赋值）在 Windows 会报错——跨平台脚本尽量写成 Node/Python 脚本文件调用
 - 运行第三方项目里不熟悉的 `npm run <script>` 前看一眼 `package.json` 里对应脚本内容：pre/post 也会一并执行，恶意或意外脚本同样会在本机权限下运行
 - `npm run` 返回给 shell 的退出码遵循被调子脚本的退出码（失败为对应非零码），写 CI 时直接检查 npm 进程退出码即可，不需要额外解析文本
-

@@ -2,7 +2,7 @@
 title: Node.js zlib 压缩实测：gzip/deflate/brotli 体积、损坏错误码、流式边界与字典压缩
 slug: node-zlib-codecs
 summary: 实测 Node zlib 压缩率、CRC 与截断错误码、多成员拼接与 Brotli 字典。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1（Windows）
@@ -360,4 +360,3 @@ Brotli 自定义字典实验结果干净利落。给两端传同一个共享文�
 - 流式 `pipeline` 抛错时不会自动帮你删除已创建一半的输出文件，务必在 catch 里清理或用「临时文件 + 成功后 rename」模式。
 - `unzipSync` 只负责识别 gzip / zlib 外层封装格式，不会识别 raw deflate（无头裸 deflate 流需用 `inflateRawSync`）。
 - 一次性 `gzipSync` / `gunzipSync` 会把整个输入和输出都放在内存中，解压超大压缩包（可能有 zip bomb 式膨胀风险）时应改用流式接口或限制最大解压字节数。
-

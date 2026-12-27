@@ -2,7 +2,7 @@
 title: Bash disown 实测：作业规格、-h 标记与 wait 状态追踪丢失
 slug: bash-disown-job-table-jobspec-wait
 summary: disown 只改作业表不杀进程；%n 是固定编号不压缩，脱离表后要用结果文件传退出码。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -890,4 +890,3 @@ final_job_table_empty_and_tracking_clean=true
 - `-h` 的不转发 SIGHUP 语义来自 Bash 内建定义，本文在 Windows 上实测的是表项保留、`wait` 状态保留与后续可移除性，未模拟终端挂断信号压测。
 - 不要用 SIGSTOP 停止态作业在 Windows MSYS/Cygwin 环境里做跨平台断言，信号模拟容易抖动；`-r` 只针对运行态过滤的结论本文用运行中的任务和正常退出的任务实测验证，已经足够清楚。
 - 所有后台 `sleep` 与包装子 shell 都必须先登记 PID 再操作，手动 kill 后立刻 wait 回收并从存活列表移除，防止 PID 被系统复用时清理函数误杀无关新进程；临时脚本收尾显式 `exit 0`。
-

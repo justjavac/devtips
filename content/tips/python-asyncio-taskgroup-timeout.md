@@ -3,7 +3,7 @@ title: Python asyncio 结构化并发实测：TaskGroup 取消与 ExceptionGroup
   gather 差异
 slug: python-asyncio-taskgroup-timeout
 summary: 实测 TaskGroup 子任务异常取消、ExceptionGroup 捕获与 asyncio.timeout 行为。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -414,4 +414,3 @@ gather_return_exceptions_true_preserves_order_and_places_exception_instances_boo
 - `asyncio.gather` 默认遇到首个异常**不取消**其余任务；强一致并发场景要取消兄弟任务请选 `TaskGroup`，允许部分失败收集结果请用 `gather(..., return_exceptions=True)`。
 - `asyncio.timeout` 超时后向外抛内置 `TimeoutError` 且 `str(e)` 为空串——用上下文句柄的 `.expired()` 区分超时触发与业务自抛，别匹配错误文本。
 - 子任务里 `except asyncio.CancelledError:` 做完清理后要记得重新抛出（或在 `finally` 里清理），随意吞掉取消异常会破坏 `TaskGroup` 和 `timeout` 的取消契约。
-

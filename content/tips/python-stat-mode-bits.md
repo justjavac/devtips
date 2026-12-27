@@ -3,7 +3,7 @@ title: Python stat 文件模式位实测：S_IFMT 与 S_IS 类型判断、filemo
   只读位
 slug: python-stat-mode-bits
 summary: 实测 stat 模式位类型掩码、filemode 与 Windows 只读属性。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -311,4 +311,3 @@ umask_bitwise_complement_simulation_gives_expected_0644_and_0755_permissions_boo
 - 改变只读属性不阻止拥有权限的管理员/进程强制删除文件（Windows 删除目录项主要看父目录写权限与文件打开共享模式）——只读属性主要防止误写内容（`open(w)` 报 PermissionError），不要把它当防删除安全边界。
 - `stat.filemode` 对特殊文件类型字符（如块设备 `b`、字符设备 `c`、套接字 `s`、FIFO `p`）按类型位渲染首字符——在未创建对应设备文件的 Windows 普通文件系统上，只建议对合成整数验证这些类型字符。
 - 恢复只读文件可写权限的清理脚本应确保自身只针对明确可信的目录范围操作，避免批量递归改权限时误改用户有意设为只读保护的资料文件。
-

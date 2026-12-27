@@ -2,7 +2,7 @@
 title: plistlib 读写 Apple 属性列表实测：XML 与二进制微秒精度差、时区 datetime 报错与 skipkeys 排序坑
 slug: python-plistlib-xml-binary-roundtrip
 summary: 实测 plistlib 双格式往返、微秒截断、时区报错与 skipkeys 联动。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -407,4 +407,3 @@ loads_auto_detects_binary_vs_xml_format_bool=true
 - `plistlib` 把 naive datetime 当作相对 2001-01-01（UTC 参考纪元）的日期时间处理但读回时不附带时区标记——团队内必须统一约定 naive 时间的时区语义（建议一律当 UTC 处理并记录），不要一会儿当本地时间一会儿当 UTC 混用。
 - `skipkeys=True` 只跳过「键」不合法的情况，值里含有不支持的类型（如 `set`）或嵌套内部结构不合法时仍可能抛 `TypeError`——复杂对象导出前最好用独立的递归清洗函数统一转换类型。
 - 虽然 `plistlib` 主要面向 Apple plist，跨平台工具（尤其 Windows PowerShell/.NET 或第三方 Python 库）对二进制 plist 版本特性支持偶有差异；如果要给外部非 Python 老工具消费，XML plist 兼容性通常最广。
-

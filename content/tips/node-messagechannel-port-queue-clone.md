@@ -3,7 +3,7 @@ title: Node MessageChannel 与 MessagePort 实测：同步 receiveMessageOnPort 
   与 close 事件双端触发
 slug: node-messagechannel-port-queue-clone
 summary: 实测 MessageChannel 消息队列同步读取、结构化克隆、端口转移与关闭语义。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -548,4 +548,3 @@ closed_port_still_allows_draining_already_queued_messages_then_undefined_bool=tr
 - `receiveMessageOnPort` 适合瞬时队列检查、单元测试断言和非阻塞轮询；如果业务上希望常驻等待消息，优先用 `.on('message')` 回调而不是高频死循环轮询浪费 CPU。
 - 对 `ArrayBuffer` 做了 transfer 后发送端原缓冲已 detach（长度为 0），之后不要再读原 `Uint8Array` 视图（长度也变 0）；若发送端还要保留数据副本请在发送前自行拷贝。
 - 脚本或测试中结束使用端口后务必成对 `close()`（或确认无 `ref` 句柄阻塞事件循环），否则进程可能在完成打印后仍不退出。
-

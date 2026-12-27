@@ -2,7 +2,7 @@
 title: urllib.parse 实战：urljoin、urldefrag 与解包坑
 slug: python-urllib-parse-urljoin-urldefrag-urlunsplit
 summary: urljoin 看末尾斜杠，urldefrag 丢空分隔符；3.13.10 的 urlunparse 只吃 6 元组。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -546,4 +546,3 @@ percent_and_control_char_passthrough=true
 - urljoin 的空串引用原样返回基准 URL（含片段），裸井号引用去掉片段，裸问号引用继承旧查询；解析 HTML 链接时应按业务预期处理空引用。
 - urldefrag 含井号时经解析重组，会丢空查询问号并把 scheme 转小写；字节级缓存键或签名优先用 partition 切原始字符串。
 - urlunsplit 仅在 query 和 fragment 非空时补问号和井号；处理 IPv6 主机时注意 netloc 带方括号而 hostname 不带方括号。
-

@@ -3,7 +3,7 @@ title: Node module.stripTypeScriptTypes 实测：等长空白擦除、行列号�
   与可擦除语法边界
 slug: node-module-strip-typescript-types
 summary: 实测 stripTypeScriptTypes 等长擦除、错误码分类、mode 限制与十余种 TS 语法擦除效果。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -448,4 +448,3 @@ satisfies_operator_erased_purely_without_changing_runtime_object_bool=true
 - 本函数仅做类型擦除，绝不做类型正确性检查、不推断类型、不生成 `.d.ts`；输入代码里类型标注本身写错（如引用了不存在的类型名 `Foo`）只要语法合法也会被直接抹成空白照常输出 JS。
 - TSX/JSX 语法（如 `<Component prop={1} />`）不是纯类型语法，不能靠 `stripTypeScriptTypes` 处理；Node 类型擦除针对 `.ts` 类型层面而非 JSX 转换，JSX 项目仍需专门转译器。
 - 如果你的 `.ts` 源码含 `//# sourceURL=` 或尾部注释等指令，`sourceUrl` 选项只是往末尾追加新的指令注释，不会替你清理原代码里已有的调试指令——生成多份拼接代码时注意注释位置避免后续行被注释吞掉（本函数保留换行符已极大降低此类风险）。
-

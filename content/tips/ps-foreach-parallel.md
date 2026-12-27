@@ -2,7 +2,7 @@
 title: PowerShell 7 ForEach-Object -Parallel 并发提速：ThrottleLimit、$using 与线程安全
 slug: ps-foreach-parallel
 summary: 实测 -Parallel 并发提速与 $using 捕获规则，避开静默算错、结果乱序和计数竞态。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 7.7.1
@@ -234,4 +234,3 @@ ALL_ASSERTIONS_PASSED
 - 并行块里调用 `Write-Host` 会争抢控制台渲染（且输出可能被交错混排），建议用返回值或 `Write-Output` 返回结构化对象，由主线程统一打印日志
 - `$using:` 捕获的是值快照或引用句柄：对象内容如果在并行执行期间被外部主线程修改，读取到的状态可能不一致，主线程在 `ForEach-Object -Parallel` 返回前不要去改共享可变对象
 - `Invoke-RestMethod` 高并发请求同一服务时请控制 `ThrottleLimit` 并处理 HTTP 429 限流重试，别把自家后端或第三方 API 打挂
-

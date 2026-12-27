@@ -2,7 +2,7 @@
 title: Bash 子 shell 与花括号组：作用域、exit 与重定向
 slug: bash-subshell-brace-group-scope-exit-redirection
 summary: 花括号组在当前 shell 改状态且 exit 退全进程，子 shell 隔离变量与退出码
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -672,4 +672,3 @@ exit_code_range_and_nested_status_masking=true
 - 子 shell 隔离变量、目录和 `set` 开关，但不隔离已继承文件描述的内核读写偏移，也不撤销已发生的打印、写文件等外部副作用。
 - 用子 shell 局部开启严格模式时，不要让它处于或短路列表左侧、与列表非末位或条件判断位置，否则 Bash 会在内部忽略严格退出开关。
 - 函数内写 `local x=$(cmd)` 会把 `$?` 变成内建 `local` 的 `0`，掩盖命令失败码；应拆成先声明再纯赋值两行后立即读取状态码。
-

@@ -2,7 +2,7 @@
 title: Node.js process.argv 与 NODE_OPTIONS 实测：-e 参数索引偏移、execArgv 与标志继承坑
 slug: node-argv-node-options
 summary: 实测 Node 启动参数数组、execArgv 与 NODE_OPTIONS 环境变量。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -252,4 +252,3 @@ process_argv0_equals_process_argv0_index=true
 - `NODE_OPTIONS` 环境变量字符串按空格拆 token（也支持带引号包裹含空格的值）：在里面写路径带空格的 `--require "D:\my dir\hook.js"` 引号处理容易出错，Windows 上给子进程传本地预加载脚本直接用命令行参数 `['--require', hookPath, scriptPath]` 数组更不容易出错
 - 在 Linux 的 shell 环境里通过 `export NODE_OPTIONS=...` 会影响当前 shell 后续启动的所有 node 进程（包括 npm 内部的 node）：配错了会让 npm/node 全部起不来，排除故障时若 node 启动即报 `node: bad option` 先检查环境变量里有没有残留的 `NODE_OPTIONS`
 - `process.execArgv` 是数组对象，不要直接对它 `===` 比较数组字面量（引用不等）；查找具体 flag 用 `.includes()` 或解析后用 `util.parseArgs` 解析（注意 execArgv 里含 node 专有选项需 allowUnknown）
-

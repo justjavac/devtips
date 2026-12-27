@@ -2,7 +2,7 @@
 title: Python doctest 实测：testmod 标志位、`report=False` 静默误区与 Runner 进阶控制
 slug: python-doctest-flags-testmod-runner
 summary: 实测 doctest 标志位、report=False 输出真相与 Runner 控制。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -643,4 +643,3 @@ example_assigned_variables_do_not_leak_into_module_dict_and_repeat_runs_identica
 - `NORMALIZE_WHITESPACE` 会把换行也压缩成空格，对依赖多行缩进格式（如表格、帮助信息排版、ASCII 图形）的示例开启它可能掩盖真实的格式回归；`ELLIPSIS` 的 `...` 太贪心时也可能让「少打印了关键报错字段」的错误蒙混过关，通配范围应写得尽量具体。
 - `testmod` / `DocTestRunner` 执行示例时虽然使用 `globs` 副本并在测试后清理变量，但示例对**外部世界**的副作用（创建/修改文件、改环境变量、写数据库、修改可变全局列表内部元素）不会自动撤销；涉及外部状态的示例务必自清理或使用临时目录隔离。
 - 在 `doctest` 字符串示例里写 `raise` 异常预期时，预期输出第一行固定是 `Traceback (most recent call last):`；如果异常消息里含有正则敏感或空白不稳定的内容，优先用 `IGNORE_EXCEPTION_DETAIL` 或显式 `...`（配合 `ELLIPSIS`）而不是手写一长串精确消息，减少跨 Python 版本维护成本。
-

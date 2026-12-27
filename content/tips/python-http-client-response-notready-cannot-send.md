@@ -2,7 +2,7 @@
 title: http.client 状态机异常与 IncompleteRead 实测
 slug: python-http-client-response-notready-cannot-send
 summary: 分清 http.client 两类状态异常，掌握 IncompleteRead 与断连恢复规则
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -711,4 +711,3 @@ no_length_no_chunked_reads_till_eof=true
 - RemoteDisconnected 同时继承 BadStatusLine 与 ConnectionResetError，要放在宽异常之前捕获；普通 BadStatusLine 捕获后须显式 close 复位状态，否则重试会一直抛状态异常。
 - 严格校验响应长度请用无参 read()：带参数 read(amt) 提前 EOF 只返回短字节不抛 IncompleteRead；分块传输抛出 IncompleteRead 后响应流也不自动关闭，必要时手动 close 释放资源。
 - 脚本读取私有 __state 只为提供确定性断言证据；生产代码优先用公开的 sock 是否为 None、响应 isclosed()、will_close 和公开异常类型判断状态，避免跨小版本绑定内部字段名。
-

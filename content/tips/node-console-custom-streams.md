@@ -3,7 +3,7 @@ title: Node.js Console 自定义流与输出控制实测：独立 stdout/stderr 
   isTTY 为 undefined
 slug: node-console-custom-streams
 summary: 实测自定义 Console 分流捕获、颜色深度选项、assert 不抛错与 isTTY。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -385,4 +385,3 @@ custom_console_logging_circular_reference_object_does_not_throw_and_outputs_Circ
 - 捕获自定义 `Writable` 输出时，`write` 回调里的 `callback` 必须被调用（即使你已经把 `chunk` 推进了数组），否则流内部写入队列会停滞、后续 `log` 内容卡在缓冲区里；在脚本结束读取结果前所有同步 `write` 都已完成（普通 `Writable` 同步 `cb()` 立即交付）。
 - `Console` 的颜色 `colorMode: 'auto'` 判断的是传入的 `stdout` 流对象的 `isTTY` 属性，而不是进程的 `process.stdout`——自定义 `Writable` 默认没有 `isTTY` 属性所以自动无色；测试代码里建议显式传 `colorMode: false` 保证跨平台断言文本完全一致。
 - 在 CI 或管道里捕获子进程输出做判断时，对 `isTTY` 统一用真值/`Boolean()` 转换而不是 `=== false` 严格比较；同时若要把带颜色终端输出保存为干净文本，注意子进程可能因为自己 stdout 是管道已自动关色，不要自己在父进程强行拼接 ANSI 码进日志文件。
-

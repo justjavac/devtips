@@ -2,7 +2,7 @@
 title: Bash here-doc 与 here-string：定界符引号、TAB 剥离规则与末尾换行字节实测
 slug: bash-heredoc-quoted-unquoted-herestring-newline
 summary: 实测 Bash heredoc 引号定界符、TAB 剥离与 here-string 换行。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -750,4 +750,3 @@ while_read_heredoc_accumulates_in_current_shell_trailing_spaces=true
 - 在脚本正文里嵌套生成另一段含 here-doc 的脚本时，外层 here-doc 的定界符千万不要和内层脚本里出现的定界符同名——外层一旦遇到内层正文里独立成行的同名单词就会提前结束，把内层剩余代码裸露成外层 shell 语句引发语法错误或误执行；外层建议选用带明显业务前缀的长定界符。
 - 对不可信输入拼接 here-doc 时，如果变量内容里可能包含恰好独占一行的定界符字符串（如恰好一行 `EOF`），here-doc 就会被提前截断并把后续内容当 shell 代码执行，造成注入风险；处理外部文本变量时优先用 `printf "%s"` 或 `printf "%s\n"` 直接输出变量值，不要把不可信数据直接内联进 here-doc 正文模板。
 - 排查 here-doc 是否闭合不要依赖 `set -e` 或 `bash -n`：实测 `bash -n` 对缺少终止符的脚本同样返回退出码 0（仅在 stderr 打印警告），`set -e` 也不会因为一个 here-doc 未闭合而中止脚本；CI 里检查生成脚本模板完整性时，应显式检查 stderr 是否为空或 grep 警告关键字。
-

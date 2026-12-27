@@ -2,7 +2,7 @@
 title: Python decimal 与 fractions 精度实测：舍入模式、浮点转分数分母、NaN 比较与跨类型混算报错
 slug: python-fractions-decimal-precision
 summary: 实测 Decimal 精度舍入、Fraction 精确分数与浮点转换及 NaN 比较。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -358,4 +358,3 @@ decimal_malformed_numeric_string_raises_InvalidOperation_type_value=InvalidOpera
 - `decimal.getcontext()` 是线程局部（thread-local）上下文，主线程改了 `prec` 不会影响新启动的工作线程（新线程默认 `prec=28`）；并发计算中请统一用 `localcontext()` 包裹各自计算块，别依赖全局临时改值。
 - `Decimal('NaN')` 做字典键或放进 `set` 时每个独立构造的 `Decimal('NaN')` 哈希行为按 NaN 不自等规则可能各成一项（同一 NaN 实例对象因在内存同一位置 `is` 相等而可命中字典键），业务数据落库或去重前务必先用 `is_finite()` 过滤掉非有限数值。
 - 从外部不可信字符串构造 `Decimal` 时不仅可能抛 `InvalidOperation`，若字符串包含天文数字级指数（如 `1E+999999999`）还可能造成后续格式化或运算资源消耗过大；生产解析入口建议限制输入字符串长度与指数绝对值范围。
-

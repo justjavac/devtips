@@ -2,7 +2,7 @@
 title: PowerShell StringBuilder 避坑：Append 污染输出管线、共享引用别名、容量规则与 Equals 陷阱
 slug: ps-stringbuilder-append-pipeline-leak-chain-mutate
 summary: 实测 StringBuilder 管线污染、容量扩容与比较差异。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -448,4 +448,3 @@ append_empty_string_does_not_grow_length_and_append_null_is_noop=true
 - 如果你拿到别人写的拼接函数返回了 `Object[]`，不要只用 `-join ""` 简单拼接当字符串用（里面可能混有可变引用对象导致内容重复或与预期不符）：应当先修复被调函数内部未捕获的方法返回值；临时排查时可逐个检查数组元素的类型名称是否为 String，把泄漏的 StringBuilder 引用项与真正的字符串结果区分开。
 - 跨平台输出换行不要依赖 `AppendLine()` 默认换行符：Windows PowerShell 5.1 与 .NET Framework 下它是 CRLF（字符码 13 加 10），而在 Linux 的 PowerShell 7 下是 LF（字符码 10）；需要固定换行协议（如 HTTP/SSE 用 CRLF、生成给 Unix 的脚本用 LF）时，在 `Append()` 里显式拼接对应字符码的单字符文本最可控。
 - `StringBuilder.Equals($otherSb)` 虽然能比较字符序列内容，但千万不要把 StringBuilder 实例直接当哈希表的「按内容去重 key」来用：它的默认 `GetHashCode()` 遵循引用哈希（两个内容相同的不同 SB 实例哈希码不同，且 SB 可变内容一变哈希也失效），做去重 key 请先调用 `.ToString()` 转成不可变字符串再放进字典或 HashSet。
-

@@ -3,7 +3,7 @@ title: Node Error.captureStackTrace 与 prepareStackTrace 实测：惰性单次�
   裁帧、stackTraceLimit 与 CallSite API
 slug: node-error-capturestacktrace-callsite-stack
 summary: 实测栈捕获的惰性求值、裁帧规则、深度上限与 CallSite 接口。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -469,4 +469,3 @@ normal_error_instance_stack_default_string_first_line_contains_message_bool=true
 - 在 `prepareStackTrace` 回调内部**千万不要再次读取其他未物化错误的 `.stack`** 造成递归进入自定义格式化器（复杂回调中可能触发栈溢出或状态混乱）——保持格式化回调短小纯粹，只基于传入的 `callsites` 参数做只读转换。
 - CallSite 对象内部引用 V8 栈帧信息，通常不建议把大批 CallSite 实例长期缓存在全局大数组里（保留栈帧相关引用可能延长相关对象生命周期）；需要长期存储或跨进程传输时，在回调里提取成纯 JSON 字符串/普通 `{ file, line, fn }` 对象后返回或存储。
 - 异步栈（`async`/`await` 的 async stack trace）在 V8 中默认由 Node 的异步栈追踪支持拼合到默认 `.stack` 字符串，但使用 `Error.captureStackTrace` 直接捕获 `callsites` 时的帧列表与异步栈合并策略取决于引擎版本与上下文——若需跨 `await` 关联异步调用链，建议配合业务层 traceId 显式传递，而不是单靠同步捕获帧数组。
-

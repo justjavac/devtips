@@ -2,7 +2,7 @@
 title: Node X509Certificate SAN、主机匹配与指纹实测
 slug: node-x509certificate-san-checkhost-fingerprint-validity
 summary: 离线实测 X509Certificate 域名匹配、EKU 陷阱、指纹与私钥配对
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -653,4 +653,3 @@ adv_der_hash_digest_matches_fingerprints=true
 - `X509Certificate.verify` 和 `checkIssued` 只验证签名与签发关系，不验证根证书是否在系统或浏览器受信根列表、不查吊销列表，也不检查有效期；公网信任判定交给 TLS 默认根链验证或明确的 pin 策略。
 - 旧式 `toLegacyObject()` 与现代实例属性的键名大小写、下划线风格和值类型都不同（尤其 `pubkey` 是 SPKI Buffer 而非 KeyObject），同一项目里选定一套命名风格使用，避免跨风格混用键名。
 - `subjectAltName` 是扁平字符串，适合提取 `DNS:` 和 `IP Address:` 条目；无 SAN 时是 `undefined` 而非空数组，切分前先判类型。
-

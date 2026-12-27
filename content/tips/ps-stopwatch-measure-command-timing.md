@@ -2,7 +2,7 @@
 title: PowerShell Measure-Command 与 Stopwatch 实测：TimeSpan 分量与总值差异、swallowed 输出与计时器启停复位规则
 slug: ps-stopwatch-measure-command-timing
 summary: 实测 Measure-Command 返回类型与输出吞没、TimeSpan 属性差异与 Stopwatch 启停复位。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -255,4 +255,3 @@ datetime_subtraction_also_produces_timespan_equal_to_30_minutes_bool=true
 - `Measure-Command` 测量的是 PowerShell 命令/脚本块从调用到管道完成（含格式化输出前）的墙钟耗时——如果内部有异步后台任务（如 `Start-Job` 启动后脚本块立刻返回），`Measure-Command` 只算启动开销不会等后台任务跑完，异步任务要测完整耗时应显式 `Wait-Job`/`Receive-Job` 包在块内。
 - 格式化 TimeSpan 时 `'c'` 常量格式在小时/分钟/秒不足两位时补前导零（如 `01:02:03`），而超过一天会带 `'天.时:分:秒'` 格式——拿它反向 `Parse` 或给人看都一致，但写自定义正则解析日志文本里的耗时串时别忘了可能带 `'d.hh:mm:ss'` 的天数段。
 - 跨平台 PowerShell 7（Linux/macOS）上 `TimeSpan` 与 `Stopwatch` 的 API 完全一致，但 `Start-Sleep -Milliseconds` 的底层定时器粒度在部分系统上与 Windows 略有差异——做耗时断言时给合理下界容差（本机断言 `-ge 0` 或只比较固定构造的 TimeSpan 值），不要对真实 sleep 耗时写精确相等断言。
-

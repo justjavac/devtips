@@ -2,7 +2,7 @@
 title: sched.scheduler 定时调度实测：虚拟时钟零休眠测试、run(blocking=False) 返回值与优先级 FIFO 规则
 slug: python-sched-scheduler-deterministic-clock
 summary: 虚拟时钟零休眠实测 sched 优先级、FIFO、cancel 与 run(blocking=False)。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -410,4 +410,3 @@ default_timefunc_delayfunc_scheduler_runs_zero_delay_event_bool=true
 - 虽然 `scheduler` 内部队列操作加了锁（可从其他线程安全调用 `enter`/`cancel`），但回调执行本身发生在调用 `run()` 的那个线程里；在 GUI 主线程跑 `run()` 时耗时回调会冻结界面。
 - `delayfunc` 默认是 `time.sleep`：如果用虚拟时钟测试但忘记替换 `delayfunc`，调度器会按未来事件的延迟真实睡眠等待——自定义 `timefunc` 时务必成对自定义 `delayfunc`。
 - 进程退出时 `scheduler` 不会帮你持久化未执行事件；进程重启后所有 `enter` 排的任务全部丢失——需要跨重启可靠执行的延时任务（如订单超时关单）应使用持久化队列或数据库扫描方案而不是进程内 `sched`。
-

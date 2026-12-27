@@ -2,7 +2,7 @@
 title: PowerShell AST 静态解析实测：不执行代码提取命令与参数、语法错误容错返回、FindAll 嵌套范围与 Tokenize
 slug: ps-ast-parser-static-analysis
 summary: 实测 PowerShell AST 只读解析提取命令、错误列表与嵌套查找。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -394,4 +394,3 @@ static_ast_command_scan_finds_nested_scriptblock_invoke_expression_inside_pipeli
 - `[System.Management.Automation.Language.Parser]` 位于 `System.Management.Automation` 程序集（PowerShell 运行时自带，Windows PowerShell 5.1 与 PowerShell 7 均有），但不同 PowerShell 大版本的语法特性支持不同（例如 PS 5.1 解析器不认识 PowerShell 7 新增的某些语法三元运算符 `?:`、空合并 `??` 会报语法错误）；分析 PS7 脚本请在 PS7 环境或兼容解析器版本下执行 `ParseInput`。
 - `ParseInput` 使用 `[ref]` 传递 `$tokens` 和 `$errors` 时务必先把变量初始化为 `$null` 再传 `[ref]$tokens`、`[ref]$errors`；解析结果中的 `.Extent.Text` 保留原始源码子串（含原始缩进与引号），适合做精确位置高亮展示，但不适合直接当剥离了格式的参数值用（剥离引号请用 `StringConstantExpressionAst.Value` 这类强类型 `.Value` 属性）。
 - 虽然 AST 静态解析本身不执行被解析代码，但**解析器本身的编译开销随输入文本大小增长**：对不可信超大脚本（几十上百 MB 单行文本）做 `ParseInput` 与 `FindAll` 递归遍历会消耗可观 CPU 和内存；服务端批量审计入口建议限制单文件大小上限并对解析加超时/隔离进程保护。
-

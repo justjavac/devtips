@@ -1,15 +1,19 @@
 ---
-title: 'SSH config 配置本地端口转发 LocalForward：ssh -G 干跑验证参数'
+title: SSH config 配置本地端口转发 LocalForward：ssh -G 干跑验证参数
 slug: ssh-localforward-config-check
-summary: '在 SSH config 写 LocalForward 隧道规则后，用 ssh -G 不连接验证转发解析结果。'
+summary: 在 SSH config 写 LocalForward 隧道规则后，用 ssh -G 不连接验证转发解析结果。
 category: network-security
-tools: []
-toolVersion: 'OpenSSH_for_Windows 9.5p2 (ssh -G)'
+tools:
+- openssh
+toolVersion: OpenSSH_for_Windows 9.5p2 (ssh -G)
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
 updatedAt: 2026-12-23
-tags: ['ssh', 'network']
+tags:
+- ssh
+- network
 ---
+
 后端开发几乎都会遇到这个场景：公司内网有一台 MySQL（3306）或 Redis（6379），安全组**不对外开放端口**，只允许通过一台跳板机（堡垒机 / 内网 Linux 主机）SSH 登录后内网访问。你想用本机的 Navicat、DBeaver 或代码连这个数据库，标准方案就是 **SSH 本地端口转发（Local Port Forwarding，`-L` 参数或配置 `LocalForward`）**。
 
 把转发规则写进 SSH `config` 配置文件后，不用每次手敲一长串 `-L` 参数；写完配置后先用 **`ssh -G`** 干跑验证一下规则有没有被 SSH 正确解析，可以避免连上去才发现端口号写错或选项拼错的尴尬。

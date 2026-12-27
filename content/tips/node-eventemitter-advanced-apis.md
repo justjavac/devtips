@@ -3,7 +3,7 @@ title: Node.js EventEmitter 进阶 API 实测：getEventListeners 快照、error
   与 once AbortSignal
 slug: node-eventemitter-advanced-apis
 summary: 实测 getEventListeners、errorMonitor 与可取消 once。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -370,4 +370,3 @@ after_off_one_errorMonitor_remaining_runs_in_order_before_error_handler_bool=tru
 - 给长驻进程用 `errorMonitor` 接入外部 APM/上报平台时，上报函数本身务必做好限流和异常捕获（上报 SDK 内部出错不要反过来影响业务 emit 流程）。
 - `events.once` 每次调用会临时同时监听目标事件和 `'error'` 事件——对同一 emitter 并发创建成百上千个 `events.once` 等待不同事件时，共享的 `'error'` 监听器数量同样会计入默认 10 个监听器的泄漏告警阈值，批量并发等待建议自己管理或合理调整单个实例上限。
 - `getEventListeners` 返回的快照反映调用瞬间的状态——异步代码稍后再读这个数组不会自动更新（要拿最新列表请重新调用函数），不要把它当实时响应式集合用。
-

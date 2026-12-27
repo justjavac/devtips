@@ -2,7 +2,7 @@
 title: PowerShell 类型加速器实测：[version] 缺省段为 -1、[uri] 属性转义差异与 PS 5.1 无 semver 加速器
 slug: ps-version-uri-type-accelerators
 summary: 实测 PS 版本号与 URI 类型加速器的比较、格式化与默认值细节。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -287,4 +287,3 @@ URI 路径组合与拆分：`uri_base_plus_relative_dotdot_resolves_canonical_Ab
 - Windows PowerShell 5.1 **没有 `[semver]` 加速器**（会抛 `RuntimeException`）；需要 SemVer 预发布版本语义时在 PS 5.1 自行解析或升级 PS 7，别在 5.1/7 混跑脚本里硬写 `[semver]`。
 - `[uri]` 的 `.ToString()` 会剥显式默认端口并解码空格，只用于人类展示；拼接网络请求地址用 `GetLeftPart(Authority)` + `AbsolutePath` + `Query`（保留 `%20` 等必要转义）。
 - `[uri]'/path'` 强转产生相对 Uri（`IsAbsoluteUri=False`）而不报错，访问 `.Scheme` 等属性前务必先检查 `IsAbsoluteUri` 或用 `TryCreate(..., [UriKind]::Absolute, ...)`。
-

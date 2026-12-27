@@ -2,7 +2,7 @@
 title: Python collections 四大件避坑实测：Counter 运算负值、defaultdict 插入副作用与 deque
 slug: python-collections-pitfalls
 summary: 实测 Counter 运算丢弃零负值、defaultdict 读取副作用与 deque 环形队列行为。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -354,4 +354,3 @@ Counter 正负零语义这一组把基础篇没说完的另一半补齐了，**�
 - 若需要可变属性、类型注解、默认值校验或继承友好，优先考虑 `dataclasses.dataclass(frozen=True)`（要不可变就加 `frozen=True`）；`namedtuple` 的优势是**它同时是 tuple**，可以无损传给解包参数、支持索引 `p[0]` 与 `tuple` 相等比较（`Point(1,2) == (1,2)` 为 True），但也正因为是 tuple，字段含义写错顺序时编译器/解释器不会报错。
 - `deque` 在多线程下单独调用 `append`/`appendleft`/`pop`/`popleft` 是线程安全的（CPython 原子操作支持），但组合操作（如「先检查非空再 pop」`if dq: dq.popleft()`）**不是原子的**！高并发多消费者队列请直接用 `queue.Queue` / `queue.SimpleQueue` 或加锁，不要拿 `deque` 裸跑竞态任务队列。
 - `defaultdict` 在 pickle 序列化/反序列化、深拷贝（`copy.deepcopy`）以及转成普通 `dict` 后，工厂函数关联会变化或丢失（`dict(dd)` 直接变成普通字典不再自动建键），跨进程传递或导出配置文件前想清楚下游要的是普通 dict 还是带工厂的 defaultdict。
-

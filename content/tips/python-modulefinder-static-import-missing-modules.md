@@ -2,7 +2,7 @@
 title: Python modulefinder.ModuleFinder 静态依赖扫描：badmodules 结构、死分支折叠与绝不执行目标代码
 slug: python-modulefinder-static-import-missing-modules
 summary: 实测 ModuleFinder 依赖扫描与缺失模块判定。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -637,4 +637,3 @@ load_file_and_import_hook_entry_points_and_environment_untouched=true
 - 静态扫描能发现语法层面的缺失模块，却无法处理运行时 sys.path 修改、动态 importlib 导入、__getattr__ 动态属性导出或包在运行时改写 __path__ 的情况；官方源码注释也明确说明它不处理运行时包路径改写。
 - 扫描范围包含 site-packages 大型第三方包时既慢又容易遇到命名空间包 loader 为空导致的崩溃；生产扫描建议显式传入最小必要 path 列表并配置 excludes，把单个项目的分析耗时控制在毫秒级。
 - 本机实测的「不执行代码」结论针对 run_script 与 ModuleFinder 扫描本身成立；但如果你使用 modulefinder.test 命令行辅助入口或直接调用 load_package 处理带恶意路径钩子的环境，仍应先在隔离临时目录中验证路径解析行为。
-

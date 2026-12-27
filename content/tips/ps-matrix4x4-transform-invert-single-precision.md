@@ -2,7 +2,7 @@
 title: PowerShell Matrix4x4 实测：单精度字段、行向量左先变换与 `Invert` NaN 陷阱
 slug: ps-matrix4x4-transform-invert-single-precision
 summary: 实测 Matrix4x4 的 Single 精度、行向量复合顺序与求逆 NaN。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -482,4 +482,3 @@ lerp_and_negate_and_equality_operators_basic_behavior_bool=true
 - `Matrix4x4` 字段是 `System.Single` 单精度（约 7 位十进制有效位）：处理百万级大地坐标再做旋转平移时绝对舍入误差会放大，不适合要求 `1e-10` 级精度的测绘或精密科学计算——需要双精度请用自写 double 矩阵或专门数值库。
 - 方向向量/法线与位置点不能混用带平移的位置变换：三维向量想只旋转不平移请显式用 `Vector4` 且设第 4 分量 `W=0` 再调 `Vector4::Transform`；非均匀缩放下的法线方向严格变换还需使用线性部分的逆转置矩阵而非直接乘原矩阵。
 - 使用透视投影矩阵（如 `CreatePerspectiveFieldOfView`）变换后 `W` 分量不再是 1：计算视口坐标需手动用变换后的 `X/W`、`Y/W` 做透视除法，`Vector3::Transform` 不会替你按透视除法归一化（`Vector3::Transform` 适用于仿射变换）。
-

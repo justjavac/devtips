@@ -2,7 +2,7 @@
 title: Python functools 六件套实测：lru_cache 计数淘汰、partial 参数追加与 singledispatch
 slug: python-functools-tools
 summary: 实测 lru_cache 命中淘汰、partial 位置追加、wraps 与 singledispatch 分派。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -418,4 +418,3 @@ separate_lru_cache_decorated_functions_have_independent_caches=true
 - `lru_cache` 在 Python 3.13 中对**类型敏感参数**的注意点：默认情况下 `f(1)`（int）与 `f(1.0)`（float）可能被视为同一个缓存键命中（`typed=False` 默认值），如果你的函数对 `int` 和 `float` 返回不同类型结果（如 `isinstance` 分支），务必加 `@lru_cache(typed=True)` 区分参数类型！
 - `singledispatch` 按运行时具体类型分派，对 `typing.Union`/`Optional` 类型注解不会像 `isinstance` 那样做联合匹配（直接注册 `Union` 会报错或无效），要支持多个类型分别用多次 `.register` 或共用同一个处理函数注册（`for t in (A, B): f.register(t)(handler)`）。
 - `partial` 对象本身支持 pickle（只要被包装的底层函数是模块顶层可导入函数且绑定参数也可 pickle），但用 lambda 包出来的局部函数（包括 `@lru_cache` 装饰的局部闭包函数）默认无法被 `pickle` 序列化传给多进程 `ProcessPoolExecutor`——跨进程调用请用模块顶层函数。
-

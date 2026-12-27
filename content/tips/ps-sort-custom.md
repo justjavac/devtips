@@ -2,7 +2,7 @@
 title: PowerShell Sort-Object 排序实测：字符串数字字典序、多键混合升降序与同键不稳定
 slug: ps-sort-custom
 summary: 实测字符串与数字排序差异、多键混合升降序写法、版本号排序、null 位置与相等键稳定性。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -243,4 +243,3 @@ wrong_hashtable_key_Property_throws=True out_count=0
 - `[version]` 和 `[semver]` 转换遇到空字符串、`$null` 或不符合格式的脏字符串会抛异常使排序中断；批量排版本列表前先用 `Where-Object` 过滤或 try/catch 预处理脏数据（非版本号字符串可单独放到末尾）
 - 多文化/多语言混合文本排序（中文拼音/笔画/英文混合）默认受当前 PowerShell 会话区域文化（Culture）影响；跨服务器自动化报表若要求排序结果在不同机器上字节级一致，注意固定区域或使用显式数值/序号键
 - `Sort-Object` 会把整个输入集合读进内存排序后才输出第一个结果（非流式管道）：处理无限流或超大日志文件时内存占用大，超大文件排序建议用系统外部排序工具或数据库 `ORDER BY`
-

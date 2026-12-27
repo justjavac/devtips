@@ -2,7 +2,7 @@
 title: PowerShell switch 实测：多分支穿透不短路、continue/break 语义与 -File 逐行模式
 slug: ps-switch
 summary: 实测 switch 穿透规则、break/continue 与 switch -File 漏加 -Regex 的后果。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -237,4 +237,3 @@ switch_assignment_multiple_outputs_count=2 type=Object[]
 - `switch -File` 的参数支持通配符路径解析（走 `-Path` 语义而非 `-LiteralPath`），文件路径若含方括号 `[` `]` 等特殊字符注意先测试或用解析后的 `.ProviderPath` 处理
 - 分支条件写成 `{ ... }` 脚本块时求值是真值判断（非零数字、非空字符串、`$true` 都算真），所以写 `{ $_ -eq 0 }` 返回布尔 False 不会命中；写常量分支时 PowerShell 会把常量转换到输入值的类型再比较
 - 在 `switch -Regex` 脚本块分支里如果嵌套调用了其它函数，函数内部若执行了 `-match` 可能改动函数局部 `$Matches`（函数内部是局部作用域一般安全），但若在分支内直接执行其他正则匹配会覆盖当前 `$Matches`——进入分支先把捕获值取出存局部变量最稳
-

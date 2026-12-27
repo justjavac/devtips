@@ -2,7 +2,7 @@
 title: Python bisect 与 heapq 实测：插入边界、lo/hi 窗口、insort key、堆顶替换与优先级平局陷阱
 slug: python-bisect-heapq-algorithms
 summary: 实测 bisect 边界与 key、insort 插入顺序与 heapq 堆操作及平局去重。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -401,4 +401,3 @@ heap_push_root_is_min_and_pops_globally_nondecreasing_sorted_sequence_all_steps_
 - `heapq.merge` 假设每个输入可迭代对象本身已按相同 `key` / 顺序排好序，且 `reverse=True` 时输入必须各自降序；如果输入流来自未排序的外部数据源，先各自排序或先归并排序分片再喂给 `heapq.merge`，否则结果不保证有序。
 - 用「小根堆 + 负数取反」模拟最大堆只适用于可安全取负的数值（整数、浮点，注意浮点取反后 `-0.0` 与 `0.0` 比较相等）；字符串或自定义对象无法取负，应实现反转 `__lt__` 的包装类，或直接用 `heapq.nlargest` / 有序结构。
 - 优先级队列元素里用了 `itertools.count()` 序号后，如果队列消费速度长期低于生产速度导致堆内积压数百万条记录，内存会随 `payload` 增长而膨胀；同时对于「任务取消」需求，`heapq` 不支持 O(log n) 按句柄任意删除中间元素，工程上常用「懒删除」（给任务加取消标记或字典记录最新版本号，pop 出来发现已取消/过期就跳过重新 pop）。
-

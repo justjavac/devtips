@@ -1,15 +1,19 @@
 ---
-title: 'Bash 进程替换 <(...)：不建临时文件直接比较两个命令输出'
+title: Bash 进程替换 <(...)：不建临时文件直接比较两个命令输出
 slug: bash-process-substitution
-summary: '用 diff <(cmd1) <(cmd2) 进程替换直接对比命令输出，省去临时文件。'
-category: terminal-shell
-tools: ['wsl']
-toolVersion: 'GNU bash 5.2.21 (WSL2)'
+summary: 用 diff <(cmd1) <(cmd2) 进程替换直接对比命令输出，省去临时文件。
+category: bash-shell
+tools:
+- wsl
+toolVersion: GNU bash 5.2.21 (WSL2)
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
 updatedAt: 2026-12-23
-tags: ['wsl', 'bash']
+tags:
+- wsl
+- bash
 ---
+
 在 Linux / WSL 里想比较两个排序后的文件列表、或者比较两台机器目录清单的差异，常见做法是先各自落地成临时文件再比较：`cmd1 > /tmp/a.txt`、`cmd2 > /tmp/b.txt`、`diff /tmp/a.txt /tmp/b.txt`，最后还得记得 `rm` 清理临时文件。
 
 Bash 的**进程替换（Process Substitution）** `<(...)` 可以让你不建任何临时文件，直接把一个命令的输出流伪装成一个文件路径传给需要文件参数的程序（比如 `diff`、`comm`）。

@@ -2,7 +2,7 @@
 title: pickletools 实测：不执行代码反汇编 pickle 字节、genops 三元组与 memo 索引、optimize 裁剪无用 BINPUT
 slug: python-pickletools-genops-dis-optimize
 summary: 实测 pickletools genops/dis/optimize 结构、栈元数据与字节缩减效果。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -366,4 +366,3 @@ invalid_opcode_byte_stream_raises_valueerror_cleanly_in_genops_bool=true
 - 即使 `pickletools.dis` 不执行 `__reduce__` 代码，它解析畸形/超大声明长度参数的恶意构造输入时也可能分配缓冲区或长时间运行（拒绝服务层面风险）——处理不可信超大文件时限制输入文件大小并注意 `dis` 文本输出体积。
 - 本文示例中两处 `pickle.loads` 只针对脚本内自造固定字面量数据做往返证明；任何来自外部、网络或用户上传的文件一律只停在 `genops`/`dis` 静态分析层面，不要反序列化成 Python 对象。
 - 协议 4/5 引入了 `FRAME` 分帧指令（把一批操作打包进一个帧中），所以协议 4 的字节流会出现 `FRAME` 指令和不同的参数编码宽度（如 `BINPUT` 与 `MEMOIZE` 的差异）——写跨协议通用静态审计器时按 `op.name` 分支判断而不是只认 `BINPUT` 一种 memo 写入指令。
-

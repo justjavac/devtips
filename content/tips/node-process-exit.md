@@ -1,14 +1,18 @@
 ---
-title: 'process.exit() vs process.exitCode：为什么前者会掐断未完成的异步任务'
+title: process.exit() vs process.exitCode：为什么前者会掐断未完成的异步任务
 slug: node-process-exit
-summary: 'process.exit() 立即杀进程不等事件循环，异步上报/写文件会被直接掐掉；优先用 exitCode。'
-category: dev-basics
-tools: ['nodejs']
-toolVersion: 'Node.js v26.13.1'
+summary: process.exit() 立即杀进程不等事件循环，异步上报/写文件会被直接掐掉；优先用 exitCode。
+category: nodejs-dev
+tools:
+- nodejs
+toolVersion: Node.js v26.13.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['nodejs', 'cli', 'troubleshooting']
+tags:
+- nodejs
+- cli
+- troubleshooting
 ---
 
 在 Node CLI 脚本里，遇到错误想以非零状态码结束进程，很多人会写：

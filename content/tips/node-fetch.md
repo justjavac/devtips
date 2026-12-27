@@ -2,7 +2,7 @@
 title: Node.js 内置 fetch 实战：404 不 reject、超时 AbortSignal 与并发池限流
 slug: node-fetch
 summary: 本机回环服务实测 Node 内置 fetch 的 404 行为、超时中断、并发池与 AbortSignal.any。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -276,4 +276,3 @@ ALL_ASSERTIONS_PASSED
 - Node 20+ 原生支持 `AbortSignal.any` 与 `AbortSignal.timeout`，老 Node 16 环境没有这些静态方法需手动组合定时器与事件监听；本项目要求 Node 18+ 时 `AbortSignal.timeout` 可用但 `any` 建议检查运行版本
 - 调试 `fetch` 重定向跨域跳转到不同主机时注意安全策略：undici 在跨域重定向时会自动剥除敏感 `Authorization` 请求头以防泄露给第三方主机（这是好事，但会导致内网跳转后 401）
 - 往服务端 POST `FormData` 上传文件时让 Node 内置 `FormData` 自己设置带 boundary 的 `Content-Type` 头，不要手动写死 `'Content-Type': 'multipart/form-data'`（少了 boundary 参数服务端解析器会报解析失败）
-

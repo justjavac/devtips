@@ -2,7 +2,7 @@
 title: Format-Hex 对象模型实测：字节行结构与 Raw 边界
 slug: ps-format-hex-bytes-offset-encoding
 summary: Format-Hex 返回结构化字节行而非纯文本；参数集与输入类型决定切分，-Raw 只管整数管道。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -750,4 +750,3 @@ bytecollection_schema_consistent_across_all_sources=true
 - 本文示例里的整数编码如 228、184、173 或 65、0 只代表字节值本身，不包含任何控制台编码假设；把非 ASCII 字节直接转成控制台字符串打印容易受系统代码页影响变成乱码或问号，脚本断言优先比较数值或 X2 十六进制。
 - `.Path` 来自模块解析后的提供程序路径；本机传规范化绝对路径时与之精确相等，相对路径或符号链接场景建议改比 `.Bytes` 序列或哈希。
 - 验证预期报错要在内部用 `try/catch` 配合 `-ErrorAction Stop` 或 `-ErrorVariable` 并加 `2>$null`，避免模块内部非终止错误把本地化文本写进 stderr。
-

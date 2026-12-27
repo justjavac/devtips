@@ -1,14 +1,16 @@
 ---
-title: 'PowerShell 参数散开 Splatting：@哈希表优雅传长参数'
+title: PowerShell 参数散开 Splatting：@哈希表优雅传长参数
 slug: ps-splatting
-summary: 'PowerShell Splatting 用 @哈希表传参，告别反引号续行和引号转义混乱。'
-category: terminal-shell
-tools: ['powershell']
-toolVersion: 'PowerShell 5.1 / 7.7.1'
+summary: PowerShell Splatting 用 @哈希表传参，告别反引号续行和引号转义混乱。
+category: powershell-automation
+tools:
+- powershell
+toolVersion: PowerShell 5.1 / 7.7.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['powershell']
+tags:
+- powershell
 ---
 
 调用一个参数特别多的 PowerShell 命令（比如 `Start-Process`、`Invoke-WebRequest`、`Copy-Item` 或自定义函数），一行写不下，很多人会加反引号 `` ` `` 续行——结果反引号后面多了一个空格，或者复制粘贴时反引号被吞掉，脚本立刻报错「找不到参数」。

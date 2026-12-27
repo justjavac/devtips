@@ -2,7 +2,7 @@
 title: diagnostics_channel 实测：重复订阅不去重、unsubscribe 每次只移除一份与 traceSync 回调时序
 slug: node-diagnostics-channel-pubsub-tracing
 summary: 实测 diagnostics_channel 订阅/退订约定、重复订阅行为与 traceSync 时序。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -483,4 +483,3 @@ asyncStart_and_asyncEnd_subchannels_have_expected_channel_names_or_subscribe_api
 - 由于 `subscribe` 不去重且 `unsubscribe` 每次只移除一份匹配订阅，热重载或多实例插件框架里必须自己维护「已订阅」布尔标记和固定 handler 引用，否则消息消费次数会随重连/重初始化次数翻倍。
 - 不要把 `diagnostics_channel` 当跨进程或跨机器消息总线：它只在当前 Node.js 进程内存中同步派发消息对象引用，不序列化也不跨进程——跨进程 tracing 请让订阅端把上下文导出成标准 OpenTelemetry/W3C traceparent 等格式。
 - 订阅 handler 里修改 `message` 对象上的属性会影响后续订阅同一批消息的 handler（因为传的是同一对象引用）——如果监控插件需要附加自己的计算字段，优先挂到独立子对象上或使用 WeakMap 外部存储，避免污染其他订阅者读取的数据。
-

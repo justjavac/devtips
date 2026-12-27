@@ -2,7 +2,7 @@
 title: Python calendar 模块实测：leapdays 半开区间边界、monthrange 返回的是 1 号星期几与 0 占位矩阵规则
 slug: python-calendar-monthrange-leap
 summary: 实测 calendar 闰年计数区间、monthrange 返回值与月历矩阵规则。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -275,4 +275,3 @@ Calendar_itermonthdates_yields_datetime_date_objects_in_complete_weeks_bool=true
 - `monthrange` 返回的 `(a, b)` 里 `a` 是**当月 1 号星期几**（周一 0 到周日 6）而不是月末；`weekday` 与 `calendar` 常量都是周一 `0` 至周日 `6`，别与 ISO（1~7）或 `%w`（周日 0）混用。
 - `monthcalendar` 矩阵非本月位置是整数 `0`（不是 `None` 也不是相邻月日期），传给日期构造器前要先跳过 `0`；需要相邻月真实日期改用 `Calendar.itermonthdates`。
 - 模块级 `setfirstweekday` 改全局状态影响后续所有默认调用，记得 `try/finally` 恢复；推荐直接用 `calendar.Calendar(firstweekday=...)` 实例保持设置隔离。
-

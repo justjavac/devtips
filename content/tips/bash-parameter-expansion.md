@@ -1,14 +1,17 @@
 ---
-title: 'Bash 参数扩展：不调用外部命令也能截取文件名和后缀'
+title: Bash 参数扩展：不调用外部命令也能截取文件名和后缀
 slug: bash-parameter-expansion
-summary: 'Bash ${var##*/} 取文件名、${var%.*} 去后缀，纯内置解析比 basename 快得多。'
-category: terminal-shell
-tools: ['wsl']
-toolVersion: 'GNU bash 5.2.21 (WSL2 Ubuntu)'
+summary: Bash ${var##*/} 取文件名、${var%.*} 去后缀，纯内置解析比 basename 快得多。
+category: bash-shell
+tools:
+- wsl
+toolVersion: GNU bash 5.2.21 (WSL2 Ubuntu)
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['wsl', 'bash']
+tags:
+- wsl
+- bash
 ---
 
 写 Shell 脚本时想提取文件名、去掉扩展名、截取目录路径，很多人习惯调外部命令 `basename`、`dirname`、`cut`。在循环里处理几千个文件时，每调用一次外部命令就 fork 一个子进程，开销不小。Bash 自带的**参数扩展（Parameter Expansion）**在解释器内部纯字符串操作，零子进程，快得多。

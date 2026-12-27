@@ -2,7 +2,7 @@
 title: Node Writable 核心契约：cork、drain 与错误陷阱
 slug: node-stream-writable-cork-drain-callback
 summary: 吃透 Writable 的 _write 编码转换、cork 同步批写、highWaterMark 背压与错误生命周期。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -1029,4 +1029,3 @@ multi_batch_cork_and_async_writev_end_ok=true
 - `finish` 只代表正常完成路径，错误提前销毁（含 `end` 后立刻写导致的 write-after-end）不会触发它；等待结束须同时考虑 `error` 与 `close`。
 - 自定义 `_write` 或 `_writev` 必须保证每次调用最终都执行一次回调；在途 `_write` 若漏调回调，即使外部调 `destroy` 该写入回调也不会被触发。
 - 调用 `end()` 后缓冲排空不再发射 `drain`；把 `drain` 仅用于恢复继续生产数据，把 `finish` 与状态标志用于判断正常写完。
-

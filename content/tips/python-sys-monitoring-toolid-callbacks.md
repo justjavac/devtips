@@ -2,7 +2,7 @@
 title: Python sys.monitoring 实测：tool_id 生命周期、回调参数差异与事件屏蔽重启
 slug: python-sys-monitoring-toolid-callbacks
 summary: 实测 Python sys.monitoring 位置参数约束、单事件回调与异常互补事件。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -847,4 +847,3 @@ py_return_and_py_unwind_are_complementary_across_return_vs_raise_paths_bool=true
 - 本文测得的行号、偏移量（`offset`）与事件顺序对应 Python 3.13.10 解释器实现；`offset` 是字节码指令偏移量而非字符下标，反汇编定位对应指令请配合标准库 `dis` 模块，不要拿 `offset` 去切源码字符串。
 - 同一事件在不同工具（`tool_id`）下可以注册各自独立的回调互不影响，但在**同一个 `tool_id` 内**对同一事件重复 `register_callback` 会覆盖前一个回调；如果你的库会被多个调用方同时使用，每个调用方应申请自己的 `tool_id` 或在外层封装回调分发器，避免互相顶掉回调。
 - 脚本或测试结束务必在 `finally` 中释放工具槽位并清除回调（尤其开了 `PY_START`/`LINE`/`INSTRUCTION` 等高频事件时）；若带着高频回调残留不清理，后续所有 Python 代码执行都会不断进入残留回调，既拖慢进程又可能访问已失效的统计状态。
-

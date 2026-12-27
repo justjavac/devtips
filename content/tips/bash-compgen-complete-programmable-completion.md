@@ -2,7 +2,7 @@
 title: Bash compgen 与 complete 实测：可编程补全生成、`-X` 过滤器与 `-W` 注入陷阱
 slug: bash-compgen-complete-programmable-completion
 summary: 实测 Git Bash compgen 过滤退出码与 -W 命令替换注入及 printf %q 防护。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（Git for Windows 内置 Bash）
@@ -552,4 +552,3 @@ repeated_compgen_queries_stateless_and_order_stable=true
 - 在 Windows Git Bash（MSYS/Cygwin 层）上，`compgen -c` 和文件路径补全看到的 `PATH` 分隔符是冒号、路径是 MSYS POSIX 形式（如 `/d/...` 或 `/c/...`），与原生 Windows CMD/PowerShell 的盘符反斜杠路径不同——如果你的自定义命令最终要把补全出的路径传给原生 Windows 程序，必要时用 `cygpath -w`（如环境提供）转换或确认目标程序接受正斜杠路径。
 - `complete` 规则只对 Bash 交互式 shell 里按 Tab 的补全过程生效（脚本非交互执行不会触发补全），而且 `complete` 绑定的是当前 shell 会话状态——装进项目脚本里不会自动对其他终端生效，需 source 到用户的 `~/.bashrc` 或 Bash completion 目录文件中。
 - `COMP_LINE` 与 `COMP_POINT` 涉及光标字节位置（在含多字节 UTF-8 字符的行上不同 Bash 版本对 `COMP_POINT` 字节或字符计数有细节差异），本文验证的是纯 ASCII 命令行（`COMP_POINT` 精确等于字符串长度）；处理中文等多字节路径补全时尽量用 `${COMP_WORDS[COMP_CWORD]}` 数组元素而少做 `COMP_LINE` 的字符下标切分。
-

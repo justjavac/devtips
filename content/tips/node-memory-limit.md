@@ -2,7 +2,7 @@
 title: Node 内存排查实测：--max-old-space-size 边界与 Buffer 为什么不算进 heapUsed
 slug: node-memory-limit
 summary: 实测 V8 堆上限参数改变 heap_size_limit 与小堆 OOM，及 memoryUsage 各字段真实归属。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -183,4 +183,3 @@ ALL_ASSERTIONS_PASSED
 - `global.gc()` 是给压测/诊断用的诊断口，生产频繁手动 GC 会阻塞主线程引发 STW（Stop-The-World）延迟抖动，切勿写进定时器里当「内存优化」手段
 - 排查真实内存泄漏需要堆快照对比：可在隔离测试环境加 `--heapsnapshot-signal=SIGUSR2`（Windows 不支持 SIGUSR2 信号语义，Windows 本地可用 `--heapsnapshot-near-heap-limit=1` 在接近 OOM 前自动落盘 heap snapshot）再配合 Chrome DevTools Memory 面板对比对象持有链
 - 本文 Buffer 用 `Buffer.alloc`（初始化清零内存，立即计入 external）测试；`Buffer.allocUnsafe` 分配未清零内存速度更快但统计口径同样在 external/arrayBuffers，且**注意未初始化内存可能残留旧字节，严禁把 allocUnsafe 的整块缓冲直接发外网前不填满数据**
-

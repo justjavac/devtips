@@ -2,7 +2,7 @@
 title: Python queue 队列与同步原语实测：Full/Empty 超时语义、task_done 计数、SimpleQueue 精简面与 Event/Barrier
 slug: python-queue-bounded-blocking
 summary: 实测队列容量阻塞与超时、task_done 配对计数、SimpleQueue 精简接口。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -402,4 +402,3 @@ queue_join_blocks_when_unfinished_count_positive_even_if_queue_empty_and_unblock
 - `SimpleQueue` 无界且没有 `task_done`/`join`，适合单向投递日志/事件等「发完不用等消费确认」或无需背压的场景；若生产者速度长期远超消费者，`SimpleQueue` 和 `maxsize=0` 的 `Queue` 都会在内存里无限积压，需要背压请给正整数 `maxsize`。
 - `PriorityQueue` 在 `put()` 比较元素抛 `TypeError` 时，`heapq` 内部列表可能已经追加了元素或移动了部分节点（`heapq` 不是事务性操作）；捕获异常后建议丢弃该队列重建新队列，不要在状态可疑的堆上继续跑关键调度。
 - `threading.Event.wait(timeout)` 的返回值就是「是否在超时前被置位」的布尔值（不要用 `ev.set()` 的返回值做判断，`Event.set()` 返回 `None`）；`threading.Barrier` 一旦因超时进入 `broken` 状态，后续所有 `wait()` 都会立刻抛 `BrokenBarrierError`，必须重建 Barrier 实例。
-

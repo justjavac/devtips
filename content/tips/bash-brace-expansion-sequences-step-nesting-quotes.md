@@ -2,7 +2,7 @@
 title: Bash 花括号展开序列步长、嵌套、引号与赋值边界实测
 slug: bash-brace-expansion-sequences-step-nesting-quotes
 summary: 实测 Bash 花括号序列步长方向、补零宽度、嵌套笛卡尔积、赋值语境与引号转义规则
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -554,4 +554,3 @@ unclosed_brace_and_nounset_empty_array=true
 - 构造多元素数组一律使用带圆括号的复合赋值写法；标量右值赋值与不带括号的 `declare` 赋值参数在 Bash 里有特殊前缀处理规则，不能靠肉眼把标量写法外推到数组。
 - 处理含花括号的正则、JSON 片段、模板字符串时统一用单引号保护整个字面量；尤其在拼接命令参数数组时，先检查元素个数是否符合预期，避免一个正则悄悄变成多个参数。
 - 脚本内用 `( ... )` 子 shell 临时切换 `set +B` 或 `set -B` 最安全；若直接改当前脚本全局开关，后续函数里的花括号字面量也会受影响，`braceexpand` 不在 `shopt` 列表里。
-

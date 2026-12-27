@@ -2,7 +2,7 @@
 title: Node.js readline 逐行读取实测：CRLF 跨块拆分、crlfDelay、无尾换行末行、UTF-8 小块解码与早退行为
 slug: node-readline-crlf-lines
 summary: 实测 readline 跨 chunk CRLF、Infinity 延迟、末行无换行、UTF-8 分块与早退消费。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -450,4 +450,3 @@ hundred_thousand_char_single_line_streamed_in_chunks_emitted_once_with_exact_ful
 - 单行内存上限风险（前述 10 万字符验证的另一面）：readline 在见到换行符之前会一直把字符缓存在内存里拼接——解析不可信网络流或未经过滤的外部超大单行 JSON/日志时务必在流外层加最大字节数熔断保护（限制单行最大长度如 1MB~10MB，超限立即 `destroy()` 断开流报错），避免被无换行洪水流量打爆内存 OOM。
 - `for await` 循环里 `break` 提前退出时记得同时清理底层数据源（在 `finally` 里调 `rl.close()` 并 `input.destroy()`）：尤其是读本地大文件时底层 `fs.ReadStream` 若不被销毁，文件描述符仍打开且流可能继续读盘触发更多数据事件，导致脚本延迟退出或资源句柄泄漏；正常读到末尾 EOF 时 Node 会自动管理文件流关闭无需额外强制 destroy。
 - 行缓冲与输入编码假设：把 `Buffer` 流直接传给 readline 而不在流上设 encoding 时，readline 按默认 UTF-8 解码输入字节；若你的数据流本身已经是 `string`（流上设了 `encoding`），readline 按字符串行拼接处理——同一接口不要在半截流中途切换输入字符串编码格式，否则多字节字符跨切换边界可能错码。控制台编码在 Windows `cmd` 管道与 PowerShell 管道下传递子进程 stdout 时也可能经过 OEM 代码页转码，跨进程管道中文日志建议统一约定 UTF-8 环境（如子进程设 `PYTHONIOENCODING=utf-8` 或 Node 端显式 UTF-8 输出）。
-

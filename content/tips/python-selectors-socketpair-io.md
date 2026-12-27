@@ -3,7 +3,7 @@ title: Python selectors 与 socketpair 实测：Windows SelectSelector 类、dat
   与普通文件 select 报 10038
 slug: python-selectors-socketpair-io
 summary: 实测 selectors 事件注册与 data 透传及 Windows select 限制。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -296,4 +296,3 @@ modify_or_unregister_after_unregister_raises_KeyError_bool=true
 - 连接 `EVENT_WRITE` 在无数据可写时几乎恒就绪，不要长期挂着写监听或 `timeout=0` 死循环空转（CPU 满载）；空闲监听 `EVENT_READ` 配正超时。
 - Windows 的 `DefaultSelector` 是 `SelectSelector`，底层 `select.select` 只支持套接字：普通磁盘文件调用会报 `winerror=10038` 的 `OSError`，Windows 管道读取请用线程队列或 asyncio。
 - 关闭连接统一先 `unregister`（容错 `KeyError`）再 `close`，避免 fd 重用隐患；`select` 只返回当前就绪子集，返回长度不一定等于注册总数。
-

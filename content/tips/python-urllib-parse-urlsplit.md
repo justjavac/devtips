@@ -2,7 +2,7 @@
 title: Python urllib.parse 实测：urlsplit 大小写与解码边界、端口延迟报错、urlencode 空格与 parse_qs 空值
 slug: python-urllib-parse-urlsplit
 summary: 实测 urlsplit 解码边界、端口延迟报错与查询串空值规则。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -341,4 +341,3 @@ urlsplit_empty_string_has_empty_scheme_netloc_path_query_fragment_and_geturl_emp
 - URL 解码通常应该只做一次：恶意或异常的输入（如 `%252e%252e` 双重编码的点）第一次 `unquote` 变成 `%2e`，若程序某些环节二次 `unquote` 可能绕过路径安全校验（路径穿越漏洞经典成因）；明确记录每个字段已解码了几次，避免重复解码。
 - `urljoin(base, url)` 解析用户提交的「下一跳地址」时，如果 `url` 以 `//evil.com`（协议相对）或完整 `https://evil.com` 开头会跳到外部域——做登录后回跳（redirect）校验时不能只看 `urljoin` 结果非空，必须检查拼接后 URL 的 `.scheme` 和 `.hostname` 在白名单内（且警惕反斜杠、控制字符混淆绕过）。
 - `urlsplit` 是字符串语法拆分器，不代表结果可直接安全发请求或连库（如未做 IDNA/编码检查的特殊主机名）；生产网络请求建议直接使用成熟的 HTTP 客户端库处理 URL 规范化，本模块更适合参数拼接、配置解析与协议适配层辅助。
-

@@ -2,7 +2,7 @@
 title: PowerShell 事件队列与订阅：New-Event 与退订坑点
 slug: ps-new-event-get-event-queue-engine-subscription
 summary: New-Event 默认输出 PSEventArgs，Get-Event 不消费队列，订阅需双清理。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -597,4 +597,3 @@ three_unregister_ways_and_double_cleanup=true
 - `Get-Event` 与 `Wait-Event` 都不消费队列元素；处理完一批事件后必须显式调用 `Remove-Event` 删除，否则下一轮会重复读到旧事件。
 - 本地 `Register-EngineEvent` 必须带 `-Action`，返回的 `PSEventJob` 没有 `.SubscriptionId`；退订请用 `Get-EventSubscriber` 或按源名指定。
 - `Get-Event` 或 `Get-EventSubscriber` 的 `-SourceIdentifier` 传不存在的源会抛 `INVALID_SOURCE_IDENTIFIER`，先取全量再过滤更稳。
-

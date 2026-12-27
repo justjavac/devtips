@@ -3,7 +3,7 @@ title: Node Promise.any 与 AggregateError 实测：errors 按输入顺序而非
   race/all 差异
 slug: node-promise-any-aggregateerror
 summary: 实测 Promise.any 首个成功语义、AggregateError.errors 顺序与竞态差异。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -447,4 +447,3 @@ non_error_rejection_reasons_strings_numbers_null_verbatim_in_errors_bool=true
 - 在 Node 中测试未包装拒绝原因时要注意避免游离的未处理拒绝（unhandledRejection）：手动 `reject()` 一个 deferred 前先确保对应的聚合 Promise 或分支 Promise 已经挂好 `.then/.catch` 处理函数（本文 `outcome` 辅助函数在创建时即挂接处理器避免未处理拒绝）。
 - 生产环境网络请求并发用 `Promise.any` 时务必配合 `AbortController` 取消落选请求，否则虽然内存中的 Promise 状态不再变，底层 socket/带宽和后续回调副作用仍在继续执行。
 - 如果失败候选的原因希望统一包装成带源标签的 `Error`（方便知道 `errors[0]` 属于哪个业务源），可在每个候选 `.catch(e => Promise.reject(new Error('源名: ...', { cause: e })))` 中预先附加来源标识，因为 `.errors` 本身只按下标排列、不带源名称元数据。
-

@@ -2,7 +2,7 @@
 title: PowerShell Start-Process 进程启动实测：-Wait 与 -PassThru、参数空格拆分与重定向冲突
 slug: ps-start-process
 summary: 实测 Start-Process 等待与返回对象、重定向与参数空格拆分。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -247,4 +247,3 @@ child_inherits_parent_env_var=True
 - 在 Windows 上调用 `.bat` / `.cmd` 批处理文件时，`Start-Process` 会通过 cmd 宿主启动；如果路径含 `&` 等特殊字符记得外层引号或先用 `cmd.exe /c` 明确包裹，批处理内部改环境不影响外层 PowerShell 的 `$env:`
 - 用 `-EncodedCommand` 时编码格式固定是 **UTF-16LE（Base64 of Unicode bytes）**：必须用 `[Text.Encoding]::Unicode.GetBytes(...)` 编码，误用 UTF-8 编码 Base64 会导致子 PowerShell 报命令格式/解码错误
 - 长时间并行启动大量 `Start-Process` 子进程注意系统句柄与并发资源限制；处理大批任务优先用并发池（如 PS 7 `ForEach-Object -Parallel -ThrottleLimit N` 或 .NET `Parallel.ForEach`）控制同时运行数量，避免瞬间拉起几百个进程把 CPU 和内存打满
-

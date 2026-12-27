@@ -2,7 +2,7 @@
 title: PowerShell OrderedDictionary 实测：双索引器、PS 下标差异与只读视图
 slug: ps-ordereddictionary-order-index-flags
 summary: 实测 OrderedDictionary 双索引器、PS 下标越界差异与只读视图。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -528,4 +528,3 @@ live_enumeration_independent_of_subsequent_reorder_via_remove_and_insert_bool=tr
 - 显式调用重载方法 `$od.get_Item(...)` 时同样遵循 .NET 重载解析规则：实参静态类型为 `int` 时优先匹配 `get_Item(Int32)`（位置索引），实参静态类型为 `string` 时匹配 `get_Item(Object)`（按键查找）——所以键变量显式声明为 `[string]`、位置变量显式为 `[int]` 能完全锁定你要调用的重载。
 - 在遍历 `OrderedDictionary`（无论用 `.GetEnumerator()` 还是 `$od.Keys`）过程中调用 `Add`/`Insert`/`Remove`/`RemoveAt`/`Clear` 修改字典结构可能触发枚举器失效异常或跳过/重复元素——需要边筛选边删除时先 `$toRemove = @(...)` 收集待删键名到普通数组，遍历结束后再逐个 `$od.Remove($k)`。
 - PowerShell 字面量 `[ordered]@{ a = 1; b = 2 }` 底层就是 `OrderedDictionary` 实例（`ConvertTo-Json` 原生支持按序输出其键值对）；本文详述的命令式 `Insert`/`RemoveAt`/`AsReadOnly` 和 PS 下标行为同样适用于 `[ordered]@{}` 创建出来的对象——拿到 `[ordered]` 哈希表一样要小心整数下标和 `GetEnumerator()` 遍历规则。
-

@@ -2,7 +2,7 @@
 title: PowerShell 调用外部命令双重重定向死锁实测：管道缓冲撑满导致卡死、并发 ReadToEndAsync 与 C# 行事件流式读取
 slug: ps-process-dual-redirect-deadlock
 summary: 实测重定向 stdout/stderr 同步先读死锁成因、并发异步排空与超时清理方案。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -523,4 +523,3 @@ small_stderr_fits_pipe_buffer_so_sync_stdout_read_completes_contrast_bool=true
 - 两路并发 `ReadToEndAsync()` 必须等到流 EOF（通常即进程退出）后 `.Result` 才返回完整字符串，如果你需要在子进程运行途中实时展示日志行，请改用 `BeginOutputReadLine`/`BeginErrorReadLine` 或 `ReadLineAsync` 循环方案。
 - 使用 `ReadToEndAsync` 并发读取且超时后强杀子进程时，被杀掉进程对应的 Task 可能进入异常完成状态，因此在未正常退出分支不要直接访问 `.Result`（本文超时分支返回空字符串避免触发 `AggregateException`）。
 - 在 PowerShell 函数中调用 `$p.Start()`、`$p.WaitForExit()`、`$sb.Append()` 等有返回值的方法时，记得用 `[void]` 或变量赋值接住返回值，否则这些布尔/整数值会被混入 PowerShell 管道输出污染你的函数返回对象。
-

@@ -2,7 +2,7 @@
 title: Bash PIPESTATUS 数组与 pipefail 状态机陷阱实测
 slug: bash-pipestatus-array-pipefail-subshell-reset
 summary: PIPESTATUS 每次命令后都会重置，须同行展开保存；pipefail 只改总码不改数组。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -538,4 +538,3 @@ saved_normal_array_survives_later_commands=true
 - `rc=$?` 与数组复制若用分号或换行隔开也会丢数组，必须空格分隔写在同一行如 `rc=$? ps=("${PIPESTATUS[@]}")` 由展开阶段一次读走。
 - `pipefail` 与 `!` 都只改变聚合 `$?` 不动 `PIPESTATUS` 元素；外层 `PIPESTATUS` 只统计外层管道段数，内层子管道状态默认被分组退出码聚合。
 - `set -u` 下全新未跑管道的 shell 里 `${PIPESTATUS[0]}` 和 `${#PIPESTATUS[@]}` 都会报未绑定变量退出，应先整体复制数组或用 `:-` 默认值兜底。
-

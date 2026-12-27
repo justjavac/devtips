@@ -2,7 +2,7 @@
 title: Node Intl 实战：Collator 排序与 Segmenter 切分坑
 slug: node-intl-collator-segmenter-grapheme-word
 summary: 排序用 Collator 开 numeric，emoji 切字素簇；containing 边界为 undefined。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -506,4 +506,3 @@ segmenter_reuse_and_resolved_locales=true
 - Segmenter 统计的是字素簇（用户感知字符），并不等同于业务上的数据库字符数限制或严格 Unicode 规范评审里的全部边界学术定义；做数据库存储字节或码位上限校验时仍需另算 UTF-8 字节数或码点数。
 - 不传 locale 的 Collator 或 Segmenter 默认跟随环境区域（本机默认 zh-CN，CI 上可能不同），代码里请显式传 locale 字符串保证跨机器结果可复现。
 - 切分元素的 index 是 UTF-16 码元偏移而非数组下标，虽与 DOM selectionStart 和 slice 同坐标系，仍不要拿数组下标去截取 emoji 后的文本。
-

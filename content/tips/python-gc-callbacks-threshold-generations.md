@@ -2,7 +2,7 @@
 title: Python gc 回调与分代阈值实测：开关语义、代数参数与恢复纪律
 slug: python-gc-callbacks-threshold-generations
 summary: gc 回调要按相位集合与键子集断言；阈值置零不等于关闭开关，现场恢复必须放进 finally。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -778,4 +778,3 @@ final_gc_callbacks_threshold_enabled_restored=true
 - `gc.disable()` 只关闭自动阈值调度，不会清掉循环垃圾也不会关闭手动 `collect`。如果线上服务为了压延迟长期禁用自动 GC，必须有外部周期任务显式调用 `gc.collect`，否则循环引用对象会持续堆积。
 - 回调里执行复杂分配、格式化字符串或再次调用 `gc.collect` 容易引入额外 GC 轮次甚至重入风险，极端情况下会把未捕获异常打印到 stderr；最安全的写法是闭包捕获预建列表并只 append 基本类型小元组。
 - `gc.get_stats()` 的计数器是解释器进程启动以来的累计统计，多测试用例共享一个进程时不能假设从某个固定数字起步；需要隔离累计差值时先记录基线再做差，或在新起子进程里跑统计实验。
-

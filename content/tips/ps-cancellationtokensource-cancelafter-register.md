@@ -2,7 +2,7 @@
 title: PowerShell 取消令牌 LIFO 回调与 Dispose 陷阱
 slug: ps-cancellationtokensource-cancelafter-register
 summary: 实测取消令牌源回调 LIFO 顺序、CancelAfter 与释放边界。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -784,4 +784,3 @@ linked_token_wait_handle_and_disposed_lifecycle=true
 - 不要在已取消但仍在执行收尾回调的源上提前 Dispose，否则后续回调若访问 WaitHandle 或注册新回调会抛 ObjectDisposedException。约定由发起取消并等待回调全部完成的一方在最后统一 Dispose。
 - Token.Register 默认返回的注册句柄要妥善保存并在不再需要时 Dispose；在短生命周期源上虽会随源释放一并清理，但链接源挂在长寿命源令牌上时必须显式 Dispose 链接源，否则每次链接都会在源上残留注册项。
 - PowerShell 5.1 基于 .NET Framework，本文不涉及 PS 7 的 ForEach-Object -Parallel 特性。多线程并行使用令牌时，回调内的共享计数器需自行加锁，LIFO 同步语义不等于跨线程无锁安全。
-

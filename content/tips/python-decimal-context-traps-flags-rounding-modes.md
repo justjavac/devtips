@@ -2,7 +2,7 @@
 title: decimal Context 实战：舍入矩阵、粘滞旗标与浮点护栏
 slug: python-decimal-context-traps-flags-rounding-modes
 summary: 舍入先分清方向族与半数族，精度损失用粘滞旗标整批检查，防浮点混入要开 FloatOperation 陷阱。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -709,4 +709,3 @@ signal_dict_key_types=true
 - FloatOperation 只拦 Decimal(float) 与 create_decimal(float)，不管二元混算与 from_float；严格防浮点仍要在入口拒绝 float 类型。
 - prec 限制结果有效数字总位数而非小数位数，大数做 quantize 补零也会超宽；金额字符串对外输出统一用 format(d, "f") 定点格式。
 - 不要让多个线程并发修改同一个 Context 实例属性，线程内局部调整放进 localcontext 副本，线程池任务必须在函数内部重新 localcontext。
-

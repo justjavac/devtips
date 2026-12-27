@@ -2,7 +2,7 @@
 title: Node.js Promise.withResolvers 与 Promise.try 实测：外部结算控制权、微任务时机、同步异常捕获与参数转发
 slug: node-promise-withresolvers-try
 summary: 实测 withResolvers 与 Promise.try 的时机与错误边界。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -332,4 +332,3 @@ Promise_try_rest_arguments_forwarded_exactly_argument_count_matches_passed_args_
 - `Promise.withResolvers` 返回的 `resolve` 接收值时如果传入的是一个 Promise 会走标准 Promise resolve 的 thenable 采纳/等待逻辑（状态不会立即 fulfill 而是等内层 Promise 结算），本机测试传普通原始值验证立即状态锁定语义。
 - `Promise.try` 只包装「调用 `fn` 这一过程」的同步异常和返回值——`fn` 返回的 Promise 内部异步抛错本来就以 rejection 表达，两者经采纳后统一走 Promise 链 rejection 处理。
 - 封装超时 Promise 时除了清理监听器务必 `clearTimeout`，防止已提前 resolve 的 Promise 遗留大量定时器句柄阻碍 Node 进程退出（定时器未清除会保持事件循环存活直到超时触发）。
-

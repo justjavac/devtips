@@ -2,7 +2,7 @@
 title: Python array 模块实测：类型码 itemsize 跨平台差异（l 为 4 字节）、byteswap、切片赋值与缓冲导出锁
 slug: python-array-typecode-itemsize
 summary: 实测 array 类型码字节宽度、byteswap、判等规则与 memoryview 缓冲锁。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -328,4 +328,3 @@ double_array_tobytes_frombytes_exact_roundtrip_16_bytes_bool=true
 - `array` 与 `list`/`bytes` 判等不做内容相等比较（恒为 False），切片赋值也只接受 `array` 对象（不收 list）但允许长度变化；比较前先统一转 `.tolist()` 或 `.tobytes()`。
 - `memoryview` 导出存活期间底层 `array` 不能 resize（会抛 `BufferError`）；用 `with memoryview(...) as mv:` 或显式 `mv.release()` 及时释放导出引用。
 - `'u'` 字符类型码在 Python 3.13 已弃用（3.16 将移除）且 `itemsize` 为 2、元素须为单字符字符串；`frombytes` 输入长度必须是 `itemsize` 整数倍。
-

@@ -1,14 +1,16 @@
 ---
-title: 'PowerShell 数组陷阱：为什么 $a += $item 在循环里很慢'
+title: PowerShell 数组陷阱：为什么 $a += $item 在循环里很慢
 slug: ps-arrays
-summary: 'PowerShell 固定数组用 += 每次都在内存重建新数组，循环追加请用 List<T>。'
-category: terminal-shell
-tools: ['powershell']
-toolVersion: 'PowerShell 5.1 / 7.7.1'
+summary: PowerShell 固定数组用 += 每次都在内存重建新数组，循环追加请用 List<T>。
+category: powershell-automation
+tools:
+- powershell
+toolVersion: PowerShell 5.1 / 7.7.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['powershell']
+tags:
+- powershell
 ---
 
 在 PowerShell 里往数组里加元素，直觉写法是 `$arr += $item`。少量元素没问题，但放进几千几万次的循环里，脚本会越跑越慢——因为 **PowerShell 原生数组 `[object[]]` 长度是固定的**，`+=` 并不是在末尾追加，而是「申请一个长度 +1 的新数组 → 把旧元素逐个复制过去 → 替换原变量」。

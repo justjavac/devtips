@@ -2,7 +2,7 @@
 title: Python os.scandir 与 DirEntry 实测：stat 缓存过期陷阱、follow_symlinks 参数与上下文管理器句柄释放
 slug: python-scandir-direntry-cache-context
 summary: 实测 scandir 上下文关闭、DirEntry stat/is_file 缓存与符号链接跟随参数。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -401,4 +401,3 @@ large_directory_200_files_single_pass_names_and_types_exact_bool=true
 - 递归目录遍历若不做符号链接防护可能遇到链接环导致无限递归或栈溢出，建议用 `entry.is_dir(follow_symlinks=False)` 或在显式 `seen_inodes` 集合中记录已访问 `(dev, ino)` 做去重。
 - 遍历过程中使用 `entry.path` 访问文件时，若 `os.scandir` 传入的是相对路径（尤其是 `.`），请避免中途切换进程当前工作目录 `os.chdir`，否则相对 `path` 会失效。
 - Windows 上符号链接自身 lstat 的 `st_size` 可能为 0（本机实测为 0），要获取链接目标文件大小请用默认跟随的 `stat()` 并做好目标不存在抛 `FileNotFoundError` 的异常处理。
-

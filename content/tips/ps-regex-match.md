@@ -2,7 +2,7 @@
 title: PowerShell 正则匹配与替换实战：$Matches 作用域、$100 反向引用坑与 PS7 脚本块替换
 slug: ps-regex-match
 summary: 实测 match 捕获变量作用域、反向引用编号歧义与 PS 7 脚本块替换的真实行为。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -227,4 +227,3 @@ PowerShell 7 脚本块替换最坑的地方来了：第一行用 `$_` 拼接标�
 - `$Matches` 是一个普通 Hashtable，键既有整数（组号）也有字符串（组名，命名组默认也会分配数字编号），遍历时不要把数字键和命名键重复计数当成两组不同数据
 - `[regex]::Escape` 只转义正则元字符，不会改变大小写匹配规则；如果字面串匹配也需要忽略大小写，仍需配 `-imatch` 或在正则前加 `(?i)` 内联选项
 - 复杂正则嵌套量词（如 `(a+)+$` 处理长非匹配串）在 .NET 正则里可能发生灾难性回溯；校验超长不可信输入时优先用 `[regex]` 构造器传入 `matchTimeout` 参数设超时上限
-

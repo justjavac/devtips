@@ -1,14 +1,17 @@
 ---
-title: 'Node.js 内置 http 模块：30 行起一个零依赖本地测试服务'
+title: Node.js 内置 http 模块：30 行起一个零依赖本地测试服务
 slug: node-http-server
-summary: '用 Node 内置 node:http 写零依赖本地 HTTP 服务，支持返回 JSON、解析 POST 和路由。'
-category: dev-basics
-tools: ['nodejs']
-toolVersion: 'Node.js v26.13.1'
+summary: 用 Node 内置 node:http 写零依赖本地 HTTP 服务，支持返回 JSON、解析 POST 和路由。
+category: nodejs-dev
+tools:
+- nodejs
+toolVersion: Node.js v26.13.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['nodejs', 'http']
+tags:
+- nodejs
+- http
 ---
 
 开发前端页面或调试脚本时，经常需要一个「能返回 JSON、能接收 POST 请求」的本地接口地址。装 `express` 或 `json-server` 当然也行，但用 Node 内置的 `node:http` 模块写 30 行代码就能起一个**零依赖、零安装、完全可控**的本地服务器，拷给别人只需要一个 `.mjs` 文件。

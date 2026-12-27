@@ -3,7 +3,7 @@ title: inspect.getattr_static 实测：绕过描述符与 __getattr__/__getattri
   MRO 查找
 slug: python-inspect-getattr-static-descriptor
 summary: 实测 inspect.getattr_static 对描述符、__getattr__、slots 与默认值的精确行为。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -456,4 +456,3 @@ builtin_c_types_list_dict_str_static_returns_unbound_class_descriptors_bool=true
 - 对元类（metaclass）上定义的属性或描述符：传给 `getattr_static` 的 `obj` 若是类对象，查找行为遵循 `inspect` 静态类查找规则；处理元编程复杂对象（多重继承+元类+slots 混合）时建议用具体对象写单元测试断言确认返回值类型。
 - 虽然 `getattr_static` 不执行 `__get__`，但读取实例 `__dict__` 或类 MRO 字典属于解释器内部操作；不要把它用在带有恶意 C 扩展破坏内存布局的非正常对象上（常规 Python 对象与内置类型完全安全）。
 - 需要批量枚举「对象有哪些属性」时，`dir(obj)` 在某些自定义 `__dir__` 覆盖类上也可能被用户定制；做严格静态审计时可结合遍历 `type(obj).__mro__` 的 `__dict__.keys()` 与实例 `__dict__` 再逐个 `getattr_static` 取值。
-

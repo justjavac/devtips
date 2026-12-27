@@ -3,7 +3,7 @@ title: Python EmailMessage 与 BytesParser 实测：MIME 多部件组装、RFC 2
   差异
 slug: python-email-message-mime
 summary: 实测 EmailMessage 构建解析与两种 policy 头处理差异。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -306,4 +306,3 @@ EmailMessage_custom_header_type_unstructured_and_str_header_and_content_type_exa
 - 发 SMTP 邮件给真实邮件服务器时若需要标准 CRLF 换行与 SMTP 规范传输，优先用 `msg.as_bytes(policy=policy.SMTP)` 配合 `smtplib.SMTP.sendmail(..., msg.as_bytes(policy=policy.SMTP))` 或 `send_message` 的 SMTP policy 处理。
 - `make_msgid` 每次生成带随机部分的消息 ID，单元测试中不要对 Message-ID 完整字符串写死相等断言，只校验格式或非空/尖括号结构。
 - 本文 `EmailPolicy` 默认对 UTF-8 文本选 `8bit` CTE 的结果基于 Python 3.13.10 默认 `policy.default` 实测——若显式构造 `EmailPolicy(cte_type="7bit")` 或换不同 policy 配置，CTE 编码方式会相应改变，发送给老旧不支持 8bit 的 MTA 时建议指定 SMTP policy 或 `cte_type`。
-

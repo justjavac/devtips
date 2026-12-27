@@ -2,7 +2,7 @@
 title: Windows PowerShell TimeZoneInfo 时区转换实测：Windows 时区 ID、UTC 往返 Kind 变化、夏令时无效与歧义时间处理
 slug: ps-timezoneinfo-dst-convert
 summary: 实测 TimeZoneInfo 时区 ID、UTC 转换与 DST 歧义处理。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -287,4 +287,3 @@ China_Standard_Time_reports_no_invalid_or_ambiguous_wall_times_for_fixed_date_bo
 - 时区夏令时规则由操作系统的 Windows 时区数据库提供（随 Windows 更新补丁更新）——某些国家/地区若临时修改夏令时政策（历史上多国临时调整过 DST 日期），旧系统的 `TimeZoneInfo` 对未来日期的预测可能与最新官方规则不同，关键排班定期关注系统时区数据更新。
 - `DateTime.Kind` 为 `Local` 的输入传给 `GetUtcOffset` / `ConvertTime` 时包含「先按服务器系统时区换算」的隐含步骤——服务器若跑在 UTC 时区容器里而开发者本机在 UTC+8 跑同一段代码结果可能不同；固定测试输入请一律用 `DateTimeKind.Utc` 或 `Unspecified` 明确指定。
 - 对需要存用户本地重复规律事件（如「每天纽约时间 9:00」，含 DST 自动调整）的场景，只存一个固定 UTC 时间会差一小时——应存「当地时间 + 时区 ID」，每次触发前用当前日期的 `TimeZoneInfo` 规则实时换算成 UTC。
-

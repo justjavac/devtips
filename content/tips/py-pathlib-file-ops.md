@@ -1,15 +1,20 @@
 ---
-title: 'Python pathlib 读写文件与 Windows 默认 GBK 编码大坑'
+title: Python pathlib 读写文件与 Windows 默认 GBK 编码大坑
 slug: py-pathlib-file-ops
-summary: 'pathlib 路径拼接与文件读写必显式传 encoding=utf-8，避开 GBK 报错。'
-category: dev-basics
-tools: ['python']
-toolVersion: 'Python 3.13.10 (Windows)'
+summary: pathlib 路径拼接与文件读写必显式传 encoding=utf-8，避开 GBK 报错。
+category: python-dev
+tools:
+- python
+toolVersion: Python 3.13.10 (Windows)
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
 updatedAt: 2026-12-23
-tags: ['python', 'dev-env', 'troubleshooting']
+tags:
+- python
+- dev-env
+- troubleshooting
 ---
+
 写 Python 脚本处理文件路径时，用 `os.path.join` 拼一长串字符串加斜杠既啰嗦又容易在 Windows 反斜杠上出问题；而直接 `open('config.json', 'w').write('中文')` 在中文 Windows 上还藏着一颗大雷——**不传 `encoding` 参数时，Python 默认用系统区域编码（简体中文 Windows 是 GBK / cp936）读写文件**，一旦写入或读取 UTF-8 字符就可能报 `UnicodeEncodeError` / `UnicodeDecodeError`。
 
 这篇用 `pathlib` 替代繁琐的 `os.path`，并实测展示 Windows 默认编码的真实坑。

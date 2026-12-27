@@ -2,7 +2,7 @@
 title: Node.js fs.copyFileSync 与 linkSync 实测：复制标志、硬链接共享与覆盖行为
 slug: node-fs-copyfile-hardlink-flags
 summary: 实测 fs.copyFileSync 标志与硬链接覆盖共享 inode 行为。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -463,4 +463,3 @@ error_objects_have_errno_syscall_code_and_path_fields_consistent_bool=true
 - `fs.linkSync` 硬链接受文件系统边界限制：Windows 上只能在同一个 NTFS/ReFS 卷内创建（跨盘符 C: 到 D: 会失败 `EXDEV`），且不能链接目录；同时如果文件带只读属性或被杀毒软件/其他进程以排他句柄占用，复制或截断覆盖可能抛 `EPERM`/`EBUSY`。
 - 在 `COPYFILE_EXCL` 保护下目标若是符号链接（symlink）指向其他位置，打开目标的行为遵循底层系统链接解析规则——如果路径来源不可信（可能被人预先放置恶意链接指到敏感文件），对「绝不写到已有路径」的要求建议结合目录权限隔离并在安全目录内使用。
 - 本文在 Windows NTFS 非 reflink 卷实测 `FICLONE` 回退与 `FICLONE_FORCE` 报 `ENOSYS`；在支持 reflink 的文件系统（Linux btrfs/xfs reflink、macOS APFS）上 `FICLONE` 会走真正克隆路径（瞬时完成且共享物理块、写时隔离），而 Windows 特定卷若支持块克隆也可能成功不报错——跨平台脚本不应假设 `FICLONE_FORCE` 一定抛错，应写成接受成功并处理 `ENOSYS` 分支。
-

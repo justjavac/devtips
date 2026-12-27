@@ -2,7 +2,7 @@
 title: Python difflib 实测：SequenceMatcher 比率与切块、autojunk 阈值陷阱、unified_diff 换行与制表符细节
 slug: python-difflib-sequencematcher-diff
 summary: 实测 difflib SequenceMatcher、autojunk 与 unified_diff 边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -261,4 +261,3 @@ unified_diff_without_keepends_joins_minus_plus_lines_and_lineterm_empty_removes_
 - `SequenceMatcher` 不是线程安全的可变比较器——多线程并发调用同一个实例的 `set_seq1`/`ratio` 会互相覆盖内部 `a`/`b` 状态，多线程场景每个线程用各自实例或只读共享 `b` 后串行消费。
 - `ratio()` 对「完全不同但都很长」的字符串仍可能返回非零值（因为任何偶然相同的字符都会计入匹配块），不能简单按 `ratio > 0` 判定重复。
 - 本篇 `autojunk` 精确数值基于 Python 3.13.10 实测（`len(b)//100 + 1` 严格大于且 `n >= 200` 才生效），老版本行为一致但该阈值不要手抄成 `>=` 或百分比浮点比较。
-

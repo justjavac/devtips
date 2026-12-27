@@ -2,7 +2,7 @@
 title: util.callbackify 陷阱：同步抛错、回调参数个数与假值拒绝
 slug: node-util-callbackify-promise-to-callback
 summary: callbackify 成功传 null 和值两参、拒绝传单参，但同步 throw 会同步逃逸。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -454,4 +454,3 @@ concurrent_calls_isolated_and_arrow_props=true
 - 调用包装函数时回调必须是最后一个实参，漏传或回调后再多跟参数都会同步抛 `ERR_INVALID_ARG_TYPE`，且原函数体根本不会执行。
 - 成功回调首参是 `null` 且恒为两参；普通 reject 回调只有一个参数；reject falsy 值（如 `0`）时收到的是 `ERR_FALSY_VALUE_REJECTION` 错误，原值在 `.reason`。
 - 包装函数调用后的同步返回值是 `undefined`，不要对它写 `.then` 或 `await`；回调本身经 Promise 链异步触发，断言异步结果时需加超时保护防测试挂死。
-

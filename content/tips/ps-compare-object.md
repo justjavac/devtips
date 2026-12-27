@@ -2,7 +2,7 @@
 title: PowerShell Compare-Object 箭头方向、-PassThru 与对象字段对比实战
 slug: ps-compare-object
 summary: 分清 <= 与 => 箭头方向，实测 -PassThru 附加属性、空数组与 $null 参数边界。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 与 7.7.1
@@ -217,4 +217,3 @@ ALL_ASSERTIONS_PASSED
 - 对比大列表（几万行以上）时 `Compare-Object` 为集合匹配有额外开销，只追求「是否存在」时用 `[System.Collections.Generic.HashSet[string]]` 或哈希表键查询快得多
 - 对比两个文件内容时 `Get-Content` 默认按行返回字符串数组正好契合 Compare-Object；但它是逐行位置不敏感的成员比对，不生成 unified diff 补丁格式，要补丁请用 `git diff --no-index`
 - `Compare-Object` 的 `-SyncWindow` 默认只在一个有限窗口内对齐相邻元素，大段乱序行可能出现重复匹配计数，做严格行集合差建议先排序或 `-SyncWindow ([int]::MaxValue)`（大数据量慎用后者）
-

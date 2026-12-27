@@ -2,7 +2,7 @@
 title: Node 多线程同步原语实测：Atomics.wait、notify 与 waitAsync 返回值、唤醒计数与序号复检协议
 slug: node-atomics-wait-notify
 summary: 实测 Atomics wait/notify/waitAsync 返回值、唤醒计数与共享内存同步协议。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -503,4 +503,3 @@ store_before_notify_visible_to_woken_worker_load_bool=true
 - `Atomics.waitAsync` 的超时定时器是 unref 的，独立短脚本只 await 它而没有其它活跃句柄时进程会提前退出（退出码 13），务必保留活跃句柄或用 Worker 消息机制管理生命周期。
 - `Atomics` 只作用于 `Int32Array`（或 `BigInt64Array`）底层共享缓冲区元素本身，如果给多个 Worker 各自 new 了一个普通 `ArrayBuffer`（非 `SharedArrayBuffer`）视图，底层内存并不共享，互相永远看不见对方写入。
 - `notify` 唤醒的是在该索引上等待的任意线程，不保证按先来后到顺序公平唤醒，因此多个 Worker 竞争同一批任务时必须用原子抢占标记（如 `Atomics.compareExchange`）领取任务而不是假设先 `wait` 的先拿到。
-

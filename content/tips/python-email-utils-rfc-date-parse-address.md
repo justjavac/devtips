@@ -2,7 +2,7 @@
 title: email.utils 日期解析格式化与地址解析边界实测
 slug: python-email-utils-rfc-date-parse-address
 summary: UTC 零偏移布尔为假，formatdate 默认出负零，parseaddr 严格模式也不保证邮箱合法。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -430,4 +430,3 @@ getaddresses 的四条结果展示多值头部解析在理想输入与脏输入�
 - format_datetime 的 usegmt 为 True 要求 dt.tzinfo 等于 timezone.utc，自定义偏移为零的 tzinfo 子类也会抛 ValueError；格式化 naive 对象默认输出负零后缀。
 - parsedate 返回普通九元组且后三项恒为占位值零一负一，失败返回 None 不抛异常；需要时区与报错语义的调用方应优先用 parsedate_to_datetime。
 - parseaddr 与 getaddresses 在 Python 3.13 默认 strict 为 True，但仍会抽出非邮箱片段；解析结果需过滤空二元组并额外校验地址格式，多地址头优先用 getaddresses。
-

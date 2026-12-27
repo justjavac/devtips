@@ -3,7 +3,7 @@ title: PowerShell 5.1 StringInfo 文本元素实测：emoji 长度截断、组�
   比较
 slug: ps-stringinfo-grapheme-textelement
 summary: 实测 PS 5.1 StringInfo 文本元素索引、ZWJ 拆分与代理对安全切片。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -385,4 +385,3 @@ last_text_element_extraction_via_indices_preserves_full_surrogate_bool=true
 - 即使按 `StringInfo` 文本元素边界切分，`StringInfo` 计数单位仍然是「文本元素」而非用户视觉字素——把含 ZWJ 序列的文本按固定 N 个文本元素截断，依然可能把一个家庭 emoji 从中间切散（虽然切出来的每一段编码都合法、不会出现半个代理项乱码）。
 - 不同系统区域设置（CurrentCulture）下 PowerShell `-eq` 的文化字符串比较结果可能受区域规则影响（如土耳其语 i/I 特殊规则）；对大小写或精确键值匹配请显式指定 `[StringComparison]::Ordinal` 或 `OrdinalIgnoreCase` 避免环境差异。
 - 当字符串包含数万个文本元素时，一次性 `ParseCombiningCharacters` 返回的 `int[]` 虽然紧凑，但在 PowerShell 循环里用 `+=` 往普通 PowerShell 数组反复追加子串是 O(n²) 拷贝开销——需要收集子串列表时请使用 `[System.Collections.ArrayList]` 或 `[System.Collections.Generic.List[string]]` 的 `.Add()` 方法。
-

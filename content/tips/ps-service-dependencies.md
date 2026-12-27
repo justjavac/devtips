@@ -2,7 +2,7 @@
 title: PowerShell Get-Service 依赖关系实测：点属性 vs 开关参数对应、PS7 移除 -ComputerName
 slug: ps-service-dependencies
 summary: 实测 Get-Service 依赖属性与开关对应、PS7 移除远程参数与导出。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -368,4 +368,3 @@ PS7 参数元数据实测第一项就值回票价：**`Get-Service` 在 PowerShe
 - 服务的「依赖组（service group）」依赖在 SCM 里表示「该组中至少一个服务可用」或按组规则处理，与「必须依赖某一个特定服务」语义不同；`ServicesDependedOn` 中遇到不在 `Get-Service` 名单内的名字时先检查是否是组名或驱动名，别简单当作异常项过滤掉。
 - 查询 `ServicesDependedOn` / `DependentServices` 每次访问都会通过 ServiceController 查询 SCM 获取依赖关系（相对简单 `.Status` 缓存属性更重一些）；遍历全机几百个服务并同时取正反向依赖时整个循环可能需要几秒到十几秒，批量脚本里给提示或控制遍历范围即可。
 - 跨机器远程查询除了注意 PS7 移除 `-ComputerName` 外，还需要目标机器开启 WinRM/远程管理防火墙放行与相应权限；`Invoke-Command` 默认使用 PowerShell Remoting 会话配置，域环境与非域环境认证配置不同。
-

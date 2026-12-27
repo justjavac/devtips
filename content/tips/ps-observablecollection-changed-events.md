@@ -3,7 +3,7 @@ title: PowerShell 5.1 ObservableCollection 事件实测：CollectionChanged 索�
   双发规则
 slug: ps-observablecollection-changed-events
 summary: 实测 PS 集合变更事件参数、Reset 规则与属性通知双发规律。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -501,4 +501,3 @@ clear_after_populated_emits_single_reset_and_zero_count_bool=true
 - 事件回调在修改集合的线程上同步执行——如果 `ObservableCollection` 被 WinForms/WPF 界面绑定，不要在后台 Runspace/线程里直接修改它，跨线程通知会触发 UI 跨线程访问异常；把变更指令传回 UI 主线程执行。
 - 在 `CollectionChanged` 回调里再次修改同一个 `ObservableCollection`（例如回调里又 Remove 一个元素）会引发嵌套事件甚至循环触发；若确有联动修改需求请加重入保护标志位，把联动变更排队延后执行。
 - PowerShell 中 `PropertyChanged` 的 `$e.PropertyName` 字符串区分大小写（本文实测精确为 `'Count'` 和 `'Item[]'`——`'Item[]'` 带方括号不是 `'Item'`），过滤属性名时请写精确字符串常量避免拼写不匹配。
-

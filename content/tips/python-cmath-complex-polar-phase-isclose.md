@@ -2,7 +2,7 @@
 title: Python cmath：极坐标转换、相位分支切割与 isclose 容差陷阱
 slug: python-cmath-complex-polar-phase-isclose
 summary: cmath 统一返回复数，isclose 默认容差难过零点比较，相位受有符号零分支影响
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -586,4 +586,3 @@ division_zero_log_zero_domain_and_math_interop=true
 - 区分 `+0.0` 与 `-0.0` 不能靠 `==`（二者相等），Python 也没有 `math.signbit`；用 `math.copysign(1.0, z.imag)` 判断辐角在分支切割的哪一侧。
 - 对角度差做容差比较前先用模 `2*pi` 公式归一差值，直接对跨正负 pi 分支的原始相位弧度调 `isclose` 会把同一方向误判为相差很远。
 - 复数 `isinf` 与 `isnan` 可以同时为 True（如实部 `inf` 虚部 `nan`）；双参数 `log(0, 2)` 返回 `-inf+nanj` 而非抛异常，判断有效性用 `isfinite` 兜底。
-

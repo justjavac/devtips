@@ -2,7 +2,7 @@
 title: Node.js 文件原子写入实测：防半截文件、EXDEV 跨卷陷阱、只读 EPERM 与软链接替换
 slug: node-fs-atomic-write
 summary: 实测 Node 原子写入临时文件加 rename 防并发撕裂，以及跨卷 EXDEV、只读 EPERM 和软链接替换行为。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1（Windows）
@@ -471,4 +471,3 @@ writefilesync_flush_true_option_writes_ok=true
 - `fsync` 会把数据刷到磁盘但会降低大量小文件连续写入时的吞吐；对要求极高吞吐的临时缓存文件可以视可靠性需求去掉每次 fsync，仅保留临时文件 rename 保证读者不读半截。
 - 本文并发多写者实验验证了「最终为完整 A 或完整 B」，前提是每个写者使用互不相同的临时文件名；若使用固定 `.tmp` 后缀共享临时名，并发 rename 会互相抢占同一临时文件导致失败。
 - Windows 下覆盖被其他进程打开且未开启 `FILE_SHARE_DELETE` 共享的目标文件时，`renameSync` 同样会失败（报 `EPERM` 或 `EBUSY`）；例如 Excel 打开的 `.xlsx`、某些编辑器以独占模式打开的日志文件，重试或提示用户关闭外部程序是必要容错。
-

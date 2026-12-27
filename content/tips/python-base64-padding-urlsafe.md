@@ -2,7 +2,7 @@
 title: Python base64 编解码实测：标准与 URL 安全字母表、padding 补齐、validate 严格校验与流式 3 字节对齐
 slug: python-base64-padding-urlsafe
 summary: 实测 base64 填充补齐、validate 严格校验与分块编码对齐。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -372,4 +372,3 @@ base32hex_uses_extended_hex_alphabet_distinct_from_standard_base32_and_roundtrip
 - 默认 `b64decode` 忽略非字母表字符的特性既能兼容 MIME 换行，也会掩盖脏输入与恶意绕过——处理来自外部的安全敏感数据（token、签名载荷、反序列化输入）请优先用带 `validate=True` 的解码（注意 `urlsafe_b64decode` 本身没有 `validate` 参数，可用 `b64decode(s, altchars=b'-_', validate=True)` 代替以支持严格校验）。
 - 给 `validate=True` 使用前若要补齐缺失的 `=`，务必只在末尾补 `-len % 4` 个 `=`，不要直接对含空格等杂质的字符串先去掉杂质再验证（那样等于手动关闭了严格校验）；发现长度模 4 余 1 的输入（如长度 5 的 base64 主体）在数学上不可能由合法 base64 截尾产生，可直接判非法。
 - 流式编码使用 carry 缓冲时一定要在流结束时调用 `finish()` 处理最后剩余的 0~2 个字节，漏掉收尾会导致原始数据末尾 1~2 个字节凭空丢失（本机模板已演示 `feed` 与 `finish` 的正确组合）。
-

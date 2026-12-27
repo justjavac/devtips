@@ -3,7 +3,7 @@ title: Node.js fs 目录遍历与 Dirent 实测：readdir 类型判断、符号�
   26 属性变化
 slug: node-fs-opendir-dirent-types
 summary: 实测目录项类型判断、符号链接读取与目录句柄遍历。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -337,4 +337,3 @@ adv_dirent_temp_dir_cleanup_complete_bool=true
 - 在 Node 26 及以后版本不要再用 `dirent.path`（实测属性已不存在），统一用 `path.join(dirent.parentPath, dirent.name)` 或直接拼接已知的遍历根目录。
 - 用 `opendir` 手动 `read()` / `readSync()` 时如果中途 `break` 或抛错退出循环，记得在 `finally` 里 `await handle.close()`；用 `for await` 正常迭代结束则会自动关闭。
 - Windows 上创建符号链接 `fs.symlinkSync(target, link, 'file')` 在非开发者模式/非管理员权限下可能报 `EPERM`；跑本机测试脚本若遇权限报错先开启 Windows 开发者模式或用管理员终端。
-

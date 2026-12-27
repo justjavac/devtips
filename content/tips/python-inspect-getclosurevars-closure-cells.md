@@ -2,7 +2,7 @@
 title: inspect.getclosurevars 与闭包 cell 实测：四个字段类型差异、快照语义、cell 直改与默认参数早绑定
 slug: python-inspect-getclosurevars-closure-cells
 summary: 实测 getclosurevars 四字段类型、快照/回写区别与闭包 cell 共享机制。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -487,4 +487,3 @@ modifying_returned_nonlocals_dict_does_not_write_back_to_closure_cell_bool=true
 - 虽然 `cell.cell_contents` 在 Python 3.8+ 可直接读写，但修改正在多线程并发使用的闭包 cell 同样存在竞态与状态不一致风险；生产代码优先通过闭包自身暴露的函数接口修改状态，把直接 cell 操作留给调试与测试工具。
 - `getclosurevars` 是字节码级名字引用静态收集加运行期命名空间求值，函数里局部赋值后再读取的变量属于局部变量不会出现在这四类里；而 `global x` 声明的名字则按模块全局变量归类。
 - 闭包变量里如果持有大对象、文件句柄或数据库连接，`getclosurevars` 返回的 `nonlocals` 字典也会持有这些对象的引用——在诊断工具里打印完或分析完后及时释放这份临时字典引用，避免诊断工具本身成为闭包对象的额外引用持有者导致延迟 GC。
-

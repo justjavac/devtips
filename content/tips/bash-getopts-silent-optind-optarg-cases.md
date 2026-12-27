@@ -2,7 +2,7 @@
 title: Bash getopts 静默模式与 OPTIND 边界实测
 slug: bash-getopts-silent-optind-optarg-cases
 summary: 静默 getopts 区分冒号与问号错误，非静默清空 OPTARG，多轮解析须重置 OPTIND
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -757,4 +757,3 @@ adv_gitbash_edge_consistency=true
 - 非静默 stderr 前缀随脚本路径与行号变化，断言只匹配核心短语，不要比对整条完整字符串。
 - 开启 set -e 的严格脚本里直接手写 `getopts ...; rc=$?` 单步探测循环结束（返回码 1）会提前中止脚本，需要把调用放进 if 条件或 while 条件里，或者单独临时关闭 errexit 处理返回码。
 - 通过 getopts 读取的选项参数可能带任意前导减号（包括单独减号和双减号）和空格，透传给子命令时务必用数组收集并保持双引号引用，避免后续未加引号展开导致单词拆分和通配符展开。
-

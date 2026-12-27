@@ -2,7 +2,7 @@
 title: Bash CDPATH 与目录栈实测：pushd、dirs 旋转边界
 slug: bash-cdpath-pushd-popd-dirs-stack-rotation
 summary: 实测 CDPATH 查找回显、pushd -n 插入位置、目录栈旋转与空栈 popd 报错差异。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -609,4 +609,3 @@ adv_pushd_n_then_popd_enters_inserted_dir=true
 - 在脚本里设置 CDPATH 不仅影响交互式 cd，也会让非交互 cd 和 pushd 查找顺序改变并向 stdout 回显路径；批处理脚本建议在开头显式 unset CDPATH 或局部作用域内隔离使用。
 - 记住 dirs 索引 0 恒等于当前 PWD 这条主线：pushd -n 是把目标插到索引 1，popd -n 实测移除索引 1，只有理解了索引 0 与 PWD 的绑定关系，正负号旋转和位置删除才不会算错。
 - 本机实测 cmd.exe 空栈 popd 不输出错误文本而 Bash 的 popd 在单栈项时返回码 1 且写 stderr；从 cmd 批处理迁移脚本到 Bash 时务必检查返回码并处理 set -e 中断风险。
-

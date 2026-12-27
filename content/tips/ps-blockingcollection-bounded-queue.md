@@ -3,7 +3,7 @@ title: PowerShell BlockingCollection 实测：有界超时 TryAdd、TryTake 的 
   状态机与底层队列替换
 slug: ps-blockingcollection-bounded-queue
 summary: 实测有界队列 TryAdd/TryTake 超时、out 重置与完成状态机。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -458,4 +458,3 @@ mixed_add_take_trytake_sequence_count_and_fifo_state_math_bool=true
 - 给 `[ref]` 参数传 PS 变量时务必先赋与泛型 `T` 匹配的明确类型（如 `[int]$x = 0`），未初始化或 `$null` 的 `[ref]` 在 PowerShell 5.1 重载解析时可能报「无法转换参数」绑定错误。
 - `BlockingCollection` 的 `CompleteAdding()` 是「通知式」而非取消式——它不会中断正在阻塞等待新元素的消费者或已经阻塞在满队列上的生产者状态（对已阻塞的消费者，若队列一直无新项但已 `CompleteAdding` 且无剩余元素，阻塞等待会收到完成信号唤醒并结束；但若生产者自身卡在业务代码不退出仍不会帮你杀线程）。
 - 跨 runspace 传递对象时，PowerShell 作业（`Start-Job`）与 RunspacePool 序列化/引用规则不同：`Start-Job` 走进程隔离与序列化，无法直接共享内存里的 `BlockingCollection` 实例引用；要在多个 runspace 间共享同一个队列对象，请用 `[powershell]::Create()` 配 `RunspacePool`（同一进程内共享引用），而不是 `Start-Job`。
-

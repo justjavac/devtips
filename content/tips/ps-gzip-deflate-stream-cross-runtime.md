@@ -3,7 +3,7 @@ title: PowerShell GZipStream 与 DeflateStream 实测：流方向、Dispose 缓�
   zlib 对拍及空流坑
 slug: ps-gzip-deflate-stream-cross-runtime
 summary: 实测 PS 5.1 GZip/Deflate 流方向、缓冲刷新、与 Node zlib 互通及空流和 CRC 坑。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -540,4 +540,3 @@ decompress_leaveopen_true_keeps_input_stream_readable_and_false_closes_it_bool=t
 - 对超大文件压缩/解压优先用文件流 `FileStream` 配合 `.CopyTo`（或指定缓冲大小的 `CopyTo`），不要像小 payload 示例那样把整个文件都堆进一个 `MemoryStream` 里，以免大文件导致大对象堆频繁分配。
 - PowerShell 函数返回值里含 `byte[]` 时如果不加保护会被管道展开成一个个单独的 `Byte` 对象流，导致调用方拿到 `Object[]` 或元素错位；本文辅助函数使用 `return (, $out)`（一元逗号阻止数组展开）并在调用处 `[byte[]](...)` 强类型接住，自定义函数时也建议沿用这个写法。
 - GZip 的 CRC32 只能发现随机传输错误，不具备密码学抗伪造能力；跨机器传输敏感或需防篡改的压缩包，请结合 HTTPS、文件哈希签名校验或加密信封一起使用。
-

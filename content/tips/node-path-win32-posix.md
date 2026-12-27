@@ -2,7 +2,7 @@
 title: Node.js path 模块 Windows 实测：win32 与 posix 差异、resolve/join 与跨盘符 relative
 slug: node-path-win32-posix
 summary: 实测 Windows 下 path 拼接解析、分隔符与跨盘 relative 规则。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -228,4 +228,3 @@ PATH 环境变量测试把「为什么不能用冒号切 PATH」量化展示：�
 - 在 Windows 上 `path.resolve` 对正斜杠/反斜杠混合输入会统一输出为反斜杠路径；若需要正斜杠风格的规范化路径供跨平台配置使用，可在 `resolve` 之后把结果中的 `\\` 统一替换为 `/`
 - Windows 盘符大小写（`c:\` 与 `C:\`）在 `path.relative` 比较中按不区分大小写处理，但 `path.normalize` 不会帮你统一盘符大小写；需要稳定展示时显式 `.toUpperCase()` 盘符首字母或用 `fs.realpathSync.native` 获取真实盘符形式
 - `path.extname` 对 `'..'`、`'.'` 返回空字符串，对 `'foo..bar'` 返回 `'.bar'`；用扩展名判断文件类型白名单时建议先小写化再精确匹配并辅以文件内容校验
-

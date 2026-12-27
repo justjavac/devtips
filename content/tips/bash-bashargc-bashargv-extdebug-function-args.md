@@ -2,7 +2,7 @@
 title: BASH_ARGC 与 BASH_ARGV：extdebug 与逆序帧
 slug: bash-bashargc-bashargv-extdebug-function-args
 summary: BASH_ARGC 与 BASH_ARGV 须开 extdebug 才记函数帧且逆序。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -567,4 +567,3 @@ adv_two_child_runs_byte_identical=true
 - BASH_ARGV 按「先内层帧后外层帧、每帧内部参数逆序」排列，BASH_ARGV[0] 是当前函数末参而非首参；业务函数取参始终用双引号包裹的位置参数，不要拿内省数组顶替。
 - 未开 extdebug 时若首次展开数组发生在函数内部，BASH_ARGC 会惰性物化成空数组（长度为 0）而非含顶层 0 的一元数组；需在顶层先引用或在 extdebug 开启后使用。
 - extdebug 会开启调试器行为（例如让 DEBUG trap 继承进函数体），且空串实参在 BASH_ARGV 中占位不可按空格切分；跨版本脚本应避免使用特定小版本独有语法并双端复核。
-

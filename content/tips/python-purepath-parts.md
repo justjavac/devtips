@@ -2,7 +2,7 @@
 title: Python PurePath 纯路径解析实测：跨平台分隔符、suffixes 规则、尾斜杠丢失与拼接覆盖
 slug: python-purepath-parts
 summary: 实测 PurePath 分隔符方言、隐藏文件后缀、尾斜杠丢失与拼接覆盖。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10（标准库 pathlib PurePath）
@@ -330,4 +330,3 @@ parents_index_access_chain=/a/b,/a,/
 - `is_relative_to` 是纯词法路径段包含检查：如果路径中含 `..`（如 `PurePosixPath('/a/b/../c')`），它不会先折叠 `..` 再比对，判断真实文件系统路径归属前应先规范化路径（对允许访问磁盘的场景用 `Path.resolve()`）。
 - `PureWindowsPath` 相等比较不区分大小写，但返回的路径字符串仍保留构造时输入字母的大小写（不会自动把盘符 `c:` 改成大写或把目录名改小写）——生成规范化比较键时可用 `.parts` 或显式 `.lower()`。
 - `as_uri()` 只把路径转成 `file://` URI 字符串，不会验证路径指向的文件是否真实存在；跨语言拼接 `file://` 字符串时不要用 `'file://' + str(path)` 手工拼（Windows 反斜杠和盘符冒号不编码会导致非法 URI），统一用 `.as_uri()`。
-

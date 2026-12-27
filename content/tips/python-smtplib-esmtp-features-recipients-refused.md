@@ -2,7 +2,7 @@
 title: smtplib 能力字典与 sendmail 拒收语义实测
 slug: python-smtplib-esmtp-features-recipients-refused
 summary: smtplib 扩展字典值是字符串且裸扩展为空串，部分拒收返回字典，全拒才抛异常。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -761,4 +761,3 @@ with_exit_swallows_quit_drop=true
 - sendmail 只在全部被拒时抛 SMTPRecipientsRefused，部分被拒只返回非空字典；该异常不继承 SMTPResponseException 且没有 smtp_code，要读 recipients。
 - SMTPRecipientsRefused 抛出前库会发 RSET 且连接通常仍存活，但 SMTPServerDisconnected 发生时会关闭套接字并把 sock 置 None，重连必须新建 SMTP 实例。
 - 自建回环测试服务端必须只绑定 127.0.0.1 端口 0，客户端固定 local_hostname 并传 timeout，所有套接字设超时、线程 daemon 化并限时 join，禁止连真实公网 SMTP。
-

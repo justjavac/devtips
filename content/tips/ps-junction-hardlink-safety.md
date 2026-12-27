@@ -2,7 +2,7 @@
 title: PowerShell Junction、HardLink 与 SymbolicLink 实测：链接与目标共享边界、PS5 删除坑与目录穿透保护
 slug: ps-junction-hardlink-safety
 summary: 实测 NTFS 硬链接共享文件、Junction 非管理员创建与 PS5/PS7 删除差异及目录链接清理。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / PowerShell 7.7.1 (Windows NTFS)
@@ -368,4 +368,3 @@ PS 7 与 PS 5.1 的删除结果横向对照——版本差异一目了然：
 - `robocopy` 镜像同步（`/MIR`）遇到源或目标里的 Junction 时若未加排除选项（如 `/XJ` 排除交接点）可能沿链接进入目标目录进行镜像删除——对含 Junction 的目录跑镜像工具前务必测试并确认链接排除参数（`/XJ` 排除 junction 防止遍历进链接目标），这是运维中导致共享目录被误镜像清空的著名高危点之一。
 - 硬链接虽然共享文件数据，但**文件权限 ACL、只读属性等是按文件记录（inode/MFT）共享的**（改一个硬链接的 ACL 另一个也一起变，因为它们就是同一文件），而**文件名、所属目录路径各自独立**——备份或同步工具如果把「文件权限」按路径记录，两个硬链接路径在元数据上看起来就是同一 ACL。
 - 本文 `SymbolicLink` 非提升创建成功是本机当前策略（开发者模式或特权配置已允许）的实测结果，不能推广为「所有 Windows 机器普通用户都能无管理员建符号链接」——在未开启开发者模式的标准 Windows 环境默认仍需管理员或授予 `SeCreateSymbolicLinkPrivilege` 特权；而 `Junction` 和 `HardLink` 在常规 NTFS 本地目录下普通用户均可创建（硬链接跨卷如 D 盘链到 C 盘文件也会被拒绝，需要同卷）。
-

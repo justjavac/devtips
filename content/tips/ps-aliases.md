@@ -2,7 +2,7 @@
 title: PowerShell 别名（Alias）机制实测：命令优先级遮蔽、ReadOnly/Constant 选项与 PS5/PS7 差异
 slug: ps-aliases
 summary: 实测 PS 别名优先级压过同名函数、ReadOnly/Constant 保护、curl 别名跨版本差异。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / PowerShell 7.7.1
@@ -388,4 +388,3 @@ PowerShell 7 与 Windows PowerShell 5.1 在 `curl`/`wget` 上的行为差异实�
 - `$PROFILE` 属于脚本文件，受执行策略（ExecutionPolicy）约束：如果系统执行策略是受限 `Restricted`，包含 `Set-Alias` 的 `$PROFILE` 本身可能拒绝加载导致配置不生效——检查执行策略用 `Get-ExecutionPolicy -List`，按需对 `CurrentUser` 设置 `RemoteSigned`（组织受组策略管控的机器不要绕过策略，走管理员允许的配置方式）。
 - 用函数包装命令参数代替别名时，如果函数名也想支持位置参数透传，记得在函数体内用 `@args`（自动剩余参数数组 splatting）或显式声明 `param(...)` + `[CmdletBinding()]` 把剩余参数转发给底层原生命令——特别是转发给原生命令 `git`/`docker`/`kubectl` 时，PowerShell 的参数绑定器可能会把像 `-n`、`--foo` 这样的参数尝试当 PowerShell 通用参数解析，复杂原生命令转发可用 `[CmdletBinding(PositionalBinding=$false)]` 配合 `$args` 原样转发并实测关键参数。
 - 在 `Set-Alias` 指向 `Invoke-Expression`（`iex`）等高危命令或把不可信外部输入当别名目标时存在命令注入风险：别名目标本身应当是可信固定命令名，不要把网络下载或用户输入字符串直接设成 `Set-Alias` 的 `-Value` 再调用。
-

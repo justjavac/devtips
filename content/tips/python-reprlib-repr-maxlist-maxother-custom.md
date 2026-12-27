@@ -2,7 +2,7 @@
 title: reprlib 截断配额、maxstring 切分与递归防护实测
 slug: python-reprlib-repr-maxlist-maxother-custom
 summary: 实测 reprlib 容器配额、首尾截断公式与递归引用防护边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -747,4 +747,3 @@ cyclic_container_depth_budget_vs_repr_guard=true
 - reprlib 的截断结果含省略号与可能残缺的引号片段，纯属展示文本。严禁把输出送入 `eval`、`ast.literal_eval` 或配置解析器；需要完整机器可读数据时请在格式化前显式序列化为 JSON。
 - 自定义 `__repr__` 装饰 `@recursive_repr` 时，防重入状态保存在方法闭包的集合里。子类重写 `__repr__` 并重新装饰后，新旧方法各有独立集合，同一函数也不要重复多层套娃装饰。
 - 本机基于 Python 3.13.10 实测。Python 3.11 及更早版本的 Repr 没有 `maxlong` 和 `indent` 参数，跨版本复制构造参数前请先核对目标解释器的支持情况。
-

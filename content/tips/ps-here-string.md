@@ -2,7 +2,7 @@
 title: PowerShell here-string 实测：首尾定界符空白规则、末尾换行真相与模板实战
 slug: ps-here-string
 summary: 实测 here-string 首尾标记空白注释规则、顶格要求、末尾换行与插值。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -345,4 +345,3 @@ PEM 证书块拼装是 here-string 的典型主场。64 字节确定性测试数
 - here-string 内部行间换行取决于 `.ps1` 文件本身的换行符（CRLF 或 LF），跨平台 git 协作如果开启 `core.autocrlf=true` 自动转换换行，生成给 Linux/SSH 的文本前建议统一规范化换行。
 - 双引号 here-string 会执行 `$()` 子表达式，千万不要把不可信的外部输入直接拼进双引号 here-string 再当代码 `Invoke-Expression` 执行；纯数据传递优先用 JSON 序列化而不是手拼字符串插值。
 - 用 here-string 写 JSON 模板时注意：如果变量值本身含双引号或反斜杠，直接插进 `"$var"` 会破坏 JSON 转义；处理不可控字符串值时先对值用 `ConvertTo-Json` 或转义后再嵌入。
-

@@ -2,7 +2,7 @@
 title: PowerShell 读写改 JSON 实战：PSCustomObject 加属性、有序哈希表与单元素数组坑
 slug: ps-json-edit
 summary: 实测 JSON 改属性与 Add-Member、有序哈希表与单元素数组序列化坑。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -232,4 +232,3 @@ enum_default_numeric_vs_string=1,"Monday"
 - `$cfg.PSObject.Properties.Remove('键')` 只移除当前这一层对象上的属性，不会递归清理子对象；嵌套删除要先定位到对应父对象再调用 Remove
 - 用 `[ordered]@{}` 手动构造 JSON 数据时，嵌套层如果写普通 `@{}` 那一层键顺序仍不保证；需要每层有序就把每层都写成 `[ordered]@{}`（或直接用 PSCustomObject）
 - 含注释的 JSON（JSONC，如 VS Code `settings.json`）`ConvertFrom-Json` 在 PS 7.7 及更新版本支持忽略注释，但 PS 5.1 会直接解析失败；且 `ConvertTo-Json` 写回后原注释会被抹掉，改带注释配置文件前先备份
-

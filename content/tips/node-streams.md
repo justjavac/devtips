@@ -2,7 +2,7 @@
 title: Node 流式处理大文件：背压、pipeline 与恒定内存处理实测
 slug: node-streams
 summary: 用 stream.pipeline 处理大文件自动管理背压与资源释放，实测 50,000 行转换内存增量仅数 MB。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1
@@ -232,4 +232,3 @@ ALL_ASSERTIONS_PASSED
 - UTF-8 多字节汉字跨块：直接用 `chunk.toString('utf8')` 拼接遇到汉字字节被切两半时会产生替换字符乱码，严谨大文件流建议用 `node:string_decoder` 的 `StringDecoder` 或 `TextDecoderStream` 处理字节边界。
 - 文件覆盖安全：不要同时用同一个路径既做 `createReadStream` 输入又做 `createWriteStream` 输出（写流会先把文件截断清空），先写到临时新文件再 `rename` 替换。
 - 小文件不必上流：几十 KB 的配置文件直接 `fs.readFile` 几行代码更直观，流式处理留给大文件、日志管道或网络流场景。
-

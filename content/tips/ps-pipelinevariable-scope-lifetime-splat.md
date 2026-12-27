@@ -2,7 +2,7 @@
 title: PowerShell PipelineVariable 作用域与生命周期陷阱
 slug: ps-pipelinevariable-scope-lifetime-splat
 summary: 实测 PipelineVariable 写入当前作用域供下游读取，核生命周期阶段、嵌套同名清理与函数绑定差异。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -559,4 +559,3 @@ local_pv_shadows_global_safely=true
 - 预先存在的同名变量在管道结束后不会恢复原值：函数局部或脚本块作用域内可能保留空值条目，脚本顶层则可能整条移除，跨作用域调用辅助函数前应先给原变量改名备份。
 - 嵌套管道或并行调用链里绝对不要复用同一个 -PipelineVariable 变量名，内层管道结束清理会把外层正在读的同名变量移除，导致外层后续迭代静默读到空值而不报错。
 - 下游脚本块里不要把 -PipelineVariable 变量当作可累加或可改写的普通局部变量来赋值，实测先赋值后读取会让后续迭代持续读到本地写入值，正确做法是先复制到新变量再处理。
-

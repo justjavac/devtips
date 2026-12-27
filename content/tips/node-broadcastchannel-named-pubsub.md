@@ -3,7 +3,7 @@ title: Node BroadcastChannel 命名广播实测：EventTarget 接口、不回送
   与关闭语义
 slug: node-broadcastchannel-named-pubsub
 summary: 实测 BroadcastChannel 广播订阅、EventTarget 接口与关闭/序列化边界。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -605,4 +605,3 @@ postmessage_snapshots_payload_synchronously_sender_later_mutation_not_seen_bool=
 - 切勿在已经 `.close()` 的实例上继续调用 `postMessage`（会抛 `InvalidStateError`）；建议在封装类里用 `closed` 布尔字段跟踪并在发送前检查。
 - 不要用 `postMessage(undefined)` 传递需要与 `null` 区分的哨兵语义——实测它到达时为 `null`；业务上统一用 `null` 或带类型字段的对象表达空值。
 - 当进程内同名 `BroadcastChannel` 长期不关闭且处于 `ref()` 状态时可能阻碍进程正常退出；测试和临时订阅请养成在清理钩子中 `.close()` 的习惯，或合理 `.unref()`。
-

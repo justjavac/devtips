@@ -2,7 +2,7 @@
 title: PowerShell .NET 正则进阶：Group.Captures 捕获栈、平衡组括号匹配与 -match 大小写陷阱
 slug: ps-regex-captures-balancing-groups
 summary: 实测 .NET Group.Captures、平衡组配对与 -match 大小写规则。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -355,4 +355,3 @@ getgroupnames_distinct_count_and_named_slot_mapping_consistency=true
 - 平衡组条件 `(?(open)(?!))` 依赖括号嵌套计数栈；如果模式里允许 `open` 匹配跨行或忽略部分字符，要确保所有非括号文本分支不会意外消费掉括号字符（比如字符类写错把括号也包进去），否则栈计数会被绕过。
 - 复杂的嵌套量词（如多层 `+` 套在捕获栈分组上）在大段非匹配输入上仍可能触发回溯性能问题；处理用户上传内容或超长日志时，优先给 `[regex]` 构造器显式传 `matchTimeout` 超时时间，防止正则拒绝服务（ReDoS）。
 - `-match` 成功后 PowerShell 会改写当前作用域的自动变量 `$Matches`，而在函数内或嵌套脚本块里连续多次调用 `-match` 时后一次成功匹配会覆盖前一次的 `$Matches`；需要保留中间结果时立刻把 `$Matches` 赋给自定义变量，或直接用返回的 `Match` 对象 `.Groups` 取值。
-

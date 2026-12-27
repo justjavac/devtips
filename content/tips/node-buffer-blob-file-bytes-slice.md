@@ -3,7 +3,7 @@ title: Node 原生 Blob 与 File 实测：MIME type 规范化、slice 字节切�
   属性边界
 slug: node-buffer-blob-file-bytes-slice
 summary: 实测 Blob/File 的 type、slice、bytes/stream 与 File 属性。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -301,4 +301,3 @@ object_prototype_tostring_tag_branded_for_blob_and_file_instances_bool=true
 - `Blob` 数据不可变且每次读取方法（`.bytes()`、`.arrayBuffer()`）都会复制底层字节；超大二进制文件（GB 级）不要整体构造单个内存 Blob，改用文件流 `createReadStream` 避免翻倍占用内存。
 - `.slice` 的非整数下标取整行为已按本文版本实测（`0.9` 被当 1），跨版本或写库代码请在调用前自己先转好整数，不要依赖隐式转换细节。
 - 把 `Blob` 或 `File` 作为 `fetch` 的 `body` 发送时，`fetch` 会按 `blob.type` 设置 Content-Type（当 `type` 为空字符串时不会自动推断出业务正确的类型，重要上传请显式提供非空 ASCII `type` 或 headers）。
-

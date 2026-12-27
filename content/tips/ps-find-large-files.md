@@ -1,15 +1,19 @@
 ---
-title: 'PowerShell 找大文件：递归筛选排序并按目录统计占用空间'
+title: PowerShell 找大文件：递归筛选排序并按目录统计占用空间
 slug: ps-find-large-files
-summary: 'Get-ChildItem 递归排序找最大文件，配合 Measure-Object 统计大小。'
-category: terminal-shell
-tools: ['powershell']
-toolVersion: 'PowerShell 7.7.1'
+summary: Get-ChildItem 递归排序找最大文件，配合 Measure-Object 统计大小。
+category: powershell-automation
+tools:
+- powershell
+toolVersion: PowerShell 7.7.1
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
 updatedAt: 2026-12-23
-tags: ['powershell', 'troubleshooting']
+tags:
+- powershell
+- troubleshooting
 ---
+
 C 盘空间告急，想知道某个项目或下载目录里到底是哪几个大文件吃掉了空间，不想为此专门下载 WizTree / TreeSize 这类 GUI 软件——Windows 自带的 PowerShell 用 `Get-ChildItem` 加 `Sort-Object` 和 `Measure-Object` 就能快速拉一份「最大文件排行榜」和总占用统计。
 
 ## 直接可复用的脚本模板

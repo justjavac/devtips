@@ -2,7 +2,7 @@
 title: Node Buffer 字节操作实测：subarray 共享内存、concat totalLength 补零与端序读写错误码
 slug: node-buffer-bytes-endian
 summary: 实测 Buffer subarray 内存共享、Buffer.from 拷贝。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1（Buffer API）
@@ -348,4 +348,3 @@ swap32_reverses_byte_order_in_32bit_words_in_place_hex=04030201
 - `subarray` 是 Node/Uint8Array 推荐的切片方法；`Buffer.prototype.slice` 在 Buffer 上也与 subarray 类似共享内存（不同于普通数组 `Array.prototype.slice` 返回浅拷贝新数组），不要凭 JS 数组经验以为 Buffer.slice 会拷贝内存——明确用 `Buffer.from(...)` 表达拷贝意图最清晰。
 - 读写大整数超过 JS 安全整数范围（`|n| > 2^53 - 1`）或 64 位协议字段时，普通 `Number` 类型 `readUInt32`/`writeUInt32` 不够用，应使用 BigInt 版本的 `readBigUInt64BE`/`writeBigInt64BE` 方法避免精度丢失。
 - Node 内存池大小由 `Buffer.poolSize`（默认 8192 字节）控制，`Buffer.allocUnsafeSlow` 分配的 Buffer 不走共享池而是独占自己的底层 `ArrayBuffer`（需要独立底层 ArrayBuffer 又不想手动 slice 时也可用 `allocUnsafeSlow` 并确保写满字节）。
-

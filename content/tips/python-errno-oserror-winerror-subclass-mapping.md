@@ -2,7 +2,7 @@
 title: errno 常量、OSError 子类工厂与 winerror 实测
 slug: python-errno-oserror-winerror-subclass-mapping
 summary: OSError 按 errno 映射子类；winerror 只在部分报错路径有值，跨平台勿写死数字。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -689,4 +689,3 @@ adv_factory_rebuild_preserves_type_drops_winerror=true
 - 在 Windows 上对目录执行 open 抛 PermissionError（EACCES=13）而非 IsADirectoryError；若只想区分目录与文件先调 os.path.isdir，捕获权限错误时注意这一歧义来源。
 - winerror 并非在每台 Windows 机器或每种异常上都可移植使用：CRT 路径下它为 None，手动构造异常时它也是 None；日志结构化记录必须允许该字段为 None 并同时记录 errno。
 - errno.errorcode 反查可能返回带 WSA 前缀的别名（如 10061 反查得 WSAECONNREFUSED），EAGAIN 与 EWOULDBLOCK 在 Windows 数值不同；不要假定反查名等于源码里写的宏名。
-

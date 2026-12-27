@@ -2,7 +2,7 @@
 title: PowerShell 调用运算符 &、点源与 exit/return/throw 的真实退出行为实测
 slug: ps-call-operator
 summary: 讲清 & 与点源作用域差异、子脚本 exit 假绿根因及 throw/return 边界。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 与 7.7.1
@@ -256,4 +256,3 @@ ALL_ASSERTIONS_PASSED
 - `&` 调用外部 exe 的参数数组里如果含双引号或反斜杠结尾（如 Windows 路径末尾 `\`），传给不同原生程序的引号转义可能不同，跨程序调用复杂参数建议用响应文件（response file）或 JSON 配置文件
 - `&` 和 `.` 的区别仅针对脚本/函数作用域；调用 `.exe` 等原生可执行文件永远在独立进程里运行，不存在点源进当前进程的说法
 - 如果必须保证子脚本 `exit N` 也能终止整个构建，最干净的方式是让外层直接调用子进程（`& powershell/pwsh -File ...`）并显式 `exit $LASTEXITCODE` 透传，或在同一脚本里用 `throw` 而非 `exit`
-

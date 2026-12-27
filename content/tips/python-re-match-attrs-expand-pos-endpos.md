@@ -2,7 +2,7 @@
 title: re.Match 索引分组与 expand 及 pos 窗口边界实测
 slug: python-re-match-attrs-expand-pos-endpos
 summary: Match 切片与浮点下标都抛 IndexError，pos 与 endpos 只是窗口边界而非整串首尾
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -699,4 +699,3 @@ adv_multi_group_atomicity_and_re_pattern=true
 - expand 模板里数字引用紧跟阿拉伯数字或紧跟零时极易被按八进制解析，产生 NUL 等不可见控制字符；涉及组号拼接时一律改用 `\g<数字>` 或命名组 `\g<名字>` 形式，并在模板校验阶段拦截非法组号与未知组名。
 - pos 与 endpos 只限制主匹配区间和 m.pos/m.endpos 属性值，后顾与词边界仍会读取 pos 之前的原串字符；若业务要求严格独立子串语义（含词边界隔离），应先切出独立子串再执行搜索或匹配。
 - Match 实例按对象身份判等与哈希，放进 set 不会按文本合并；模块级 re.search 第 3 参是 flags 不是 pos，迁移时改用关键字参数。
-

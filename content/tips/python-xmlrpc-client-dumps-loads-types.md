@@ -2,7 +2,7 @@
 title: Python xmlrpc.client 序列化与反序列化：dumps 裸片段、32 位整数上限与 Fault 异常
 slug: python-xmlrpc-client-dumps-loads-types
 summary: 实测 xmlrpc dumps 裸片段、类型映射、int32 上限与 Fault 规则。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -393,4 +393,3 @@ encoding_param_changes_xml_declaration_and_loads_accepts_str_bytes_bytearray=tru
 - loads 抛出 Fault 属于正常协议语义而不是网络故障：重试策略要区分「协议 Fault（业务拒绝，重试通常无意义）」和「传输/HTTP/连接异常（可退避重试）」，把所有异常一把抓去重试会放大故障。
 - use_datetime=True 与 use_builtin_types=True 控制的是不同维度：use_builtin_types=True 并不会自动把 DateTime 变成 datetime.datetime（它只管 base64 等内置类型映射），需要原生 datetime 时必须单独传 use_datetime=True，且结果不带时区。
 - gzip_decode 的 `max_decode` 限制的是解压后的字节数（默认 20 MiB），不是压缩包体积；解压不受信任来源的 XML-RPC 压缩体时保持默认上限或按业务合理下调，避免解压炸弹撑爆内存。
-

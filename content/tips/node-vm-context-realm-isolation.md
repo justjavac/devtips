@@ -3,7 +3,7 @@ title: Node.js vm 模块实测：上下文全局隔离、跨 realm instanceof �
   与 VM 非安全边界
 slug: node-vm-context-realm-isolation
 summary: 实测 node:vm 上下文隔离、跨 realm 类型误判、执行超时错误码与沙箱边界。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -336,4 +336,3 @@ sandbox_throwing_primitive_throws_primitive_directly_not_wrapped_bool=true
 - 沙箱返回的普通对象、数组、`Date`、`Map` 以及抛出的 `Error`（甚至 `vm` 超时错误本身）对宿主 `instanceof` 均为 false——改用 `Array.isArray`、`util.types.isDate`/`isNativeError` 和 `err.code` 判断。
 - 挂到 `sandbox` 上的嵌套宿主对象按引用共享（沙箱改属性会改到宿主）；进出沙箱的数据先 `structuredClone` 深拷贝避免副作用与原型污染。
 - 执行 `vm` 代码务必显式传 `timeout`（毫秒）防同步死循环卡死事件循环；禁动态代码字符串编译可加 `contextCodeGeneration: { strings: false }`；catch 后注意沙箱可能抛原始非 Error 值。
-

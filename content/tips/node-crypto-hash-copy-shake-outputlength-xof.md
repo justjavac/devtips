@@ -2,7 +2,7 @@
 title: Node Hash.copy 与 SHAKE 实测：长度参数与弃用警告
 slug: node-crypto-hash-copy-shake-outputlength-xof
 summary: copy 分叉哈希状态，SHAKE 长度传给 createHash，Node 26 省略长度会触发警告。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -542,4 +542,3 @@ disable_warning_flag_suppresses_dep0198_only=true
 - SHAKE 摘要确定性只取决于算法名、输入字节与 outputLength，跨平台完全一致；但十六进制字符串长度是字节数两倍，把 hex 字符数当字节数比较长度是常见低级失误，优先比较 Buffer。
 - DEP0198 警告文本里带有进程 PID，子进程测试断言包含 DEP0198 与 outputLength 子串即可，不要断言 stderr 完整相等或把整段 stderr 打印到主脚本输出。
 - --disable-warning=DEP0198 只是临时过渡手段，让旧代码仍按默认 16 或 32 字节输出且不告警；长期应给所有 SHAKE 的 createHash 显式写出长度，避免未来默认值变动。
-

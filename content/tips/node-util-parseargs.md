@@ -2,7 +2,7 @@
 title: Node.js util.parseArgs 参数解析实测：短选项捆绑、默认值覆盖、负数参数与 tokens
 slug: node-util-parseargs
 summary: 实测 Node 内置 parseArgs 的 strict 错误码、默认值覆盖与负数传值规则。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -273,4 +273,3 @@ multiple_default_array_fully_replaced_by_explicit=true
 - `type: 'string'` 的值保持字符串原样，布尔 `multiple: true` 在多个 flag 出现时的行为按布尔语义处理；复杂 schema 校验（范围、枚举值白名单）仍需自己在拿到 `values` 后写几行校验
 - `allowNegative: true`（支持 `--no-xxx`）在 Node 20.16.0 / 22.6.0 起加入，老 Node 18 环境没有这个开关；写兼容老版本 Node 的工具前查一下目标运行环境版本
 - 在 Windows 上调用解析结果去 spawn 子进程时，参数里含 `&`、空格等仍要遵循子进程调用的传参规则（用 `spawn` 数组参数 `shell: false` 传递 `positionals` 最稳）
-

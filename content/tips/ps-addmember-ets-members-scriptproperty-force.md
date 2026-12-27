@@ -2,7 +2,7 @@
 title: Add-Member 扩展属性：PassThru 与 setter 坑点实测
 slug: ps-addmember-ets-members-scriptproperty-force
 summary: 掌握 Add-Member 返回规则、ScriptProperty 映射、Force 覆盖与序列化。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -503,4 +503,3 @@ force_transitions_and_overwrite_preservation_bool=true
 - 测试只读属性赋值或缺失别名写入等预期错误时，在 `try/catch` 内配合默认 Stop 偏好或显式 `-ErrorAction Stop` 捕获，避免错误记录漏进 stderr。
 - `-Force` 会连同成员类型一起覆盖（包括把方法覆盖成普通属性）；对普通字符串原生 `Length` 的遮蔽行为与 `[psobject]` 包装对象不同，批量处理混合类型对象前先确认底层类型与适配器属性优先级。
 - `ScriptProperty` getter 在每次属性读取和 JSON 序列化时都会执行；不要在 getter 里做网络请求、写文件等昂贵或有副作用的操作，需要昂贵计算时可先在业务代码算好再用 `NoteProperty` 存快照。
-

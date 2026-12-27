@@ -2,7 +2,7 @@
 title: PowerShell 同步原语实测：SemaphoreSlim 信号量与 CountdownEvent 倒计数事件
 slug: ps-semaphoreslim-countdownevent-sync-primitives
 summary: 实测 SemaphoreSlim 与 CountdownEvent 计数规则与 ManualReset 句柄语义。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -605,4 +605,3 @@ countdownevent_waithandle_stays_signaled_on_repeated_waitone_without_count_chang
 - 两个同步原语本身都是线程安全的计数器，但「先读 `.CurrentCount` 再决定下一步动作」的组合操作**不是**原子的（检查与执行之间别的线程可能改变计数）；并发互斥请以 `Wait` 返回值或锁内操作为准，不要拿属性快照做并发准入判断。
 - 如果你把 `SemaphoreSlim` 或 `CountdownEvent` 跨 Runspace 共享使用，务必在对象传给后台任务**之后**不要提前在主线程 `Dispose()`，并保证每个后台分支退出前要么完成 Signal 要么由主控在超时分支明确降级处理——主控只凭 `Wait(timeout)` 超时就直接 Dispose 并退出进程，可能让尚未退出的后台 Runspace 访问已释放对象。
 - 本文测试固定使用 Windows PowerShell 5.1（.NET Framework）的异常包装类型与重载签名；在 PowerShell 7（现代 .NET）下 .NET 内部行为一致（计数与异常类型相同），但 PowerShell 对方法异常的包装方式、以及某些重载可空参数绑定细节可能略有差异，跨版本部署时建议对关键分支重跑本文沙箱脚本实测。
-

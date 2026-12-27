@@ -2,7 +2,7 @@
 title: PowerShell NameValueCollection 多值键集合实测：索引器逗号拼接歧义、string[] 入参被空格合并、Ordinal 大小写切换与遍历键名
 slug: ps-namevaluecollection-multivalue-keys
 summary: 实测 NameValueCollection 多值追加/覆盖、逗号拼接、数组入参与大小写。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -311,4 +311,3 @@ interleaved_key_adds_preserve_independent_per_key_value_order_bool=true
 - 索引器返回的逗号拼接字符串不要直接当可逆序列化格式用于含逗号的数据；需要落盘或跨边界传输多值键时优先用 JSON 数组或显式转义分隔符。
 - 默认 `NameValueCollection` 非线程安全，多线程并发 `.Add` 同一实例前需自行加锁（或在线程内各自构建再合并）。
 - 传给 `Add`/`Set` 的值若为 `$null` 时行为与空值语义和普通字符串不同，入库前建议统一 `if ($null -eq $v) { $v = '' }` 或在业务层过滤空值（本测试全部使用非 null 字符串验证）。
-

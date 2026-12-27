@@ -1,15 +1,20 @@
 ---
-title: 'Node 子进程安全调用：execFile / spawn 数组传参防 shell 注入实测'
+title: Node 子进程安全调用：execFile / spawn 数组传参防 shell 注入实测
 slug: node-spawn-execfile-safety
-summary: '用 execFile 与 spawn 数组传参传递特殊字符不会被 shell 展开，安全获取退出码。'
-category: dev-basics
-tools: ['nodejs']
-toolVersion: 'Node.js v26.13.1'
+summary: 用 execFile 与 spawn 数组传参传递特殊字符不会被 shell 展开，安全获取退出码。
+category: nodejs-dev
+tools:
+- nodejs
+toolVersion: Node.js v26.13.1
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
 updatedAt: 2026-12-23
-tags: ['nodejs', 'security', 'cli']
+tags:
+- nodejs
+- security
+- cli
 ---
+
 在 Node.js 脚本里调用外部命令（比如调 `git`、`ffmpeg`、`python` 处理文件），最容易写出安全漏洞的写法是用 `execSync` 拼字符串命令：
 
 ```javascript

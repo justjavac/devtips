@@ -3,7 +3,7 @@ title: Node.js HTTP 头部与状态行底层行为：rawName 大小写规则、s
   与 headersSent
 slug: node-http-outgoing-headers-rawcase-lifecycle
 summary: 实测 Node HTTP 头名大小写规则、setHeaders 限制与状态行发送锁定。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -645,4 +645,3 @@ response_headers_tables_isolated_per_request_on_same_server=true
 - 不要在 header 发送后（`headersSent === true`，包括 `flushHeaders()`、`write()` 或 `end()` 之后）继续尝试 `setHeader`/`removeHeader`/`writeHead` 来改业务结果：它们会同步抛 `ERR_HTTP_HEADERS_SENT` 或在回调/流上触发错误；HTTP 一旦开始流式响应体，能安全改变结果的选项基本只剩终止连接（`res.destroy()`）。
 - 使用 `Content-Length` 手动指定响应长度时必须确保与实际写出的字节数（UTF-8 字节数而非 JS 字符串 `.length` 字符数）严格一致：少了会导致客户端等待剩余字节挂起直到超时或解析错误，多了会截断 body 导致尾部 JSON/文件不完整；一般让 Node 对单次 `res.end(data)` 自动计算，或直接用 `Buffer.byteLength(body)` 计算。
 - 自定义 `statusMessage` 只建议用于兼容特殊老客户端或调试抓包，普通业务错误通过 `statusCode` 和标准原因短语表达即可——现代 HTTP/2 协议甚至没有 reason phrase 概念（Node 自动转换时忽略自定义原因短语），不要把业务错误码信息只塞在 `statusMessage` 里传给客户端。
-

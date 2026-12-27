@@ -2,7 +2,7 @@
 title: Node.js util.parseEnv 实测：.env 文本解析规则、双引号只展开换行、BOM 坑与原型安全 null 对象
 slug: node-util-parse-env
 summary: 实测 util.parseEnv 引号转义、注释、BOM 与原型规则。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -279,4 +279,3 @@ empty_or_comment_only_input_returns_empty_null_prototype_object_bool=true
 - 不要把 `parseEnv` 解析结果等同于已经加载进当前进程——它不会写 `process.env`；反过来若决定手动合并进 `process.env`，值全是字符串类型（端口、布尔配置在应用层用前自行 `Number()` 或字符串比较转换）。
 - 解析第三方或用户上传 `.env` 文本时建议限制文本总字节长度并设行数上限（虽然纯字符串解析比执行脚本安全得多，但超大输入仍占内存），写入子进程 `env` 时务必按白名单挑选键防止注入影响运行时的特殊变量。
 - 单引号值内部不支持转义单引号嵌套（例如在单引号字符串内再用反斜杠加单引号去嵌入引号容易切断边界）——值里必须包含单引号时改用双引号包裹（双引号内单引号无需转义）。本机结果基于 Node.js v26.13.1 内置 `util.parseEnv` 实测——Node 内置 `.env` 解析器规则与第三方 npm `dotenv` 包某些版本的扩展特性（如变量插值、`\r` 展开差异）不完全相同，迁移配置时以目标运行器的实测行为为准。
-

@@ -2,7 +2,7 @@
 title: Bash echo 转义与 xpg_echo：八进制位数与 -c 截断实测
 slug: bash-echo-xpg-echo-escape-octal-c
 summary: echo 的 \0 后取零到三位八进制、-E 压过 xpg_echo、\c 连换行也截掉。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -437,4 +437,3 @@ zero_prefix_accepts_zero_to_three_digits=true
 - `xpg_echo` 和 `--posix` 在 Bash 5.2.26/5.3.20 下默认都是关，且不会自动继承到子 bash；写可移植脚本优先用 `printf '%s\n'`。
 - 内建 `echo` 不认 `--` 结束选项符，参数里若含独立成词的 `-n` 会被当选项消费；`--` 或未知选项如 `-x` 会按普通文本打印。
 - 字节级验证请把 `echo` 重定向到文件再用 `od` 看 hex，不要用命令替换捕获后用字符串长度断言，尾部换行会被剥掉且变量存不住 NUL。
-

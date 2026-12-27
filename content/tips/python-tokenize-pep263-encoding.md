@@ -3,7 +3,7 @@ title: Python tokenize 源文件编码检测实测：PEP 263 cookie、BOM 冲突
   游标副作用与 TokenError 异常层级
 slug: python-tokenize-pep263-encoding
 summary: 实测 tokenize.open、detect_encoding 编码规则、游标副作用与异常类差异。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -411,4 +411,3 @@ seeking_back_to_zero_before_tokenize_preserves_comment_cookie_and_name_tokens_bo
 - 自己用 `detect_encoding` 检测后若要手动打开文件按对应编码读取，推荐 `open(p, encoding=enc)` 处理纯文本；但若 `enc` 是 `'utf-8-sig'`，用它打开可同时去掉 BOM 又不会误伤无 BOM 文件。
 - 读取源码文件时编码层错误统一表现为 `SyntaxError`（含 `IndentationError` 子类），而分词过程还可能额外抛非 `SyntaxError` 子类的 `tokenize.TokenError`，写防御性 `try` 时两类都要考虑。
 - `tokenize.untokenize` 只保证恢复等价 token 序列；只给 `(type, string)` 二元组时它不会猜原始空格位置，需要保留原格式排版时必须传完整 `TokenInfo` 五元组。
-

@@ -2,7 +2,7 @@
 title: Node.js ESM 与 CommonJS 混用实测：require(esm)、TLA 限制、JSON 导入属性与双实例坑
 slug: node-esm-cjs
 summary: 实测 Node v26 混用 ESM 与 CJS 的加载规则、JSON 导入属性与双实例冲突。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -298,4 +298,3 @@ cjs_dynamic_import_count=1
 - `import.meta.dirname` 与 `import.meta.filename` 在 Node 20.11.0 / 21.2.0 起原生支持，兼容更早 Node 版本时才需要退回 `fileURLToPath(new URL('.', import.meta.url))` 写法
 - CJS 包如果在 `package.json` 里声明了 exports 导出映射字段，ESM `import` 会按导入条件（`import` / `require` / `default`）解析到不同入口文件，这也是同一包出现两套实例的常见来源
 - 导入 JSON 加 `with { type: 'json' }` 在 Node 中默认每次按模块 URL 缓存模块记录；同一进程内修改磁盘上的 JSON 文件后再次 `import` 相同 URL 不会重新读盘（动态加查询串可绕缓存但生产慎用）
-

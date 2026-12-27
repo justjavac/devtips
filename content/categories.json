@@ -1,5 +1,55 @@
 [
   {
+    "slug": "python-dev",
+    "name": "Python 实战与标准库",
+    "desc": "标准库模块、数据结构、文件与编码、网络协议与自动化脚本的实机验证技巧"
+  },
+  {
+    "slug": "nodejs-dev",
+    "name": "Node.js 与 JavaScript",
+    "desc": "Node.js 内置模块、文件流与 Buffer、异步与事件循环、模块机制、包管理与运行时 API 实测"
+  },
+  {
+    "slug": "powershell-automation",
+    "name": "PowerShell 自动化",
+    "desc": "PowerShell 5.1 与 7 的对象管道、错误处理、参数绑定、.NET 互操作与日常脚本排错"
+  },
+  {
+    "slug": "git-github",
+    "name": "Git 与 GitHub",
+    "desc": "提交修补、误删恢复、暂存与回退、历史检索及 gh CLI 查询的实测技巧"
+  },
+  {
+    "slug": "network-security",
+    "name": "网络与安全",
+    "desc": "DNS 与 ping 诊断、端口连通性与占用排查、ARP 查看、SSH 配置与 HTTPS 证书检查"
+  },
+  {
+    "slug": "bash-shell",
+    "name": "Bash 脚本与 Linux 命令",
+    "desc": "Bash 内建命令、参数展开、引号转义、重定向、作业控制与健壮脚本写法"
+  },
+  {
+    "slug": "terminal-shell",
+    "name": "Windows 终端、CMD 与 WSL",
+    "desc": "CMD 批处理、Windows 环境变量与 PATH、系统管理命令与 WSL 跨环境避坑"
+  },
+  {
+    "slug": "dev-basics",
+    "name": "CLI 工具链与通用开发",
+    "desc": "curl、npm、uv、FFmpeg、ripgrep 等命令行工具链与跨语言通用开发基础实测"
+  },
+  {
+    "slug": "workflow",
+    "name": "AI 工作流",
+    "desc": "AI code review、AI 写测试、人机协作流程"
+  },
+  {
+    "slug": "agents",
+    "name": "MCP 与 Agent 生态",
+    "desc": "MCP Server、Agent Skills、子代理与多 Agent 协作"
+  },
+  {
     "slug": "ai-tools",
     "name": "AI 编程工具",
     "desc": "Cursor / Claude Code / Kimi CLI 等工具的使用技巧"
@@ -8,36 +58,6 @@
     "slug": "prompting",
     "name": "Prompt 与上下文工程",
     "desc": "CLAUDE.md / AGENTS.md 写法、上下文管理、任务拆解"
-  },
-  {
-    "slug": "workflow",
-    "name": "AI 工作流",
-    "desc": "AI code review、AI 写测试、人机协作流程"
-  },
-  {
-    "slug": "dev-basics",
-    "name": "基础开发技巧",
-    "desc": "Node.js、Python、uv 与 curl 的实测用法、环境配置与常见排错"
-  },
-  {
-    "slug": "git-github",
-    "name": "Git 与 GitHub",
-    "desc": "提交修补、误删恢复、暂存与回退、历史检索及 gh CLI 查询的实测技巧"
-  },
-  {
-    "slug": "terminal-shell",
-    "name": "终端与 Shell",
-    "desc": "PowerShell 脚本避坑（JSON、错误捕获、空值、Splatting）与 WSL/Bash 实操"
-  },
-  {
-    "slug": "network-security",
-    "name": "网络与安全",
-    "desc": "DNS 与 ping 诊断、端口连通性与占用排查、ARP 查看、SSH 配置与 HTTPS 证书检查"
-  },
-  {
-    "slug": "agents",
-    "name": "MCP 与 Agent 生态",
-    "desc": "MCP Server、Agent Skills、子代理与多 Agent 协作"
   },
   {
     "slug": "llm-dev",

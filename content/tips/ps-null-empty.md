@@ -1,14 +1,17 @@
 ---
-title: 'PowerShell $null、空数组与单元素数组的三种不同形态'
+title: PowerShell $null、空数组与单元素数组的三种不同形态
 slug: ps-null-empty
-summary: '$null、@() 和 @($null) 完全不同：@($null).Count 是 1 而不是 0！'
-category: terminal-shell
-tools: ['powershell']
-toolVersion: 'PowerShell 5.1.26100 / 7.7.1'
+summary: $null、@() 和 @($null) 完全不同：@($null).Count 是 1 而不是 0！
+category: powershell-automation
+tools:
+- powershell
+toolVersion: PowerShell 5.1.26100 / 7.7.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['powershell', 'troubleshooting']
+tags:
+- powershell
+- troubleshooting
 ---
 
 PowerShell 新手最容易写出的隐蔽 bug 之一，就是判断「列表是不是空的」时用了 `$list.Count -gt 0` 或 `$list -eq $null`，结果明明没拿到数据却走进「有数据」分支——因为 `@($null).Count` 居然是 **1**！

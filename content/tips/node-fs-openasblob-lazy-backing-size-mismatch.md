@@ -2,7 +2,7 @@
 title: Node.js fs.openAsBlob 深度实测：文件后备 Blob 的 size 快照校验、失败恢复与可重复读取
 slug: node-fs-openasblob-lazy-backing-size-mismatch
 summary: 实测 fs.openAsBlob 大小快照核对、失败恢复与切片共享。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -454,4 +454,3 @@ concurrent_multiple_readers_on_same_blob_each_complete_correctly=true
 - 需要内存中固定不变的字节快照（例如要反复计算哈希、签名或在文件生命周期外长期持有 Blob）时，请用 `new Blob([buffer])` 包装已读字节或 `File` 内存副本；`fs.openAsBlob` 的价值正是「不常驻内存的磁盘视图」，视图内容跟随后备文件当前字节变化，两者语义不要混用。
 - 在 Windows 上测试涉及改写文件的脚本时，如果你写完 `fs.writeFileSync` 后立刻读文件后备 Blob 偶尔遇到莫名 `NotReadableError` 而磁盘大小看起来没变，注意 NTFS 目录项大小元数据同步时机——先调用 `fs.statSync` 或显式 `fs.openSync`/`fs.closeSync`/`fs.utimesSync` 确认文件已完全关闭落位再做断言，切勿在 CI 测试里写紧挨着 `writeFileSync` 裸改的竞态断言（本篇用 `utimesSync` 后 20 次重复矩阵 100% 稳定复现）。
 - `fs.openAsBlob` 返回的是 `Blob` 而非 `File`（`.name` 属性不存在，`.lastModified` 也不存在）：有些服务端 multipart 表单库（如某些版本的 `FormData.append(name, blob, filename)`）虽然接受 Blob 并需手动传第三个 filename 参数，但跨运行环境（Node undici 与其他 fetch 实现）行为略有差异；需要标准 `File` 元信息时可自行包装 `new File([await blob.arrayBuffer()], filename, { type: blob.type })`（注意这会把字节读进内存，超大文件请直接用 Blob 流传输）。
-

@@ -2,7 +2,7 @@
 title: Bash SHELLOPTS 与 POSIX 模式实测：赋值持久化与导出
 slug: bash-shelopts-bashopts-posix-special-allexport
 summary: 特殊内建前缀赋值在 posix 模式才持久，SHELLOPTS 与 BASHOPTS 导出后被子 bash 继承。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -512,4 +512,3 @@ allexport_long_form_and_sticky_export_attribute=true
 - SHELLOPTS 与 BASHOPTS 从环境继承会让子 bash 静默开启额外选项，若环境被上层程序预先导出，子脚本的通配展开和覆盖保护行为都可能偏离脚本内显式设置，排查时可先 unset 或 export -n 这两个变量。
 - POSIX 特殊内建含冒号、点号、export、eval、exec、readonly、set、unset 等，本篇实测覆盖冒号、点号与 command 抑制路径；写兼容脚本时最稳妥仍是独立一行赋值而非依赖前缀规则。
 - Bash 5.2 与 5.3 在本篇所有断言上输出一致，但不同操作系统路径分隔符与设备文件路径不同；跨平台脚本内调用子 bash 统一用当前 BASH 变量指向的解释器并尽量在子 shell 里切到临时目录后用相对文件名。
-

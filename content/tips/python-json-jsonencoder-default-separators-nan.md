@@ -2,7 +2,7 @@
 title: JSONEncoder 定制编码：default 与分隔符优先级实测
 slug: python-json-jsonencoder-default-separators-nan
 summary: 掌握 JSONEncoder 的 cls、default、分隔符优先级与排序键规则，避开编码期隐性异常。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -654,4 +654,3 @@ ensure_ascii_false_still_escapes_controls_bool=true
 - `iterencode` 边迭代边写网络或管道时可能已写出前缀片段再抛异常；需要原子产出完整报文的场景先用 `encode` 或收集齐全块再发送。
 - `sort_keys` 开启后比较的是原始键对象而非字符串化结果，混合类型键或不可比较的元组键都可能提前抛 `TypeError`。
 - 在 Windows 控制台直接打印关闭 ASCII 转义后的中文还受终端编码页影响；写入文件或网络字节流时务必显式指定 UTF-8 编码。
-

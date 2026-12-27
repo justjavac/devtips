@@ -2,7 +2,7 @@
 title: PowerShell 运算符实测：字符串转布尔全为真、-contains 方向、逗号优先级与 PS7 ?? 运算符
 slug: ps-operators
 summary: 实测 PS 字符串转布尔坑、-contains 方向、逗号优先级与 PS7 新运算符。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -304,4 +304,3 @@ PS7 管道链 `&&` 和 `||` 实测按**原生命令退出码 `$LASTEXITCODE`** �
 - 管道链 `&&` / `||` 依据 `$LASTEXITCODE` 判断上一条原生命令的成败：如果上一条是 PowerShell cmdlet 或者原生命令返回 0 但在 stderr 打印了警告，链式逻辑不会按「是否报错到 stderr」判断——严格检查原生命令标准错误输出时需额外检查 `$Error` 或重定向 stderr 内容。
 - `HasFlag` 零值恒真的数学定义在所有遵循 .NET `Enum.HasFlag` 的版本上都一样（不是 PowerShell 版本差异）；用按位与 `($flags -band $mask) -eq $mask` 时若 `$mask` 本身为 0 也一样恒等，所以业务上「检查标志位是否设置」本来就应该针对非零掩码位检查。
 - 本文 `-contains` 对标量左侧返回结果（`$null -contains $null` 为 True、`5 -contains 5` 为 True）是 PowerShell 将左侧标量包装为单元素集合作成员匹配的结果；写代码时推荐左侧保持明确的数组集合（用 `@(...)` 包一层），减少读者阅读时对标量 `-contains` 的困惑。
-

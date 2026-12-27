@@ -2,7 +2,7 @@
 title: Node.js AbortSignal 与 timers/promises 实测：同步触发、unref 退出陷阱与超时取消
 slug: node-abortsignal-timers
 summary: 实测 AbortSignal 同步事件、unref 超时自动退出进程坑、AbortSignal.any 与定时器取消。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -433,4 +433,3 @@ events_addAbortListener_return_type_sync_count_then_microtask_count=object:0,1
 - 把 `signal` 传给 `child_process.spawn(command, args, { signal })` 时，abort 后 Node 默认会向子进程发送 `SIGTERM`（可用 `killSignal` 选项改，如 Windows 上 `taskkill` 行为与 POSIX 信号差异需注意——Windows 不支持 POSIX 信号，`SIGTERM` 在 Windows Node 里会强制终止目标进程但**不一定连带终止子进程派生出的孙进程**，需要进程树清理时单独处理）。
 - `AbortSignal.timeout` 和 `AbortSignal.any` 内部组合监听器有弱引用/GC 与引用释放优化，但如果你把一堆长生命周期的父 controller 组合成子信号又长期持有子信号引用，父子监听引用可能让闭包存活到父信号 abort 为止——长生命周期服务里组件卸载时主动清理或用 Disposable 句柄释放。
 - Node 版本兼容：`AbortSignal.timeout` 与 `AbortSignal.abort` 静态方法自 Node **17.3** 引入，`AbortSignal.any` 自 Node **20.3** 引入（`timers/promises` 自 **15/16** 起稳定），`addAbortListener` 自 Node **18.14/19.7** 引入——本文在 Node.js v26.13.1 实测；跑老 Node 18/20 小版本 CI 时遇到低版本小版本号先核对内置方法是否存在（`'any' in AbortSignal`）。
-

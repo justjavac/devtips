@@ -2,7 +2,7 @@
 title: xml.dom.minidom 实测：空白文本节点、快照 NodeList、toprettyxml 空行膨胀与 GBK 编码限制
 slug: python-minidom-dom-tree-whitespace
 summary: 实测 minidom 空白节点、NodeList 快照、美化输出空行与 GBK 编码边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -497,4 +497,3 @@ utf8_bytes_parse_and_toxml_utf8_reparse_roundtrip_unicode_text_bool=true
 - `parseString` 底层使用 expat，默认展开内部实体；处理不可信外部 XML 时注意标准库 XML 安全边界（如实体膨胀攻击风险可参考 Python 官方文档对 `xml` 模块的安全说明），生产高安全场景优先使用 `defusedxml` 或做输入大小与复杂度限制。
 - 清洗纯空白文本节点前要确认文档语义：`<p>hello <b>world</b> !</p>` 这类混合内容里 `<b>` 前后的空格是有意义的文本，若把 `data.strip() == ''` 的节点一律删掉会把 `' !'` 前的空格吃掉变成 `'!'`。
 - `unlink()` 只是断开 DOM 节点树内部引用帮助 GC，调用后不应再继续访问该 `Document` 的子节点；同时建议所有解析与建树都在 `try/finally` 中确保 `unlink()` 被调用。
-

@@ -2,7 +2,7 @@
 title: PowerShell 5.1 Guid 解析、五种格式与 ToByteArray 字节序及异常包装实测
 slug: ps-guid-parse-formats-tobytearray-endian
 summary: 实测 Guid 五种格式、ParseExact、TryParse 引用绑定与小端字节序。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -513,4 +513,3 @@ x_format_group_structure_counts_commas_hex_prefixes_and_braces=true
 - 捕获 `Guid` 解析异常时不要比对 `.Exception.Message` 全文——本机中文系统下是本地化消息，换英文环境就会变化；可靠做法是检查外层与内层 `GetType().FullName`（如 `MethodInvocationException` 与 `System.FormatException`）。
 - `Guid.ToByteArray()` 的小端布局是 .NET `Guid` 结构体的历史约定而非通用网络字节序标准；只有前 16 字节按 4/2/2/8 切分并交换前 8 字节内部的顺序后才符合 RFC 大端序列化。如果直接拿 `Guid(byte[])` 接收网络字节流，末 8 字节不变而前 3 段 hex 会被颠倒，肉眼粗看很容易漏检。
 - 本文聚焦固定 GUID 的解析、格式化、比较与字节转换，刻意不涉及批量随机生成；若只需要生成新 GUID 或大批量性能压测，应使用专门的随机生成方案而非循环调用 `Parse` 制造已有常量，同时注意把长期持有的大数组及时释放以免脚本内存膨胀。
-

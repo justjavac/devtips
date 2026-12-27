@@ -3,7 +3,7 @@ title: Python unittest 断言细节实测：1==True 与 is 区别、assertLogs �
   包装
 slug: python-unittest-subtest-assertlogs-raises
 summary: 实测 TestCase 断言边界、日志断言与 subTest 失败累计规则。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -421,4 +421,3 @@ subTest_entries_in_result_failures_have_SubTest_wrapper_first_tuple_element_type
 - `assertLogs` 上下文会临时接管指定 logger 的处理器（handler）并在退出时恢复，因此在 `assertLogs` 块内断言时不要再嵌套同 logger 的 `assertLogs` 做复杂假设；如果业务代码里 logger 做了缓存传播或 `propagate=False` 的自定义 handler 配置，断言 `.output` 前确认目标 logger 名称层级与级别设置正确。
 - 使用 `subTest` 后单个测试方法的 `result.testsRun` 只计 1，因此外部 CI 解析器若只按 `testsRun` 统计用例总数会低估实际执行的参数组合数；如果你需要每条参数组合在 JUnit XML 报告里独立成 `<testcase>` 计数，纯 `subTest` 不会展开成多个 testcase 节点（这是 unittest 原生 JUnit 兼容的常见差异）。
 - `tearDown` 只在 `setUp` 成功完成后才被保证调用；如果 `setUp` 中途可能失败并需要清理已创建的一半资源，推荐在 `setUp` 里用 `self.addCleanup(清理函数)` 注册清理动作——`addCleanup` 注册的函数无论测试通过、失败还是 `setUp` 中途异常，都会在测试结束时按后进先出顺序执行。
-

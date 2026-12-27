@@ -2,7 +2,7 @@
 title: Python configparser 插值与 DEFAULT 继承实测：百分号报错、% 转义、strict 重复键、fallback 与类型转换
 slug: python-configparser-interpolation-defaults
 summary: 实测 configparser 插值异常、百分号转义、DEFAULT 合并与 fallback 行为。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -411,4 +411,3 @@ write_to_stringio_and_read_back_preserves_interpolated_and_raw_values_bool=true
 - `strict=True` 只检查单次 `read()`/`read_string()` 调用内部的重复项，多次调用 `read()` 叠加不同文件属于预期覆盖行为，不要把分层覆盖误判为配置重复。
 - `dict(cp)`、`list(cp)` 和 `cp.items()`（不传节名）会包含 `'DEFAULT'` 伪节，批量遍历业务配置节请用 `cp.sections()`。
 - `get(..., fallback=...)` 只兜底「节或键不存在」，不兜底非法布尔字面量 `ValueError` 或插值语法异常；需要错误降级时请显式捕获对应异常类型并记录告警日志。
-

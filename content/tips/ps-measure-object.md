@@ -2,7 +2,7 @@
 title: PowerShell Measure-Object 实测：Count 漏算缺属性对象、字符统计含换行与样本标准差
 slug: ps-measure-object
 summary: 实测 Measure-Object 缺属性漏计 Count、换行字符口径与样本标准差。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -219,4 +219,3 @@ ps7_numeric_strings_sum=[30] errors=0
 - 统计管道流式大文件时 `Measure-Object` 内部维护累加器、内存开销 O(1)（文本 `-Line/-Word/-Character` 也是逐条处理），不会把所有对象存进数组，这点比 `Group-Object` 友好得多
 - `StandardDeviation` 只对数值属性有效；传入字符串或含 `$null` 的混合属性值时同样遵循缺值跳过/转换报错规则，算标准差前先清洗成纯数值数组
 - 脚本里若用 `$m.Sum` 做进一步算术，当汇总对象可能为空（0 条匹配输入）时 `.Sum` 是 `$null`，建议写 `if ($null -eq $m.Sum) { 0 } else { $m.Sum }` 显式兜底 0
-

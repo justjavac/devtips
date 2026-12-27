@@ -3,7 +3,7 @@ title: Python csv 方言与引号规则实测：Windows newline 双回车、QUOT
   BOM 列名
 slug: python-csv-dialect-quoting-rules
 summary: 实测 csv 引号模式、换行符 newline 参数、自定义方言与 DictReader/Writer 边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -405,4 +405,3 @@ field_size_limit_enforced_as_csv_error_and_restored_in_finally_bool=true
 - `csv.Sniffer` 基于启发式统计猜测方言，遇到列内容高度规则的小样本或混杂分隔符文本可能猜错分隔符；明确知道数据源格式时应直接指定方言或显式 `delimiter`。
 - 写 CSV 给外部系统时若需要保留空值 `None` 与空字符串 `''` 的区别，双方必须事先约定好编码方式（如 `QUOTE_NOTNULL` 配 `escapechar` 处理空字符串），因为裸空字段本身是有歧义的。
 - 不要拿字符串 `split(',')` 替代 `csv.reader`：一旦字段里有引号包裹的逗号或跨行文本，`split` 就会错位，且 `csv.reader` 返回的迭代器可以逐行流式处理大文件而不占满内存。
-

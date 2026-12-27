@@ -1,14 +1,17 @@
 ---
-title: 'Node 内置测试框架 node:test：不装 Jest 也能写单元测试'
+title: Node 内置测试框架 node:test：不装 Jest 也能写单元测试
 slug: node-test
-summary: '用内置 node:test 零依赖写测试，node --test 直接运行出报告。'
-category: dev-basics
-tools: ['nodejs']
-toolVersion: 'Node.js v26.13.1'
+summary: 用内置 node:test 零依赖写测试，node --test 直接运行出报告。
+category: nodejs-dev
+tools:
+- nodejs
+toolVersion: Node.js v26.13.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['nodejs', 'testing']
+tags:
+- nodejs
+- testing
 ---
 
 写个小工具脚本或开源库，想加几条单元测试，不想为了两条断言装 `jest` / `vitest` 再拉几百 MB 的依赖树——Node 内置的测试运行器 `node:test`（内置 `node` 模块，**必须带 `node:` 前缀**）加 `node:assert/strict` 就够了。

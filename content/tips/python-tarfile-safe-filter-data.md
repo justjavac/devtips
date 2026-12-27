@@ -2,7 +2,7 @@
 title: Python tarfile 安全解压实测：filter=data 对绝对路径与 ../ 的真实处理、四类 FilterError 与非事务性解压
 slug: python-tarfile-safe-filter-data
 summary: 实测 tarfile filter=data 安全过滤、链接越界与特殊文件报错及部分解压风险。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -429,4 +429,3 @@ tar_adv_lab_cleanup_removed_everything_cleanly_bool=true
 - `filter="data"` 会清洗前导斜杠绝对路径为相对路径（不报错），所以解压后不要假设输出文件名集合与 `tf.getnames()` 原字符串集合完全一一对应；若业务对成员名有严格白名单要求，在解压前自己额外校验每个原始 `m.name` 是否只含合法字符和预期相对路径。
 - 大压缩包或高压缩比包（解压炸弹）即使全部成员名合法也能撑爆磁盘：务必同时限制成员数量、包头声明总大小以及临时目录所在磁盘的可用配额，`filter="data"` 本身不限制解压后体积。
 - 硬链接与符号链接在跨平台（Windows / Linux）解压行为受操作系统权限与文件系统支持影响（如 Windows 创建符号链接通常需要开发者模式或管理员权限）；跨平台工具解包含链接的 tar 前建议明确是否需要链接或预先做过滤拒绝链接成员。
-

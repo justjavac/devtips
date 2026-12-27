@@ -2,7 +2,7 @@
 title: PowerShell Write-Host 与 Write-Output 实测：函数返回值污染、信息流重定向与参数
 slug: ps-write-host-vs-output
 summary: 实测 Write-Host 与 Write-Output 流归属、函数返回值污染与信息流重定向。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -343,4 +343,3 @@ PS7 中 `Write-Host` 用 `6>&1` 捕获后的对象细节值得一看：`ps7_wh_6
 - `Write-Output` 并不是每个输出场景都必须写的：在函数末尾直接写变量名 `$list` 或表达式结果与写 `Write-Output` 完全等价（都会被放进成功流），显式 `Write-Output` 主要在配合 `-NoEnumerate` 参数时才必要。
 - 通过 `*>` 或 `*>` 重定向到文件时 PowerShell 会把 `InformationRecord` 等对象格式化成文本行，且默认编码在 PS5 与 PS7 不同（PS5 的 `>` 默认 UTF-16LE，PS7 默认 UTF-8 无 BOM），跨平台读日志文件建议显式用 `Out-File -Encoding utf8`。
 - 使用 `[void]` 吃掉 `.Add()` 返回索引只改变它是否进入输出流，并不会改变 `.Add()` 本身的执行副作用；纯函数式写法也可以直接用数组运算符 `$list += $item`（小数组）或泛型 `List<T>`（注意 `List<T>.Add` 本身返回 void 不会漏出值，这也是很多人换用 `List<T>` 后返回值污染自动消失的原因）。
-

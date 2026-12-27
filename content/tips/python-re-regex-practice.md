@@ -2,7 +2,7 @@
 title: Python re 正则实战避坑：match/search/fullmatch 区别、findall 分组元组、反斜杠数字歧义与 Unicode 词边界
 slug: python-re-regex-practice
 summary: 实测 Python re 匹配入口差异、findall 分组返回形状、\10 歧义与中文词边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -369,4 +369,3 @@ re_subn_returns_new_string_and_exact_substitution_count_tuple=true
 - `PatternError` 是 Python **3.13** 的新正式异常类名；在 Python 3.12 及更早版本中 `type(e).__name__` 仍是 `'error'`。跨版本写代码捕获异常请写 `except re.error:`（`re.error` 在 3.13 保留为指向同一异常类的别名），不要按字符串类名判断异常类型。
 - 正则替换字符串里若直接拼入外部数据中的反斜杠字符，也可能被替换模板解析器当成组引用转义序列——外部数据放进替换值时用函数回调 `lambda m: replacement_str` 原样返回最安全，回调返回的字符串不会被二次解释反斜杠。
 - 正则不适合解析真正嵌套递归的结构（完整 HTML/XML、JSON、带嵌套括号的编程语言表达式）——非贪心点星只能应付无嵌套或极规整片段，嵌套结构一律用对应标准解析器（`json`、`xml.etree.ElementTree`、`html.parser`）解析后再做字段提取。
-

@@ -2,7 +2,7 @@
 title: ast.literal_eval 安全求值实测：允许与拒绝的语法边界、set() 空集特例、ValueError 与 SyntaxError 异常区分
 slug: python-ast-literal-eval-safety
 summary: 实测 ast.literal_eval 支持的语法范围、异常分类与安全边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -367,4 +367,3 @@ ast_calls_never_execute_under_literal_eval_and_side_effect_counter_stays_zero_bo
 - 字符串转义会被正常解码（如输入文本里的 `\n` 字面两字符会变成真换行），如果你的协议希望保留反斜杠转义原文不解释，应先按业务格式二次转义或改用 JSON 字符串编码规则。
 - 不要把不可信文本交给 `eval` 再用黑名单过滤危险函数名来替代 `literal_eval`；黑名单极易绕过，本模块的场景就固定用 `literal_eval` 加长度与类型限制。
 - 跨语言配置交换仍推荐 JSON/YAML/TOML 标准解析器；`literal_eval` 适合解析 Python `repr()` 输出、Python 风格的注解参数或内部配置片段。
-

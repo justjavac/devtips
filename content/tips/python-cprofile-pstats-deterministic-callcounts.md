@@ -3,7 +3,7 @@ title: cProfile 与 pstats 调用计数实测：stats 元组五字段、递归�
   构造限制
 slug: python-cprofile-pstats-deterministic-callcounts
 summary: 实测 cProfile/pstats 计数元组、递归 cc/nc、过滤 AND 规则与入参限制。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -460,4 +460,3 @@ profile_disable_when_not_enabled_is_safe_no_exception_bool=true
 - `cProfile` 主要统计 Python 层可见的函数调用与内置函数边界，对纯 C 扩展内部循环（如 numpy 大矩阵运算内部）拆看不到更细子函数——这类热点需要用更专门的工具，但在统计「Python 业务层调了 DAO/序列化函数多少次」方面它足够精确。
 - 本文字典计数断言如 `leaf=8`、`total_calls=12` 对应的是本文给出的精确函数树；不同 Python 小版本若对分析器内部辅助条目的计入规则有微调，`total_calls` 这类含分析器自身条目的汇总值可能略有变化——写测试时优先对业务自定义函数名做计数断言最稳。
 - 多线程程序里 `cProfile` 默认只分析调用它的当前线程；多线程场景统计子线程调用需在各线程内分别 `enable/disable`（或使用支持多线程采样的工具）后合并，不要假定一个全局 `Profile` 自动覆盖所有线程内部工作。
-

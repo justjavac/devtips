@@ -2,7 +2,7 @@
 title: codecs.register 自定义编码注册与查找缓存实测
 slug: python-codecs-register-custom-codec-search
 summary: codecs.register 注册搜索函数，成功结果按规范名缓存，内置 UTF-8 不可被覆盖。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -589,4 +589,3 @@ cached_lookup_identity_ok=true
 - 名称规范化会折叠空白、连字符及多数非字母数字标点，但点号被保留且连续点号不合并；设计编码名时建议只用小写字母、数字和单连字符，避免把点号拼写当成普通分隔符。
 - 只写普通 `encode` 与 `decode` 时 `str.encode` 可用，但若同时提供增量器，也要保证两边转换语义一致，因为 `str.encode` 永远走普通 `encode` 函数而不会替你实例化增量编码器。
 - 返回给 `CodecInfo` 的编码函数签名应接收 `errors` 参数并透传给底层字节或文本编码操作；若内部写死错误处理策略，调用方传入的容错参数就会失效并造成隐性数据差异。
-

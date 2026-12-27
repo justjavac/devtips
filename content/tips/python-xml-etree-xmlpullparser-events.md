@@ -2,7 +2,7 @@
 title: Python XMLPullParser 实测：四种事件负载、异常入队延迟抛出与流式内存细节
 slug: python-xml-etree-xmlpullparser-events
 summary: 实测 XMLPullParser 事件负载、异常入队延迟抛出与 flush 细节。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -663,4 +663,3 @@ parseerror_position_tuple_line_column_and_error_message_bool=true
 - `close()` 之后同一个 `XMLPullParser` 实例不能复用（内部解析器已置 None，`feed`/`flush` 均抛 ValueError）；解析中途发生 `ParseError` 后底层状态与队列里也可能残留异常，出错后请直接丢弃该实例并为下一份 XML 新建解析器，不要在坏实例上重试 `feed`。
 - 本文测得的事件触发边界与 Element 共享行为对应 Python 3.13.10 的 C 加速 ElementTree 实现；不同 Python 小版本对分块 feed 或 `flush()` 时事件提前量的细节可能有微调——业务若要求结果完整性，应以 `close()` 后正常读完所有剩余事件为最终判定标准。
 - 使用 `for event, elem in p.read_events():` 时如果中途 `break` 提前退出循环，队列里未弹出的事件会留在内部队列中供下一次 `read_events()` 继续读出；正常消费节奏建议每次 `feed` 后把 `read_events()` 自然遍历排空（或在确定终止文档时直接销毁解析器）。
-

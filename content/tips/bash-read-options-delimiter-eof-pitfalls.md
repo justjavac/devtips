@@ -2,7 +2,7 @@
 title: Bash read 命令实测：`IFS` 字段分割、NUL 与 EOF 边界及循环丢末行陷阱
 slug: bash-read-options-delimiter-eof-pitfalls
 summary: 实测 Git Bash read 的 IFS 分割、NUL 与 EOF 部分行循环陷阱。
-category: dev-basics
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（Git for Windows 内置 Bash）
@@ -491,4 +491,3 @@ immediate_eof_rc_1_vs_blank_line_rc_0_both_empty_string_value=true
 - `-n` 指定的是字符数而非严格字节数（多字节 UTF-8 字符在 UTF-8 locale 下按字符计），跨 locale 或处理含多字节字符的定长二进制或协议帧时长度语义可能不符；纯 ASCII 文本下 1 字符等于 1 字节，行为与本文实测一致。
 - 进程替换让循环跑在当前 shell 保留了变量，但它不会把内部命令的退出状态赋给循环结束后的 `$?`（`$?` 属于循环结构本身）——如果业务强依赖上游命令是否执行成功，先把上游输出重定向到临时文件并检查其退出码，再用循环读临时文件处理。
 - 本文验证环境为 Git for Windows 自带的 Bash 5.3（MSYS/Cygwin 系）——在 WSL（Linux 内核原生 Bash）或 macOS 自带的老版本 Bash 3.2 上，`IFS` 分词、`read -d ""`、`while read` 核心规则一致，但关联数组等 Bash 4+ 语法在 macOS 默认 Bash 3.2 下不可用（本文这些 `read` 用法本身在 Bash 3.2 中也可正常工作）。
-

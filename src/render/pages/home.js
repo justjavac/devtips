@@ -8,6 +8,27 @@ import { pageHref, pagination } from '../components/pagination.js';
 
 const TOPIC_GUIDES = [
   {
+    category: 'python-dev',
+    title: 'Python 标准库实战精选',
+    intro:
+      '正则匹配入口与分组歧义、Counter 负值运算与 defaultdict 插入副作用、Path.walk 剪枝细节、json 的 NaN 与大整数精度坑——每条都在 Python 3.13 实机跑过，附完整边界对照。',
+    slugs: ['python-re-regex-practice', 'python-collections-pitfalls', 'python-pathlib-path-walk-pruning', 'python-json-gotchas'],
+  },
+  {
+    category: 'powershell-automation',
+    title: 'PowerShell 自动化避坑实录',
+    intro:
+      'PowerShell 5.1 和 7.x 的行为差异、try/catch 抓不到的「非终止错误」、ConvertTo-Json 悄悄把嵌套对象截成字符串、空值与管道绑定陷阱——都附上真实报错与处理模板。',
+    slugs: ['ps-convert-json', 'ps-error-handling', 'ps-null-empty', 'ps-splatting'],
+  },
+  {
+    category: 'nodejs-dev',
+    title: 'Node.js 内置模块与运行时',
+    intro:
+      '想用 Node 自带的测试运行器跑测试而不装几百 MB 依赖、用原生参数加载 .env 环境变量、内置 SQLite 与 util 转换工具——这里收录不装第三方包就能落地的做法。',
+    slugs: ['node-test', 'node-env', 'node-sqlite-database-sync', 'node-util-promisify'],
+  },
+  {
     category: 'git-github',
     title: 'Git 日常救场与历史整理',
     intro:
@@ -16,23 +37,16 @@ const TOPIC_GUIDES = [
   },
   {
     category: 'terminal-shell',
-    title: 'Windows 终端与 WSL 避坑实录',
+    title: 'Windows 终端、CMD 与 WSL 避坑',
     intro:
-      'PowerShell 5.1 和 7.x 的行为差异、try/catch 抓不到的「非终止错误」、ConvertTo-Json 悄悄把嵌套对象截成字符串、WSL 跨磁盘访问慢一个数量级——每一条都附上了在同机不同版本下跑出来的真实输出对比。',
-    slugs: ['ps-convert-json', 'ps-error-handling', 'wsl-exec-single-command', 'wsl-file-access-speed-tips'],
-  },
-  {
-    category: 'dev-basics',
-    title: 'Node、Python 与 curl 轻量工具链',
-    intro:
-      '想用 Node 自带的测试运行器跑测试而不装几百 MB 依赖、用原生参数加载 .env 环境变量、给临时脚本快速拉一个用完即弃的 Python 依赖环境，或者用 curl 精确测出接口卡在 DNS 还是服务端——这里收录的是省掉冗余安装的具体做法。',
-    slugs: ['node-test', 'node-env', 'uv-run-ephemeral-dep', 'curl-write-out-timing'],
+      '批处理 errorlevel 阈值判断、robocopy 位掩码退出码、WSL 执行单条命令与 /mnt 跨磁盘读写慢、PATH 与环境变量排查——Windows 日常终端高频坑集中看。',
+    slugs: ['cmd-errorlevel', 'cmd-robocopy-exit-bitmask', 'wsl-exec-single-command', 'wsl-file-access-speed-tips'],
   },
   {
     category: 'network-security',
     title: '网络连通性诊断与安全连接',
     intro:
-      '网站 ping 得通但端口连不上、端口被占用不知道是哪个进程、域名还没切 DNS 想先验证新服务器——这组只读诊断命令不需要安装第三方工具，在 Windows 终端里直接就能把问题定位到具体环节。',
+      '网站 ping 得通但端口连不上、端口被占用不知道是哪个进程、域名还没切 DNS 想先验证新服务器、HTTPS 证书快到期排查——只读诊断命令在 Windows 终端直接定位环节。',
     slugs: ['test-netconnection', 'netstat-find-port', 'curl-resolve-host', 'ssl-cert-expiry-check'],
   },
 ];
@@ -99,7 +113,7 @@ export function homePage(site, assets, pageSize, page = 1) {
     </button>
   </section>
   <section aria-label="主题精选导览">
-    <p class="listing-desc">以下按使用场景整理了四组精选技巧，每组由维护者挑选并附上选题背景，方便按需深入阅读。</p>
+    <p class="listing-desc">以下按使用场景整理了 ${TOPIC_GUIDES.length} 组精选技巧，每组由维护者挑选并附上选题背景，方便按需深入阅读。</p>
     ${guideSections}
   </section>`
       : '';

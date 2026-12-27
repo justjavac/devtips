@@ -2,7 +2,7 @@
 title: Python hashlib 文件哈希与摘要实测：file_digest 位置陷阱、blake2 与 SHAKE、HMAC 边界
 slug: python-hashlib-digest
 summary: 实测 hashlib.file_digest 位置陷阱、BytesIO 特例、blake2 键控与 HMAC。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10（标准库 hashlib / hmac）
@@ -416,4 +416,3 @@ thread_pool_parallel_chunk_hashes_match_sequential=true
 - `file_digest` 默认读取缓冲区约 256 KiB，对于普通 NAS/SSD 文件效率很好；不要传不可读或文本模式打开的文件句柄，必须二进制模式 'rb' 打开，否则报 ValueError。
 - SHA256/SHA512 适用于完整性校验和数字签名，但若用于密码哈希存储必须配合慢速密钥派生函数（PBKDF2/scrypt/Argon2）而非裸快速哈希。
 - 对同一个 hash 对象并发调用 `.update()` 不是线程安全的（数据更新顺序会交错导致结果不可预期）；并行加速只适用于各线程独立计算不同块/不同文件的哈希，或者先算分块再按序合并逻辑。
-

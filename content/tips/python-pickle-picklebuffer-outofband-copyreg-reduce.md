@@ -2,7 +2,7 @@
 title: pickle 带外缓冲区 PickleBuffer 与归约重构陷阱实测
 slug: python-pickle-picklebuffer-outofband-copyreg-reduce
 summary: 实测 PickleBuffer 重放类型随 buffers 变化且只按顺序配对，并核归约与注册边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -636,4 +636,3 @@ copyreg_noncallable_immediate_typeerror=true
 - 已 release 的 PickleBuffer 不能再次序列化或读取 raw，回调列表若要留作多次重放样本，不要在测试中途释放其中元素，确需释放时放到所有重放之后统一执行。
 - 在 __reduce__ 与 copyreg 中绑定的 callable 要能被 pickle 找到；函数局部类未注册进 dispatch_table 时无法直接序列化，会抛 AttributeError 提示找不到局部对象。
 - 反序列化不可信来源的 pickle 字节流允许执行任意构造调用，无论是否使用 PickleBuffer 都应对外部输入改用 JSON 等纯数据格式，pickle 仅限可信通道。
-

@@ -2,7 +2,7 @@
 title: PowerShell class 构造、hidden、继承与 enum 强转实测
 slug: ps-class-constructor-hidden-static-inheritance-enum
 summary: 实测 PS 5.1 class 静态成员、hidden 可见性、基类调用语法、类缓存与 Flags 枚举强转边界
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -719,4 +719,3 @@ derived_class_static_prop_shared_storage=true
 - `using module` 要求路径是常量字面字符串且位于脚本首部；同进程改模块文件后类缓存不刷新，长驻终端里调试类变更务必每次开新进程验证。
 - 不要在同一个脚本里重复定义同名类或用 `Invoke-Expression` 重复拼接执行类定义；把可复用类放进 `.psm1` 模块文件，用工厂函数或新进程隔离生命周期。
 - PowerShell 枚举整数强转会检查已定义值或位掩码范围，比 C# 更严格；解析外部传入的配置数字前先验证值域，或用 `try/catch` 捕获 `UndefinedIntegerToEnum` 后给出明确错误提示。
-

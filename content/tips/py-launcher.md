@@ -2,7 +2,7 @@
 title: Windows py 启动器实测：PEP 514 自定义标签、-3.12 找不到 uv Python 与 shebang 规则
 slug: py-launcher
 summary: 实测 Windows py 启动器版本选择、PY_PYTHON 环境与 shebang 规则。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Windows py.exe 启动器（Python 3.13 与 uv Astral CPython 3.12.14 环境）
@@ -247,4 +247,3 @@ py_forwards_script_args_with_spaces_intact=True
 - py 启动器只识别它在 Windows 注册表（PEP 514 注册项）和特定路径发现的解释器；如果你手工解压了一个绿色版 Python 没注册，它不一定出现在 `py -0p` 里——绿色版直接用它的绝对 `python.exe` 路径调用最可靠
 - 企业环境如果禁用了 `py` 启动器或通过应用执行别名跳到了商店版 Python，用 `Get-Command py, python`（PowerShell）确认实际命令来源路径再排障
 - `PY_PYTHON` 是全局环境变量：如果在某个终端里 `export`/`set` 设了之后忘删，同窗口后续所有不带版本参数的 `py` 调用都会受影响——在 CI 脚本里用完用局部环境块（`setlocal` 或子进程 `env` 字典）隔离最干净
-

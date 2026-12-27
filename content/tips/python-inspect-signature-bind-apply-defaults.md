@@ -3,7 +3,7 @@ title: inspect.signature 参数绑定与 apply_defaults 实测：bind/bind_parti
   与签名改写
 slug: python-inspect-signature-bind-apply-defaults
 summary: 实测 signature 的 bind、apply_defaults 与参数 kind 边界规则。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -419,4 +419,3 @@ signature_replace_can_rekind_parameters_into_new_signature_without_mutating_old_
 - `apply_defaults()` 原地修改当前 `BoundArguments` 且返回 `None`，不要链式赋值覆盖原变量。
 - `inspect.signature` 默认跟随 `__wrapped__`；某些 C 扩展或动态对象可能没有可用签名并抛 `ValueError` 或 `TypeError`。
 - 若函数体内直接修改了通过 `ba.args` 传入的可变对象，修改的是同一个引用对象，这与 Python 普通调用语义一致。
-

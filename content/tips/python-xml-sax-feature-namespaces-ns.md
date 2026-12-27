@@ -2,7 +2,7 @@
 title: xml.sax 命名空间与 feature 实测：元组键与外部实体默认值
 slug: python-xml-sax-feature-namespaces-ns
 summary: 掌握 xml.sax 命名空间开关、元组属性键、None 语义与外部实体默认行为。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -920,4 +920,3 @@ external_dtd_ges_true_reuse_ok=true
 - `feature_external_ges` 关闭时对外部实体是静默跳过而非抛安全异常；要拒绝含 DTD 或外部实体声明的不可信文档，应主动检查并终止解析。
 - `characters` 回调不保证一次给全整段文本，内部实体和流式分块都会把它拆开；务必缓冲拼接，切勿在回调里直接覆盖保存文本的变量。
 - 用抛自定义异常方式中途停止解析时，`endElement`、`endDocument` 和未完成的 `endPrefixMapping` 都不会执行，栈状态需重置或换新处理器实例。
-

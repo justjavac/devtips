@@ -2,7 +2,7 @@
 title: PowerShell 路径处理避坑实测：方括号通配符、Join-Path 拼接差异与 5.1/7 参数鸿沟
 slug: ps-path-cmdlets
 summary: 实测路径方括号通配符坑、LiteralPath 解法与路径拼接和版本差异。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -244,4 +244,3 @@ dotnet_path_exists_literal_no_wildcards=True
 - Windows 长路径（超过传统 260 字符 MAX_PATH 限制）在旧版 .NET Framework（PS 5.1）中常抛 `PathTooLongException`；PS 5.1 长路径要处理需开系统 LongPathsEnabled 或用 `\\?\` 前缀，PowerShell 7 在支持的长路径系统上更顺畅
 - 路径比较在 Windows 上默认应按不区分大小写处理（NTFS 常规配置），字符串比较用 `-ieq` 或 `[StringComparer]::OrdinalIgnoreCase`；路径分隔符正反斜杠在 .NET 和 PowerShell 文件 API 大多通用，但 `\` 在正则里需转义
 - `[System.IO.Path]::GetExtension('file.')` 返回空字符串而带点开头的隐藏/配置文件 `.gitignore` 在 `[IO.Path]::GetExtension` 下返回整个 `.gitignore` 字符串（.NET 把首个点后的内容视为扩展名）；不要单靠扩展名判断文件用途，需结合文件名一起判断
-

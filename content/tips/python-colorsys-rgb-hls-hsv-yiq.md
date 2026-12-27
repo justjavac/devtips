@@ -2,7 +2,7 @@
 title: Python colorsys 色彩空间转换实测：HLS 与 HSV 区别、负 hue 不折返、越界不夹取与 YIQ 公式
 slug: python-colorsys-rgb-hls-hsv-yiq
 summary: 实测 colorsys 三种空间往返、HLS/HSV 负 hue 差异与 YIQ 夹取。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -389,4 +389,3 @@ out_of_range_rgb_with_zero_denominator_raises_zerodivisionerror_unclamped=true
 - 用浮点精确相等 `==` 去比较转换后的色相、饱和度、YIQ 分量或往返结果极易误判（如纯红 YIQ 的 q 是 0.21299999999999997、白光 YIQ 的 i/q 有约 5e-17 残差）；浮点色彩计算一律使用容差比较（如 `abs(a - b) < 1e-9`）或用 `round` 到固定小数位再比较。
 - HLS 的「亮度 l」与 HSV 的「明度 v」不是同一个物理/感知量，两套色彩空间不能直接互换参数：同一个 HLS 元组 `(h, l, s)` 误传给 `hsv_to_rgb`（其参数语义是 `(h, s, v)`，第二、三个参数位置含义互换！）会把亮度当成饱和度、饱和度当成明度——特别注意 HLS 是 `(h, l, s)` 而 HSV 是 `(h, s, v)`，s 的位置一前一后。
 - 本文内部 `_v` 函数以下划线开头属于模块私有实现细节（源码可能随 Python 版本微调浮点表达，例如 gh-106498 对 HLS 饱和度分母表达式的微调），跨版本项目代码请只依赖 6 个公开转换函数与 3 个公开常量。
-

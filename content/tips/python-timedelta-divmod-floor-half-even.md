@@ -2,7 +2,7 @@
 title: timedelta 算术协议：divmod 向下取整与微秒舍入规则
 slug: python-timedelta-divmod-floor-half-even
 summary: timedelta 除法 / 与 // 按除数类型分派返回类型，微秒舍入采用四舍六入五成双，负数整除朝负无穷取整。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -481,4 +481,3 @@ ordering_between_timedeltas_and_sort_min_max=true
 - `/` 除以整数采用最近偶数微秒舍入而非向下取整，`//` 除以整数才是朝负无穷 floor，算时间切片前务必确认用的是哪一个运算符。
 - `timedelta` 与 `int` 或 `str` 用 `==` 比较只返回 False 不抛错，但用 `<` 比较会抛 `TypeError`，混进排序集合前先统一类型。
 - 乘法浮点系数优先选 `0.5`、`0.25` 等二进制精确小数；十进制小数秒数在二进制浮点下会有微小偏差，精确微秒运算建议先取整数微秒。
-

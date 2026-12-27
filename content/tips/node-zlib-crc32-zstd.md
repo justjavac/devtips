@@ -2,7 +2,7 @@
 title: Node.js zlib 新能力实测：crc32 增量种子校验、Zstandard（zstd）压缩级别、字典与错误码体系
 slug: node-zlib-crc32-zstd
 summary: 实测 Node zlib.crc32 与内置 zstd 压缩、字典及错误码。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -283,4 +283,3 @@ zstd_negative_fast_compression_level_roundtrip_and_header_magic_bool=true
 - zstd 压缩级别设为极高值（如 19 甚至 22 配 ultrafast 之外的高内存参数）会显著增加压缩内存和耗时——在线实时压缩建议用低级别（如 1~5）或 zstd 的 fast 负级别，离线归档再用高级别。
 - `maxOutputLength` 超限时抛出的错误码是通用的 `'ERR_BUFFER_TOO_LARGE'`（不是 `ZSTD_` 前缀），写 catch 分流时要把它和真正的解压失败区分开。
 - 本文基于 Node.js v26.13.1 实测内置 zstd API——zstd 支持是从 Node 22.15 / 23.8 等较新版本逐步引入的，部署到老 Node 20 或更早环境前务必确认目标版本是否有 `zlib.zstdCompressSync`。
-

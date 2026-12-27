@@ -2,7 +2,7 @@
 title: Import-Module 重载：-Function 过滤与 -Force
 slug: ps-import-module-passthru-function-filter-force-reload
 summary: Import-Module 无 -LiteralPath，同路径重导需 -Force。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -555,4 +555,3 @@ remove_module_by_moduleinfo_param=true
 - 同一路径重复普通导入会静默沿用旧代码，而不同路径的同名 .psm1 会作为多个实例同时留在 Get-Module 表里；调试热重载优先用 -Force 并定期清理同名冗余模块。
 - 对位于 PSModulePath 上的模块执行 Get-Command 可能触发隐式自动导入并改变已加载模块表；只想只读查看磁盘可用模块及其版本请用 Get-Module -ListAvailable。
 - 模块内写入的 $global: 变量在 Remove-Module 后仍会残留并跨用例泄漏；收尾应在 finally 中清理显式创建的全局变量并恢复修改过的 PSModulePath 环境变量。
-

@@ -2,7 +2,7 @@
 title: Bash wait -n 与 -p 等待子进程进阶：完成顺序、退出码缓存、127/2 区分与 set -e 陷阱
 slug: bash-wait-n-p-exit-status-selection
 summary: 实测 Bash wait -n/-p 完成顺序、退出码缓存与 127/2 特殊语义。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -409,4 +409,3 @@ plain_wait_p_option_alone_assigns_pid_for_specific_child=true
 - `wait -p var` 的 `-p` 是 Bash 5.1 新增选项：在 Bash 4.3/4.4 或 macOS 自带的远古 Bash 3.2 上既没有 `-p`（macOS 3.2 连 `wait -n` 都没有），跨平台 shell 脚本若面向多种 Bash 版本，先判断 `$BASH_VERSINFO` 版本再决定是否启用 `-n`/`-p` 分支。
 - 用 `wait -n` 返回 127 作为「所有后台任务已完成」的循环退出条件时，前提是循环内只调用裸 `wait -n`（不传任何特定 PID）：一旦传入已被消费过的具体 PID，Bash 会往 stderr 打 `no such job` 告警；并发池场景建议自己用数组维护「尚未回收的活跃 PID 列表」，每次回收成功后从数组删除对应元素，比依赖 127 更干净可控。
 - 给子进程发信号测退出码（如 TERM -> 143）时，永远用外层捕获的 `$!` 或已知子进程 PID 作为 `kill` 目标（或将自杀信号放在完全独立的 `bash -c 'kill -TERM $$'` 子进程内部，此时内层 `$$` 就是它自己的 PID）；切勿在非交互父 shell 的子 shell 括号 `( ... )` 内写 `kill -TERM $$`，因为子 shell 的 `$$` 展开为父 shell PID，会直接杀掉主脚本。
-

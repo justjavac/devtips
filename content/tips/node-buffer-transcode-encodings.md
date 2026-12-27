@@ -2,7 +2,7 @@
 title: Node buffer.transcode 实测：受限编码白名单、ascii 替换语义、Latin1 往返与输入类型边界
 slug: node-buffer-transcode-encodings
 summary: 实测 transcode 支持的编码集、非对称 ascii 语义、替换字符规则与输入类型限制。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -385,4 +385,3 @@ transcode_never_mutates_input_and_repeated_calls_return_distinct_equal_buffers_b
 - 对于 GBK、GB18030、Big5、Shift_JIS 等复杂多字节字符集，`transcode` 完全不支持；Node 侧这类编码请用 `iconv-lite` 等成熟编解码库或借助 ICU/系统解码能力，不要尝试硬编码字节替换。
 - 虽然 `transcode` 底层走原生实现、省去了显式创建中间 JS 字符串的步骤，但在现代 Node（V8 内置快速 UTF 转换）上，`Buffer.toString` 与 `Buffer.from` 组合也非常快；不要假设 `transcode` 在所有场景都必然更快，批量大数据转换前用 `performance.now()` 基准实测。
 - 错误捕获建议匹配 `err.code` 而不是报错英文消息文本；遇到像 `U_ILLEGAL_ARGUMENT_ERROR` 这种非 `ERR_` 前缀的原生错误码时，把它显式加入文档或错误码映射表，避免上层按前缀过滤时漏判。
-

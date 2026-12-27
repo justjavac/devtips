@@ -2,7 +2,7 @@
 title: wave 模块读写 WAV 实测：44 字节头字段、帧与字节计数区别、readframes 短读与 PEP 594 移除清单
 slug: python-wave-wav-pcm-header-pcm-encoding
 summary: 实测 wave 的 44 字节头、帧与字节单位、短读行为与 PEP 594 现状。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -447,4 +447,3 @@ multiple_writeframes_calls_accumulate_contiguous_frames_bool=true
 - 读取 `readframes(n)` 返回的是未解码的原始字节：8 位 PCM 通常是无符号字节（0..255，静音点 128），16 位通常是带符号小端整数，24 位（`sampwidth=3`）没有现成 `struct` 格式码需要自己按 3 字节小端拼解码或借助 `numpy.frombuffer` 后处理。
 - 部分外部工具生成的 WAV 文件在 `fmt ` 块后带有额外元数据 chunk（如 `LIST`、`fact`），此时文件不再是简单的固定 44 字节偏移到 data——`wave` 模块自己会解析跳过这些 chunk 正确读帧，但如果你自己按固定偏移 `40` 解 data 尺寸字段只对标准简单头有效（本文头部偏移结论均基于 `wave` 写出的标准 PCM 布局实测）。
 - 多线程同时往同一个 `Wave_write` 实例调用 `writeframes` 没有并发安全保障，且 `wave` 写入时维护内部计数与缓冲——每个音频输出流请由单线程顺序写入或在外部加锁串行化。
-

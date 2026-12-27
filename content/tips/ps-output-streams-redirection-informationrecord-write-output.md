@@ -2,7 +2,7 @@
 title: PowerShell 6 条输出流重定向与 Record 对象类型避坑
 slug: ps-output-streams-redirection-informationrecord-write-output
 summary: 信息流 SilentlyContinue 只不显示仍生成记录，Ignore 才丢弃；Write-Host 走 6 号流。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -658,4 +658,3 @@ adv_stream_tags_filter_and_outstring=true
 - 不要裸调用 `Write-Warning` 或裸失败 cmdlet 让记录流进宿主错误流；当输出会被上层管道采集时，用变量赋值、`N>$null` 或 `N>&1` 显式管理每条流。
 - 区分记录对象属性：警告与详细记录读 `.Message`，信息记录与 Write-Host 记录读 `.MessageData`，Write-Host 的颜色还需从包装对象属性上读取。
 - 本篇聚焦输出流与 Record 对象行为；`-ErrorVariable` 完整追加规则与 `$?` 赋值重置细节归错误处理专题，跨脚本排查时不要把两套规则混用。
-

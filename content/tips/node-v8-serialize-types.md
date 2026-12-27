@@ -2,7 +2,7 @@
 title: Node v8 serialize 与 deserialize 实测：Map/BigInt/循环引用保留、原型丢失、Error 保留与二次序列化字节收敛
 slug: node-v8-serialize-types
 summary: 实测 v8.serialize 类型支持矩阵、原型与 Buffer 恢复规则、拒绝类型错误与序列化字节确定性。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -344,4 +344,3 @@ v8_roundtrip_preserves_Infinity_negative_Infinity_Min_VALUE_and_MAX_SAFE_INTEGER
 - V8 序列化格式不承诺跨 Node.js / V8 大版本前向兼容（新版写入的字节旧版可能读不了，反向也不保证）；落盘缓存或持久化快照如果要跨 Node 版本长期保留，请用 JSON 等稳定公开格式，把 v8 序列化限定在同版本可信进程内传递。
 - 反序列化普通对象会恢复标准 `Object.prototype`（包括 `Object.create(null)` 输入的对象），如果反序列化数据里可能包含名为 `__proto__`、`constructor` 等键，做后续对象合并时请用 `Object.hasOwn` 并防范原型链污染（使用 `Object.assign` 到普通对象时注意来源可信）。
 - 序列化虽然深拷贝普通对象图拓扑，但 `Map`/`Set` 内的键对象、`TypedArray` 共享底层缓冲视图等复杂共享内存关系在部分组合下会退化为独立副本；需要严格共享缓冲内存联动（如零拷贝视图同步）的场景请在同进程内直接操作引用而不要经过序列化往返。
-

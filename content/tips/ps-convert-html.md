@@ -2,7 +2,7 @@
 title: PowerShell ConvertTo-Html 实测：string[] 返回值坑、字符串变长度数字与参数集互斥
 slug: ps-convert-html
 summary: 实测 ConvertTo-Html 输出 string[] 数组、字符串/整数默认渲染、HTML 转义与参数集互斥规则。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -242,4 +242,3 @@ PS 7.7 的 DOCTYPE 与转义行为跟 PS 5.1 一致：默认 Page 输出含 `<!D
 - HTML 实体转义在数据单元格层面自动做了，但如果你在 `-Property` 自定义计算属性里返回 HTML 片段字符串想实现「颜色标记列」，它也会被转义成纯文本显示标签源码——这是好事也是限制，需后处理字符串把特定占位符换回来时要确保原数据已先转义
 - 保存 HTML 给浏览器打开时，如果用 PS 5.1 的 `Out-File -Encoding utf8` 会写带 BOM 的 UTF-8（浏览器能正常识别 BOM），但手动写 `<meta charset="utf-8">` 与 BOM/编码一致最佳；避免无声明又让浏览器按默认编码猜中文乱码
 - 生成超大表格（数万行 `<tr>`）时 HTML 字符串拼接和浏览器渲染都会变慢且 `-join` 大字符串内存翻倍；超大清单优先导出 CSV 或分页生成多个小 HTML 页面
-

@@ -2,7 +2,7 @@
 title: pyclbr 静态索引 readmodule_ex 不执行代码与属性名边界实测
 slug: python-pyclbr-static-index-readmodule-ex
 summary: 用 pyclbr 纯 AST 扫描类与函数索引，避开顶层执行、缓存陈旧和属性名误区。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -710,4 +710,3 @@ adv_path_order_fallback_and_cache=true
 - 内部缓存字典 `_modules` 以完整模块名为键且属于下划线私有实现，同进程重复读取同名模块不会重读磁盘；热更新场景优先用短生命周期子进程隔离，而不是在生产工具里依赖修改私有字典清缓存。
 - `path` 参数在顶层模块查找时会拼在 `sys.path` 前面，并不是封闭隔离环境；若目标目录里找不到同名文件，仍可能命中标准库或环境里的同名模块，固定使用唯一测试模块名并核对对象 `.file` 路径最稳妥。
 - 本文结论基于 Windows 上的 Python 3.13.10 实测，`end_lineno` 与 `is_async` 已逐项验证；跨 Python 大版本接入工具链前请重跑断言，避免把旧版本字段差异带进生产工具。
-

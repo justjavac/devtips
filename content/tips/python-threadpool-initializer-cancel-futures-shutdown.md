@@ -2,7 +2,7 @@
 title: Python 线程池生命周期实测：initializer 初始化与取消
 slug: python-threadpool-initializer-cancel-futures-shutdown
 summary: 工作线程初始化每次建线程跑一次，取消参数仅限关键字传参，with 异常退出仍按等待语义跑完队列任务。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -933,4 +933,3 @@ worker_threads_non_daemon_and_joined_on_shutdown=true
 - callback 是在锁外执行的普通 Python 调用，提前注册的回调跑在完成 Future 的线程上，迟到回调跑在调用注册的线程上；回调里避免重入操作同一个 Future 的死锁逻辑并自行捕获业务异常。
 - cancel_futures 为 True 只取消当前仍排在内部队列里未领取的任务，已经交给 worker 进入 RUNNING 状态的任务不受影响；需要中止正在跑的耗时循环必须在任务函数内部周期检查协作停止标志。
 - Python 解释器退出前注册了专门的线程池退出钩子会通知并 join 工作线程，因此即使关闭时不等待，进程真正退出仍会等非守护 worker 把手头任务跑完，不能指望用非等待关闭强杀运行中代码。
-

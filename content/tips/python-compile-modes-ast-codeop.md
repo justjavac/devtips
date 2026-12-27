@@ -2,7 +2,7 @@
 title: Python compile 三种模式、PyCF_ONLY_AST 与 codeop 交互式补全判定实测（含 NUL 字节报错变化）
 slug: python-compile-modes-ast-codeop
 summary: 实测 compile 模式差异、codeop 交互判定与 Python 3.13 NUL 报错。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -300,4 +300,3 @@ exec_compiled_module_code_defines_multiple_vars_in_target_globals_bool=true
 - Python 3.12 及更早版本对 NUL 字节源码抛 `ValueError`，3.13 起改抛 `SyntaxError`——跨版本工具代码请同时捕获这两种异常类型。
 - `symbol='single'` 下代码块靠末尾空行确认结束，去掉尾换行的 `'def f():\n    return 1'` 会返回 `None`——离线批处理源码优先用 `'exec'` 模式或 `symbol='exec'`。
 - `optimize=2` 会把 `assert` 从字节码中完全删掉——只把 `assert` 用于开发期不变量自检，参数校验、权限检查与业务约束一律写显式 `if` 抛异常。
-

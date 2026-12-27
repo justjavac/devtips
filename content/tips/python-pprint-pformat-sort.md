@@ -3,7 +3,7 @@ title: Python pprint 美化打印实测：默认键排序与 sort_dicts、width/
   流绑定
 slug: python-pprint-pformat-sort
 summary: 实测 pprint 排序与宽度参数、位置参数 indent 陷阱、循环引用占位及自定义格式化子类。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -334,4 +334,3 @@ pformat_second_positional_param_is_indent_not_width_and_PrettyPrinter_pprint_tak
 - 打印包含大列表/大字典的数据时如果不加 `depth` 或 `width` 控制（甚至对象内部节点极多），`pformat` 会构造完整字符串放进内存——生产日志打印超大对象前建议限制深度或先截取前 N 个元素。
 - 打印不可信对象时 `pprint` 会调用对象的 `__repr__` 方法（自定义类恶意 `__repr__` 可能执行代码或抛异常）；对来源不明的插件对象打印日志前最好只提取纯字典属性数据再格式化。
 - `depth` 截断时输出中的 `...` 只是省略显示标记，不代表原对象里有该值，用省略版文本做差异对比时别把不同深层差异都省略成了同一个 `...` 而误判两个配置一样。
-

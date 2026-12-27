@@ -1,14 +1,16 @@
 ---
-title: 'PowerShell 判断路径：Test-Path 存在与是不是文件的差别'
+title: PowerShell 判断路径：Test-Path 存在与是不是文件的差别
 slug: ps-test-path
-summary: 'Test-Path 对目录文件都返回 True，要确认是文件请加 -PathType Leaf。'
-category: terminal-shell
-tools: ['powershell']
-toolVersion: 'PowerShell 5.1 / 7.7.1'
+summary: Test-Path 对目录文件都返回 True，要确认是文件请加 -PathType Leaf。
+category: powershell-automation
+tools:
+- powershell
+toolVersion: PowerShell 5.1 / 7.7.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['powershell']
+tags:
+- powershell
 ---
 
 写脚本时判断「文件存在吗」，顺手写了 `Test-Path $path` 就直接 `Get-Content $path`，结果用户传进来的是一个**同名文件夹**，报错淹没在错误流里。`Test-Path` 只要路径存在（不管文件还是目录）就返回 `$true`。

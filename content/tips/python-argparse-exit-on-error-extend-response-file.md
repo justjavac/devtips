@@ -2,7 +2,7 @@
 title: argparse 异常开关、extend 与响应文件规则实测
 slug: python-argparse-exit-on-error-extend-response-file
 summary: 关闭 exit_on_error 后错误改抛 ArgumentError，extend 平铺且响应文件一行一参。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -500,4 +500,3 @@ choices_and_missing_value_error_shape_ok=true
 - `parse_known_args` 虽然不排斥未知选项，但它仍然会在已知必填参数缺失时抛错，并且未知选项后面的普通字符串可能被原样放进剩余列表，使用前请确认后续不会再把剩余列表不加校验地转交给子进程执行。
 - 自定义 `convert_arg_line_to_args` 若用 `split()` 按空白分词，带空格的引号参数不会像 shell 那样自动保留引号语义，值内空格场景需要在文件格式设计时改用其他分隔约定或保持一参数一行写法。
 - 响应文件展开会把文件内容插入到当前 `@` 参数所在位置参与后续解析，嵌套层级过深或文件互相引用时应控制文件规模；脚本内测试响应文件务必放在 `TemporaryDirectory` 中并在退出后清理。
-

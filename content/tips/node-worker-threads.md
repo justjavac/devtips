@@ -2,7 +2,7 @@
 title: Node Worker Threads 多线程加速：CPU 任务实测与线程池
 slug: node-worker-threads
 summary: 用 worker_threads 并行 CPU 密集任务避免阻塞主线程，实测结果一致并演示常驻线程池。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1
@@ -239,4 +239,3 @@ ALL_ASSERTIONS_PASSED
 - 任务粒度要够粗：几毫秒就能算完的小任务不值得发 Worker（消息往返成本比计算还高），把任务攒成一批或单次计算耗时几百毫秒以上时收益明显。
 - Worker 内也避免阻塞死等：Worker 里如果写同步死循环不处理 message 事件，主线程发给它的后续消息会一直在队列里排队。
 - 与 child_process 区别：Worker Threads 共享进程内存空间、启动快、通信方便；如果需要完全进程隔离（一个崩溃不影响主进程）或不同运行权限，用 `child_process.fork` 多进程更安全。
-

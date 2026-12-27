@@ -1,14 +1,18 @@
 ---
-title: 'ConvertTo-Json 坑：默认深度只有 2，深层对象变成类型名字符串'
+title: ConvertTo-Json 坑：默认深度只有 2，深层对象变成类型名字符串
 slug: ps-convert-json
-summary: 'ConvertTo-Json 默认深度只有 2，深嵌套对象会变成类型名字符串。'
-category: terminal-shell
-tools: ['powershell']
-toolVersion: 'PowerShell 5.1.26100 / PowerShell 7.7.1'
+summary: ConvertTo-Json 默认深度只有 2，深嵌套对象会变成类型名字符串。
+category: powershell-automation
+tools:
+- powershell
+toolVersion: PowerShell 5.1.26100 / PowerShell 7.7.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['powershell', 'json', 'troubleshooting']
+tags:
+- powershell
+- json
+- troubleshooting
 ---
 
 在 PowerShell 里用 `ConvertTo-Json` 把配置对象转成 JSON 发给接口，结果后端收到嵌套字段变成了字符串 `"System.Collections.Hashtable"` 或 `"System.Management.Automation.PSCustomObject"`——大概率不是你数据写错了，而是撞上了 `ConvertTo-Json` **默认深度只有 2 层**的限制。

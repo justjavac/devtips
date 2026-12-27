@@ -2,7 +2,7 @@
 title: pickle 持久引用钩子实测：persistent_id 与 persistent_load 配对、非 None 哨兵规则与身份保持机制
 slug: python-pickle-persistent-id-load-hooks
 summary: 实测 pickle 持久引用钩子、None 哨兵规则与 memo 去重差异。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -492,4 +492,3 @@ pickle_dumps_rejects_persistent_id_kwarg_typeerror_bool=true
 - 持久引用流脱离配套 `persistent_load` 实现无法通用加载：普通 `pickle.loads` 会抛 `UnpicklingError`——跨团队/跨语言交换数据时如果对方没有对应钩子实现，持久引用部分对方读不了，需要在文档和协议版本里写清 pid 约定。
 - 由于每次引用都会调用 `persistent_load`，如果你的钩子里面做了网络请求或同步阻塞查询外部数据库来解析 pid，大对象图里几百个相同引用就会把加载拖慢几百倍——务必在钩子内或外部连接池层做好内存缓存。
 - 在 `persistent_id` 里返回的 pid 自身也会被 pickle 序列化进流，所以 pid 不要循环引用或包含不可 pickle 的句柄对象本身，保持轻量字符串/数字/元组结构最稳。
-

@@ -2,7 +2,7 @@
 title: PowerShell 5.1 用 XmlSerializer 序列化 POCO 实测：UTF-16 声明陷阱、BOM 差异、命名空间压制与反序列化容错
 slug: ps-xmlserializer-poco-namespaces-roundtrip
 summary: 实测 XmlSerializer 编码声明差异、命名空间压制与反序列化异常链。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -534,4 +534,3 @@ non_integer_attribute_text_throws_format_exception_inside_chain_bool=true
 - 把 `StreamWriter` 包装在 `MemoryStream` 上序列化时，必须确保在读取 `MemoryStream.ToArray()` 之前已经调用过 `$sw.Flush()`（或先 Dispose `$sw` 再取字节），且不要在释放 `$ms` 之后才调用 `$ms.ToArray()`——在 `finally` 释放前先取出字节数组最安全。
 - `[XmlIgnore]` 字段、未提供的 XML 子元素和大小写不匹配的元素都会让引用类型字段保持 `$null`；下游代码直接对反序列化结果调 `.Trim()` 或拼接字符串前务必先判断 `$null`，避免触发 `NullReference` 相关错误。
 - 本文实测系统区域设置为中文（简体），`XmlException`/`InvalidOperationException` 的 `Message` 文案是本地化的中文；跨语言/跨区域机器编写断言或监控规则时，请匹配异常类型 `FullName` 和稳定标识（如根名字面子串 `'WrongRoot'`、错误位置坐标），不要硬编码整句中文错误消息。
-

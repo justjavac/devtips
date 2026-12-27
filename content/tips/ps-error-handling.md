@@ -1,14 +1,17 @@
 ---
-title: 'PowerShell try/catch 抓不到错误？加上 -ErrorAction Stop'
+title: PowerShell try/catch 抓不到错误？加上 -ErrorAction Stop
 slug: ps-error-handling
-summary: 'PowerShell 非终止错误默认不进 catch！加 -ErrorAction Stop 让它变成可捕获错误。'
-category: terminal-shell
-tools: ['powershell']
-toolVersion: 'PowerShell 5.1.26100 / PowerShell 7.7.1'
+summary: PowerShell 非终止错误默认不进 catch！加 -ErrorAction Stop 让它变成可捕获错误。
+category: powershell-automation
+tools:
+- powershell
+toolVersion: PowerShell 5.1.26100 / PowerShell 7.7.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['powershell', 'troubleshooting']
+tags:
+- powershell
+- troubleshooting
 ---
 
 在 PowerShell 里写了 `try { Get-Content '不存在的文件' } catch { Write-Host "出错了" }`，运行后终端红字报错刷了一屏，但 `catch` 块里的 `Write-Host` **根本没执行**，脚本还接着往下跑、最后退出码甚至是 0！这不是 PowerShell 的 bug，而是它「**终止错误（Terminating Error）**」和「**非终止错误（Non-Terminating Error）**」的双轨机制。

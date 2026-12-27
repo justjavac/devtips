@@ -2,7 +2,7 @@
 title: Node.js fileURLToPath 与 pathToFileURL 实测：Windows 盘符、# 截断、UNC 与 ESM 路径
 slug: node-fileurl-path
 summary: 实测 Node 文件 URL 与 Windows 路径互转的编码、截断、UNC 及非法路径报错。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -299,4 +299,3 @@ fileURLToPath_localhost_host_treated_as_local_drive_file_url=true
 - `pathToFileURL` 只负责字符串层面的路径转 URL 和编码，**不会检查磁盘上文件是否存在**，也不会解析符号链接（要解析真实物理路径用 `fs.realpathSync`）；反过来 `fileURLToPath` 同样不做磁盘 IO，纯字符串转换开销极小。
 - 把含空格或中文的路径转成 file URL 后，如果传给不支持 `URL` 对象的第三方原生 C/C++ 插件，先确认对方接受的是 file URL 字符串还是本地文件系统路径——Node 内置 `fs` 模块两者（`URL` 实例或字符串路径）都直接支持，优先直接传 `pathToFileURL` 返回的 `URL` 实例给 `fs.readFile` 等 API 最省事（无需 `href`）。
 - Windows 路径最大长度限制（传统 MAX_PATH 260 字符）与 `\\?\` 长路径前缀：普通 `pathToFileURL` 处理常规路径即可，超长路径或特殊设备路径不要手动改写成 file URL 指望绕过系统限制，涉及原生工具时单独实测。
-

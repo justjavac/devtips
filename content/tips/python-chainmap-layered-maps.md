@@ -2,7 +2,7 @@
 title: Python ChainMap 分层字典实测：只写首层、删除后下层键露出、new_child 与 copy 的引用共享差异
 slug: python-chainmap-layered-maps
 summary: 实测 ChainMap 查找顺序、写删首层规则及 new_child 与 copy 差异。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -299,4 +299,3 @@ setitem_after_front_replacement_writes_into_new_front_dict_not_old_dict_bool=tru
 - `new_child()` 多一层（首层空或给定字典）且原链层数不变；`copy()` 层数不变但只浅拷贝首层、共享下层字典引用——两者都不深拷贝底层字典和值对象，要全隔离请逐层 `dict(m)` 复制。
 - `new_child()` 的子视图共享底层字典对象（底层 dict 后加键子视图可见），但复制了 `.maps` 列表容器（事后往旧 `cm.maps` 列表 append 新字典子视图看不到）。
 - 公开属性 `.maps` 是普通 list 可直接增删/反转/替换元素改变优先级和写入目标；`.parents` 返回跳过首层的下层 ChainMap 视图，`keys()` 是所有层键的去重并集。
-

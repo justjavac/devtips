@@ -2,7 +2,7 @@
 title: PowerShell 5.1 FileInfo 快照缓存与属性位运算坑实测
 slug: ps-fileinfo-refresh-cache-fileattributes-flags
 summary: FileInfo 属性依赖 Refresh 刷新快照，位运算比较优先级高于位与，CopyTo 保留只读导致覆盖失败
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -658,4 +658,3 @@ adv_bitwise_operator_return_types_and_modes=true
 - 实例 IsReadOnly setter 会同步缓存，外部 SetAttributes 不会；混用不同写入通道后必须先 Refresh 再读 Exists 或 Length。
 - 临时目录清理前必须先递归清除所有文件的只读属性再删除，否则 CopyTo 带过来的只读目标会让 Directory.Delete 失败；如果联接目录没被提前删掉，遍历时也要避免误穿透联接清目标目录内容。
 - DirectoryInfo 同样遵循快照缓存与 -1 属性哨兵规则，对不存在的目录 Refresh 后 Mode 也显示全标志的 darhsl；判断路径类型或有效性时请优先看 Exists 或直接用 Test-Path 做独立确认。
-

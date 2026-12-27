@@ -2,7 +2,7 @@
 title: Python http.server 临时共享文件：绑定地址与目录安全
 slug: python-http-server-share
 summary: 用 python -m http.server 一行起本地静态服务，实测中文文件名访问与屏蔽隐藏文件。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -244,4 +244,3 @@ ALL_ASSERTIONS_PASSED
 - 目录列表暴露文件名：默认开启目录索引（列出所有可见文件名），不想让人浏览列表只想直接下载已知文件名时可在 `Handler` 里把目录请求改为返回 403。
 - HTTPS 与认证：`http.server` 只有 HTTP 明文、没有任何用户名密码认证机制，公网环境绝对不要直接拿它暴露目录。
 - 端口自动选择：写自动化脚本怕固定端口冲突时，先用 socket 绑定 `('127.0.0.1', 0)` 获取系统分配的空闲端口再启动服务（基础脚本就是这么做的）。
-

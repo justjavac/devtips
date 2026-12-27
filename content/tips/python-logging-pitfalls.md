@@ -2,7 +2,7 @@
 title: Python logging 模块深坑实测：日志翻倍、basicConfig 失效、lastResort 与 dictConfig 静默禁用
 slug: python-logging-pitfalls
 summary: 实测日志 handler 翻倍、basicConfig 失效、传播级别与 dictConfig 禁用。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10（标准库 logging / logging.config）
@@ -499,4 +499,3 @@ dictConfig_disable_existing_loggers_false_keeps_logger_enabled=true
 - `force=True` 调用 `basicConfig` 时 Python 会遍历移除 root logger 现有的所有 handler 并调用其 `.close()` 关闭底层文件句柄；如果某些 handler 对象仍被别的 logger 或业务代码引用，它们会指向已关闭的文件流——生产应用尽量只在最外层 `main()` 里初始化一次日志，少用 `force=True`。
 - `dictConfig` 每次调用默认也会重建和替换 root 及各配置项里的 handler（即使设了 `disable_existing_loggers=False` 也只管 logger 的 disabled 开关，不管 handler 替换）；热重载日志配置时注意旧文件 handler 关闭重开对正在写入句柄的影响。
 - 惰性 `%s` 参数只是推迟字符串格式化，参数表达式本身（例如 `expensive_call()` 放在实参位置）在调用 `logger.debug` 之前依然会被 Python 正常求值执行；想让昂贵的计算本身也被级别开关跳过，先用 `if logger.isEnabledFor(logging.DEBUG):` 包住昂贵计算。
-

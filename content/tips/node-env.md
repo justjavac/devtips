@@ -1,14 +1,17 @@
 ---
-title: 'Node.js 原生加载 .env 文件：--env-file 不用 dotenv 包'
+title: Node.js 原生加载 .env 文件：--env-file 不用 dotenv 包
 slug: node-env
-summary: 'node --env-file=.env app.js 原生读取环境变量文件，无需安装 dotenv 依赖。'
-category: dev-basics
-tools: ['nodejs']
-toolVersion: 'Node.js v26.13.1'
+summary: node --env-file=.env app.js 原生读取环境变量文件，无需安装 dotenv 依赖。
+category: nodejs-dev
+tools:
+- nodejs
+toolVersion: Node.js v26.13.1
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['nodejs', 'dev-env']
+tags:
+- nodejs
+- dev-env
 ---
 
 以前 Node 项目想用 `.env` 文件管理数据库连接串、端口、密钥，都要先 `npm install dotenv` 再在入口写 `require('dotenv').config()`。从 Node 20.6 起，Node 内置了 `--env-file` 参数，**零第三方依赖**就能加载 `.env` 文件到 `process.env` 中。

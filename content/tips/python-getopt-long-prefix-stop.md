@@ -2,7 +2,7 @@
 title: Python getopt 实测：长选项前缀缩写与精确优先、GetoptError.opt 无横线、双横线被当参数吞掉与 GNU 重排差异
 slug: python-getopt-long-prefix-stop
 summary: 实测 getopt/getopt.gnu_getopt 解析规则、前缀缩写、参数消费与报错属性。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -310,4 +310,3 @@ getopterror_exception_contract_str_equals_msg_args_and_opt_alias_bool=true
 - 长选项前缀缩写是 `getopt` 默认行为，如果你修改了 longopts 列表新增了一个共享前缀的长选项，原本能用的用户缩写可能突然变成歧义报错——对外稳定脚本建议文档和示例始终用完整长选项名。
 - 使用 `gnu_getopt` 时要注意未知选项在遇到位置参数后依然会被当作选项报错（因为会跨位置参数扫描）；如果某个位置参数内容本身以 `-` 开头，必须用 `'--'` 显式终止选项解析。
 - 环境编码下 Windows 中文路径参数由 Python 3.13 按 Unicode `sys.argv` 字符串传入，`getopt` 处理 `str` 列表无编码障碍；测试时传入构造好的 `list[str]` 即可完全离线复现。
-

@@ -2,7 +2,7 @@
 title: PowerShell 脚本块与闭包实测：.Invoke() 返回 Collection 包装、GetNewClosure 捕获与动态作用域陷阱
 slug: ps-scriptblock-invoke-closure
 summary: 实测 ScriptBlock 调用返回值差异、GetNewClosure 捕获与动态作用域规则。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -333,4 +333,3 @@ closure_with_param_block_computes_independent_args_bool=true
 - 普通脚本块按**动态调用链**解析变量（调用者函数里的同名局部变量会被读到，本机实测读到调用者的 `777`）；把脚本块存起来延迟执行时，外部同名变量很容易污染闭包逻辑——对自由变量用 `.GetNewClosure()` 捕获快照，或显式通过 `param()` 传参。
 - 闭包里直接 `$count++` 变量本身每次调用都返回 `1`（子作用域赋值遮蔽捕获变量）；要持久累加状态请把状态放进哈希表/对象属性里改属性值（`$state.n++`）。
 - 循环中生成延迟执行脚本块时，`{ $i }` 全部捕获同一个循环变量槽位导致都返回末轮值 `'3'`；写成 `{ $i }.GetNewClosure()` 才能每轮各捕获各的快照值。
-

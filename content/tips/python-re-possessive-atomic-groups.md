@@ -2,7 +2,7 @@
 title: Python 占有量词与原子组实测：回溯锁定边界与静默漏替换
 slug: python-re-possessive-atomic-groups
 summary: 占有量词与原子组锁定内部已消费字符或分支，不再回退；误加到仍需让位的模式会让替换静默失效。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -496,4 +496,3 @@ span_positions_and_search_after_atomic_lock=true
 - 占有量词与原子组在 Python 3.11 才加入 re 模块，旧版 Python 不认识这套语法。跨版本脚本若要在 3.10 及更早环境运行，不能假设 `a*+` 或 `(?>...)` 可用，应先确认解释器版本或改用等价的分支重构。
 - 捕获组里的反向引用读取的是「该组最后一次成功匹配时留下的文本」，原子组只阻止重选分支、不清空这个值；但在循环或可选分支未命中时，对应组内容可能是未参与匹配的空值状态，取 group 前仍需处理 None 或默认值逻辑。
 - Python 3.13 中编译异常对象 type(e).__name__ 显示为 PatternError；测试或监控不要按旧类名字符串硬比较，优先用 isinstance(e, re.error) 判断。
-

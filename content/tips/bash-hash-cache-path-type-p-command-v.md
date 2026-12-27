@@ -2,7 +2,7 @@
 title: Bash hash 缓存陈旧失效与 type、command -v 查找差异
 slug: bash-hash-cache-path-type-p-command-v
 summary: Bash hash 缓存不因删文件自动失效；hash -r 清全表、hash -d 删单项、改 PATH 亦清表。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -784,4 +784,3 @@ adv_git_bash_5_2_deep_crosscheck=true
 - 测试当前 shell 的缓存行为要在当前 shell 直接执行并重定向到文件，不要用 $(...) 命令替换触发；反之，想在测试后保持父 shell 表干净可用子 shell 或 hash -r 收尾。
 - hash -p 不验证目标文件是否存在且优先级高于 PATH 顺序，只在没有同名函数或别名遮蔽时按缓存路径生效；脚本里手动钉路径前建议先用 [[ -x 路径 ]] 校验。
 - 带斜杠的命令路径（如 ./tool 或绝对路径）绕过哈希缓存，临时排障想强制运行某目录下的二进制可直接用绝对路径调用；跨 Bash 版本行为本文已在 5.3 与 5.2 双端核对。
-

@@ -2,7 +2,7 @@
 title: Python runpy 动态执行脚本与模块：run_name、init_globals 引用共享与 sys 状态恢复实测
 slug: python-runpy-run-path-run-module-globals-sys-restore
 summary: 实测 runpy 的命名、浅拷贝与 sys 状态恢复边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -914,4 +914,3 @@ nested_run_path_context_managers_restore_outer_argv0=true
 - 目标代码执行期间使用 `print` 会直接写到当前进程的 stdout，在需要把 `runpy` 执行结果包装成结构化输出的服务或构建脚本里，必须像本文示例那样用 `contextlib.redirect_stdout` 配合 `io.StringIO` 捕获，同时注意 `redirect_stdout` 不是线程安全的，多线程宿主里并发跑多个脚本会互相串输出。
 - 不要依赖 `__spec__` 与 `__loader__` 在 `run_path` 下存在：普通 `.py` 文件经 `run_path` 执行时 `__spec__` 和 `__loader__` 均为 None，`importlib.reload` 之类的功能在这种命名空间里无法工作；如果插件需要标准包内导入语义，应优先用 `run_module` 并提供 `run_name` 或直接使用 `importlib` 导入。
 - 当目标模块代码调用 `sys.exit()` 时抛出的是 `SystemExit` 而非普通 `Exception`；虽然 `runpy` 内部的 `try/finally` 仍会执行并恢复 `sys.argv[0]` 与 `sys.modules` 槽位，但你的宿主代码若只捕获 `Exception` 就会让 `SystemExit` 直接终止整个宿主进程，插件沙盒务必显式处理或隔离 `SystemExit`。
-

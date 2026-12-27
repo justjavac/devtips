@@ -2,7 +2,7 @@
 title: Python random 伪随机种子复现实测：Random 实例隔离、getstate 状态快照、字符串种子版本与 sample 抽样边界
 slug: python-random-seed-reproducibility
 summary: 实测 random.Random 种子序列复现、状态保存恢复、字符串种子版本及抽样异常。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -323,4 +323,3 @@ independent_per_task_Random_seed_instances_reproduce_sequence_in_same_order_bool
 - 固定种子的跨版本/跨语言可复现性不能无限外推：`random` 的 `random()` 核心 MT 实现在 CPython 中多年来保持稳定，但高阶函数（如 `choices`、`shuffle` 或不同 Python 版本的辅助算法细节）在版本演进中理论上可能调整实现——关键仿真若要求跨多年版本严格复现，建议把种子与生成出的具体参数列表一起存档，而不仅只存一个整数种子。
 - `choices` 与 `choice` 一字之差：`choice(seq)` 只返回一个元素（不需要 `k`），`choices(seq, k=...)` 返回长度为 `k` 的列表（有放回）；写错函数名得到的数据结构层级会不同。
 - 多线程场景下共享同一个 `random.Random` 实例内部有锁保证不破坏 MT 状态一致性（全局模块函数也有锁），但「每次抽取的先后顺序」取决于线程调度顺序，不可复现；要多线程结果可复现，请给每个线程按确定编号分配独立 `Random(基础种子 + 线程编号)` 实例并各自汇总结果。
-

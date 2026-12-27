@@ -2,7 +2,7 @@
 title: marshal 序列化运行时对象实测：allow_code 拦截代码对象、引用循环保留、版本 3/4 字节差异与异常类型
 slug: python-marshal-version-roundtrip
 summary: 实测 marshal 类型保真、代码对象开关 allow_code、版本差异与流式加载。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -402,4 +402,3 @@ marshal_loads_constructs_code_without_running_it_execution_happens_only_on_eval_
 - 永远不要用默认 `allow_code=True` 去加载不可信来源的字节流；即便用 `allow_code=False` 挡住了代码对象，`marshal` 也未被设计为可抵御恶意构造的拒绝服务字节流，外部数据优先用 JSON。
 - `marshal.loads` 只读第一个对象并忽略剩余字节，如果你需要验证整个缓冲区恰好是一个完整对象，请检查长度或改用流式 `marshal.load` 后检查下一次读取是否抛 `EOFError`。
 - 写文件时用 `open(path, 'wb')` 二进制模式（不要文本模式，Windows 下文本写入会改写换行字节破坏二进制流）。
-

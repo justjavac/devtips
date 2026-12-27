@@ -3,7 +3,7 @@ title: Python signal 模块 Windows 实测：无 SIGUSR1/SIGHUP、默认 SIGINT 
   值与 signal() 返回旧 handler
 slug: python-signal-windows-limits
 summary: 实测 Windows signal 可用信号、处理器读写与特殊处置常量。
-category: terminal-shell
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -270,4 +270,3 @@ SIG_DFL_and_SIG_IGN_are_distinct_singleton_enum_members_bool=true
 - Windows 没有 SIGHUP/SIGUSR1/SIGUSR2（`hasattr` 为 False），跨平台代码必须先 `getattr` 判存在；`signal.signal` 只能在主线程调用且非法编号抛 `ValueError`。
 - `signal.signal` 返回旧 handler——用 `old = signal.signal(...)` 加 `finally` 恢复是最稳的模式；`SIG_DFL`/`SIG_IGN` 是整数 0/1 常量不是函数。
 - Windows 上 `os.kill` 普通信号是 TerminateProcess 硬杀（不跑 Python handler），优雅停机要用 Ctrl+Break（配 SIGBREAK）或自定义 IPC 指令；信号处理器里只设标志别做重活。
-

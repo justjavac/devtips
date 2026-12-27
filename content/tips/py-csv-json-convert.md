@@ -1,15 +1,19 @@
 ---
-title: 'Python 把带 BOM 的 CSV 转 JSON：utf-8-sig 去除首列 BOM 字符'
+title: Python 把带 BOM 的 CSV 转 JSON：utf-8-sig 去除首列 BOM 字符
 slug: py-csv-json-convert
-summary: 'Excel 导出的 CSV 带 BOM，用 encoding=utf-8-sig 读取可去 BOM 转 JSON。'
-category: dev-basics
-tools: ['python']
-toolVersion: 'Python 3.13.10 (Windows)'
+summary: Excel 导出的 CSV 带 BOM，用 encoding=utf-8-sig 读取可去 BOM 转 JSON。
+category: python-dev
+tools:
+- python
+toolVersion: Python 3.13.10 (Windows)
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
 updatedAt: 2026-12-23
-tags: ['python', 'json']
+tags:
+- python
+- json
 ---
+
 同事发来一份 Excel 另存为「UTF-8 CSV」的表格让你转成 JSON 接口数据，写了个 10 行脚本用 `csv.DictReader` 读出来转成 `json.dumps`——结果后端报错：第一个字段名匹配不上！打印出来一看，明明 CSV 里叫 `姓名` 的列，字典里的键却变成了看不见的怪东西。
 
 这不是 Python 的 bug，而是踩中了 Windows Office Excel 导出 UTF-8 CSV 时的一个固定行为：**Excel 会在文件开头写入一个 UTF-8 BOM（字节序标记 `EF BB BF`）**，用普通 `utf-8` 编码读取时，这个 BOM 不会被剥离，而是变成第一个列名前面的隐藏字符 `\ufeff`。

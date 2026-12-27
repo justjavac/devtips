@@ -2,7 +2,7 @@
 title: PowerShell 类型转换与运算实测：银行家舍入、decimal 字面量与字符串强转暗坑
 slug: ps-types
 summary: 实测 PS 类型转换五取偶舍入、decimal 精度差异、-is 与引用拷贝。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -242,4 +242,3 @@ int_cast_out_of_int32_range_throws=True
 - `[int]::TryParse` 的 `[ref]$num` 参数在 PowerShell 调用时变量若未预先声明需先初始化（如 `$num = 0`），否则在严格模式下可能报变量未定义；PowerShell 7 还支持 `[int]::TryParse($s, [ref]$null)` 写法（需先 `$null` 变量声明兼容）
 - 数组 `.Clone()` 是浅拷贝：如果数组里装的是 PSCustomObject 或嵌套数组，`Clone` 后两边数组里的元素仍指向同一批内部对象——修改元素属性仍会互相影响
 - `$OFS` 是自动全局变量，函数内部直接修改 `$OFS` 若不加 `local:` 或函数局部作用域约束可能泄漏到调用者作用域；临时改 `$OFS` 要么在独立函数局部作用域内改，要么像本文用 try/finally 恢复原值
-

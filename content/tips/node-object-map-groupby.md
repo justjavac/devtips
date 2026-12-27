@@ -2,7 +2,7 @@
 title: JavaScript Object.groupBy 与 Map.groupBy 实测：null 原型安全性、键强制转换、SameValueZero 与惰性迭代
 slug: node-object-map-groupby
 summary: 实测 Object.groupBy/Map.groupBy 原型、键规则与异常行为。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -298,4 +298,3 @@ Map_groupBy_key_insertion_order_first_seen_and_values_real_Arrays_bool=true
 - `Object.groupBy` 返回 null 原型对象，用 `assert.deepStrictEqual`（Node `node:assert`）与字面量普通对象 `{}` 断言比较时会因为原型不同而失败——测试断言时先 `Object.assign({}, grouped)` 或直接断言各桶数组内容，本机核心代码使用 `node:assert/strict` 比较桶数组和键列表通过。
 - 如果分组回调本身抛异常（如对坏数据抛 `RangeError`），整个分组操作立即中止并抛出该异常，不会返回部分分好的半成品对象——外层需要捕获并处理脏数据。
 - 分组桶内的元素是原始对象引用——后续再对每个桶调用 `map`/`filter` 生成新对象更安全；若直接在桶元素上改字段，源数组里对应的对象也会被同步改掉（共享引用副作用）。
-

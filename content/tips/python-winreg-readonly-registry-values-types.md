@@ -2,7 +2,7 @@
 title: Python winreg 只读查询注册表：值类型、枚举越界与错误码实测
 slug: python-winreg-readonly-registry-values-types
 summary: 纯 KEY_READ 实测 winreg 类型映射、FILETIME 换算与枚举错误码
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -593,4 +593,3 @@ adv_root_hkey_direct_query_info=true
 - 只读脚本应统一显式传 `winreg.KEY_READ`，不要用默认参数后临时请求写权限；遇到子键 `PermissionError`（`winerror` 5）时跳过并记录，不要改用写权限提权尝试。
 - `QueryInfoKey` 的 FILETIME 是 100 纳秒单位且基于 1601 年 UTC，转换 `datetime` 用 `timedelta(microseconds=lw // 10)`，别直接当 Unix 秒传入。
 - 枚举结束、缺值、句柄失效的 `winerror` 分别为 259、2、6；其中 2 是 `FileNotFoundError` 子类，别用 `except OSError` 一网打尽。
-

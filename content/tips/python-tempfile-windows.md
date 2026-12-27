@@ -2,7 +2,7 @@
 title: Python 临时文件与临时目录在 Windows 的实测坑：PermissionError、跨进程占用与默认编码
 slug: python-tempfile-windows
 summary: 实测 Windows 临时文件重开权限、参数清理规则、句柄锁与默认 GBK 编码。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10（Windows）
@@ -403,4 +403,3 @@ real_tempdir_manual_cleanup_done=true
 - `NamedTemporaryFile` 的 `delete_on_close` 参数是 Python 3.12 才加入的；在 Python 3.10/3.11 上传递该关键字参数会直接报 `TypeError`，跨版本项目先确认运行时最低 Python 版本。
 - `Path.unlink(missing_ok=True)` 需要 Python 3.8+；`TemporaryDirectory(ignore_cleanup_errors=True)` 需要 Python 3.10+。
 - 即使指定 `delete=False` 后文件未被删除，如果程序异常退出，只要外层 `finally` 没有执行到位（例如进程被强杀 `kill -9` / 任务管理器结束进程），临时文件依然会残留，必要时配合定期清理或放在专用子目录集中管理。
-

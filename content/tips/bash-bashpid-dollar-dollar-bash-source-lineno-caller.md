@@ -2,7 +2,7 @@
 title: Bash 内省实战：BASHPID、调用栈数组与 caller 坑
 slug: bash-bashpid-dollar-dollar-bash-source-lineno-caller
 summary: 子 shell 里 $$ 仍是主进程号；顶层 FUNCNAME 为空；caller 无参与传参格式不同。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -818,4 +818,3 @@ git_bash52_adv_parity=true
 - lastpipe 只在非交互且 monitor（job control）关闭时把末段放进当前 shell；若脚本可能被交互式 source 或跨平台运行，优先用进程替换循环而不是强依赖 lastpipe。
 - caller 输出以空格分隔且不对文件路径做 shell 引号转义，路径含空格时按空白分词会切碎路径；且顶层 caller 与 caller 0 行为不同，调用后务必检查退出码和字段数。
 - 在 source 的库顶层 FUNCNAME 长度为 0 而 BASH_SOURCE 长度为 2，在函数内三者长度才相等；写栈打印循环时按目标数组各自边界判断并跳过 BASH_LINENO 为 0 的栈底项。
-

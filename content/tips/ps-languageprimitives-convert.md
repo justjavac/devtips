@@ -2,7 +2,7 @@
 title: PowerShell LanguagePrimitives 类型转换实测：数组转字符串、逗号剥除、文化日期、bool 真值与 TryConvertTo
 slug: ps-languageprimitives-convert
 summary: 实测 LanguagePrimitives 转换边界、区域文化与 TryConvertTo。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -305,4 +305,3 @@ ConvertTo_PSCustomObject_to_Hashtable_fails_Hashtable_to_pscustomobject_noop_unl
 - 反射 `MethodInfo.Invoke` 抛出的异常统一包在 `System.Reflection.TargetInvocationException`（外层再经 PS 调用包成 `MethodInvocationException`）里，排查错误时沿 `.InnerException` 链逐层看真实原因。
 - `TryConvertTo` 返回 `$false` 只代表「类型转换失败」，不区分「格式写错」和「值超出目标范围（溢出）」——需要向用户展示具体失败原因时用 `try { ConvertTo } catch` 获取异常消息。
 - 文化 `CultureInfo.GetCultureInfo('fr-FR')` 等依赖系统区域数据——Windows 开启「Beta: 使用 Unicode UTF-8 提供全球语言支持」或精简容器镜像可能影响部分非标准区域格式细节，跨环境关键格式优先用 `InvariantCulture` 加明确格式字符串。
-

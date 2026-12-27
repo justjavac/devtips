@@ -2,7 +2,7 @@
 title: ZoneInfo 强缓存与 reset_tzpath 不清缓存实测
 slug: python-zoneinfo-zoneinfo-cache-tzpath-from-file
 summary: 实测 ZoneInfo 缓存共享身份、reset_tzpath 不清缓存与 from_file 非缓存直读规则。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -811,4 +811,3 @@ pep495_datetime_eq_semantics=true
 - `ZoneInfo` 的相等与哈希是对象身份语义而非 key 语义。不要把不同时刻构造或清缓存前后的 `ZoneInfo` 实例当作等价键放进字典或集合做去重，需要稳定标识时请统一使用字符串形式的 `.key`。
 - naive datetime 直接调 `.utcoffset()` 只会得到 `None`。应先给时间附加 `tzinfo` 或调用 `tz.utcoffset(dt)`，并用 UTC 往返校验排除不存在的本地时刻。
 - 本机为 Python 3.13.10 加 `tzdata` 2025.3。若环境未装 `tzdata` 且 `TZPATH` 为空，查找会抛 `ZoneInfoNotFoundError`，部署 Windows 镜像时建议声明该依赖。
-

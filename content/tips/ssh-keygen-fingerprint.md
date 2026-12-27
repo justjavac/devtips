@@ -1,14 +1,17 @@
 ---
-title: 'ssh-keygen：生成 Ed25519 密钥对与核对指纹的实操步骤'
+title: ssh-keygen：生成 Ed25519 密钥对与核对指纹的实操步骤
 slug: ssh-keygen-fingerprint
-summary: 'ssh-keygen -t ed25519 生成密钥，-lf 查指纹，-y 从私钥导出公钥用于找回或核对公钥。'
+summary: ssh-keygen -t ed25519 生成密钥，-lf 查指纹，-y 从私钥导出公钥用于找回或核对公钥。
 category: network-security
-tools: []
-toolVersion: 'OpenSSH_for_Windows 9.5p2 (ssh-keygen)'
+tools:
+- openssh
+toolVersion: OpenSSH_for_Windows 9.5p2 (ssh-keygen)
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['ssh', 'security']
+tags:
+- ssh
+- security
 ---
 
 配置 GitHub SSH key、登录 Linux 服务器免密、或者部署 CI 发布密钥时，经常会遇到两件事：生成一对安全的新密钥，以及**只有私钥文件却弄丢了 `.pub` 公钥文件时，把公钥重新导出来**。Windows 10/11 自带 OpenSSH 客户端（`C:\Windows\System32\OpenSSH\ssh-keygen.exe`），命令和 Linux 完全一样。

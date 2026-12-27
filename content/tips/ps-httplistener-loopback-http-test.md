@@ -2,7 +2,7 @@
 title: PowerShell HttpListener 回环 HTTP 服务实测：单线程异步配对、前缀尾斜杠、404 不抛异常、二进制与 URL 解码
 slug: ps-httplistener-loopback-http-test
 summary: 实测 PS 5.1 HttpListener 与 HttpClient 本机互通、前缀规则、状态码语义与二进制完整性。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -712,4 +712,3 @@ after_stop_and_close_same_port_can_be_rebound_by_new_httplistener_bool=true
 - 本文 `HttpListener` 与 `HttpClient` 响应 Body 读取使用了 `.GetAwaiter().GetResult()` 同步等待已完成（或 5 秒内即将完成）的 Task：在循环外已经通过轮询确认 `IsCompleted` 为 True 后调用它是安全的；若在未完成的 Task 上直接同步 `.Result`/`.GetAwaiter().GetResult()` 则可能长时间阻塞主线程。
 - 测试高并发场景时不要在单线程轮询骨架里一次给同一个监听器启动多个未配对 `GetContextAsync` 却不逐个消费，容易把请求顺序与响应对象对应错；并发压测场景建议用真正的异步编排（`WhenAll` 或独立后台 runspace），本模板专为确定性功能与契约自测设计。
 - HTTPS（`https://`）的 `HttpListener` 需要给 http.sys 绑定服务器证书指纹与端口（`netsh http add sslcert`），配置复杂度远高于 HTTP 回环；纯本地功能测试用 `http://127.0.0.1` 即可，客户端 TLS 协议版本另用专门 HTTPS 测试环境验证。
-

@@ -2,7 +2,7 @@
 title: PowerShell Get-Random 随机抽样实测：Maximum 不含边界、重设种子重复坑与洗牌抽样
 slug: ps-random
 summary: 实测 Get-Random 区间上界不含、种子重置重复与抽样规则。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -236,4 +236,3 @@ new_guids_format_valid_and_distinct=True
 - 字符串长度较长的密码/随机口令需求不要拿 `Get-Random` 从字符集逐字符挑——`Get-Random` 不可预测性不足；可用密码学安全 `RandomNumberGenerator.GetInt32(0, 字符集长度)` 逐个抽取索引（仅在确需自定义字符集密码策略时使用，普通场景系统密码生成器更佳）
 - `Sort-Object { Get-Random }` 洗牌每次生成随机排序键依赖排序稳定性，对超大列表（百万级）性能不如专用 Fisher-Yates 洗牌循环；日常几千几百个元素洗牌用 `Sort-Object` 或 `-Count` 已经足够
 - 测试代码里写「固定种子随机」断言时只断言「序列确定性、区间边界、不重复性」等不变量，不要写死「种子 42 的第 3 个数等于某某具体值」这种与 PowerShell/.NET 内部 PRNG 实现版本绑定的硬编码期望——跨 .NET 版本（PS 5.1 .NET Framework 与 PS 7 .NET 的 Random 算法实现不同）同一个种子的具体数值序列可能不一样！
-

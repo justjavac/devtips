@@ -2,7 +2,7 @@
 title: Python ipaddress 网段计算实测：strict 主机位报错、hosts() 范围差异、IPv6 大整数与 CIDR 聚合
 slug: python-ipaddress-network
 summary: 实测 ipaddress 网段、strict 参数、hosts 范围与 CIDR 聚合切分。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -408,4 +408,3 @@ IPv4Address_packed_property_returns_exact_4_network_order_bytes=true
 - `is_private` 属性基于 Python 标准库内置的特殊用途地址注册表（IANA IPv4/IPv6 Special-Purpose Address Registry）判断，**大版本 Python 更新会同步修订部分特殊网段属性**（例如 CGNAT 共享地址空间 `100.64.0.0/10`、文档保留段 `192.0.2.0/24` 等在不同 Python 小版本的 `is_private`/`is_global` 判定上曾有精确调整）——如果业务策略对某个特殊网段的公私属性高度敏感，**显式用 `ip in ip_network('你的网段')` 白名单判断最稳定可控**，不要隐式依赖属性随 Python 版本漂移的语义。
 - 在高度安全敏感的白名单场景里慎用 `strict=False`：用户本想限制一个单 IP 却多写了 `/24`（或写错掩码位数如把 `/32` 写成 `/24`），`strict=False` 会静默把范围扩大到整个网段——严格模式下默认 `strict=True` 报错暴露配置笔误反而更安全，除非你确定用户输入的意图就是「按该网段掩码归一化」。
 - 对包含 IPv6 zone index（如 `'fe80::1%12'`）的地址做哈希、比较或转字符串后与其他不带 zone 的同地址比较时留意等价性规则：`.scope_id` 是地址语义的一部分（带不同 `%1` 和 `%2` 的同链路地址作用域不同），解析二进制 `.packed` 字节不会保留 scope 信息，跨网络接口转发时 scope 必须作为单独的接口索引参数传递。
-

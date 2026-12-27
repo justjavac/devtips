@@ -3,7 +3,8 @@ title: SSH known_hosts 主机密钥核验实战：变更排查、指纹比对与
 slug: ssh-known-hosts-changed
 summary: 用两把真实 ed25519 密钥离线实测 known_hosts 查询、指纹比对、-H 哈希脱敏与 -R 删除的隐藏坑。
 category: network-security
-tools: []
+tools:
+- openssh
 toolVersion: OpenSSH_for_Windows_9.5p2 (ssh-keygen)
 verifiedAt: '2026-12-18'
 publishedAt: '2026-12-18'
@@ -261,4 +262,3 @@ multiple_entries_all_returned=True
 - 本机用户级 `known_hosts` 默认在 `%USERPROFILE%\.ssh\known_hosts`（Windows）或 `~/.ssh/known_hosts`（Linux/macOS）；系统级 `ssh_known_hosts`（如 `/etc/ssh/ssh_known_hosts`）若也有冲突条目，只清理用户级文件可能不够，连接时用 `ssh -v` 看客户端实际读取了哪个文件
 - 哈希后的 known_hosts 条目格式中每段哈希都带独立的随机盐，同一主机名出现两次哈希字符串也不同，所以不能靠比较两行字符串是否相等来去重，必须用 `ssh-keygen -F` 查询
 - 企业堡垒机/跳板机场景建议让管理员统一维护系统级 `ssh_known_hosts` 或配置 `KnownHostsCommand` 动态获取受信主机公钥，比每人手工维护用户 known_hosts 更不容易误删误信
-

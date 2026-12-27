@@ -2,7 +2,7 @@
 title: string.Formatter 解析与字段求值坑、嵌套深度实测
 slug: python-string-formatter-parse-get-value
 summary: Formatter 的方括号索引只认 isdigit 转整数，负号索引失效且字段嵌套最多两层。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -547,4 +547,3 @@ parse_rebuild_requires_escaped_literals=true
 - 覆写 vformat 改大初始深度依赖私有方法 _vformat 的参数签名（含 used_args、recursion_depth 与 auto_arg_index），跨 Python 版本升级前必须跑回归测试确认私有签名未变。
 - StrictFormatter 之类检查器对自动编号与手动纯数字编号记录的是 int 下标，但若字段写成带前导零的形式（如 01）仍映射到整数 1；检查自定义属性对象时要注意其字段首段是否也是数字。
 - 不要把不可信用户模板直接交给默认 Formatter 渲染敏感对象：默认属性访问允许 __class__ 等名称，且模板里索引键名解析不受引号保护，务必在外层做白名单或拦截双下划线字段。
-

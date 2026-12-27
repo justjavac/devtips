@@ -2,7 +2,7 @@
 title: faulthandler 在 Windows 定时转储与崩溃栈抓取安全边界实测
 slug: python-faulthandler-dump-traceback-later-abort
 summary: Windows 无信号注册接口，定时器与 enable 独立，崩溃演示须放子进程。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -733,4 +733,3 @@ adv_repeated_fd_cycles_idle_cancel=true
 - 传给 `enable` 的文件句柄必须在钩子仍可能写入期间保持打开；若钩子启用时提前关闭 fd，写栈目标会失效，正确顺序总是先 `disable` 或取消定时器再关闭文件。
 - 定时 `exit` 参数开启 在底层立即终止整个进程，不会等待非守护线程也不执行 Python 清理代码；线上生产默认保持 `exit` 参数关闭 只落盘告警，重启交给外部守护策略。
 - 本文退出码（`os.abort` 为 3、定时 `exit` 参数开启 为 1）均在 Windows Python 3.13.10 实测；不同操作系统对中止信号的退出码表达可能不同，跨平台优先断言非零退出。
-

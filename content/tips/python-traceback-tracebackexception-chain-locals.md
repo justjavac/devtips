@@ -2,7 +2,7 @@
 title: Python traceback.TracebackException 进阶：异常链字段、局部变量捕获与单次生成器陷阱
 slug: python-traceback-tracebackexception-chain-locals
 summary: 实测 TracebackException 链字段、局部捕获与单次生成器。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -591,4 +591,3 @@ nameerror_did_you_mean_hint_in_str_and_module_list_vs_method_generator_return_ty
 - `capture_locals=True` 记录的是变量 repr 字符串快照而不是活引用：一方面你可以安全地跨线程/跨时间读取字典值（不会看到变量后来被改的新值），但另一方面 `locals` 里所有值都变成 str 类型，想做数值运算或类型判断必须意识到这点，且超大对象/循环自引用对象的 repr 与顶层 `__builtins__` repr 可能让单次格式化字符串膨胀几十 KB。
 - 如果你希望屏蔽显式 cause 链只输出当前异常本身，用 `format(chain=False)`；如果只是不想让 `__context__` 和 `__cause__` 重复渲染而保留显式因果链，构造参数 `compact=True` 往往比手动删链更贴切——手动给 `t.__cause__` 赋 None 会破坏只读诊断完整性，建议交给参数控制。
 - 自定义 JSON 序列化 `TracebackException` 对象时不要直接 `json.dumps(te.__dict__)`：里面包含 `stack` 的 `FrameSummary` 对象、嵌套子 `TracebackException`、类对象 `_exc_type` 等不可 JSON 序列化的对象引用；应当显式抽取 `exc_type_str`、`exc_type_module`、`__notes__` 以及 `list(te.format(...))` 这类纯字符串结构再序列化。
-

@@ -3,7 +3,7 @@ title: Python shelve 持久化字典实测：writeback 可变对象缓存陷阱�
   后端
 slug: python-shelve-writeback-persistence
 summary: 实测 shelve 的 writeback 缓存、sync 脱钩、flag 模式与 dbm.sqlite3 后端特性。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -508,4 +508,3 @@ custom_picklable_values_roundtrip_via_pickle_while_lambdas_cannot_be_pickled_boo
 - 值用 pickle 序列化意味着**读取进程必须能 import 到写入时的自定义类定义**；跨独立进程共享数据时优先存纯 dict/list/int/str 基本类型，避免类路径耦合，且绝不打开不可信来源的 shelve 文件（反序列化 pickle 有风险）。
 - 在 Windows 上务必保证所有读写句柄在删除、覆盖或临时目录回收前关闭；使用 `with shelve.open(...) as s:` 是最省心且防泄漏的写法（底层抛异常时也会尝试关闭）。
 - 若业务需要多进程并发读写、事务或 SQL 查询，请直接用 Python 3.13 底层同源的 `sqlite3` 模块；`shelve` 适合单写者、低频读写的本地配置与缓存场景。
-

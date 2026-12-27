@@ -2,7 +2,7 @@
 title: Node.js ESM 模块解析与 package.json exports 实测：封装拦截、通配符、条件顺序与 require(esm)
 slug: node-esm-exports-resolution
 summary: 实测 ESM 解析扩展名要求、exports 封装与通配、条件键顺序及 require 加载规则。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -478,4 +478,3 @@ esm_module_namespace_object_is_sealed_and_typeof_object_tag_Module=true
 - 双格式包（同时发布 CJS 与 ESM 两种构建产物）若两种入口各自初始化了一份模块级单例状态（例如内部 `let cache = {}`），CJS 消费者加载 `index.cjs` 而依赖图里某个 ESM 又加载了 `index.js`，可能导致进程里同时存在两份模块实例和状态（业界称 dual package hazard 双包危机）——尽量只发单格式 ESM，或通过让一种格式直接转出口另一种、共享状态外置来规避。
 - 添加 `"exports"` 到已有开源/内部库属于**破坏性变更（breaking change）**：原本用户深链引用的所有未列在 exports 里的文件路径都会立刻报 `ERR_PACKAGE_PATH_NOT_EXPORTED`，升级库版本时应按语义化版本主版本号 bump，或先用 `"./*": "./*"` 兜底通配过渡（注意 `"./*"` 会暴露几乎所有子路径包括内部文件，只是兼容过渡手段而非理想封装）。
 - 使用导入属性 `with`、顶层 `import ... with { type: "json" }` 静态语法或 `require(esm)` 时，除了 Node 运行时本身，TypeScript 编译器版本与 `tsconfig.json` 的 `module`/`moduleResolution`（如 `NodeNext`、`module` 设 `esnext`）也需匹配——TS 5.x 中静态导入属性需要较新 TS 版本支持，`tsconfig` 用旧 `node`（node10）模块解析模式不会识别 `exports` 条件导出字段，会导致 TS 类型解析明明 runtime 能跑却报 TS2307 找不到模块类型声明。
-

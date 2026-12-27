@@ -2,7 +2,7 @@
 title: Python atexit 退出钩子实测：LIFO 顺序、绑定参数、异常不中断后续回调与 os._exit 跳过规则
 slug: python-atexit-subprocess-exit
 summary: 实测 atexit LIFO、异常容错、注销与 os._exit 行为。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -374,4 +374,3 @@ SystemExit_caught_then_normal_end_still_runs_late_registered_atexit_bool=true
 - 解释器退出阶段执行 `atexit` 时部分模块全局变量已开始被拆解清理（取决于版本与解释器状态）——`atexit` 回调里尽量避免依赖其他模块的复杂全局可变对象或发起耗时网络请求，优先在注册时通过参数把需要的资源句柄绑定传入。
 - `atexit` 钩子里如果再次调用 `sys.exit(...)` 属于特殊边缘行为，不要在钩子中调用 `sys.exit` 或 `os._exit`（除非明确想在第一个钩子处直接硬退出并放弃后续所有钩子）。
 - 子进程测试 `atexit` 时务必给子进程设置超时（如 `timeout=20`）并捕获输出，防止被测钩子写死循环挂住测试进程或大量 stderr 输出灌进测试运行器结果里。
-

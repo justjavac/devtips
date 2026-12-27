@@ -2,7 +2,7 @@
 title: functools.cached_property 实测：非数据描述符缓存到实例字典、赋值覆盖、del 失效与三个 TypeError 坑
 slug: python-functools-cached-property-lifecycle
 summary: 实测 cached_property 实例字典缓存、覆盖删除、继承与三个精确 TypeError 触发条件。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -470,4 +470,3 @@ mutable_return_value_cached_by_reference_and_mutations_persist_without_recompute
 - 不要对 `async def` 协程方法直接使用标准 `cached_property`——第一次访问缓存下来的会是一个协程对象（coroutine），它只能被 await 一次，第二次读取会报协程已等待错误；异步场景用显式的异步缓存封装或缓存已 await 的结果值。
 - 实例本身若重写了 `__setattr__` 或 `__delattr__` 拦截字典写入/删除，赋值覆盖和 `del` 的实际效果会受自定义逻辑影响；而 `cached_property.__get__` 内部写实例字典依赖底层属性设置机制，自定义拦截类建议实测确认。
 - 单元测试里为验证「工厂只调了一次」用闭包计数器断言调用次数非常方便（如本文示例），但线上业务代码不要把计数器或副作用放进被缓存的函数里——缓存未命中才执行的特性意味着副作用不保证每次属性读取都发生。
-

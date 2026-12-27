@@ -2,7 +2,7 @@
 title: PowerShell Compress-Archive 与 Expand-Archive：根目录层级、-Update 与 PSModulePath 污染实测
 slug: ps-zip
 summary: 压缩目录层级、-Update 残留旧文件与跨版本调用压缩模块污染的实测避坑。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 7.7.1 与 5.1.26100.10248 (Archive 1.2.7 / 1.0.1.0)
@@ -242,4 +242,3 @@ ALL_ASSERTIONS_PASSED
 - `Compress-Archive` 默认不会把空目录写入 zip 作为独立占位条目（纯空文件夹在解压时可能丢失），需要严格保留目录骨架时请自行先放 `.gitkeep` 占位文件或改用 `tar`
 - 压缩包内中文文件名在 Windows 新版资源管理器、7-Zip、Bandizip、Python `zipfile` 之间通常兼容良好；但非常老的解压工具不支持 UTF-8 文件名标志位时仍可能乱码，跨极老环境分发可评估文件名 ASCII 化
 - 通过命令行传递含特殊字符的目录路径给 `Compress-Archive` 时，路径含逗号、括号或通配符 `[ ]` 时若被当成 `-Path` 通配符解析，可改用 `-LiteralPath`（注意 `-LiteralPath` 与 `-Path` 是不同参数集，`-LiteralPath` 不能直接配合 `*` 通配）
-

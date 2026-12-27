@@ -2,7 +2,7 @@
 title: memoryview 零拷贝写穿、扩容锁与 cast 多维陷阱实测
 slug: python-memoryview-cast-release-buffer-export
 summary: memoryview 视图共享内存并锁定扩容；释放父视图不解锁子视图，cast 仅限原生格式与连续缓冲。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -540,4 +540,3 @@ adv_cast_from_2d_back_to_bytes=true
 - cast 仅支持原生单字符格式（可带可选 @ 前缀）与 C 连续视图；需要跨端序解析网络字节序时不要用 `<I` 传给 cast，改用 int.from_bytes 或 struct.unpack 显式指定字节序。
 - 二维及以上 memoryview 不支持 NumPy 式 m[row] 降维子视图、多维切片元组或逗号坐标里夹切片；读单值统一用 m[r, c] 全整数坐标，切片只放在第一个下标位置。
 - 本文切片自动释放依赖 CPython 引用计数即时析构；在 PyPy 等垃圾回收时机不同的实现上不要假设临时表达式用完即释放，显式 release() 或 with 上下文管理器才是可移植写法。
-

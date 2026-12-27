@@ -2,7 +2,7 @@
 title: tracemalloc 内存追踪实测：Snapshot 差分方向、峰值高水位与 reset_peak、clear_traces 与文件持久化
 slug: python-tracemalloc-snapshot-memory-diff
 summary: 实测 tracemalloc 快照差分、统计分组、reset_peak、clear_traces 与落盘往返。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -382,4 +382,3 @@ after_stop_object_traceback_none_and_restart_stop_cycle_clean_bool=true
 - 开启追踪有真实的性能与内存开销（每个存活分配块都要保存栈帧索引和元数据），`nframe` 越大开销越高；生产环境开启前评估吞吐影响，建议用独立的诊断副本或低峰期限时采样。
 - 用 `del obj` 加 `gc.collect()` 验证内存回落时，要确保函数栈帧里其他局部变量、循环变量或闭包没有间接引用着对象（例如循环语句外的临时变量也会引用最后一块 `bytearray`）——本脚本刻意用列表推导式一次构造列表避免循环变量残留引用干扰释放测试！
 - 跨机器 `dump`/`load` 分析时，不同 Python 版本或不同代码版本之间的 `compare_to` 行号可能对不上；尽量让基线快照和目标快照在同一版本代码、相近依赖环境下采集。
-

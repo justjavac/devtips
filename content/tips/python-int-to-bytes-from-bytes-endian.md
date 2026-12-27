@@ -2,7 +2,7 @@
 title: int.to_bytes 与 int.from_bytes 字节序实测：byteorder 大小写敏感、补码符号边界与 length 截断误区
 slug: python-int-to-bytes-from-bytes-endian
 summary: 实测 to_bytes/from_bytes 大小端、补码边界、byteorder 大小写与溢出规则。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -319,4 +319,3 @@ signed_single_byte_zero_posmax_negmin_exact_bytes_bool=true
 - `byteorder` 只接受小写字符串 `'big'` 或 `'little'`，不支持 `'network'`、`'native'`、`'BE'` 等别名，也不接受枚举对象或字节串 `b'big'`——传非这两种小写字符串统一抛 `ValueError`。
 - `int.from_bytes` 不会校验你给的「长度是否等于协议字段规定长度」，只要元素都在 `0..255` 内就会算出整数；从网络或文件按定长协议解析时，务必在转换前自行检查切片的实际字节长度。
 - 大整数转字节时要注意 DoS 防护：Python 3.11+ 对 `int` 与 `str` 互转有位数上限（`sys.get_int_max_str_digits()`），但 `to_bytes` / `from_bytes` 本身不受十进制字符串位数限制——解析不可信来源传来的超长字节串（如几百 MB 的 `bytes`）时会在内存里构造超大整数，务必在入口限制最大允许字节长度。
-

@@ -2,7 +2,7 @@
 title: module.SourceMap 与 findEntry 实测：零基坐标、前段回退不插值、无映射返回空对象与 name 为 undefined
 slug: node-module-sourcemap-findentry-positions
 summary: 实测 SourceMap.findEntry 坐标基准、前段回退规则与空对象边界。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -461,4 +461,3 @@ orig_col_and_gen_col_independent_scales_across_segments_bool=true
 - 索引映射（`sections` 分段形式的 index map）与普通平铺 `mappings` 格式不同；本文所有实验均基于标准 v3 平铺 `mappings` 字符串对象，遇到 `sections` 结构的多包合并产物请确认打包器输出或先用工具扁平化。
 - `.findEntry` 返回空对象 `{}` 表示没有可用映射（如压缩运行时引导代码区域），展示堆栈时务必做好 `undefined` 兜底；同样 `name` 值为 `undefined` 时不要直接字符串拼接进文本。
 - Source Map 中记录的原始行、列本身遵循 source map v3 规范的 0-based 编码，但业务方传入的「错误堆栈行、列」在不同运行时/浏览器里可能是 1-based——跨语言收集堆栈（如前端浏览器错误上报到 Node 后端统一符号化）时要先确认上报方行列号基准再减一传入。
-

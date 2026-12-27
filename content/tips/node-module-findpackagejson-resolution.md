@@ -2,7 +2,7 @@
 title: module.findPackageJSON 实测：不执行包代码定位 package.json、parent 格式、内置模块报错码与反直觉的非字符串参数错误
 slug: node-module-findpackagejson-resolution
 summary: 实测 findPackageJSON 路径返回、parent 解析、exports 旁路与报错码。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -400,4 +400,3 @@ repeated_calls_from_two_dirs_in_same_pkg_resolve_same_realpath_bool=true
 - Windows 下返回路径可能包含 `\\\\?\\` 扩展长度前缀：虽然 `fs` 读写正常支持，但如果你要把路径再拼进某些不支持长路径的第三方原生模块或传给 `new URL` 拼接，先用 `fs.realpathSync` 或 `path.resolve` 做规范化处理。
 - 它返回的是「距离目标最近的包含 `package.json` 的包作用域根」，对指向包内子文件的相对路径查询不会校验 `exports` 是否允许外部导入该子文件——业务上若同时要检查「子路径是否合法导出」，仍需单独看 `exports` 字段规则。
 - 对纯 ESM 的 `import.meta` 上下文或虚拟文件系统（如内存打包插件中尚未落盘的虚拟模块），`findPackageJSON` 基于真实文件系统解析——虚拟内存路径若对应文件不存在，解析结果可能落空或抛 `ERR_MODULE_NOT_FOUND`，必要时传已存在的上级真实目录文件作为 `parent` 锚点。
-

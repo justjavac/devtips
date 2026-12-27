@@ -2,7 +2,7 @@
 title: PowerShell BitVector32：位段打包与标志位掩码实测
 slug: ps-bitvector32-sections-flags-bitfields
 summary: 实测 PS BitVector32 位段打包、下标赋值陷阱与越界截断。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -373,4 +373,3 @@ instance_type_checks_and_baseobject_struct_fullname_bool=true
 - `BitVector32` 对超出位段最大值或负数的输入不做范围校验，而是按 `value & Mask` 做二进制截断并覆盖本位段旧值；如果字段值来自用户输入或外部协议解析，务必在写入前显式检查 `0` 到 `Section.Mask` 的范围。
 - 一个实例最多 32 个比特位：用 `CreateSection` 切位段时所有段的二进制位宽之和不能超过 32（例如 8 个 4 位段就占满全部 32 位）；如果还要混用 `CreateMask` 布尔标志位，必须把标志位放在剩余未分配的比特位上。
 - `BitVector32` 是值类型（struct），作为函数参数传递或放进数组/哈希表时复制的是副本；跨函数修改后要生效需 `return $bv` 返回新值接收（返回时注意用 `return (, $bv)` 或确保不被 PowerShell 管道拆解成其他成员）。
-

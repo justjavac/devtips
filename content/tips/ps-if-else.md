@@ -2,7 +2,7 @@
 title: PowerShell if 条件真值、$null 比较方向、$? 与 $LASTEXITCODE 差异实机实测
 slug: ps-if-else
 summary: 实测 PowerShell if 数组真值、$null 左写、$? 与 $LASTEXITCODE 不同步等坑。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / PowerShell 7.7.1
@@ -360,4 +360,3 @@ PS 7 给原生命令失败处理提供了一个专门的偏好变量 `$PSNativeC
 - `$?` 在函数返回、管道末尾或脚本块结束后的取值可能受最后一条内部语句影响，判断上一命令是否成功尽量紧挨着该命令写，且外部命令优先看 `$LASTEXITCODE`。
 - 数组单元素拆包不仅发生在 `if` 条件里，函数 `return @($null)` 或管道输出给变量赋值时也会把单元素集合展开成标量——需要保住数组包装时写 `,$arr` 或调用处 `@(...)` 强制收集。
 - `Set-StrictMode -Version Latest` 适合在模块或脚本入口开启以提前暴露 `$null` 属性访问、未初始化变量等问题，但开启后务必用 `$null -ne $x -and ...` 短路写法保护后续属性链。
-

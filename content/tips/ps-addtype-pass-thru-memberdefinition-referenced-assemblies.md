@@ -2,7 +2,7 @@
 title: PowerShell Add-Type：PassThru 与程序集引用踩坑实测
 slug: ps-addtype-pass-thru-memberdefinition-referenced-assemblies
 summary: Add-Type 默认不回传类型对象，编译异常无 CS 码，DLL 锁与引用缺失各有解法
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -664,4 +664,3 @@ XML 两个类暴露的「传递依赖程序集也要显式引用」规则是这�
 - `-OutputAssembly` 加 `-PassThru` 会从磁盘路径加载程序集并锁定 DLL 到进程退出；只产文件不加 `-PassThru`，免锁加载用 `Assembly.Load` 字节数组方式。
 - C# 源码编译报错在 5.1 里不含 `CS` 数字码，断言报错时匹配源码类名等纯 ASCII 子串与 `.cs(`、`>>>` 标记，不要硬编码中文报错句子。
 - 从字节数组加载的程序集适合自包含工具库；若依赖同目录其他 DLL，字节加载不会自动建立按路径的依赖解析上下文，需自行处理依赖解析。
-

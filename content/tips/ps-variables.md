@@ -2,7 +2,7 @@
 title: PowerShell 变量深度实测：作用域遮蔽、类型约束转换、自动变量生命周期与 StrictMode
 slug: ps-variables
 summary: 实测 PowerShell 变量作用域遮蔽、类型约束转换异常、$args/$input/$PID 行为。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / PowerShell 7.7.1
@@ -367,4 +367,3 @@ env_drive_and_Environment_GetEnvironmentVariable_Process_agree_and_case_insensit
 - 环境变量名以 `$env:` 访问时如果名称本身含连字符 `-` 或括号（例如 `FOO-BAR`），直接写 `$env:FOO-BAR` 解析器会把 `-BAR` 当成减法或语法出错——要用 `${env:FOO-BAR}` 或 `Set-Item Env:FOO-BAR -Value ...` / `[Environment]::GetEnvironmentVariable` 访问；PowerShell 环境变量在 Windows 上同样大小写不敏感。
 - 数组、哈希表、PSCustomObject 作为变量值传递时都是引用语义：`$b = $hash` 后 `$b.A = 2` 会改掉 `$a.A`（哈希表复制独立副本用 `$hash.Clone()` 或 `{ ... }.GetEnumerator()` 重建，PSCustomObject 用 `Select-Object *` 或 ConvertTo-Json 往返）；`$private:` 只限制作用域继承可见性，不防止外部拿到对象引用后修改其内部内容。
 - 在模块（`.psm1`）里写的 `$script:` 指的是**模块自身的脚本作用域**而不是调用方的脚本作用域——这是模块封装私有状态的推荐方式（配合模块结尾 `Export-ModuleMember -Function ...` 不导出私有函数，外部就无法轻易碰内部 `$script:` 状态）。
-

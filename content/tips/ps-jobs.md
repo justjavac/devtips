@@ -2,7 +2,7 @@
 title: PowerShell Start-Job 与 ThreadJob 实测：变量隔离、-Keep 增量接收与反序列化丢方法
 slug: ps-jobs
 summary: 实测 Start-Job 变量隔离、-Keep 接收与跨进程返回对象丢方法。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -328,4 +328,3 @@ PowerShell 7 自带的 **`Start-ThreadJob`（线程作业）** 在 PS7.7 下实�
 - 后台 Job 默认继承启动时的环境变量与模块搜索路径 `PSModulePath`，但如果作业依赖当前会话里临时 `Import-Module` 加载的非全局模块或未保存的函数定义，子进程里同样**没有**这些函数——需要在作业脚本块内显式 `Import-Module` 或把函数定义也作为脚本块传入。
 - ThreadJob 在同一进程内运行共享进程资源（文件句柄、环境变量 `$env:`、当前目录 `Set-Location` 的影响域等）：多个 ThreadJob 并发修改进程级环境变量或当前目录会互相影响；同时子进程 `Start-Job` 的 `Set-Location` 不会改主会话目录（进程隔离的好处）。
 - 在 `Receive-Job` 时如果把错误流合并（`2>&1`）或重定向了 `ErrorAction` 抑制，失败详情可能被吞掉看不到具体报错行；排查失败作业建议直接 `$job.ChildJobs[0]` 查看其内部 `Error` 集合或先去掉 SilentlyContinue 运行一次看完整错误。
-

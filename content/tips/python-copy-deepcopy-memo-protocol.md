@@ -2,7 +2,7 @@
 title: copy 浅拷贝与 deepcopy 深拷贝协议实测：自引用拓扑、memo 缓存与替换表、__getstate__/__slots__ 行为与常见丢引用坑
 slug: python-copy-deepcopy-memo-protocol
 summary: 实测 copy/deepcopy 对象共享规则、memo 字典协议与自定义钩子边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -445,4 +445,3 @@ keyword_memo_param_populated_and_omitted_memo_uses_fresh_cache_per_call_bool=tru
 - 对象图特别大或深度嵌套时，`deepcopy` 递归深度受 Python 解释器递归栈限制（自定义深层结构可遇到 `RecursionError`），超大结构考虑增量复制或迭代式深拷贝方案。
 - 实现自定义 `__deepcopy__(self, memo)` 时务必先用参数里传进来的那个 `memo` 往下传给 `copy.deepcopy(child, memo)`，不要漏传让子树各自新建 memo 导致拓扑断裂。
 - 如果只需要安全序列化传输纯 JSON 基本类型，有时先转纯 dict 再 JSON 序列化比深拷贝更合适（但元组会变 list、类型信息会丢，且循环引用 JSON 不支持，需按场景取舍）。
-

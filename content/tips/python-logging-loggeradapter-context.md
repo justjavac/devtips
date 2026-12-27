@@ -3,7 +3,7 @@ title: logging.LoggerAdapter 实测：extra 覆盖调用方 extra 的坑、嵌�
   保留字
 slug: python-logging-loggeradapter-context
 summary: 实测 LoggerAdapter extra 注入与覆盖语义、嵌套行为、process 定制与过滤器配合。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -505,4 +505,3 @@ propagate_false_vs_true_controls_delivery_to_parent_logger_handlers_bool=true
 - 不要在多线程或多协程间共享同一个可变 `self.extra` 字典并并发改它的键值——共享上下文对象加适配器默认引用传递容易串数据；优先为每个请求/任务创建独立适配器实例，或在 `process` 里基于 `contextvars` 读取当前执行上下文构造全新 `extra` 字典。
 - 自定义 `process` 若返回了包含非字符串类型值的 `msg`（例如返回了一个字典对象想记录结构化字段），标准文本 Formatter 会按对象字符串处理；需要结构化 JSON 日志时建议配合自定义 Formatter 从 `record` 属性或特定字段序列化输出。
 - 若日志 Handler 配了 `QueueHandler` 异步投递，传给队列的 `LogRecord` 在入队前已完成 `extra` 属性填充，但某些 Handler 序列化策略（如自定义 pickle）对不可 pickle 的 `extra` 值（如数据库连接、锁对象）会报错——`extra` 里尽量放字符串、数字、布尔等轻量可序列化值。
-

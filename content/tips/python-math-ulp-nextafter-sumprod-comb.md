@@ -2,7 +2,7 @@
 title: math.ulp、nextafter 步长陷阱与 sumprod 精度实测
 slug: python-math-ulp-nextafter-sumprod-comb
 summary: nextafter 的 steps 不越过目标，sumprod 少一层乘积舍入，comb 越界返回 0。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -572,4 +572,3 @@ isqrt_type_domain_and_huge=true
 - `nextafter` 的 `steps` 只接受非负整数且不会越过目标 `y`；若业务需要“允许超调固定步数”或反向负步长，不要硬传负数 steps，应自行显式循环或调整目标参数。
 - `sumprod` 遇到长度不一致立即抛 ValueError 而不会截断；全整数输入走任意精度整数累加，一旦混入任意一个 float 或 nan 结果类型与舍入路径就会切换，接入前注意元素类型一致性。
 - `comb` 在 `n < k` 时返回 0 而不抛错，`isqrt` 也不接受浮点与负数；不要用 `int(math.sqrt(n))` 替代 `math.isqrt` 做大整数精确开方，53 位尾数舍入会让平方边界差 1。
-

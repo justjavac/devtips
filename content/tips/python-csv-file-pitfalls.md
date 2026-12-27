@@ -2,7 +2,7 @@
 title: Python csv 模块 Windows 坑实测：不写 newline='' 双回车、跨行字段、DictReader 异常列与 BOM
 slug: python-csv-file-pitfalls
 summary: 实测 Python csv 换行参数、跨行字段与字典读写列差异。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10（标准库 csv）
@@ -278,4 +278,3 @@ BOM 测试三组把首尾两件事都验清楚了。读入端：文件字节开�
 - 默认 `csv` 方言使用双引号作为引用符，字段内部出现双引号时会写成两个连续双引号 `""` 转义（与前面 PowerShell Import-Csv 实测的解码规则对应）；不要自己用反斜杠 `\"` 去转义 CSV 字段引号（标准 CSV 不是反斜杠转义，除非显式配置 `escapechar`）
 - `csv.Sniffer` 自动嗅探分隔符和表头在小样本或非标准文本上容易猜错（比如把正文里的标点当分隔符）：只要业务来源分隔符固定，宁可显式写 `delimiter=','` 也不要依赖 Sniffer 猜
 - 读写包含不可信用户上传 CSV 时，除了字段长度限制外还要注意 Excel「公式注入」（CSV Injection）：单元格以 `=`、`+`、`-`、`@` 开头时 Excel 打开可能当公式执行——给 Excel 导出外部不可信文本数据时，对这些前缀做安全处理（如前面加单引号或制表符并在文档说明）
-

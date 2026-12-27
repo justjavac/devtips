@@ -48,6 +48,14 @@
     "availability": "安装包需官方渠道；镜像拉取建议配置国内加速镜像"
   },
   {
+    "slug": "ffmpeg",
+    "name": "FFmpeg",
+    "desc": "跨平台音视频转码、剪辑、流处理与媒体信息检查套件（ffmpeg / ffprobe）",
+    "url": "https://ffmpeg.org/",
+    "pricing": "免费开源（LGPL 2.1+ / GPL 按构建配置）",
+    "availability": "Windows 下载官方推荐构建解压即用（本机实测 2024-12-19 git 构建含 ffprobe）"
+  },
+  {
     "slug": "fzf",
     "name": "fzf",
     "desc": "命令行模糊搜索工具，文件、分支、历史边输边筛",
@@ -96,12 +104,44 @@
     "availability": "国内直连可用；可用镜像源加速下载"
   },
   {
+    "slug": "npm",
+    "name": "npm",
+    "desc": "Node.js 官方默认包管理器与 package.json 脚本运行工具",
+    "url": "https://www.npmjs.com/",
+    "pricing": "CLI 免费开源（MIT）；公共 registry 基础使用免费",
+    "availability": "安装 Node.js 时自带（本机实测 npm 11.20.0）；国内可配置 npmmirror 镜像加速"
+  },
+  {
     "slug": "nvm-windows",
     "name": "nvm-windows",
     "desc": "Windows 上的 Node.js 版本管理器，多版本快速切换",
     "url": "https://github.com/coreybutler/nvm-windows",
     "pricing": "免费（MIT 开源）",
     "availability": "国内直连可用；GitHub Releases 下载安装"
+  },
+  {
+    "slug": "openssh",
+    "name": "OpenSSH",
+    "desc": "SSH 协议开源实现，提供 ssh、ssh-keygen、ssh-keyscan、scp 与 sftp 客户端工具",
+    "url": "https://www.openssh.com/",
+    "pricing": "免费开源（BSD 许可证）",
+    "availability": "Windows 10/11 自带 OpenSSH 客户端可选功能（本机实测 OpenSSH_for_Windows_9.5p2）"
+  },
+  {
+    "slug": "openssl",
+    "name": "OpenSSL",
+    "desc": "开源密码学库与命令行工具，覆盖证书签发检查、摘要签名、随机数与对称加解密",
+    "url": "https://www.openssl.org/",
+    "pricing": "免费开源（Apache License 2.0）",
+    "availability": "Windows 可随 Git for Windows 自带 openssl.exe 使用（本机实测 OpenSSL 3.2.1）"
+  },
+  {
+    "slug": "pnpm",
+    "name": "pnpm",
+    "desc": "内容寻址存储、节省磁盘空间并原生支持 monorepo workspace 的 Node.js 包管理器",
+    "url": "https://pnpm.io/",
+    "pricing": "免费开源（MIT）",
+    "availability": "国内直连可用；本机实测 pnpm 12.21.0，可经 npm 或 winget 安装"
   },
   {
     "slug": "powershell",
@@ -128,12 +168,28 @@
     "availability": "国内直连可用；建议用 py 启动器或 uv 管理"
   },
   {
+    "slug": "ripgrep",
+    "name": "ripgrep",
+    "desc": "命令为 rg 的极速递归文本搜索工具，默认遵循 gitignore 并支持正则与多编码搜索",
+    "url": "https://github.com/BurntSushi/ripgrep",
+    "pricing": "免费开源（MIT / Unlicense）",
+    "availability": "国内直连可用；winget install BurntSushi.ripgrep.MSVC（本机实测 15.1.0）"
+  },
+  {
     "slug": "scoop",
     "name": "Scoop",
     "desc": "免管理员的 Windows 命令行包管理器，工具装进用户目录",
     "url": "https://scoop.sh/",
     "pricing": "免费（MIT 开源）",
     "availability": "国内直连可用；安装脚本一键部署"
+  },
+  {
+    "slug": "sqlite",
+    "name": "SQLite",
+    "desc": "嵌入式零配置关系型数据库引擎及 Python/Node.js 内置绑定",
+    "url": "https://www.sqlite.org/",
+    "pricing": "免费（公有领域，可自由商用）",
+    "availability": "Windows 无需安装数据库服务；Python 内置 sqlite3 模块（本机 SQLite 3.50.4）与 Node 内置 node:sqlite 可直接使用"
   },
   {
     "slug": "trae",

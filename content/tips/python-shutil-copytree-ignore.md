@@ -3,7 +3,7 @@ title: Python shutil 文件树复制与清理实测：ignore_patterns、dirs_exi
   语义
 slug: python-shutil-copytree-ignore
 summary: 实测 shutil 复制元数据保留、目录忽略合并、只读文件清理与移动目标规则。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -397,4 +397,3 @@ shutil_adv_lab_cleanup_removed_all_files_and_dirs=true
 - `onexc` 参数是 Python 3.12 新增的 `rmtree` 回调形式（签名 `(func, path, exc_info)`），替代旧的 `onerror`（签名 `(func, path, exc_info)` 但参数语义细节不同）；若在 Python 3.8~3.11 老环境运行需改用 `onerror` 写法（Python 3.12+ 用 `onerror` 会触发弃用警告）。
 - `shutil.copytree` 默认 `symlinks=False` 会把符号链接指向的目标内容复制过来（而不是复制链接本身），可能把符号链接指向的外部大目录也整个拷进来；需要保留链接本身或跳过链接时请显式设置 `symlinks=True` 或在 `ignore` 回调中排除链接项。
 - `dirs_exist_ok=True` 只是「合并覆盖同名项」，**不会删除目标目录里多出来的旧文件**——如果源目录删了某个旧文件，目标里那份仍会残留；需要严格镜像同步（让目标与源完全一致）时，`shutil` 没有内置参数，请自行先对比文件清单删除多余项或使用 robocopy `/MIR`（但务必评估误删风险）。
-

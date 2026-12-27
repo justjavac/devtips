@@ -2,7 +2,7 @@
 title: Node.js os 模块只读实测：Windows loadavg 全零、userInfo 字段差异、tmpdir 尾斜杠与架构字符串区别
 slug: node-os-platform-api
 summary: 实测 Node os 负载零值、userInfo 字段、tmpdir 尾斜杠与信号常量差异。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -375,4 +375,3 @@ os_arch_architecture_string_exact_value=x64
 - 读取敏感系统信息（`os.userInfo()` 完整对象、`os.networkInterfaces()` 里的 IP/MAC、`os.homedir()` 含账户名路径）写日志或上报监控时建议脱敏/过滤，尤其在公开开源项目的 CI 日志或公开诊断页面上直接输出会把机器账户名、内网拓扑暴露给外人；本文测试特意只打印结构布尔或虚构的测试覆盖路径字符串（如 `' + "'C:\\\\dt_fake_...'" + '`）正是出于最小暴露原则。
 - `os.release()` 与 `os.version()` 在 Windows 上的版本命名受 Microsoft 内核版本沿袭影响（Windows 11 也报告 `10.0.<build>`，靠 build 号 ≥ 22000 区分），做「最低支持 Windows 版本」判断时用版本解析器解析 `os.release()` 的数字段比较（major/minor/build）而不是字符串字典序比较（`' + "'10.0.9' > '10.0.26100'" + '` 按字符串字典序反而大——纯字符串比较版本号是经典 bug）。
 - 容器与虚拟化环境中的 `os.cpus()` / `os.totalmem()` 反映的是宿主机或命名空间可见资源，不一定等于容器实际配额（CPU quota / memory cgroup limit）；容器部署做 worker 并发数建议结合 `os.availableParallelism()` 与运行时 cgroup 限制配置综合计算，不要把宿主机核数当容器可用 CPU 核数。
-

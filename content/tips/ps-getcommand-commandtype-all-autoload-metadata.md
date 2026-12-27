@@ -2,7 +2,7 @@
 title: Get-Command 优先级、模块自动加载与参数集元数据陷阱
 slug: ps-getcommand-commandtype-all-autoload-metadata
 summary: Get-Command 默认只取最高优先级一项，显式指定类型或触发模块自动加载会改变结果与状态。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -875,4 +875,3 @@ adv_ct_bits_and_sil_error_delta=true
 - Get-Command 的默认查询会触发隐式模块自动加载并改变会话的 Get-Module 状态；只想查磁盘清单不加载目标模块请用 Get-Module -ListAvailable，并把模块是否已加载按目标模块名判断而非只看总数。
 - 把模块自动加载策略设为 None 后，未预导入的 Utility 命令如 Sort-Object 也会查不到；先显式导入该模块再用，或改用 .NET 控制台输出。
 - 别名目标模块未加载时 ResolvedCommand 可能为空，先判空再取值或退回 Definition；参数特性过滤需同时匹配目标集名与 __AllParameterSets。
-

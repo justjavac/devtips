@@ -2,7 +2,7 @@
 title: PowerShell 错误记录、catch 与 $LASTEXITCODE 实测
 slug: ps-errorrecord-fullyqualified-errorvariable-lastexitcode
 summary: 掌握 PowerShell 退出码与状态分工、ErrorRecord 字段和 catch 过滤。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -855,4 +855,3 @@ ev_scope_continue_and_enumeration_ok=true
 - `catch` 块内不要写死调用信息非空或 FQID 带后缀：部分子句分支里 `MyCommand` 为 `$null`、FQID 只有前半段，FQID 比较建议取逗号前段。
 - 记录异常消息时优先读当前对象的 `.Message` 并配合类型判断；本机 .NET 报错文本为本地化语言，不要用英文消息字符串做精确相等断言。
 - 无类型 `catch` 必须放在同一 `try` 最后，派生类型子句放在父类型之前；否则整个 `.ps1` 在预解析阶段报错退出，连初始化语句都不执行。
-

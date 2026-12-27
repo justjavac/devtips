@@ -1,15 +1,19 @@
 ---
-title: 'PowerShell param()：脚本参数默认值、ValidateSet 校验与多余参数'
+title: PowerShell param()：脚本参数默认值、ValidateSet 校验与多余参数
 slug: ps-script-param-args
-summary: '写 .ps1 用 param() 定义参数默认值、ValidateSet 白名单与 $args 收尾。'
-category: terminal-shell
-tools: ['powershell']
-toolVersion: 'PowerShell 7.7.1'
+summary: 写 .ps1 用 param() 定义参数默认值、ValidateSet 白名单与 $args 收尾。
+category: powershell-automation
+tools:
+- powershell
+toolVersion: PowerShell 7.7.1
 verifiedAt: 2026-12-21
 publishedAt: 2026-12-21
 updatedAt: 2026-12-23
-tags: ['powershell', 'cli']
+tags:
+- powershell
+- cli
 ---
+
 给自己的 `.ps1` 脚本加命令行参数，如果只是直接在脚本里读 `$args[0]`、`$args[1]`，既不清晰也不支持 `-Env prod` 这种按名字传参，传错了类型或参数名也没有任何校验提示。PowerShell 标准的做法是在脚本**第一行**写 `param(...)` 参数声明块。
 
 `param()` 块支持给参数设默认值、用 `[ValidateSet]` 做取值白名单校验，以及收集调用者顺手多传进来的位置参数。

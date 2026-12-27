@@ -2,7 +2,7 @@
 title: Get-WinEvent 只读筛选与无匹配事件 FQID 精确捕获
 slug: ps-get-winevent-filterhashtable-fqid
 summary: 只读掌握 FilterHashtable 过滤与 NoMatchingEventsFound 的精确捕获
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -483,4 +483,3 @@ record_property_names_and_xml_core_nodes=true
 - 本机 Windows 中文界面下错误消息正文是本地化中文，且不同提供程序的错误文本可能含换行；自动化脚本务必捕获后只看英文 FQID 首段和 Category，不要把异常 Message 原样拼进 JSON 或 stdout 结果里。
 - PowerShell 5.1 非终止分支想完全不碰 stderr，请把错误流重定向到空设备；主推 try/catch 配 ErrorAction Stop 写法，异常被捕获后一行也不会写进 stderr。
 - 事件 ID 上限整数、未来 StartTime 等零匹配构造依赖 Application 日志本身存在可读；在精简版或容器化 Windows 环境中请先确认目标日志通道存在且当前用户有读取权限，避免把权限问题与零匹配混为一谈。
-

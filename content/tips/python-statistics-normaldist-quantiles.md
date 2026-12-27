@@ -2,7 +2,7 @@
 title: NormalDist 属性命名错位、零标准差分裂与分位数陷阱实测
 slug: python-statistics-normaldist-quantiles
 summary: NormalDist 属性叫 mean 与 stdev，sigma 为 0 时四个方法抛错、三个方法正常返回。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -601,4 +601,3 @@ overlap_type_order_and_doc_value=true
 - sigma 为 0 时 `pdf`、`cdf`、`zscore`、`overlap` 抛错而 `inv_cdf`、`samples` 正常返回均值；常量数据拟合也会产生这种退化对象，用前先查 `stdev > 0`。
 - `inv_cdf` 对 `nan` 返回 `nan` 不抛异常（NaN 比较恒 False 绕过检查），对 `0.0`、`1.0` 或饱和后的 `cdf(40)` 却抛错；抽样前务必显式过滤 NaN 并避开端点。
 - `NormalDist.quantiles(n)` 是模型理论切点、没有 `method` 参数，对偏态数据可能超出样本范围；需要样本插值切点请改用 `statistics.quantiles` 并注明口径。
-

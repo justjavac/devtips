@@ -2,7 +2,7 @@
 title: PowerShell ConvertFrom-StringData 实测：值用反斜杠转义而非反引号、按值管道绑定与 INI 分节解析
 slug: ps-convertfrom-stringdata-ini
 summary: 实测 ConvertFrom-StringData 反斜杠值转义、重复键报错与管道绑定。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -365,4 +365,3 @@ LF_only_and_CRLF_input_produce_identical_key_value_hashtables_bool=true
 - `ConvertFrom-StringData` 不自动剥除值两端的英文引号、也不做类型转换（全是字符串）——读端口、超时、开关字段时记得手动 `[int]` 转换、`Trim('"')` 去引号或显式布尔解析，并处理转换失败异常。
 - 单键值内部如果需要真实换行，应在值里写反斜杠转义 `\n`（传给值的文本里是反斜杠+n 两字符），而不是直接把真实换行字符放进值的位置（真实换行会被当成下一个键值行的开始，下一行若没有 `=` 就会抛错）。
 - 传参时优先显式写 `-StringData $str` 或位置参数/字符串管道输入，不要传 `[pscustomobject]` 指望按属性名绑定（本机实测它不按属性名绑定，会把对象字符串化解析出怪键）；从文件读取键值文本时注意文件编码（建议显式 `Get-Content -Raw -Encoding UTF8` 读入字符串再传，避免中文键值被默认编码读乱）。
-

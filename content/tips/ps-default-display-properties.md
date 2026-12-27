@@ -2,7 +2,7 @@
 title: PowerShell 默认显示属性集实测：Update-TypeData DefaultDisplayPropertySet 控制表格列表列与生命周期
 slug: ps-default-display-properties
 summary: 实测 DefaultDisplayPropertySet 控制默认输出列与作用域。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -281,4 +281,3 @@ recreate_set_with_order_Id_Name_controls_column_order_in_default_FormatTable_boo
 - 远程会话（Remoting，`Invoke-Command`）反序列化回来的对象在本地被标记为 `Deserialized.<类型名>` 类型——本地给原 `PSTypeName` 设的默认显示集对反序列化对象的匹配取决于类型名继承链，跨远程场景建议同时给 `Deserialized.` 前缀名配置或在 `.ps1xml` 视图里声明目标类型名。
 - `Remove-TypeData` 删除的是该类型名的自定义 TypeData 条目——不要对 PowerShell 内置核心类型随便乱调 `Remove-TypeData`（可能移除当前会话的自定义覆盖或影响预期类型元数据），生产模块只清理自己专属前缀的 `PSTypeName`。
 - `DefaultDisplayPropertySet` 不会作用于已经用 `.format.ps1xml` 定义了显式 TableControl/ListControl 列布局的内置类型（本机实测 Hashtable 即如此）——对这类类型要改默认视图需编写并使用自定义 format.ps1xml。
-

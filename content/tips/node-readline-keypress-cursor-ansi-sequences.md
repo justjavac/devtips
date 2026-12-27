@@ -2,7 +2,7 @@
 title: Node readline 光标序列与按键超时解析机制
 slug: node-readline-keypress-cursor-ansi-sequences
 summary: readline 光标函数透传布尔返回值；按键超时参数名是 escapeCodeTimeout，默认约 500ms。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -815,4 +815,3 @@ adv_real_passthrough_byte_concatenation=true
 - 光标函数返回的是底层 stream.write 的布尔值（含背压 false）而不是 Promise，需要写入完成时机请传 callback；回调本身按引用透传给 write，执行时机完全取决于底层流实现。
 - 定时器测试用悬殊时间窗口（如阈值 40ms 时用 5ms 与 150ms）并断言窗口后的状态而非精确毫秒时间戳；测试结束清理 removeAllListeners、end 与 destroy，避免悬挂定时器影响进程退出。
 - 不要把含原始 ESC（0x1b）的转义序列直接 console.log 到共享终端或 CI 日志里；调试或截图展示时把 ESC 替换为 <ESC> 文本或转成 hex 字符串比较，既安全又直观。
-

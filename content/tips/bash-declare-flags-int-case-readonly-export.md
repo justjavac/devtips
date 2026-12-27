@@ -2,7 +2,7 @@
 title: Bash declare 整数大小写只读导出属性与不可撤销避坑
 slug: bash-declare-flags-int-case-readonly-export
 summary: 函数内 declare 默认局部，-i 赋值触发算术求值，-r 只读属性不能用 +r 撤销，-x 可用 +x 取消导出。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -638,4 +638,3 @@ adv_git_bash_52_core_parity=true
 - 全局 `declare -r` 一旦设置便不能用 `+r` 或 `unset` 撤销；重复 source 的脚本给全局常量加 `declare -p` 守卫，函数内改用 `local -r`。
 - 全局只读变量不能被函数内同名 `local` 遮蔽（实测 `local` 返回退出码 1 并报 readonly variable）；在函数里声明局部临时变量时避开与全局只读常量同名的标识符。
 - `declare -p` 重放或 `eval` 复制变量只应用于自己已知的固定变量名，绝不把外部传入的不可信字符串拼进 `eval`；纯数组值复制优先用 `copy=("${arr[@]}")` 以避开只读属性连带复制。
-

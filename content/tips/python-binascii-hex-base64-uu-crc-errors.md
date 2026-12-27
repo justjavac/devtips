@@ -2,7 +2,7 @@
 title: Python binascii 底层编解码与校验原语：异常边界、strict_mode 与 UU 容错实测
 slug: python-binascii-hex-base64-uu-crc-errors
 summary: 实测 binascii 编码、CRC 初值与 UU 异常边界。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -609,4 +609,3 @@ binascii_error_is_valueerror_while_type_mismatch_is_typeerror=true
 - `b2a_base64` 的 `newline`、`strict_mode` 与 `b2a_uu` 的 `backtick` 都是仅关键字参数，`crc32` 与 `crc_hqx` 初值却只能按位置传；封装前先查签名，不要对 `b2a_hex` 依赖 `inspect.signature` 自省。
 - `a2b_uu` 在 Python 3.13.10 没有 `quiet` 参数，且对短行会静默补零、对空字节串会返回 32 个零字节；处理不可信 UU 文本时必须先按物理行拆分、拒绝空行并核对首字符声明长度与实际行宽，再调用解码器，不能把整段多行文本直接塞给解码器。
 - 标准库 `crc32` 返回 0 到 `0xffffffff` 之间的非负整数，`crc_hqx` 返回 0 到 `0xffff` 之间的整数；两者初值分别按 32 位和 16 位截断，与外部协议文档对不上时先核对初值约定（例如 `0xffff` 对应 `0x29b1` 还是 `0` 对应 `0x31c3`）与多项式方向。
-

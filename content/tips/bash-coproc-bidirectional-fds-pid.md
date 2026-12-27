@@ -2,7 +2,7 @@
 title: Bash coproc 双向协进程实战：文件描述符数组、NAME_PID 生命周期与 EOF 关闭顺序
 slug: bash-coproc-bidirectional-fds-pid
 summary: 实测 Bash coproc 数组 FD、_PID 生命周期与子 shell FD 失效规则。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -486,4 +486,3 @@ coproc_PID_var_stays_set_until_wait_then_unset_and_name_reuse=true
 - 给协进程发协议消息一律以换行符 `\n` 结尾，读取时使用 `IFS= read -r -t <超时秒数>`：漏发换行会让对端 `read` 一直阻塞，漏加 `-t` 超时会让你的主脚本在对端异常时永久挂起（CI 任务卡死的常见原因）。
 - 退出清理务必遵循「先关闭写端 FD 通知 EOF → 再 `wait` 指定 PID 回收并拿真实退出码 → 最后关闭读端 FD」的顺序：如果先 `wait` 而协进程还在 `while read` 等输入且写端没关，父进程会永远卡在 `wait` 上；`wait` 完成后 `NAME_PID` 会被 shell 自动 unset 属于正常现象。
 - 不要在脚本顶部盲目全局 `set -u`（nounset）后直接展开可能已被 unset 的 `${NAME_PID}` 或 `${COPROC_PID}`——协进程被 `wait` 后这些变量会变成 unset，`set -u` 下引用会报 unbound variable 中止脚本；读取前先保存到本地变量或使用 `${VAR:-default}` 默认值语法。
-

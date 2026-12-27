@@ -2,7 +2,7 @@
 title: Python datetime 时区实战：replace 与 astimezone 差 8 小时、ZoneInfo 与 DST 计算
 slug: python-datetime-timezone
 summary: 实测 datetime 时区转换 replace 与 astimezone 差异及夏令时规则。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows，含 tzdata 可用 ZoneInfo)
@@ -247,4 +247,3 @@ tokyo_fixed_offset_hours=9
 - 同一时区不同历史年份的夏令时规则可能变过（各国政府会调整夏令时政策）：`ZoneInfo` 按给定日期的历史规则计算偏移，不要用「今天的偏移」硬推十年前的时间
 - `fold` 属性只在**时间已带 ZoneInfo 时区且该当地时刻处于秋季回拨重复区间**时有区分意义；构造普通非歧义时刻设 fold=0 或 fold=1 结果相同
 - 与时间戳（epoch 秒）互转优先用 `aware_dt.timestamp()` 和 `datetime.fromtimestamp(ts, timezone.utc)`（显式传目标时区）——不带 `tz` 参数调 `datetime.fromtimestamp(ts)` 返回的是**本地系统时区的 naive 时间**，容易在跨机脚本里丢失时区上下文
-

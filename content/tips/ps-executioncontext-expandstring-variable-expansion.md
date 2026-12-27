@@ -2,7 +2,7 @@
 title: PowerShell ExpandString 变量展开与子表达式执行边界
 slug: ps-executioncontext-expandstring-variable-expansion
 summary: ExpandString 按双引号规则展开变量并执行 $() 子表达式，未定义变量默认变空串。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -548,4 +548,3 @@ template_brace_tokens_left_untouched_unset_var_empty=true
 - 测试或存储模板字面量时必须用单引号 `'...'`，双引号 `"..."` 会让外层 PowerShell 在调用方法前先展开变量，导致 `ExpandString` 收不到美元符号。
 - 点号属性、索引和嵌套调用要写成 `$($obj.Name)` 子表达式形式；裸写 `$obj.Name` 只会展开变量对象本身并在末尾留下字面 `.Name`。
 - `Set-StrictMode -Version Latest` 下未定义变量会抛外层 `MethodInvocationException`、内层 `RuntimeException`，跨脚本启用前先用子进程或局部作用域验证行为。
-

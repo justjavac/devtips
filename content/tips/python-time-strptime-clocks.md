@@ -2,7 +2,7 @@
 title: Python time 模块实测：strptime 无年份默认 1900 与闰日坑、gmtime 纪元字段与单调时钟属性
 slug: python-time-strptime-clocks
 summary: 实测 time 解析默认年份、闰日特殊行为、gmtime 字段与单调时钟属性。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -293,4 +293,3 @@ strptime_full_datetime_exact_components_bool=true
 - `struct_time` 序列长度 `len()` 是 `9` 不是 `11`（`tm_gmtoff`、`tm_zone` 只作属性）；UTC 结构转回 Unix 时间戳用 `calendar.timegm` 而不是本地时区的 `time.mktime`。
 - 耗时测量和超时控制用 `time.perf_counter` / `perf_counter_ns`（Windows 下单调且不可调），别用可被 NTP 校时回拨的 `time.time()` 墙钟做差值。
 - 无年份解析在沙盒脚本里若不屏蔽 `DeprecationWarning` 会往 stderr 打印警告，合并捕获 stdout+stderr 的管道里会混入非预期行——测试脚本注意用 `warnings.catch_warnings` 局部隔离过滤器。
-

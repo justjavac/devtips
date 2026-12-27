@@ -1,14 +1,17 @@
 ---
-title: 'find 处理带空格文件名：为什么 find | xargs 会翻车'
+title: find 处理带空格文件名：为什么 find | xargs 会翻车
 slug: bash-find-exec
-summary: 'find 结果直接管道给 xargs 会把空格文件名拆成多个报错路径；用 -print0/-exec + 根治。'
-category: terminal-shell
-tools: ['wsl']
-toolVersion: 'findutils 4.9.0 (GNU find) / GNU bash 5.2.21'
+summary: find 结果直接管道给 xargs 会把空格文件名拆成多个报错路径；用 -print0/-exec + 根治。
+category: bash-shell
+tools:
+- wsl
+toolVersion: findutils 4.9.0 (GNU find) / GNU bash 5.2.21
 verifiedAt: 2026-12-20
 publishedAt: 2026-12-20
 updatedAt: 2026-12-23
-tags: ['wsl', 'bash']
+tags:
+- wsl
+- bash
 ---
 
 在 Linux/WSL 里批量处理文件时，`find . -name "*.txt" | xargs ...` 是最常见的写法，也是最容易在「文件名带空格」时批量报错的写法。Windows 用户从 `/mnt/c/Users/...` 拷过来的目录和文件尤其爱带空格（如 `My Documents`、`hello world.txt`），一执行脚本就报一堆 `No such file or directory`。

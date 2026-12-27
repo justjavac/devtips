@@ -2,7 +2,7 @@
 title: Node.js child_process 实测：spawn 传参防注入、事件顺序与 exec 的 maxBuffer 陷阱
 slug: node-child-process
 summary: 实测 spawn 与 exec 的区别：参数原样传递、事件触发顺序、命令找不到与输出缓冲上限。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -224,4 +224,3 @@ ALL_ASSERTIONS_PASSED
 - 需要把标准输入喂给子进程时用 `child.stdin.write(...)` 后必须调用 `child.stdin.end()`——很多外部程序（包括 Node、Python 的 stdin 读取）收不到 EOF 会一直挂起等待输入，导致看起来「卡死不退出」
 - 本文脚本里 `exec` 示例用的命令 `node -e "..."` 走系统 shell，演示退出码字段用 `execFile` 测 `maxBuffer` 时改用参数数组避免引号嵌套；Windows `cmd.exe` 只识别双引号不识别 POSIX 单引号包裹，写跨平台命令字符串时格外小心引号语义
 - 杀子进程用 `child.kill()` 在 Windows 上默认对应 `TerminateProcess` 强杀（收到信号名可能为空或显示 SIGTERM 映射），外部命令如果有子进程树（如它自己又拉起了孙进程），Windows 下普通 `kill()` 不会自动杀整棵进程树，需要 `taskkill /pid <pid> /T /F` 或 Job Object 管理
-

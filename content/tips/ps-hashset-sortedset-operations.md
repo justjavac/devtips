@@ -3,7 +3,7 @@ title: PowerShell HashSet 与 SortedSet 集合运算实测：Union/Intersect 原
   数组参数拆散坑与集合代数判定
 slug: ps-hashset-sortedset-operations
 summary: 实测 HashSet 原地集合代数运算、SortedSet 排序与构造参数陷阱。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -273,4 +273,3 @@ SymmetricExceptWith_on_disjoint_sets_equals_union_of_both_bool=true
 - XxxWith 四个集合运算全部原地修改当前集合并返回 void——别指望赋值拿新集合，也别在不想要副作用时直接对源集合调用（先拷贝构造副本再运算）。
 - HashSet.Add/Remove 返回 bool 会混进 PowerShell 函数输出流（裸写多出布尔元素）——用 `[void]` 或条件语句消费返回值；`New-Object` 传数组参数记得用 `::new` 或一元逗号保护。
 - SetEquals 忽略顺序且兼容其它序列集合；IsProperSubsetOf 排除相等集合；HashSet 枚举顺序不保证，比较内容先排序或用 SetEquals。
-

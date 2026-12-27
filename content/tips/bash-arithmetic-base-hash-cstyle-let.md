@@ -2,7 +2,7 @@
 title: Bash 算术展开实战：进制前缀、base# 进制与 set -e 退出码陷阱
 slug: bash-arithmetic-base-hash-cstyle-let
 summary: 搞清 Bash 整数算术的进制前缀、进制字符映射、递归求值边界与算术退出码规则。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -1153,4 +1153,3 @@ runtime_vs_parse_rc_ok=true
 - `(( expr ))` 和 `let` 在结果数值为 0 时返回退出码 1，在 `set -e` 下用后置自增或归零赋值极易误中止；优先用普通赋值自增写法。
 - 不可信字符串绝不直接拼进算术源码或含数组下标的表达式字符串：部分下标文本路径会执行其中的命令替换，必须先做纯数字白名单校验。
 - 不开 `set -e` 时算术展开错误只作废当前简单命令而不终止脚本，后续成功命令会让最终退出码变成 0；关键步骤须显式检查错误或捕获 stderr。
-

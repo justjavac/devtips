@@ -2,7 +2,7 @@
 title: PowerShell PSSerializer XML 往返：反序列化类型变化、Deserialized 前缀与 depth 参数边界
 slug: ps-psserializer-xml-roundtrip-depth-typename
 summary: 实测 PSSerializer 往返类型、深度与异常链。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -461,4 +461,3 @@ tnref_type_reuse_and_psobject_wrapper_baseobject_consistency=true
 - 反序列化不可信来源的 XML 字符串虽不会像某些 .NET 反序列化器那样直接实例化任意类型执行代码，但畸形输入会消耗 XML 解析与对象构造资源；处理外部输入时应在独立进程或大小受限的缓冲里执行，并捕获完整异常链。
 - CLR 属性类型的序列化结果依赖属性发现顺序与序列化上下文状态，不要把「两次 Serialize 返回 XML 字符串逐字节相等」当成跨任意调用顺序的通用不变量；对关键字段应直接断言反序列化后的类型与值。
 - 本机实测基于 Windows PowerShell 5.1.26100.10248，PowerShell 7 使用新版 .NET 运行时，部分类型标签、异常包装层次或枚举还原行为可能不同，跨版本部署前需在目标 pwsh 版本上重跑断言。
-

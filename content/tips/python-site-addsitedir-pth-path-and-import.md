@@ -2,7 +2,7 @@
 title: Python addsitedir 与 .pth 实测：路径解析与代码重执行
 slug: python-site-addsitedir-pth-path-and-import
 summary: addsitedir 追加并去重路径，.pth 的 import 行每次都会重跑，报错则跳过本文件剩余行。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -583,4 +583,3 @@ nested_pth_not_scanned_by_parent=true
 - 可执行 import 行每次调用 addsitedir 都会重新 exec，且按整行执行不支持跨物理行，需要多步逻辑时写成单行 import 模块加分号调用该模块的幂等函数，不要在 .pth 里堆复杂业务代码。
 - 可执行行异常不会向调用者抛出，只会往 stderr 打印并中断当前 .pth 剩余行；自动化脚本里应像进阶测试那样重定向 stderr 断言关键提示，同时检查后续目录是否确实入列。
 - 本机为 Windows Python 3.13.10，normcase 会把路径转小写实现大小写不敏感去重；在大小写敏感的 POSIX 文件系统上 normcase 行为不同，跨平台脚本不要依赖大小写变体路径去重。
-

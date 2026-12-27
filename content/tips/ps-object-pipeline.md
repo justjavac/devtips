@@ -2,7 +2,7 @@
 title: PowerShell 管道传对象实测：Format-Table 放中间污染类型、属性名绑定与流式逐条消费
 slug: ps-object-pipeline
 summary: 实测 PS 管道传对象非文本、Format-Table 产生格式指令对象污染管道、属性名绑定参数与流式消费。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / 7.7.1
@@ -333,4 +333,3 @@ convertToCsv_turns_array_property_into_system_object_string_representation=True
 - 本文 PS7 adv 输出第一行出现的 `ConvertTo-Csv -NoTypeInformation` 参数过时警告说明 PowerShell 7.7 中该开关已标记为过时（默认已不含类型信息行），写新脚本可以直接省略 `-NoTypeInformation`，在 PS5 中该参数默认仍需显式写或不写取决于版本默认行为（PS5.1 默认含 `#TYPE` 行需加 `-NoTypeInformation` 才不带）——跨版本写无 `#TYPE` CSV 可同时兼容或用 `-IncludeTypeInformation:$false` 按版本适配。
 - PowerShell 管道中的对象仍是可变引用对象：如果下游 `ForEach-Object` 修改了对象的属性（如 `$_.Status = "done"`），同一对象引用在上游后续阶段或其他持有该引用的地方也会看到修改后的状态——需要隔离快照时可先 `Select-Object *` 克隆属性集或用序列化深拷贝。
 - 原生外部程序（如 `findstr`、`sort.exe`、`curl.exe`）通过 `|` 与 PowerShell cmdlet 连接时，PowerShell 会把对象按字符串行编码后传给子进程的 stdin（文本编码受 `$OutputEncoding` 影响）——跨原生命令管道前建议显式转成你要的文本格式并设置好编码，不要期望原生命令能理解 PSCustomObject。
-

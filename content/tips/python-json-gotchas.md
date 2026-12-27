@@ -2,7 +2,7 @@
 title: Python json 标准库深坑实测：重复键静默覆盖、NaN 非标准输出、2^53 大整数精度丢失
 slug: python-json-gotchas
 summary: 实测 Python json 重复键、非标准常量与大整数精度差异。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10（标准库 json / decimal）与 Node.js v26.13.1（跨语言对照）
@@ -275,4 +275,3 @@ parse_constant_hook_rejects_incoming_NaN=True
 - `sort_keys=True` 只对**键是字符串**的 dict 排序最自然；如果 dict 里键混了整数和字符串类型（Python 允许非字符串键但 dumps 会转成字符串），`sort_keys` 在 Python 3 比较 int 与 str 排序键时可能抛 `TypeError`——排序前先保证键都是字符串
 - 把非有限浮点清洗成 `None`（null）虽然能生成合法 JSON，但下游消费方要能处理字段值为 null（如果原字段协议要求必填浮点数值，null 可能触发下游校验错误——此时更合理的是剔除该无效字段或拒绝整条记录并报错）
 - `Decimal` 对象本身默认不能被普通 `json.dumps` 直接序列化（会抛 `TypeError: Object of type Decimal is not JSON serializable`）：用 `parse_float=Decimal` 读进来的 Decimal 字段在重新 dumps 前要么先转 `str`（保持精确，推荐用于金额展示）或用自定义 `default` 函数转换，直接用 float 转又会把刚保住的精度变回浮点
-

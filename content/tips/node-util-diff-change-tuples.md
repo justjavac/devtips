@@ -2,7 +2,7 @@
 title: util.diff 差异计算实测：类型元组含义、UTF-16 码元切分 emoji 陷阱、双参恒等与类型校验规则
 slug: node-util-diff-change-tuples
 summary: 实测 util.diff 元组语义、UTF-16 码元切分 emoji 陷阱与类型校验规则。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -408,4 +408,3 @@ array_diff_partition_preserves_element_positions_exactly_bool=true
 - 纯字符串输入的 diff 条目每个只有一个 UTF-16 码元，对 emoji、生僻字等补充平面字符不要逐条独立编码或渲染；若需要码点粒度请预先用 `[...str]` 展开为数组。
 - 输入数组必须全部为字符串元素，数字数组或对象数组会直接抛 `ERR_INVALID_ARG_TYPE`；同时字符串与字符串数组混搭虽然允许，但返回值的 `value.length` 就不再保证为 1，消费代码不要写死单字符假设。
 - 大文件或完全不同的大字符串直接全量比较成本较高（Myers 最坏近平方复杂度）；建议在调用前自行裁剪公共前后缀或先按行/块分片比较，避免在请求热路径上卡死事件循环。
-

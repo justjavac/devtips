@@ -2,7 +2,7 @@
 title: Node util.inspect 与 util.format 实测：默认深度折叠、%j 循环引用与 BigInt、getter 与颜色开关
 slug: node-util-inspect-format
 summary: 实测 util.format 占位符 %j 与 BigInt 陷阱、util.inspect 默认深度折叠。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1（node:util）
@@ -328,4 +328,3 @@ getter 副作用保护是 `util.inspect` 设计里非常贴心的一点，实测
 - `util.format("%j", obj)` 对循环引用的容错行为（返回 `[Circular]` 标记）不等同于标准 JSON 字符串格式（它不是合法 JSON，JSON.parse 无法解析它），不要拿 `%j` 的输出当可传输 JSON 数据用——它只适合人类调试阅读。
 - `console.log(obj)` 在 Node 中默认就是调用 `util.formatWithOptions` 走 `util.inspect`（带颜色与否取决于 stdout 是否为 TTY 终端以及 `FORCE_COLOR`/`NO_COLOR` 环境变量配置）：在终端交互运行时彩色、重定向到文件或 CI 管道时默认无色——排查「为什么我本地 log 带颜色线上不带」是 TTY 检测导致的正常行为。
 - 给类实现 `[util.inspect.custom]` 方法时要保证返回字符串或合法值且内部不要做重副作用，否则每次调试打印都会触发昂贵计算；同时注意该方法只影响 Node inspect/console 输出，**不影响 `JSON.stringify` 的输出字段**（JSON 序列化要定制需另实现 `toJSON()` 方法——这两个方法职责不同经常被混淆：调试脱敏写 `inspect.custom`，接口序列化脱敏写 `toJSON`）。
-

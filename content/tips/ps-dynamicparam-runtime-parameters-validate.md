@@ -2,7 +2,7 @@
 title: PowerShell DynamicParam 动态参数绑定时机与校验实测
 slug: ps-dynamicparam-runtime-parameters-validate
 summary: DynamicParam 读不到静态参数默认值，动态参数也不生成同名局部变量，取值要走已绑定参数字典。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -547,4 +547,3 @@ dp_attribute_collection_structure=true
 - 动态参数不会生成同名局部变量，无论是否传入或是否 Mandatory，函数体内都只能通过 PSBoundParameters 字典以规范参数名读取其值。
 - 每个动态参数的 Collection 特性集合里都必须放入一个 ParameterAttribute，空特性集合会导致参数不属于任何参数集并报 ParameterNotInParameterSet。
 - 测试 Mandatory 动态参数绝不能省略调用以防交互提示卡死；预期校验失败必须各自用内层 try/catch 捕获并断言异常类型名与 FQID 首段，不用本地化消息文本。
-

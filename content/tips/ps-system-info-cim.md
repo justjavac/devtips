@@ -1,15 +1,19 @@
 ---
-title: 'PowerShell 查电脑硬件与系统信息：Get-CimInstance 实用命令清单'
+title: PowerShell 查电脑硬件与系统信息：Get-CimInstance 实用命令清单
 slug: ps-system-info-cim
-summary: 'Get-CimInstance 只读查询系统版本、开机时长、内存容量与磁盘可用空间。'
-category: terminal-shell
-tools: ['powershell']
-toolVersion: 'PowerShell 7.7.1 (Windows 11)'
+summary: Get-CimInstance 只读查询系统版本、开机时长、内存容量与磁盘可用空间。
+category: powershell-automation
+tools:
+- powershell
+toolVersion: PowerShell 7.7.1 (Windows 11)
 verifiedAt: 2026-12-22
 publishedAt: 2026-12-22
 updatedAt: 2026-12-23
-tags: ['powershell', 'cli']
+tags:
+- powershell
+- cli
 ---
+
 排查性能问题、给客户写巡检脚本，或者想看看电脑开了多久没重启、内存剩多少、哪个盘快满了——不需要打开任务管理器一个个标签点，`Get-CimInstance` 在 PowerShell 里直接就能把硬件与操作系统信息以结构化对象读出来，方便筛选和脚本计算。
 
 `Get-CimInstance` 是 PowerShell 查询 Windows 系统管理信息（WMI/CIM 标准接口）的标准 cmdlet，**纯只读查询**，不会修改任何系统配置。

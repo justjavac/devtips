@@ -3,7 +3,7 @@ title: Python TypeGuard、TypeIs 与 Self 运行时实测：get_type_hints 保�
   装饰器
 slug: python-typing-typeguard-typeis-self
 summary: 实测 TypeGuard、TypeIs、Self 的运行时形态、get_origin 拆解与装饰器校验。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -482,4 +482,3 @@ typeis_wrapping_pep604_union_decomposes_two_level_get_origin_get_args_bool=true
 - `TypeGuard[int]` 与 `None` 用竖线组合的联合类型外层 origin 是 `typing.Union`，而先算 `int` 与 `str` 的联合再放进 `TypeIs[...]` 时内层 origin 是 `types.UnionType`，递归拆解类型树时两种都要兼容或统一用 `typing.get_origin` 判断分支。
 - 装饰器若手写 `wrapper.__signature__` 或依赖 `__wrapped__`，注意 `inspect.signature` 优先读取 `__signature__` 属性，即使传 `follow_wrapped=False` 也会读到它。
 - 校验守卫返回值请用 `type(r) is bool` 而非 `isinstance(r, bool)` 或 `if not r`，才能同时挡住 `None`、整数 `0/1` 和自定义真值对象。
-

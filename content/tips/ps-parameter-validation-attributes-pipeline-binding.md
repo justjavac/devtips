@@ -2,7 +2,7 @@
 title: PowerShell 参数验证深挖：Validate 属性陷阱与管道时机
 slug: ps-parameter-validation-attributes-pipeline-binding
 summary: 省略参数不触发验证，ValidatePattern 默认子串匹配；管道 Stop 错误会跳过 end 块。
-category: dev-basics
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248
@@ -666,4 +666,3 @@ pipeline_begin_param_not_bound=true
 - 验证属性在参数省略时一律不执行，ValidateNotNullOrEmpty 也拦不住省略的 string 参数；必填约束需配 Parameter(Mandatory) 或函数体判空。
 - PS 5.1 没有 ValidateRangeKind 类型与单参 ValidateRange 重载，兼容 5.1 与 7 的脚本请统一写已验证的双参数 ValidateRange(min, max)。
 - 管道函数中验证属性对每个管道元素在 process 前独立执行；加 -ErrorAction Stop 会终止整个管道并跳过 end 块，清理逻辑务必放外层 try 的 finally 里并考虑已执行元素不回滚的事实。
-

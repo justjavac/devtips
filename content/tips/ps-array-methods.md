@@ -2,7 +2,7 @@
 title: PowerShell 数组操作避坑实测：引用赋值、越界切片、Add 报错与 .Contains 大小写差异
 slug: ps-array-methods
 summary: 实测 PowerShell 数组引用共享、越界索引忽略规则、固定长 Add 异常与大小写差异。
-category: terminal-shell
+category: powershell-automation
 tools:
 - powershell
 toolVersion: PowerShell 5.1.26100.10248 / PowerShell 7.7.1
@@ -349,4 +349,3 @@ pscustomobject_array_Where_member_filter_exact_row_name=True
 - 泛型 `List[T]`（`[System.Collections.Generic.List[PSCustomObject]]` 等）的 `.Add()` 在 .NET 定义里返回 `void` 所以不会往 PowerShell 管道吐返回值（比 `ArrayList` 省心），但某些 LINQ 扩展或自定义方法仍会返回值——养成看到非 void 方法就显式 `[void]` 的习惯总不会错。
 - `$arr[0..5]` 跳过越界下标的行为在「空数组切片」和「单元素范围退化」时也要注意：当范围只剩 1 个有效下标时返回结果仍受 PowerShell 单结果拆包规则影响（赋给变量可能是标量而非 `object[]`），需要强保证数组容器时统一套 `@(...)` 收集。
 - 二维矩阵 `$md`（`[,]` 类型）不能用 `.Where({...})` 或普通 `for` 当一维平铺后直接按一维下标写回（部分多维数组支持线性下标但语义依版本而定），处理多维矩阵用明确的行列双层循环 `$md.GetLength(0)` 和 `$md.GetLength(1)` 最清晰可靠。
-

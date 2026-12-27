@@ -2,7 +2,7 @@
 title: Bash select 菜单 stderr 与 REPLY 状态实测避坑
 slug: bash-select-menu-ps3-reply-stderr-eof
 summary: 掌握 select 菜单走 stderr、非法与空行输入差异、REPLY 与 EOF 退出码规则。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -670,4 +670,3 @@ git_bash_5226_matches_533_advanced_bool=true
 - EOF 终止的 `select` 会往 stdout 写一个额外换行符，而 `break` 终止不会；若循环体不打印内容，EOF 时 stdout 仍可能有 1 字节换行，比对空输出时建议写文件或判字节长度。
 - < /dev/tty 需要进程拥有控制终端；在 CI、管道或无 tty 的重定向环境里打开失败甚至行为未定义，优先使用显式 fd 3 读取外层文件、循环重定向 `done < file` 的方式隔离输入。
 - 菜单布局受 `COLUMNS` 与词宽启发式影响且含制表符，不要用脚本解析 stderr 里的菜单文本来自动判断选项编号；编号与词的映射应由你的词数组下标确定。
-

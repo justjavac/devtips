@@ -2,7 +2,7 @@
 title: Python textwrap 文本排版实测：dedent 混合 tab 陷阱、wrap/fill 区别、断词规则与 CJK 字符宽度
 slug: python-textwrap-dedent
 summary: 实测 textwrap dedent 制表符边界、wrap/fill 返回类型、断词参数与 CJK 宽度计算。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -363,4 +363,3 @@ dedent_empty_string_returns_empty_str_wrap_empty_returns_empty_list=true
 - 本文 `shorten` 对极小 `width` 的行为已验证「小于 placeholder 长度抛 `ValueError`」；不同 Python 小版本（3.8~3.13）对 `max_lines` 与超短宽度组合下的边界截断细节有微调，跨版本写严格快照测试时用本文这种精确字符断言在目标 Python 版本上跑一遍确认（本文基于 Python 3.13.10）。
 - 性能提示：`textwrap` 内部按正则切分单词块逐块拼装（Python 纯 Python 实现），对超长单行无空格文本（比如 10 MB 的 Base64 串或单行 JSON）设小 `width` 折行时如果开了默认断词会切得很碎，处理大段机器生成字符串时优先考虑专门的换行/流式包装函数或直接切片（`textwrap` 面向自然语言段落而非二进制编码流）。
 - 若需要按终端显示宽度折行中英混排文本（处理全角标点、emoji 双列宽度），Python 内置 `textwrap` 不计算 East Asian Width——可先用 `wcwidth` 库计算每字符列宽自己维护贪心折行游标，或查看维护良好的第三方 CJK 折行工具；用 `len()` 计算中文显示宽度是写终端 UI 最常见的对齐偏差来源。
-

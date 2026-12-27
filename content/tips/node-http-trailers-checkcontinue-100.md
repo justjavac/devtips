@@ -2,7 +2,7 @@
 title: Node http trailers 与 100 协商接管实测
 slug: node-http-trailers-checkcontinue-100
 summary: 尾帧键小写不进 headers，接管 checkContinue 不触发 request，发正文先等 100。
-category: dev-basics
+category: nodejs-dev
 tools:
 - nodejs
 toolVersion: Node.js v26.13.1 (Windows)
@@ -670,4 +670,3 @@ checkcontinue_413_reject_flags_and_zero_body=true
 - 多次调用 addTrailers 是整体覆盖而不是合并，最后一次调用前的尾帧键会丢失但 Trailer 声明头字符串不会自动同步，务必合并后只调用一次。
 - 注册 checkContinue 后 Node 不再触发 request 事件，即使调用 writeContinue 也一样；必须在 checkContinue 里亲自读 req 流和写响应，否则请求被永远搁置。
 - 客户端先 flushHeaders 再在 continue 里 end 正文，别提前 end；请求加 error 监听与 close 头，服务端用限时 closeAllConnections 收尾防挂死。
-

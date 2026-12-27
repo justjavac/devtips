@@ -2,7 +2,7 @@
 title: Bash alias 展开时机、尾部空格与递归防护实测
 slug: bash-alias-expand-timing-trailing-space-recursion
 summary: 非交互默认不展开 alias，同行定义后立即调用也不展开，BASH_ALIASES 用 unset 删不掉。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -665,4 +665,3 @@ adv_cross_check_git_bash_52=true
 - BASH_ALIASES 赋值虽能建改别名，但 unset 元素在 5.2 与 5.3 均静默无效；通过 BASH_ALIASES 或直接 alias 定义的别名统一用 unalias 删除并在脚本里检查后续 alias 查询结果。
 - 非交互默认关闭 expand_aliases 且别名不跨 exec 子进程继承；若导出 BASHOPTS 会把 shopt 开关带进子 bash，排查子进程展开行为异常时应一并检查环境变量。
 - 尾部空格只触发下一个单词的别名展开尝试，被引号或反斜杠保护的单词仍不展开；展开文本若落在参数位置也不会变成新命令，写包装别名时需按此设计。
-

@@ -2,7 +2,7 @@
 title: Bash exec 动态文件描述符、varredir_close 与重定向持久化边界实测
 slug: bash-exec-dynamic-fd-varredir-close-persistence
 summary: 实测 Bash exec 动态 fd、varredir_close 与关闭复用陷阱。
-category: terminal-shell
+category: bash-shell
 tools:
 - git
 toolVersion: Bash 5.3.20（另在 Git Bash 5.2.26 复核）
@@ -714,4 +714,3 @@ varredir_close_off_accumulates_fds_on_reuses_one_number=true
 - `varredir_close` 只作用于未加 `exec` 的命令级 `{var}` 重定向，不会替 `exec {fd}>file` 擦屁股；反过来 `exec` 持久 fd 一旦泄漏给外部子进程，只要子进程还活着并持有该 fd，Windows 上删除对应临时文件就可能因占用失败，所以退出前务必显式关闭自己打开的全部描述符。
 - 用 `eval "exec ${fd}>&-"` 按数字关闭 fd 前必须先确认变量非空且匹配纯数字——空变量会把命令拼成 `exec >&-` 直接关闭当前 shell 的标准输出，让后续所有日志凭空消失且极难定位；同样测试脚本外层若重定向了 stdout，务必先备份并恢复或整体放进子 shell。
 - 描述符数字只在同一进程（或明确继承 fd 的子进程）内部有意义，把 fd 数字当普通字符串打印到另一个独立 Bash 进程里并不能共享同一个打开文件；跨脚本通信请传文件路径或命名管道，不要把 `$fd` 的数字值当成可跨进程使用的句柄。
-

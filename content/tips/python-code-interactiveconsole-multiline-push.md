@@ -2,7 +2,7 @@
 title: code.InteractiveConsole 逐行喂代码实测：push 返回值语义、多行缓冲空行结束与错误捕获不中断
 slug: python-code-interactiveconsole-multiline-push
 summary: 实测 InteractiveConsole 的 push 返回值、多行空行闭合、输出分流与容错。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -355,4 +355,3 @@ passed_locals_dict_identity_mutated_in_place_and_retained_bool=true
 - `runcode` 会捕获普通异常并打印 traceback，但遇到 `SystemExit`（如用户代码调用 `exit()`、`sys.exit(0)`）时会原样向上抛出——宿主侧若不想被中断退出，必须在调用外层显式捕获并处理 `SystemExit`。
 - `contextlib.redirect_stdout` 与 `contextlib.redirect_stderr` 改的是进程全局 `sys.stdout`/`sys.stderr` 引用：多线程并发执行多个 `InteractiveConsole` 实例时，不加锁会把不同用户的输出串台，生产多会话场景强烈建议每会话独立子进程加进程间通信。
 - 绝对不要在 Web 请求线程或自动化脚本里调用 `cons.interact()`（它会循环调用内建 `input()` 阻塞读取标准输入直到 EOF）；同理对会执行 `input()`、`time.sleep()` 或死循环的用户代码必须放在带超时强杀机制的工作进程中执行。
-

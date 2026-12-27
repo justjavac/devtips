@@ -2,7 +2,7 @@
 title: dis 字节码检查实战：Python 3.13 超指令、内联缓存与偏移语义
 slug: python-dis-get-instructions-caches-positions
 summary: dis.get_instructions 不产出 CACHE 伪指令，缓存改挂 cache_info 字段。
-category: dev-basics
+category: python-dev
 tools:
 - python
 toolVersion: Python 3.13.10 (Windows)
@@ -795,4 +795,3 @@ specialized_baseopcode_mapping_and_baseline_invariance=true
 - 需要递归反汇编内嵌函数时用 `dis.dis(..., depth=...)` 或手动遍历代码常量中的 code 对象，`get_instructions` 传 `depth` 会直接抛 `TypeError`。
 - 读取运行时特化结果必须显式传 `adaptive=True`，且不同机器特化后缀与计数器字节会随类型稳定性变化，断言应聚焦结构与前缀特征。
 - `first_line` 只平移 `line_number` 而不改 `positions`，写源码映射工具时优先用 `positions` 的原始行列号而非报告行号字段。
-
