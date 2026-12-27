@@ -1,7 +1,6 @@
 import { SITE } from '../site.js';
 import { escapeAttr, escapeHtml } from '../utils.js';
 import { layout } from '../layout.js';
-import { icons } from '../icons.js';
 import { tipCard } from '../components/tip-card.js';
 import { dirList } from '../components/dir-list.js';
 import { pageHref, pagination } from '../components/pagination.js';
@@ -106,11 +105,6 @@ export function homePage(site, assets, pageSize, page = 1) {
       ? `<section class="home-intro" aria-label="站点介绍">
     <h1 class="home-tagline">${escapeHtml(SITE.tagline)}</h1>
     <p class="home-lead">${escapeHtml(SITE.description)}</p>
-    <button type="button" class="home-search" data-search-open aria-label="打开搜索">
-      <span class="home-search-icon">${icons.search()}</span>
-      <span class="home-search-placeholder">搜索技巧、工具、标签…</span>
-      <kbd class="kbd">Ctrl K</kbd>
-    </button>
   </section>
   <section aria-label="主题精选导览">
     <p class="listing-desc">以下按使用场景整理了 ${TOPIC_GUIDES.length} 组精选技巧，每组由维护者挑选并附上选题背景，方便按需深入阅读。</p>

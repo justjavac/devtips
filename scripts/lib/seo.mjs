@@ -43,21 +43,6 @@ ${urls.join('\n')}
 `;
 }
 
-export function buildSearchIndex(site) {
-  return site.tips.map((tip) => ({
-    title: tip.title,
-    slug: tip.slug,
-    summary: tip.summary,
-    tools: tip.tools.map((slug) => site.toolsBySlug[slug]?.name ?? slug),
-    tags: tip.tags,
-    category: tip.category,
-    categoryName: site.categoriesBySlug[tip.category].name,
-    verifiedAt: tip.verifiedAt,
-    publishedAt: tip.publishedAt,
-    updatedAt: tip.updatedAt ?? null,
-  }));
-}
-
 export function buildLlmsTxt(site) {
   const lines = [
     `# ${SITE.name}`,

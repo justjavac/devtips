@@ -52,7 +52,7 @@ export function notFoundPage(site, assets) {
   const body = `
 <div class="notfound">
   <div class="notfound-code">404</div>
-  <p>你访问的页面不存在或已下线整理。可以试试右上角搜索，或回到首页浏览精选技巧。</p>
+  <p>你访问的页面不存在或已下线整理。可以回到首页浏览精选技巧，或按栏目、工具、标签索引查找内容。</p>
   <p class="listing-desc"><a href="/categories/">浏览栏目</a> · <a href="/about/">了解本站</a></p>
   <a class="btn" data-variant="primary" href="/">回到首页</a>
 </div>`;

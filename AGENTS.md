@@ -8,7 +8,7 @@
 - `pnpm build` — 构建（**含内容校验**，内容不合法直接失败）
 - `pnpm preview` — 预览构建产物
 - `pnpm new` — 交互式新建技巧文章骨架（支持管道输入，见 skill）
-- `pnpm run audit:links` — 构建后审计：检查 `dist/` 全部 HTML 内部死链（含页内与跨页 `#` 锚点存在性校验）、sitemap 与实际页面一一对应、搜索索引条数一致、`dist/` 总体积不超过 150 MB（150,000,000 字节硬上限，超限直接失败）（**注意用 `pnpm run audit:links`，不要写 `pnpm audit`——后者是 pnpm 内置安全审计命令**）
+- `pnpm run audit:links` — 构建后审计：检查 `dist/` 全部 HTML 内部死链（含页内与跨页 `#` 锚点存在性校验）、sitemap 与实际页面一一对应、`dist/` 总体积不超过 150 MB（150,000,000 字节硬上限，超限直接失败）（**注意用 `pnpm run audit:links`，不要写 `pnpm audit`——后者是 pnpm 内置安全审计命令**）
 
 环境：Node.js ≥ 22，`packageManager` 锁定 `pnpm@12.21.0`。若 agent shell 找不到 `pnpm` 或 `node`，先补充 PATH（Windows 常见位置：`%APPDATA%\npm`、`C:\Program Files\nodejs`、`%LOCALAPPDATA%\pnpm`）。
 
@@ -16,14 +16,14 @@
 
 本站实行**精选公开发布**（为了规避批量薄内容导致的低质量收录与广告审核低价值判定）：
 
-- `content/tips/<slug>.md` 支持可选 frontmatter `draft: true`：标为草稿的文章**只保留在 Git 仓库中，不生成页面、不进栏目/工具/标签列表、不进 sitemap / RSS / `search-index.json` / `llms.txt`、也不出现在相关推荐或上下篇链接里**。新写或尚未充分验证与扩写的候选文章请先加 `draft: true`。
+- `content/tips/<slug>.md` 支持可选 frontmatter `draft: true`：标为草稿的文章**只保留在 Git 仓库中，不生成页面、不进栏目/工具/标签列表、不进 sitemap / RSS / `llms.txt`、也不出现在相关推荐或上下篇链接里**。新写或尚未充分验证与扩写的候选文章请先加 `draft: true`。
 - **只有去掉 `draft`（或 `draft: false`）的文章才会公开发布**。把草稿转为公开发布前，必须在本机实际执行过文中技巧与命令、补充完整步骤与真实运行输出、填写真实 `verifiedAt` 和具体 `toolVersion`（禁止写「最新版」「1.x」等模糊版本），且不能是他人问答的简单改写。
 - 聚合页最小篇数门槛定义在 `src/render/policy.js`（栏目/工具/标签均 ≥3 篇，月刊单期 ≥5 篇且公开期数 ≥2 期）：不达门槛的栏目、工具、标签、月刊**不生成独立页面、不进索引、不进 sitemap**，文章上对应的工具/栏目徽章自动降级为纯文本 `<span>`，保证全站零内部死链。
 
 ## 渲染与路由架构
 
 - **无前端路由框架、无 MPA 模板引擎**：HTML 由 `src/render/` 下的纯函数模板生成。
-- **客户端入口位于 `src/client/main.js`**（样式 + theme/search/copy），配置在 `rsbuild.config.ts` 的 `source.entry`。
+- **客户端入口位于 `src/client/main.js`**（样式 + theme/copy），配置在 `rsbuild.config.ts` 的 `source.entry`。
   - **严禁把入口移回 `src/main.js`**：EdgeOne Makers 的 `@edgeone/is-spa` 源码检测按固定文件名找 `src/main.js` 单入口，会误判本项目为 SPA 并生成 `/* → /index.html` 回退路由，导致线上所有未知路径（含 `/ads.txt`）返回 HTTP 200 的首页 HTML（全站 soft 404）。放在 `src/client/main.js` 时源码检测为非 SPA，平台会用根目录 `404.html` 返回真实 HTTP 404。
 - `plugins/rsbuild-plugin-content.mjs`：
   - dev：`onBeforeStartDevServer` 注册 middleware，按请求路径调用 `buildRoutes(site, assets)` 按需渲染；

@@ -11,7 +11,7 @@ import { issuePage, issuesIndexPage } from './pages/issues.js';
 import { aboutPage, privacyPage, contactPage, notFoundPage } from './pages/about.js';
 import { tipUrl } from './utils.js';
 import { ADSENSE_PUB_ID } from './site.js';
-import { buildFeed, buildLlmsTxt, buildSearchIndex, buildSitemap } from '../../scripts/lib/seo.mjs';
+import { buildFeed, buildLlmsTxt, buildSitemap } from '../../scripts/lib/seo.mjs';
 
 export const PAGE_SIZE = 10;
 
@@ -98,7 +98,6 @@ export function buildRoutes(site, assets) {
 
   push('/feed.xml', buildFeed(site), 'xml');
   push('/sitemap.xml', buildSitemap(routes), 'xml');
-  push('/search-index.json', JSON.stringify(buildSearchIndex(site)), 'json');
   push('/llms.txt', buildLlmsTxt(site), 'txt');
 
   return routes;

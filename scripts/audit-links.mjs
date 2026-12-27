@@ -167,10 +167,6 @@ if (!fs.existsSync(sitemapFile)) {
 }
 
 const site = await loadSite(root);
-const searchIndex = JSON.parse(fs.readFileSync(path.join(distDir, 'search-index.json'), 'utf8'));
-if (searchIndex.length !== site.tips.length) {
-  errors.push(`search-index 条数 (${searchIndex.length}) 与已发布文章数 (${site.tips.length}) 不一致`);
-}
 
 if (errors.length > 0) {
   console.error(`[audit] 发现 ${errors.length} 个问题：`);

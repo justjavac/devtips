@@ -22,9 +22,6 @@ function header(path, site) {
     <a href="/" class="logo font-mono" aria-label="${SITE.name} 首页">DevTips</a>
     <nav class="hidden items-center gap-1 sm:flex" aria-label="主导航">${links}</nav>
     <div class="ml-auto flex items-center gap-2">
-      <button type="button" class="btn" data-variant="outline" data-size="sm" data-search-open aria-label="打开搜索（快捷键 Ctrl+K）">
-        ${icons.search()}<kbd class="kbd hidden sm:inline">Ctrl K</kbd>
-      </button>
       <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" data-theme-toggle aria-label="切换深浅色主题">
         <span class="theme-icon-sun">${icons.sun()}</span><span class="theme-icon-moon">${icons.moon()}</span>
       </button>
@@ -57,24 +54,6 @@ function footer() {
     <p class="footer-copy">© ${year} ${SITE.name} · 精选技巧均附验证环境、操作步骤与适用边界说明</p>
   </div>
 </footer>`;
-}
-
-function searchDialog() {
-  return `<dialog id="search-dialog" class="search-dialog" aria-label="搜索技巧">
-  <div class="search-panel">
-    <div class="search-input-row">
-      ${icons.search()}
-      <input id="search-input" type="search" placeholder="搜索技巧、工具、标签…" autocomplete="off" spellcheck="false">
-      <kbd class="kbd">Esc</kbd>
-    </div>
-    <ul id="search-results" class="search-results"></ul>
-    <div class="search-footer">
-      <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> 选择</span>
-      <span><kbd class="kbd">Enter</kbd> 打开</span>
-      <span><kbd class="kbd">Esc</kbd> 关闭</span>
-    </div>
-  </div>
-</dialog>`;
 }
 
 export function layout({ title, description = SITE.description, path = '/', body, assets, jsonLd, ogType = 'website', ogImage, prevUrl, nextUrl, site, robots, allowAds = true, extraHead = '' }) {
@@ -126,7 +105,6 @@ export function layout({ title, description = SITE.description, path = '/', body
   ${header(path, site)}
   <main class="mx-auto max-w-4xl px-4 py-8">${body}</main>
   ${footer()}
-  ${searchDialog()}
   ${jsTags}
 </body>
 </html>`;
