@@ -23,6 +23,8 @@ export const SITE = {
   description:
     '聚焦 Git、终端命令、开发环境、网络诊断与 AI 工程（Claude Code、MCP、LLM API、上下文工程）的实战技巧：附可复制的操作步骤、本机实测输出与适用边界说明。',
   github: 'https://github.com/justjavac/devtips',
+  icpNumber: '冀ICP备14015464号-8',
+  icpUrl: 'https://beian.miit.gov.cn/',
   issuesUrl: 'https://github.com/justjavac/devtips/issues',
   authorName: '迷渡（justjavac）',
   authorHandle: 'justjavac',

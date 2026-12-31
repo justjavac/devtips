@@ -129,6 +129,21 @@ html.dark .theme-icon-moon {
   color: var(--muted-foreground);
 }
 
+.footer-beian {
+  margin-top: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.footer-beian a {
+  color: var(--muted-foreground);
+}
+
+.footer-beian a:hover {
+  color: var(--verified);
+}
+
 /* ---------- 区块头 ---------- */
 .section-head {
   display: flex;

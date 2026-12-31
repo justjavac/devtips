@@ -52,6 +52,7 @@ function footer() {
       <a href="${escapeAttr(SITE.issuesUrl)}" target="_blank" rel="noopener">${icons.github('footer-icon')} 问题反馈</a>
     </nav>
     <p class="footer-copy">© ${year} ${SITE.name} · 精选技巧均附验证环境、操作步骤与适用边界说明</p>
+    <p class="footer-beian"><a href="${escapeAttr(SITE.icpUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SITE.icpNumber)}</a></p>
   </div>
 </footer>`;
 }
